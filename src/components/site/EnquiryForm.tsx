@@ -26,16 +26,16 @@ export function EnquiryForm({
 }) {
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<Partial<Record<"name"|"phone"|"email"|"message", string>>>({});
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
     const parsed = schema.safeParse(Object.fromEntries(fd));
     if (!parsed.success) {
-      const errs: Record<string, string> = {};
+      const errs: Record<string, string> = {} as Record<string, string>;
       parsed.error.issues.forEach((i) => (errs[String(i.path[0])] = i.message));
-      setErrors(errs);
+      setErrors(errs as typeof errors);
       return;
     }
     setErrors({});
@@ -100,7 +100,7 @@ export function EnquiryForm({
   );
 }
 
-function Field({ label, name, type = "text", error }: { label: string; name: string; type?: string; error?: string }) {
+function Field({ label, name, type = "text", error }: { label: string; name: string; type?: string; error?: string | undefined }) {
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={name}>{label}</Label>
