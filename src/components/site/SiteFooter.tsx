@@ -1,0 +1,41 @@
+import { Link } from "@tanstack/react-router";
+import { BUSINESS, waLink } from "@/lib/business";
+import { Logo } from "./Logo";
+
+export function SiteFooter() {
+  return (
+    <footer className="mt-24 border-t bg-surface">
+      <div className="container-site grid gap-10 py-14 md:grid-cols-4">
+        <div className="md:col-span-2">
+          <Logo />
+          <p className="mt-4 max-w-sm text-sm text-muted-foreground">
+            Phone accessories and professional printing in {BUSINESS.location}.
+          </p>
+        </div>
+        <div>
+          <h3 className="text-sm font-bold">Explore</h3>
+          <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+            <li><Link to="/services" className="hover:text-foreground">Services</Link></li>
+            <li><Link to="/shop" className="hover:text-foreground">Shop</Link></li>
+            <li><Link to="/about" className="hover:text-foreground">About Us</Link></li>
+            <li><Link to="/contact" className="hover:text-foreground">Contact</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h3 className="text-sm font-bold">Get in touch</h3>
+          <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+            <li><a href={waLink()} target="_blank" rel="noreferrer" className="hover:text-foreground">WhatsApp {BUSINESS.phoneDisplay}</a></li>
+            <li><a href={`mailto:${BUSINESS.email}`} className="hover:text-foreground">{BUSINESS.email}</a></li>
+            <li>{BUSINESS.location}</li>
+          </ul>
+        </div>
+      </div>
+      <div className="border-t">
+        <div className="container-site flex flex-col justify-between gap-2 py-6 text-xs text-muted-foreground sm:flex-row">
+          <span>© {new Date().getFullYear()} Ngara Tech Hub. All rights reserved.</span>
+          <Link to="/admin" className="hover:text-foreground">Admin</Link>
+        </div>
+      </div>
+    </footer>
+  );
+}
