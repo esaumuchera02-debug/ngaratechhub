@@ -1,24 +1,108 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, BadgeCheck, Wallet, Zap, Smile } from "lucide-react";
+import hero from "@/assets/hero.jpg";
+import printing from "@/assets/printing.jpg";
+import accessories from "@/assets/accessories.jpg";
+import { Button } from "@/components/ui/button";
+import { waLink } from "@/lib/business";
+import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Ngara Tech Hub — Your Everyday Tech & Printing Partner" },
+      { name: "description", content: "Quality phone accessories and professional printing services in Ngara, Nairobi. Fast, affordable and reliable." },
+      { property: "og:title", content: "Ngara Tech Hub — Your Everyday Tech & Printing Partner" },
+      { property: "og:description", content: "Quality phone accessories and professional printing in Ngara, Nairobi." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const TRUST = [
+  { icon: BadgeCheck, title: "Quality Products", text: "Accessories and print materials we stand behind." },
+  { icon: Wallet, title: "Affordable Pricing", text: "Fair prices for students, families and businesses." },
+  { icon: Zap, title: "Fast Service", text: "Most printing jobs ready while you wait." },
+  { icon: Smile, title: "Customer Satisfaction", text: "Friendly help before, during and after every order." },
+];
+
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <>
+      <section className="container-site grid items-center gap-10 pb-16 pt-12 md:pt-20 lg:grid-cols-[1fr_1.15fr]">
+        <div className="fade-up">
+          <p className="eyebrow">Ngara · Nairobi</p>
+          <h1 className="display mt-4 text-5xl md:text-6xl lg:text-7xl">
+            Your Everyday Tech &amp; Printing Partner<span className="text-brand">.</span>
+          </h1>
+          <p className="mt-6 max-w-lg text-lg text-muted-foreground">
+            From quality phone accessories to professional printing solutions, we make your everyday needs easier, faster, and more affordable.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button asChild size="lg">
+              <Link to="/services">Explore Our Services <ArrowRight className="ml-1 h-4 w-4" /></Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <Link to="/shop">Shop Accessories</Link>
+            </Button>
+          </div>
+        </div>
+        <div className="fade-up overflow-hidden rounded-lg bg-surface" style={{ animationDelay: "120ms" }}>
+          <img src={hero} alt="Phone accessories alongside printed business cards, flyers and stickers" width={1600} height={1104} className="h-full w-full object-cover" />
+        </div>
+      </section>
+
+      <section className="border-y bg-surface">
+        <div className="container-site grid grid-cols-2 divide-x divide-y md:grid-cols-4 md:divide-y-0">
+          {TRUST.map((t) => (
+            <div key={t.title} className="p-6 md:p-8">
+              <t.icon className="h-6 w-6 text-brand" />
+              <h3 className="mt-4 font-bold">{t.title}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{t.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="container-site py-24">
+        <div className="max-w-2xl">
+          <p className="eyebrow">What we do</p>
+          <h2 className="display mt-3 text-4xl md:text-5xl">Two essentials. One trusted shop.</h2>
+        </div>
+        <div className="mt-12 grid gap-6 md:grid-cols-2">
+          <Feature img={printing} title="Printing & Branding" text="Documents, business cards, posters, stickers, bottle labels and design — done right, done fast." to="/services" cta="See printing services" />
+          <Feature img={accessories} title="Phone Accessories" text="Chargers, earbuds, cases, screen protectors, cables and genuine Oraimo gear." to="/shop" cta="Browse the shop" />
+        </div>
+      </section>
+
+      <section className="container-site">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-lg bg-primary p-10 text-primary-foreground md:flex-row md:items-center md:p-14">
+          <div>
+            <h2 className="display text-3xl md:text-4xl">Need something printed today?</h2>
+            <p className="mt-3 max-w-lg opacity-75">Send us your file on WhatsApp and we'll confirm the price and pickup time.</p>
+          </div>
+          <a href={waLink("Hello, I'd like to print something.")} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-2 rounded-md bg-whatsapp px-6 py-3.5 font-semibold text-whatsapp-foreground hover:opacity-90">
+            <WhatsAppIcon className="h-5 w-5" /> Chat on WhatsApp
+          </a>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function Feature({ img, title, text, to, cta }: { img: string; title: string; text: string; to: "/services" | "/shop"; cta: string }) {
+  return (
+    <Link to={to} className="group block">
+      <div className="overflow-hidden rounded-lg bg-surface">
+        <img src={img} alt={title} loading="lazy" width={1200} height={912} className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+      </div>
+      <h3 className="mt-6 text-2xl font-bold tracking-tight">{title}</h3>
+      <p className="mt-2 text-muted-foreground">{text}</p>
+      <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand">
+        {cta} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+      </span>
+    </Link>
   );
 }
