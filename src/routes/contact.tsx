@@ -1,0 +1,69 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { MapPin, Phone, Mail, Clock } from "lucide-react";
+import { BUSINESS, waLink } from "@/lib/business";
+import { EnquiryForm } from "@/components/site/EnquiryForm";
+import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
+import { PRINTING, ACCESSORIES } from "@/lib/services";
+
+export const Route = createFileRoute("/contact")({
+  head: () => ({
+    meta: [
+      { title: "Contact Ngara Tech Hub — WhatsApp, Location & Hours" },
+      { name: "description", content: "Visit us in Ngara, Nairobi or chat on WhatsApp. Business hours, phone, email and enquiry form." },
+      { property: "og:title", content: "Contact — Ngara Tech Hub" },
+      { property: "og:description", content: "Chat on WhatsApp or visit our shop in Ngara, Nairobi." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Contact,
+});
+
+function Contact() {
+  return (
+    <section className="container-site pb-10 pt-16 md:pt-24">
+      <p className="eyebrow">Contact</p>
+      <h1 className="display mt-3 text-5xl md:text-6xl">Let's talk.</h1>
+      <p className="mt-4 max-w-lg text-lg text-muted-foreground">WhatsApp is the fastest way to reach us — send a message, a photo or your print file.</p>
+
+      <a href={waLink("Hello Ngara Tech Hub!")} target="_blank" rel="noreferrer" className="mt-8 inline-flex items-center gap-2 rounded-md bg-whatsapp px-6 py-3.5 font-semibold text-whatsapp-foreground hover:opacity-90">
+        <WhatsAppIcon className="h-5 w-5" /> Chat on WhatsApp
+      </a>
+
+      <div className="mt-16 grid gap-12 lg:grid-cols-[1fr_1.2fr]">
+        <div className="space-y-8">
+          <Item icon={MapPin} title="Location">{BUSINESS.location}</Item>
+          <Item icon={Phone} title="Phone"><a href={`tel:+${BUSINESS.whatsapp}`} className="hover:text-foreground">{BUSINESS.phoneDisplay}</a></Item>
+          <Item icon={Mail} title="Email"><a href={`mailto:${BUSINESS.email}`} className="hover:text-foreground">{BUSINESS.email}</a></Item>
+          <Item icon={Clock} title="Business hours">
+            <ul className="space-y-1">
+              {BUSINESS.hours.map((h) => (
+                <li key={h.days} className="flex justify-between gap-6"><span>{h.days}</span><span>{h.time}</span></li>
+              ))}
+            </ul>
+          </Item>
+          <div className="overflow-hidden rounded-lg border">
+            <iframe title="Map to Ngara Tech Hub" src={BUSINESS.mapEmbed} className="h-72 w-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+          </div>
+        </div>
+        <div className="rounded-lg border p-6 md:p-10">
+          <h2 className="text-2xl font-bold tracking-tight">Send an enquiry</h2>
+          <p className="mt-1 mb-6 text-sm text-muted-foreground">We usually reply within business hours.</p>
+          <EnquiryForm services={[...PRINTING, ...ACCESSORIES].map((s) => s.name)} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Item({ icon: Icon, title, children }: { icon: typeof MapPin; title: string; children: React.ReactNode }) {
+  return (
+    <div className="flex gap-4">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground"><Icon className="h-5 w-5" /></div>
+      <div className="min-w-0 flex-1">
+        <h3 className="text-sm font-bold">{title}</h3>
+        <div className="mt-1 text-muted-foreground">{children}</div>
+      </div>
+    </div>
+  );
+}
