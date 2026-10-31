@@ -3,9 +3,9 @@ export const BUSINESS = {
   name: "Ngara Tech Hub",
   tagline: "Accessories and Prints",
   location: "Ngara, Nairobi, Kenya",
-  // International format, digits only (no +). PLACEHOLDER — replace with the real WhatsApp number.
-  whatsapp: "254700000000",
-  phoneDisplay: "+254 700 000 000",
+  // International format, digits only (no +).
+  whatsapp: "254769705399",
+  phoneDisplay: "+254 769 705 399",
   email: "hello@ngaratechhub.co.ke",
   hours: [
     { days: "Monday – Friday", time: "8:00 AM – 7:00 PM" },
