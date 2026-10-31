@@ -72,6 +72,24 @@ function Index() {
         </div>
       </section>
 
+      <section className="container-site pb-20">
+        <div className="grid gap-10 border-t pt-14 md:grid-cols-[1fr_1.4fr]">
+          <h2 className="display text-3xl md:text-4xl">Printing, photocopy &amp; phone accessories in Ngara, Nairobi</h2>
+          <div className="space-y-4 text-muted-foreground">
+            <p>
+              Looking for reliable <Link to="/services" className="font-medium text-foreground underline underline-offset-4">printing services in Ngara, Nairobi</Link>? Walk in like you would at a cyber cafe in Ngara for document printing and photocopy services, or send your file on WhatsApp and pick it up ready.
+            </p>
+            <p>
+              We handle sticker printing for Nairobi businesses, bottle label printing for brands across Kenya, business cards, posters, flyers and custom branding. We also stock <Link to="/shop" className="font-medium text-foreground underline underline-offset-4">phone accessories in Ngara</Link> — chargers, earbuds, cases, screen protectors and Oraimo gear.
+            </p>
+            <p>
+              <Link to="/contact" className="font-medium text-foreground underline underline-offset-4">Contact us</Link> for a quote or directions, or <Link to="/about" className="font-medium text-foreground underline underline-offset-4">learn more about us</Link>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+
       <section className="container-site">
         <div className="flex flex-col items-start justify-between gap-6 rounded-lg bg-primary p-10 text-primary-foreground md:flex-row md:items-center md:p-14">
           <div>
