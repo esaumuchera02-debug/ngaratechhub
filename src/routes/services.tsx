@@ -6,17 +6,11 @@ import { PRINTING, ACCESSORIES, type Service } from "@/lib/services";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { EnquiryForm } from "@/components/site/EnquiryForm";
 import { waLink } from "@/lib/business";
+import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
-    meta: [
-      { title: "Printing & Phone Accessory Services — Ngara Tech Hub" },
-      { name: "description", content: "Document printing, photocopying, business cards, posters, stickers, bottle labels, branding, design and phone accessories in Ngara, Nairobi." },
-      { property: "og:title", content: "Services — Ngara Tech Hub" },
-      { property: "og:description", content: "Professional printing and quality phone accessories in Ngara, Nairobi." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    ...pageHead('/services', 'Printing, Stickers, Bottle Labels & Branding Services in Nairobi | Ngara Tech Hub', 'Document printing, photocopying, business cards, posters, sticker printing, bottle label printing, branding and graphic design in Ngara, Nairobi. Request a quote.'),
   }),
   component: ServicesPage,
 });
@@ -72,7 +66,7 @@ function Block({ id, img, eyebrow, title, children }: { id: string; img: string;
           <p className="eyebrow">{eyebrow}</p>
           <h2 className="display mt-3 text-3xl md:text-4xl">{title}</h2>
         </div>
-        <img src={img} alt={eyebrow} loading="lazy" width={1200} height={912} className="aspect-[16/9] w-full rounded-lg object-cover" />
+        <img src={img} alt={`${eyebrow} in Ngara, Nairobi — Ngara Tech Hub`} loading="lazy" decoding="async" width={1200} height={912} className="aspect-[16/9] w-full rounded-lg object-cover" />
       </div>
       <div className="mt-10">{children}</div>
     </section>

@@ -2,17 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import shop from "@/assets/shop.jpg";
 import printing from "@/assets/printing.jpg";
 import accessories from "@/assets/accessories.jpg";
+import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
-    meta: [
-      { title: "About Ngara Tech Hub — Accessories & Printing in Nairobi" },
-      { name: "description", content: "Ngara Tech Hub provides accessible technology products and reliable printing solutions to the Ngara community and beyond." },
-      { property: "og:title", content: "About — Ngara Tech Hub" },
-      { property: "og:description", content: "Our story, values and shop in Ngara, Nairobi." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    ...pageHead('/about', 'About Us — Ngara Tech Hub, Printing & Accessories Shop in Ngara, Nairobi', 'Learn about Ngara Tech Hub, a local Ngara, Nairobi business offering reliable printing, photocopying, branding and quality phone accessories.'),
   }),
   component: About,
 });
@@ -39,7 +33,7 @@ function About() {
       </section>
 
       <section className="container-site">
-        <img src={shop} alt="Inside the Ngara Tech Hub shop" loading="lazy" width={1408} height={912} className="aspect-[16/8] w-full rounded-lg object-cover" />
+        <img src={shop} alt="Inside the Ngara Tech Hub printing and phone accessories shop in Ngara, Nairobi" loading="lazy" width={1408} height={912} className="aspect-[16/8] w-full rounded-lg object-cover" />
       </section>
 
       <section className="container-site py-24">
@@ -59,8 +53,8 @@ function About() {
         <p className="eyebrow">Our space</p>
         <h2 className="display mt-3 text-3xl md:text-4xl">Where the work happens.</h2>
         <div className="mt-10 grid gap-5 md:grid-cols-2">
-          <img src={printing} alt="Printing station" loading="lazy" width={1200} height={912} className="aspect-[4/3] w-full rounded-lg object-cover" />
-          <img src={accessories} alt="Accessories on display" loading="lazy" width={1200} height={912} className="aspect-[4/3] w-full rounded-lg object-cover" />
+          <img src={printing} alt="Document printing and photocopy station in Ngara, Nairobi" loading="lazy" width={1200} height={912} className="aspect-[4/3] w-full rounded-lg object-cover" />
+          <img src={accessories} alt="Phone chargers, earbuds and cases on display at Ngara Tech Hub" loading="lazy" width={1200} height={912} className="aspect-[4/3] w-full rounded-lg object-cover" />
         </div>
       </section>
     </>

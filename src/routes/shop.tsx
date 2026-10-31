@@ -8,17 +8,11 @@ import { PRODUCT_CATEGORIES, formatKES, waLink } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 import { Input } from "@/components/ui/input";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
+import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/shop")({
   head: () => ({
-    meta: [
-      { title: "Shop Phone Accessories in Nairobi — Ngara Tech Hub" },
-      { name: "description", content: "Browse chargers, earbuds, screen protectors, phone cases, cables and Oraimo accessories. Order on WhatsApp." },
-      { property: "og:title", content: "Shop — Ngara Tech Hub" },
-      { property: "og:description", content: "Phone accessories with prices in KES. Order easily on WhatsApp." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    ...pageHead('/shop', 'Buy Phone Accessories in Ngara, Nairobi — Chargers, Earbuds, Oraimo | Ngara Tech Hub', 'Shop phone chargers, earbuds, screen protectors, phone cases, cables and Oraimo accessories in Ngara, Nairobi. Prices in KES, order on WhatsApp.'),
   }),
   component: ShopPage,
 });
@@ -85,7 +79,7 @@ function ProductCard({ p }: { p: Product }) {
     <article className="group flex flex-col">
       <div className="aspect-square overflow-hidden rounded-lg bg-surface">
         {p.image_url ? (
-          <img src={p.image_url} alt={p.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
+          <img src={p.image_url} alt={`${p.name} — ${p.category ?? "phone accessory"} at Ngara Tech Hub, Nairobi`} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
         ) : (
           <div className="flex h-full items-center justify-center text-muted-foreground"><ImageOff className="h-8 w-8" /></div>
         )}

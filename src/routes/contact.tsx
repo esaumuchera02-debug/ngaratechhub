@@ -4,17 +4,11 @@ import { BUSINESS, waLink } from "@/lib/business";
 import { EnquiryForm } from "@/components/site/EnquiryForm";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { PRINTING, ACCESSORIES } from "@/lib/services";
+import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
-    meta: [
-      { title: "Contact Ngara Tech Hub — WhatsApp, Location & Hours" },
-      { name: "description", content: "Visit us in Ngara, Nairobi or chat on WhatsApp. Business hours, phone, email and enquiry form." },
-      { property: "og:title", content: "Contact — Ngara Tech Hub" },
-      { property: "og:description", content: "Chat on WhatsApp or visit our shop in Ngara, Nairobi." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    ...pageHead('/contact', 'Contact Ngara Tech Hub — Printing & Phone Accessories in Ngara, Nairobi', 'Contact Ngara Tech Hub in Ngara, Nairobi on WhatsApp or phone +254 769 705 399. Send a printing enquiry or ask about phone accessories.'),
   }),
   component: Contact,
 });

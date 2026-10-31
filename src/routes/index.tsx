@@ -6,17 +6,12 @@ import accessories from "@/assets/accessories.jpg";
 import { Button } from "@/components/ui/button";
 import { waLink } from "@/lib/business";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
+import { pageHead, localBusinessJsonLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    meta: [
-      { title: "Ngara Tech Hub — Your Everyday Tech & Printing Partner" },
-      { name: "description", content: "Quality phone accessories and professional printing services in Ngara, Nairobi. Fast, affordable and reliable." },
-      { property: "og:title", content: "Ngara Tech Hub — Your Everyday Tech & Printing Partner" },
-      { property: "og:description", content: "Quality phone accessories and professional printing in Ngara, Nairobi." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    ...pageHead('/', 'Printing, Photocopy & Phone Accessories in Ngara, Nairobi | Ngara Tech Hub', 'Printing services and photocopy in Ngara, Nairobi: documents, sticker printing, bottle labels, business cards, posters and branding — plus phone accessories. Chat on WhatsApp.'),
+    scripts: [{ type: "application/ld+json", children: JSON.stringify(localBusinessJsonLd) }],
   }),
   component: Index,
 });
@@ -50,7 +45,7 @@ function Index() {
           </div>
         </div>
         <div className="fade-up overflow-hidden rounded-lg bg-surface" style={{ animationDelay: "120ms" }}>
-          <img src={hero} alt="Phone accessories alongside printed business cards, flyers and stickers" width={1600} height={1104} className="h-full w-full object-cover" />
+          <img src={hero} alt="Phone accessories, business cards, flyers and sticker printing at Ngara Tech Hub, Ngara Nairobi" fetchPriority="high" decoding="async" width={1600} height={1104} className="h-full w-full object-cover" />
         </div>
       </section>
 
@@ -77,6 +72,24 @@ function Index() {
         </div>
       </section>
 
+      <section className="container-site pb-20">
+        <div className="grid gap-10 border-t pt-14 md:grid-cols-[1fr_1.4fr]">
+          <h2 className="display text-3xl md:text-4xl">Printing, photocopy &amp; phone accessories in Ngara, Nairobi</h2>
+          <div className="space-y-4 text-muted-foreground">
+            <p>
+              Looking for reliable <Link to="/services" className="font-medium text-foreground underline underline-offset-4">printing services in Ngara, Nairobi</Link>? Walk in like you would at a cyber cafe in Ngara for document printing and photocopy services, or send your file on WhatsApp and pick it up ready.
+            </p>
+            <p>
+              We handle sticker printing for Nairobi businesses, bottle label printing for brands across Kenya, business cards, posters, flyers and custom branding. We also stock <Link to="/shop" className="font-medium text-foreground underline underline-offset-4">phone accessories in Ngara</Link> — chargers, earbuds, cases, screen protectors and Oraimo gear.
+            </p>
+            <p>
+              <Link to="/contact" className="font-medium text-foreground underline underline-offset-4">Contact us</Link> for a quote or directions, or <Link to="/about" className="font-medium text-foreground underline underline-offset-4">learn more about us</Link>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+
       <section className="container-site">
         <div className="flex flex-col items-start justify-between gap-6 rounded-lg bg-primary p-10 text-primary-foreground md:flex-row md:items-center md:p-14">
           <div>
@@ -96,7 +109,7 @@ function Feature({ img, title, text, to, cta }: { img: string; title: string; te
   return (
     <Link to={to} className="group block">
       <div className="overflow-hidden rounded-lg bg-surface">
-        <img src={img} alt={title} loading="lazy" width={1200} height={912} className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+        <img src={img} alt={`${title} at Ngara Tech Hub, Nairobi`} loading="lazy" decoding="async" width={1200} height={912} className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
       </div>
       <h3 className="mt-6 text-2xl font-bold tracking-tight">{title}</h3>
       <p className="mt-2 text-muted-foreground">{text}</p>
