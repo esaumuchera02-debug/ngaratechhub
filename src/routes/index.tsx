@@ -6,17 +6,12 @@ import accessories from "@/assets/accessories.jpg";
 import { Button } from "@/components/ui/button";
 import { waLink } from "@/lib/business";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
+import { pageHead, localBusinessJsonLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    meta: [
-      { title: "Ngara Tech Hub — Your Everyday Tech & Printing Partner" },
-      { name: "description", content: "Quality phone accessories and professional printing services in Ngara, Nairobi. Fast, affordable and reliable." },
-      { property: "og:title", content: "Ngara Tech Hub — Your Everyday Tech & Printing Partner" },
-      { property: "og:description", content: "Quality phone accessories and professional printing in Ngara, Nairobi." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+    ...pageHead('/', 'Printing, Photocopy & Phone Accessories in Ngara, Nairobi | Ngara Tech Hub', 'Printing services and photocopy in Ngara, Nairobi: documents, sticker printing, bottle labels, business cards, posters and branding — plus phone accessories. Chat on WhatsApp.'),
+    scripts: [{ type: "application/ld+json", children: JSON.stringify(localBusinessJsonLd) }],
   }),
   component: Index,
 });
@@ -50,7 +45,7 @@ function Index() {
           </div>
         </div>
         <div className="fade-up overflow-hidden rounded-lg bg-surface" style={{ animationDelay: "120ms" }}>
-          <img src={hero} alt="Phone accessories alongside printed business cards, flyers and stickers" width={1600} height={1104} className="h-full w-full object-cover" />
+          <img src={hero} alt="Phone accessories, business cards, flyers and sticker printing at Ngara Tech Hub, Ngara Nairobi" fetchPriority="high" decoding="async" width={1600} height={1104} className="h-full w-full object-cover" />
         </div>
       </section>
 
@@ -96,7 +91,7 @@ function Feature({ img, title, text, to, cta }: { img: string; title: string; te
   return (
     <Link to={to} className="group block">
       <div className="overflow-hidden rounded-lg bg-surface">
-        <img src={img} alt={title} loading="lazy" width={1200} height={912} className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+        <img src={img} alt={`${title} at Ngara Tech Hub, Nairobi`} loading="lazy" decoding="async" width={1200} height={912} className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
       </div>
       <h3 className="mt-6 text-2xl font-bold tracking-tight">{title}</h3>
       <p className="mt-2 text-muted-foreground">{text}</p>
