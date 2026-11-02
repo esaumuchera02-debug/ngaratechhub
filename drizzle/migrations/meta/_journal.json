@@ -8,6 +8,13 @@
       "when": 1793384443109,
       "tag": "0000_init_shop",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793608267673,
+      "tag": "0001_restrict_product_images_read",
+      "breakpoints": true
     }
   ]
 }
