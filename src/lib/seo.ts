@@ -34,6 +34,7 @@ export const localBusinessJsonLd = {
     "Phone accessories, printing, photocopying, document services, stickers, bottle labels, business cards, posters and branding in Ngara, Nairobi.",
   url: SITE_URL,
   telephone: `+${BUSINESS.whatsapp}`,
+  email: BUSINESS.email,
   address: {
     "@type": "PostalAddress",
     addressLocality: "Ngara, Nairobi",
