@@ -161,6 +161,9 @@ function Admin() {
               </div>
               <p className="mt-1 text-sm text-muted-foreground">{q.phone}{q.email ? ` · ${q.email}` : ""} · {new Date(q.created_at).toLocaleString()}</p>
               <p className="mt-2 whitespace-pre-wrap text-sm">{q.message}</p>
+              {isPrintingEnquiry(q.service) && (
+                <ReplyDraft enquiry={q} onSent={() => q.status === "new" && setStatus(q.id, "contacted")} />
+              )}
             </li>
           ))}
           {enquiries.data?.length === 0 && <li className="p-6 text-sm text-muted-foreground">No enquiries yet.</li>}
