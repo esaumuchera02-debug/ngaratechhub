@@ -6,7 +6,7 @@ export const BUSINESS = {
   // International format, digits only (no +).
   whatsapp: "254769705399",
   phoneDisplay: "+254 769 705 399",
-  email: "hello@ngaratechhub.co.ke",
+  email: "ngaratechhub18@gmail.com",
   hours: [
     { days: "Monday – Friday", time: "8:00 AM – 7:00 PM" },
     { days: "Saturday", time: "9:00 AM – 6:00 PM" },

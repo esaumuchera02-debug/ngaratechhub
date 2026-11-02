@@ -1,6 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { draftEnquiryReply } from "@/lib/enquiry-reply.functions";
+import { containsPrice, isPrintingEnquiry } from "@/lib/enquiry-reply";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { PRODUCT_CATEGORIES, formatKES } from "@/lib/business";
@@ -161,11 +164,62 @@ function Admin() {
               </div>
               <p className="mt-1 text-sm text-muted-foreground">{q.phone}{q.email ? ` · ${q.email}` : ""} · {new Date(q.created_at).toLocaleString()}</p>
               <p className="mt-2 whitespace-pre-wrap text-sm">{q.message}</p>
+              {isPrintingEnquiry(q.service) && (
+                <ReplyDraft enquiry={q} onSent={() => q.status === "new" && setStatus(q.id, "contacted")} />
+              )}
             </li>
           ))}
           {enquiries.data?.length === 0 && <li className="p-6 text-sm text-muted-foreground">No enquiries yet.</li>}
         </ul>
       )}
     </section>
+  );
+}
+
+function ReplyDraft({ enquiry, onSent }: { enquiry: { id: string; name: string; phone: string; email: string | null; service: string | null }; onSent: () => void }) {
+  const draftFn = useServerFn(draftEnquiryReply);
+  const [draft, setDraft] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [approved, setApproved] = useState(false);
+  const hasPrice = containsPrice(draft);
+
+  async function generate() {
+    setLoading(true); setApproved(false);
+    try {
+      const res = await draftFn({ data: { id: enquiry.id } });
+      if (res.draft) setDraft(res.draft);
+      if (res.error) toast.error(res.error);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't create a draft");
+    } finally { setLoading(false); }
+  }
+
+  const phone = enquiry.phone.replace(/\D/g, "").replace(/^0/, "254");
+  return (
+    <div className="mt-4 rounded-md border bg-surface p-4">
+      {!draft ? (
+        <Button size="sm" variant="outline" onClick={generate} disabled={loading}>{loading ? "Drafting…" : "Draft reply"}</Button>
+      ) : (
+        <div className="grid gap-3">
+          <Label className="text-xs">Draft reply — review and edit before sending</Label>
+          <Textarea value={draft} onChange={(e) => { setDraft(e.target.value); setApproved(false); }} rows={6} />
+          {hasPrice && <p className="text-xs text-destructive">This draft mentions a price. Remove it, or make sure it's your real price.</p>}
+          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={approved} onChange={(e) => setApproved(e.target.checked)} /> I've checked this reply and approve sending it</label>
+          <div className="flex flex-wrap gap-2">
+            {approved ? (
+              <Button size="sm" asChild><a href={`https://wa.me/${phone}?text=${encodeURIComponent(draft)}`} target="_blank" rel="noreferrer" onClick={onSent}>Send on WhatsApp</a></Button>
+            ) : (
+              <Button size="sm" disabled>Send on WhatsApp</Button>
+            )}
+            {enquiry.email && (approved ? (
+              <Button size="sm" variant="outline" asChild><a href={`mailto:${enquiry.email}?subject=${encodeURIComponent(`Re: ${enquiry.service ?? "your enquiry"}`)}&body=${encodeURIComponent(draft)}`} onClick={onSent}>Send by email</a></Button>
+            ) : (
+              <Button size="sm" variant="outline" disabled>Send by email</Button>
+            ))}
+            <Button size="sm" variant="ghost" onClick={generate} disabled={loading}>{loading ? "Drafting…" : "Redraft"}</Button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
