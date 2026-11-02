@@ -7,5 +7,5 @@ export function isPrintingEnquiry(service: string | null | undefined) {
 
 /** True when text quotes a money amount (we never let AI drafts invent prices). */
 export function containsPrice(text: string) {
-  return /\b(KES|KSh|Kshs?|Sh)\.?\s*\d|\d[\d,]*\s*(\/=|bob|shillings?|KES)\b/i.test(text);
+  return /\b(KES|KSh|Kshs?|Sh)\.?\s*\d|\d[\d,]*\s*(\/=|bob\b|shillings?\b|KES\b)/i.test(text);
 }
