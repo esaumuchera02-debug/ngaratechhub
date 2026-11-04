@@ -5,6 +5,7 @@ import { Logo } from "./Logo";
 import { useCart } from "@/lib/cart";
 import { waLink } from "@/lib/business";
 import { WhatsAppIcon } from "./WhatsAppIcon";
+import { ThemeToggle } from "./ThemeToggle";
 
 const NAV = [
   { to: "/", label: "Home" },
@@ -43,6 +44,7 @@ export function SiteHeader() {
           >
             <WhatsAppIcon /> WhatsApp
           </a>
+          <ThemeToggle />
           <button
             onClick={() => setCartOpen(true)}
             className="relative inline-flex h-10 w-10 items-center justify-center rounded-md hover:bg-secondary"

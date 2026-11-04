@@ -81,6 +81,52 @@
   --sidebar-ring: oklch(0.7 0.14 232);
 }
 
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.16 0.012 250);
+  --foreground: oklch(0.95 0.005 240);
+  --card: oklch(0.2 0.014 250);
+  --card-foreground: oklch(0.95 0.005 240);
+  --popover: oklch(0.2 0.014 250);
+  --popover-foreground: oklch(0.95 0.005 240);
+  --primary: oklch(0.95 0.005 240);
+  --primary-foreground: oklch(0.16 0.012 250);
+  --secondary: oklch(0.24 0.014 250);
+  --secondary-foreground: oklch(0.95 0.005 240);
+  --muted: oklch(0.24 0.014 250);
+  --muted-foreground: oklch(0.72 0.015 245);
+  --accent: oklch(0.28 0.05 235);
+  --accent-foreground: oklch(0.85 0.08 230);
+  --brand: oklch(0.74 0.13 232);
+  --brand-foreground: oklch(0.16 0.012 250);
+  --whatsapp: oklch(0.62 0.16 150);
+  --whatsapp-foreground: oklch(0.99 0 0);
+  --surface: oklch(0.19 0.013 250);
+  --destructive: oklch(0.62 0.21 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.3 0.014 250);
+  --input: oklch(0.3 0.014 250);
+  --ring: oklch(0.74 0.13 232);
+  --sidebar: oklch(0.19 0.013 250);
+  --sidebar-foreground: oklch(0.95 0.005 240);
+  --sidebar-primary: oklch(0.74 0.13 232);
+  --sidebar-primary-foreground: oklch(0.16 0.012 250);
+  --sidebar-accent: oklch(0.24 0.014 250);
+  --sidebar-accent-foreground: oklch(0.95 0.005 240);
+  --sidebar-border: oklch(0.3 0.014 250);
+  --sidebar-ring: oklch(0.74 0.13 232);
+}
+
+html.theme-transition,
+html.theme-transition *,
+html.theme-transition *::before,
+html.theme-transition *::after {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, fill 0.3s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.theme-transition, html.theme-transition * { transition: none !important; }
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
