@@ -14,7 +14,15 @@ export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme | null>(null);
 
   useEffect(() => {
-    setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
+    let stored: string | null = null;
+    try { stored = localStorage.getItem("theme"); } catch {}
+    const initial: Theme =
+      stored === "light" || stored === "dark"
+        ? stored
+        : window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    // Re-assert after hydration in case React reset the <html> class
+    document.documentElement.classList.toggle("dark", initial === "dark");
+    setTheme(initial);
     // Follow system changes until the visitor picks a theme themselves
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const onChange = (e: MediaQueryListEvent) => {
