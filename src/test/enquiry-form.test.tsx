@@ -38,7 +38,7 @@ describe("Enquiry form → WhatsApp", () => {
     fireEvent.click(screen.getByRole("button", { name: /send enquiry via whatsapp/i }));
 
     expect(open).toHaveBeenCalledTimes(1);
-    const url = open.mock.calls[0][0] as string;
+    const url = open.mock.calls[0]![0]! as string;
     expect(url.startsWith("https://wa.me/254769705399?text=")).toBe(true);
 
     const text = decodeURIComponent(url.split("?text=")[1]);
@@ -56,7 +56,7 @@ describe("Enquiry form → WhatsApp", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /send enquiry via whatsapp/i }));
 
-    const text = decodeURIComponent((open.mock.calls[0][0] as string).split("?text=")[1]);
+    const text = decodeURIComponent((open.mock.calls[0]![0]! as string).split("?text=")[1]);
     expect(text).not.toContain("Email:");
     expect(text).toContain("Message: Do you have chargers?");
   });
@@ -81,7 +81,7 @@ describe("Enquiry form → WhatsApp", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /send quote request via whatsapp/i }));
 
-    const url = open.mock.calls[0][0] as string;
+    const url = open.mock.calls[0]![0]! as string;
     expect(url.startsWith("https://wa.me/254769705399?text=")).toBe(true);
     expect(decodeURIComponent(url.split("?text=")[1])).toContain("Quote request — Ngara Tech Hub");
   });

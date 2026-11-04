@@ -22,10 +22,15 @@ const schema = z.object({
 
 type Errors = Partial<Record<"name" | "phone" | "email" | "message", string>>;
 
-export function buildWhatsAppMessage(
-  d: { name: string; phone: string; email?: string; service?: string; message: string },
-  kind: "enquiry" | "quote",
-) {
+type EnquiryValues = {
+  name: string;
+  phone: string;
+  email?: string | undefined;
+  service?: string | undefined;
+  message: string;
+};
+
+export function buildWhatsAppMessage(d: EnquiryValues, kind: "enquiry" | "quote") {
   const lines = [
     kind === "quote" ? "Quote request — Ngara Tech Hub" : "Enquiry — Ngara Tech Hub",
     "",
