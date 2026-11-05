@@ -44,8 +44,10 @@ export const localBusinessJsonLd = {
   areaServed: { "@type": "City", name: "Nairobi" },
   knowsAbout: [
     "Printing services",
+    "Bulk printing",
     "Photocopying",
     "Document printing",
+    "Campaign printing",
     "Sticker printing",
     "Bottle label printing",
     "Business cards",
@@ -57,8 +59,10 @@ export const localBusinessJsonLd = {
     "@type": "OfferCatalog",
     name: "Services",
     itemListElement: [
+      "Bulk printing and photocopying",
       "Document printing",
       "Photocopying",
+      "Election and campaign printing",
       "Business card printing",
       "Poster and flyer printing",
       "Sticker and label printing",
