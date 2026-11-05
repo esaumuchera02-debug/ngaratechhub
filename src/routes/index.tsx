@@ -7,10 +7,11 @@ import { Button } from "@/components/ui/button";
 import { waLink } from "@/lib/business";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { pageHead, localBusinessJsonLd } from "@/lib/seo";
+import { CAMPAIGN } from "@/lib/services";
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    ...pageHead('/', 'Printing, Photocopy & Phone Accessories in Ngara, Nairobi | Ngara Tech Hub', 'Printing services and photocopy in Ngara, Nairobi: documents, sticker printing, bottle labels, business cards, posters and branding — plus phone accessories. Chat on WhatsApp.'),
+    ...pageHead('/', 'Bulk Printing, Photocopy & Phone Accessories in Ngara, Nairobi | Ngara Tech Hub', 'Bulk printing and photocopying in Ngara, Nairobi: documents, campaign printing, stickers, bottle labels, business cards, posters and branding — plus phone accessories. Chat on WhatsApp.'),
     scripts: [{ type: "application/ld+json", children: JSON.stringify(localBusinessJsonLd) }],
   }),
   component: Index,
@@ -72,15 +73,68 @@ function Index() {
         </div>
       </section>
 
+      <section className="border-y bg-surface">
+        <div className="container-site grid gap-10 py-20 md:grid-cols-[1.2fr_1fr] md:items-center">
+          <div>
+            <p className="eyebrow">Bulk printing &amp; photocopying</p>
+            <h2 className="display mt-3 text-4xl md:text-5xl">Big jobs, fair prices, ready fast.</h2>
+            <p className="mt-5 max-w-xl text-muted-foreground">
+              Affordable high-volume printing and photocopying for university and college students, offices, NGOs and businesses — in black &amp; white or colour, with reliable turnaround.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button asChild size="lg">
+                <Link to="/services">Request a Printing Quote <ArrowRight className="ml-1 h-4 w-4" /></Link>
+              </Button>
+              <Button asChild size="lg" variant="outline">
+                <a href={waLink("Hello, I'd like a quote for bulk printing.")} target="_blank" rel="noreferrer">Print in Bulk on WhatsApp</a>
+              </Button>
+            </div>
+          </div>
+          <ul className="grid gap-3">
+            {["Academic notes, assignments and reports", "Manuals and office documents", "Black & white and colour printing", "Affordable rates for high-volume jobs"].map((item) => (
+              <li key={item} className="flex items-center gap-3 rounded-md border bg-card p-4 text-sm font-medium">
+                <BadgeCheck className="h-5 w-5 shrink-0 text-brand" /> {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="container-site py-24">
+        <div className="grid gap-10 md:grid-cols-[1fr_1.2fr] md:items-start">
+          <div>
+            <p className="eyebrow">Election &amp; campaign printing</p>
+            <h2 className="display mt-3 text-4xl md:text-5xl">Campaign materials that get you noticed.</h2>
+            <p className="mt-5 max-w-lg text-muted-foreground">
+              Professional printing for candidates, campaign teams, political parties and organizations — from posters and flyers to stickers and branded campaign materials.
+            </p>
+            <div className="mt-8">
+              <Button asChild size="lg">
+                <Link to="/services">Request a Campaign Quote <ArrowRight className="ml-1 h-4 w-4" /></Link>
+              </Button>
+            </div>
+          </div>
+          <div className="grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2">
+            {CAMPAIGN.map((s) => (
+              <div key={s.name} className="bg-card p-6">
+                <s.icon className="h-5 w-5 text-brand" />
+                <h3 className="mt-4 font-bold">{s.name}</h3>
+                <p className="mt-1.5 text-sm text-muted-foreground">{s.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="container-site pb-20">
         <div className="grid gap-10 border-t pt-14 md:grid-cols-[1fr_1.4fr]">
           <h2 className="display text-3xl md:text-4xl">Printing, photocopy &amp; phone accessories in Ngara, Nairobi</h2>
           <div className="space-y-4 text-muted-foreground">
             <p>
-              Looking for reliable <Link to="/services" className="font-medium text-foreground underline underline-offset-4">printing services in Ngara, Nairobi</Link>? Walk in like you would at a cyber cafe in Ngara for document printing and photocopy services, or send your file on WhatsApp and pick it up ready.
+              Looking for reliable <Link to="/services" className="font-medium text-foreground underline underline-offset-4">printing services in Ngara, Nairobi</Link>? Walk in like you would at a cyber cafe in Ngara for document printing and photocopy services, or send your file on WhatsApp and pick it up ready. We specialise in bulk printing in Ngara for students and businesses.
             </p>
             <p>
-              We handle sticker printing for Nairobi businesses, bottle label printing for brands across Kenya, business cards, posters, flyers and custom branding. We also stock <Link to="/shop" className="font-medium text-foreground underline underline-offset-4">phone accessories in Ngara</Link> — chargers, earbuds, cases, screen protectors and Oraimo gear.
+              We handle sticker printing for Nairobi businesses, bottle label printing for brands across Kenya, business cards, posters, flyers, custom branding and <Link to="/services" className="font-medium text-foreground underline underline-offset-4">campaign printing in Nairobi</Link> for the election season. We also stock <Link to="/shop" className="font-medium text-foreground underline underline-offset-4">phone accessories in Ngara</Link> — chargers, earbuds, cases, screen protectors and Oraimo gear.
             </p>
             <p>
               <Link to="/contact" className="font-medium text-foreground underline underline-offset-4">Contact us</Link> for a quote or directions, or <Link to="/about" className="font-medium text-foreground underline underline-offset-4">learn more about us</Link>.
