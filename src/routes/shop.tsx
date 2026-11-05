@@ -44,7 +44,7 @@ function ShopPage() {
             <button
               key={c}
               onClick={() => setCat(c)}
-              className={`shrink-0 rounded-md border px-3.5 py-2 text-sm font-medium transition-colors ${cat === c ? "border-primary bg-primary text-primary-foreground" : "hover:bg-secondary"}`}
+              className={`shrink-0 rounded-md border px-3.5 py-2 text-sm font-medium transition-all duration-200 active:scale-95 ${cat === c ? "border-primary bg-primary text-primary-foreground" : "hover:bg-secondary"}`}
             >
               {c}
             </button>
@@ -60,7 +60,7 @@ function ShopPage() {
         <div className="mt-16 rounded-lg border border-dashed p-12 text-center">
           <p className="font-semibold">{data.length === 0 ? "Products are being added soon." : "No products match your search."}</p>
           <p className="mt-2 text-sm text-muted-foreground">Ask us on WhatsApp — we likely have what you need.</p>
-          <a href={waLink("Hello, I'm looking for a phone accessory.")} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 rounded-md bg-whatsapp px-4 py-2.5 text-sm font-semibold text-whatsapp-foreground">
+          <a href={waLink("Hello, I'm looking for a phone accessory.")} target="_blank" rel="noreferrer" className="btn-lift mt-5 inline-flex items-center gap-2 rounded-md bg-whatsapp px-4 py-2.5 text-sm font-semibold text-whatsapp-foreground">
             <WhatsAppIcon /> Ask on WhatsApp
           </a>
         </div>
@@ -95,7 +95,7 @@ function ProductCard({ p }: { p: Product }) {
             add({ id: p.id, name: p.name, price: p.price });
             toast.success(`${p.name} added to cart`, { action: { label: "View cart", onClick: () => setOpen(true) } });
           }}
-          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-40"
+          className="btn-lift inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-95 disabled:opacity-40"
         >
           <ShoppingBag className="h-4 w-4" /> Add
         </button>
@@ -104,7 +104,7 @@ function ProductCard({ p }: { p: Product }) {
           target="_blank"
           rel="noreferrer"
           aria-label={`Order ${p.name} on WhatsApp`}
-          className="inline-flex items-center justify-center rounded-md bg-whatsapp px-3 text-whatsapp-foreground hover:opacity-90"
+          className="btn-lift inline-flex items-center justify-center rounded-md bg-whatsapp px-3 text-whatsapp-foreground hover:opacity-95"
         >
           <WhatsAppIcon />
         </a>

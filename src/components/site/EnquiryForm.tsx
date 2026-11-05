@@ -83,7 +83,7 @@ export function EnquiryForm({
           href={sentLink}
           target="_blank"
           rel="noreferrer"
-          className="mt-5 inline-flex items-center gap-2 rounded-md bg-whatsapp px-5 py-3 font-semibold text-whatsapp-foreground hover:opacity-90"
+          className="btn-lift mt-5 inline-flex items-center gap-2 rounded-md bg-whatsapp px-5 py-3 font-semibold text-whatsapp-foreground hover:opacity-95"
         >
           <WhatsAppIcon className="h-5 w-5" /> Open WhatsApp
         </a>
@@ -125,7 +125,7 @@ export function EnquiryForm({
         <Textarea id="message" name="message" rows={5} maxLength={2000} />
         {errors.message && <p className="text-xs text-destructive">{errors.message}</p>}
       </div>
-      <Button type="submit" size="lg" className="w-full gap-2 bg-whatsapp text-whatsapp-foreground hover:opacity-90">
+      <Button type="submit" size="lg" className="btn-lift w-full gap-2 bg-whatsapp text-whatsapp-foreground hover:opacity-95">
         <WhatsAppIcon className="h-5 w-5" />
         {kind === "quote" ? "Send Quote Request via WhatsApp" : "Send Enquiry via WhatsApp"}
       </Button>
