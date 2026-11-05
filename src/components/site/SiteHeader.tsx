@@ -29,7 +29,7 @@ export function SiteHeader() {
               key={n.to}
               to={n.to}
               activeOptions={{ exact: n.to === "/" }}
-              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-foreground"
+              className="rounded-sm text-sm font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:text-foreground"
             >
               {n.label}
             </Link>
@@ -40,14 +40,14 @@ export function SiteHeader() {
             href={waLink("Hello Ngara Tech Hub!")}
             target="_blank"
             rel="noreferrer"
-            className="hidden items-center gap-2 rounded-md bg-whatsapp px-3.5 py-2 text-sm font-semibold text-whatsapp-foreground transition-opacity hover:opacity-90 sm:inline-flex"
+            className="btn-lift hidden items-center gap-2 rounded-md bg-whatsapp px-3.5 py-2 text-sm font-semibold text-whatsapp-foreground hover:opacity-95 sm:inline-flex"
           >
             <WhatsAppIcon /> WhatsApp
           </a>
           <ThemeToggle />
           <button
             onClick={() => setCartOpen(true)}
-            className="relative inline-flex h-10 w-10 items-center justify-center rounded-md hover:bg-secondary"
+            className="relative inline-flex h-10 w-10 items-center justify-center rounded-md transition-colors duration-200 hover:bg-secondary active:scale-95"
             aria-label={`Open cart (${count} items)`}
           >
             <ShoppingBag className="h-5 w-5" />
@@ -58,7 +58,7 @@ export function SiteHeader() {
             )}
           </button>
           <button
-            className="inline-flex h-10 w-10 items-center justify-center rounded-md hover:bg-secondary md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-md transition-colors duration-200 hover:bg-secondary active:scale-95 md:hidden"
             onClick={() => setOpen((o) => !o)}
             aria-label="Toggle menu"
           >

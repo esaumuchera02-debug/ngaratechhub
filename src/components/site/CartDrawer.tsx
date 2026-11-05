@@ -24,11 +24,11 @@ export function CartDrawer() {
                     <p className="text-xs text-muted-foreground">{formatKES(i.price)}</p>
                   </div>
                   <div className="flex items-center rounded-md border">
-                    <button className="p-1.5" onClick={() => setQty(i.id, i.qty - 1)} aria-label="Decrease"><Minus className="h-3.5 w-3.5" /></button>
+                    <button className="rounded-l-md p-1.5 transition-colors duration-200 hover:bg-secondary active:scale-90" onClick={() => setQty(i.id, i.qty - 1)} aria-label="Decrease"><Minus className="h-3.5 w-3.5" /></button>
                     <span className="w-6 text-center text-sm">{i.qty}</span>
-                    <button className="p-1.5" onClick={() => setQty(i.id, i.qty + 1)} aria-label="Increase"><Plus className="h-3.5 w-3.5" /></button>
+                    <button className="rounded-r-md p-1.5 transition-colors duration-200 hover:bg-secondary active:scale-90" onClick={() => setQty(i.id, i.qty + 1)} aria-label="Increase"><Plus className="h-3.5 w-3.5" /></button>
                   </div>
-                  <button onClick={() => remove(i.id)} aria-label="Remove" className="p-1.5 text-muted-foreground hover:text-destructive">
+                  <button onClick={() => remove(i.id)} aria-label="Remove" className="rounded-md p-1.5 text-muted-foreground transition-all duration-200 hover:bg-secondary hover:text-destructive active:scale-90">
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </li>
@@ -43,7 +43,7 @@ export function CartDrawer() {
                 href={waLink(cartWhatsAppMessage(items))}
                 target="_blank"
                 rel="noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-md bg-whatsapp py-3 text-sm font-semibold text-whatsapp-foreground hover:opacity-90"
+                className="btn-lift flex w-full items-center justify-center gap-2 rounded-md bg-whatsapp py-3 text-sm font-semibold text-whatsapp-foreground hover:opacity-95"
               >
                 <WhatsAppIcon /> Order via WhatsApp
               </a>

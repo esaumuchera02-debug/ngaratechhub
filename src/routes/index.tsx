@@ -150,7 +150,7 @@ function Index() {
             <h2 className="display text-3xl md:text-4xl">Need something printed today?</h2>
             <p className="mt-3 max-w-lg opacity-75">Send us your file on WhatsApp and we'll confirm the price and pickup time.</p>
           </div>
-          <a href={waLink("Hello, I'd like to print something.")} target="_blank" rel="noreferrer" className="inline-flex shrink-0 items-center gap-2 rounded-md bg-whatsapp px-6 py-3.5 font-semibold text-whatsapp-foreground hover:opacity-90">
+          <a href={waLink("Hello, I'd like to print something.")} target="_blank" rel="noreferrer" className="btn-lift inline-flex shrink-0 items-center gap-2 rounded-md bg-whatsapp px-6 py-3.5 font-semibold text-whatsapp-foreground hover:opacity-95">
             <WhatsAppIcon className="h-5 w-5" /> Chat on WhatsApp
           </a>
         </div>
