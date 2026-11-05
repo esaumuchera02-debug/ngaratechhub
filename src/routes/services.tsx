@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import printing from "@/assets/printing.jpg";
 import accessories from "@/assets/accessories.jpg";
-import { PRINTING, ACCESSORIES, type Service } from "@/lib/services";
+import { PRINTING, ACCESSORIES, CAMPAIGN, type Service } from "@/lib/services";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { EnquiryForm } from "@/components/site/EnquiryForm";
 import { waLink } from "@/lib/business";
@@ -10,7 +10,7 @@ import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/services")({
   head: () => ({
-    ...pageHead('/services', 'Printing, Stickers, Bottle Labels & Branding Services in Nairobi | Ngara Tech Hub', 'Document printing, photocopying, business cards, posters, sticker printing, bottle label printing, branding and graphic design in Ngara, Nairobi. Request a quote.'),
+    ...pageHead('/services', 'Bulk Printing, Photocopying & Campaign Printing in Ngara, Nairobi | Ngara Tech Hub', 'Bulk printing and photocopying, election and campaign printing, business cards, posters, stickers, bottle labels, branding and graphic design in Ngara, Nairobi. Request a quote.'),
   }),
   component: ServicesPage,
 });
@@ -27,6 +27,17 @@ function ServicesPage() {
       <Block id="printing" img={printing} eyebrow="Printing services" title="Print that looks professional." >
         <div className="grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 lg:grid-cols-4">
           {PRINTING.map((s) => (
+            <ServiceTile key={s.name} s={s} action={<button onClick={() => setQuote(s.name)} className="text-sm font-semibold text-brand hover:underline">Request a Quote →</button>} />
+          ))}
+        </div>
+      </Block>
+
+      <Block id="campaign" img={printing} eyebrow="Election & campaign printing" title="Print that wins attention.">
+        <p className="mb-8 max-w-2xl text-muted-foreground">
+          With the election period approaching, we support candidates, campaign teams, political parties and organizations with professional campaign printing — posters, flyers, brochures, stickers and branded materials.
+        </p>
+        <div className="grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 lg:grid-cols-4">
+          {CAMPAIGN.map((s) => (
             <ServiceTile key={s.name} s={s} action={<button onClick={() => setQuote(s.name)} className="text-sm font-semibold text-brand hover:underline">Request a Quote →</button>} />
           ))}
         </div>
@@ -51,7 +62,7 @@ function ServicesPage() {
             <DialogTitle>Request a quote</DialogTitle>
             <DialogDescription>Tell us what you need and we'll reply with pricing.</DialogDescription>
           </DialogHeader>
-          {quote && <EnquiryForm kind="quote" services={PRINTING.map((p) => p.name)} defaultService={quote} />}
+          {quote && <EnquiryForm kind="quote" services={[...PRINTING, ...CAMPAIGN].map((p) => p.name)} defaultService={quote} />}
         </DialogContent>
       </Dialog>
     </>
