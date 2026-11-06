@@ -35,3 +35,31 @@ export const ACCESSORIES: Service[] = [
   { name: "Oraimo Accessories", desc: "Genuine Oraimo chargers, power banks and audio.", icon: BatteryCharging },
   { name: "Other Mobile Accessories", desc: "Holders, memory cards, adapters and more.", icon: Package },
 ];
+
+import bulkImg from "@/assets/svc-bulk.jpg";
+import photocopyImg from "@/assets/svc-photocopy.jpg";
+import colourImg from "@/assets/svc-colour.jpg";
+import documentImg from "@/assets/svc-document.jpg";
+import stickersImg from "@/assets/svc-stickers.jpg";
+import cardsImg from "@/assets/svc-cards.jpg";
+import postersImg from "@/assets/svc-posters.jpg";
+import brochuresImg from "@/assets/svc-brochures.jpg";
+import campaignImg from "@/assets/svc-campaign.jpg";
+import corporateImg from "@/assets/svc-corporate.jpg";
+import accessoriesImg from "@/assets/accessories.jpg";
+
+export type ShowcaseService = { name: string; desc: string; img: string; alt: string; cta: "quote" | "whatsapp" };
+
+export const SHOWCASE: ShowcaseService[] = [
+  { name: "Bulk Printing", desc: "High-volume printing for notes, assignments, reports and office documents at affordable rates.", img: bulkImg, alt: "Stacks of bulk printed documents beside a printer", cta: "quote" },
+  { name: "Photocopying", desc: "Quick, clean copies in single or bulk runs while you wait.", img: photocopyImg, alt: "Document being photocopied on an office copier", cta: "quote" },
+  { name: "Colour Printing", desc: "Vibrant colour prints for photos, charts, presentations and projects.", img: colourImg, alt: "Full-colour printed pages and ink cartridges", cta: "quote" },
+  { name: "Document Printing", desc: "Crisp black & white prints for school, office and personal documents.", img: documentImg, alt: "Printed report document on a desk", cta: "quote" },
+  { name: "Stickers & Product Labels", desc: "Custom-cut stickers and product and bottle labels in any shape and size.", img: stickersImg, alt: "Custom stickers and printed labels on jars and bottles", cta: "quote" },
+  { name: "Business Cards", desc: "Sharp, professional cards on quality card stock.", img: cardsImg, alt: "Stack of premium business cards", cta: "quote" },
+  { name: "Posters & Flyers", desc: "Eye-catching posters and flyers for events, promotions and announcements.", img: postersImg, alt: "Printed posters and flyers on a print shop counter", cta: "quote" },
+  { name: "Brochures", desc: "Clear, professional folded brochures that carry your message.", img: brochuresImg, alt: "Tri-fold printed brochures", cta: "quote" },
+  { name: "Election & Campaign Printing", desc: "Posters, flyers, stickers and branded materials for candidates and campaign teams.", img: campaignImg, alt: "Stacks of campaign posters and stickers", cta: "quote" },
+  { name: "Corporate Printing & Branding", desc: "Branded materials that keep your business consistent and recognisable.", img: corporateImg, alt: "Corporate branded stationery set", cta: "quote" },
+  { name: "Phone Accessories", desc: "Chargers, earbuds, cases, screen protectors, cables and genuine Oraimo gear.", img: accessoriesImg, alt: "Phone accessories including chargers and earbuds", cta: "whatsapp" },
+];

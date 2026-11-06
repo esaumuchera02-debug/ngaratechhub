@@ -2,7 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import printing from "@/assets/printing.jpg";
 import accessories from "@/assets/accessories.jpg";
-import { PRINTING, ACCESSORIES, CAMPAIGN, type Service } from "@/lib/services";
+import { PRINTING, ACCESSORIES, CAMPAIGN, SHOWCASE, type Service } from "@/lib/services";
+import { useReveal } from "@/hooks/use-reveal";
+import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { EnquiryForm } from "@/components/site/EnquiryForm";
 import { waLink } from "@/lib/business";
@@ -24,27 +26,12 @@ function ServicesPage() {
         <h1 className="display mt-3 max-w-3xl text-5xl md:text-6xl">Everything you need, under one roof.</h1>
       </section>
 
-      <Block id="printing" img={printing} eyebrow="Printing services" title="Print that looks professional." >
-        <div className="grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 lg:grid-cols-4">
-          {PRINTING.map((s) => (
-            <ServiceTile key={s.name} s={s} action={<button onClick={() => setQuote(s.name)} className="text-sm font-semibold text-brand hover:underline">Request a Quote →</button>} />
-          ))}
-        </div>
-      </Block>
-
-      <Block id="campaign" img={printing} eyebrow="Election & campaign printing" title="Print that wins attention.">
-        <p className="mb-8 max-w-2xl text-muted-foreground">
-          With the election period approaching, we support candidates, campaign teams, political parties and organizations with professional campaign printing — posters, flyers, brochures, stickers and branded materials.
-        </p>
-        <div className="grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 lg:grid-cols-4">
-          {CAMPAIGN.map((s) => (
-            <ServiceTile key={s.name} s={s} action={<button onClick={() => setQuote(s.name)} className="text-sm font-semibold text-brand hover:underline">Request a Quote →</button>} />
-          ))}
-        </div>
-      </Block>
+      <section id="printing" className="container-site pb-12">
+        <ShowcaseGrid onQuote={setQuote} />
+      </section>
 
       <Block id="accessories" img={accessories} eyebrow="Phone accessories" title="Accessories that keep you connected.">
-        <div className="grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 lg:grid-cols-4">
+        <AccessoryGrid>
           {ACCESSORIES.map((s) => (
             <ServiceTile key={s.name} s={s} action={
               <div className="flex gap-4 text-sm font-semibold">
@@ -53,7 +40,7 @@ function ServicesPage() {
               </div>
             } />
           ))}
-        </div>
+        </AccessoryGrid>
       </Block>
 
       <Dialog open={!!quote} onOpenChange={(o) => !o && setQuote(null)}>
@@ -62,7 +49,7 @@ function ServicesPage() {
             <DialogTitle>Request a quote</DialogTitle>
             <DialogDescription>Tell us what you need and we'll reply with pricing.</DialogDescription>
           </DialogHeader>
-          {quote && <EnquiryForm kind="quote" services={[...PRINTING, ...CAMPAIGN].map((p) => p.name)} defaultService={quote} />}
+          {quote && <EnquiryForm kind="quote" services={Array.from(new Set([...SHOWCASE.filter((x) => x.cta === "quote").map((x) => x.name), ...PRINTING.map((p) => p.name), ...CAMPAIGN.map((p) => p.name)]))} defaultService={quote} />}
         </DialogContent>
       </Dialog>
     </>
@@ -86,13 +73,44 @@ function Block({ id, img, eyebrow, title, children }: { id: string; img: string;
 
 function ServiceTile({ s, action }: { s: Service; action: React.ReactNode }) {
   return (
-    <div className="flex flex-col bg-card p-6 transition-colors hover:bg-surface">
+    <div className="svc-card flex flex-col bg-card p-6">
       <div className="flex h-11 w-11 items-center justify-center rounded-md bg-accent text-accent-foreground">
         <s.icon className="h-5 w-5" />
       </div>
       <h3 className="mt-5 font-bold">{s.name}</h3>
       <p className="mt-1.5 flex-1 text-sm text-muted-foreground">{s.desc}</p>
       <div className="mt-5">{action}</div>
+    </div>
+  );
+}
+
+function AccessoryGrid({ children }: { children: React.ReactNode }) {
+  const ref = useReveal<HTMLDivElement>();
+  return <div ref={ref} className="grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 lg:grid-cols-4">{children}</div>;
+}
+
+function ShowcaseGrid({ onQuote }: { onQuote: (name: string) => void }) {
+  const ref = useReveal<HTMLDivElement>();
+  return (
+    <div ref={ref} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {SHOWCASE.map((s) => (
+        <article key={s.name} className="svc-card group flex flex-col overflow-hidden rounded-lg border bg-card">
+          <div className="aspect-[4/3] overflow-hidden bg-surface">
+            <img src={s.img} alt={`${s.alt} — ${s.name} at Ngara Tech Hub, Nairobi`} loading="lazy" decoding="async" width={944} height={704} className="h-full w-full object-cover" />
+          </div>
+          <div className="flex flex-1 flex-col p-6">
+            <h3 className="text-lg font-bold">{s.name}</h3>
+            <p className="mt-1.5 flex-1 text-sm text-muted-foreground">{s.desc}</p>
+            <div className="mt-5">
+              {s.cta === "quote" ? (
+                <button type="button" onClick={() => onQuote(s.name)} className="btn-lift inline-flex items-center rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground">Get a Quote</button>
+              ) : (
+                <a href={waLink("Hello, I'd like to order phone accessories.")} target="_blank" rel="noreferrer" className="btn-lift inline-flex items-center gap-2 rounded-md bg-whatsapp px-4 py-2.5 text-sm font-semibold text-whatsapp-foreground"><WhatsAppIcon className="h-4 w-4" /> Order via WhatsApp</a>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
     </div>
   );
 }
