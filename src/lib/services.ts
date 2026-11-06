@@ -19,11 +19,18 @@ export const PRINTING: Service[] = [
   { name: "Graphic Design", desc: "Logos, layouts and print-ready artwork designed for your brand.", icon: PenTool },
 ];
 
-export const CAMPAIGN: Service[] = [
-  { name: "Campaign Posters", desc: "Bold, high-impact posters for candidates, parties and campaign teams.", icon: Megaphone },
-  { name: "Candidate Flyers & Brochures", desc: "Clear, professional flyers and brochures that carry your message door to door.", icon: Newspaper },
-  { name: "Campaign Stickers & Branded Materials", desc: "Stickers and branded campaign materials in any quantity.", icon: Sticker },
-  { name: "Party & Candidate Promotional Materials", desc: "Print support for parties, candidates and organizations throughout the election period.", icon: Flag },
+import campaignPostersImg from "@/assets/svc-campaign-posters.jpg";
+import campaignFlyersImg from "@/assets/svc-campaign-flyers.jpg";
+import campaignStickersImg from "@/assets/svc-campaign-stickers.jpg";
+import campaignPromoImg from "@/assets/svc-campaign-promo.jpg";
+
+export type CampaignService = Service & { img: string; alt: string };
+
+export const CAMPAIGN: CampaignService[] = [
+  { name: "Campaign Posters", desc: "Bold, high-impact posters for candidates, parties and campaign teams.", icon: Megaphone, img: campaignPostersImg, alt: "Stack of freshly printed campaign posters on a print shop counter" },
+  { name: "Candidate Flyers & Brochures", desc: "Clear, professional flyers and brochures that carry your message door to door.", icon: Newspaper, img: campaignFlyersImg, alt: "Printed campaign flyers and folded brochures arranged on a desk" },
+  { name: "Campaign Stickers & Branded Materials", desc: "Stickers and branded campaign materials in any quantity.", icon: Sticker, img: campaignStickersImg, alt: "Sheets of printed campaign stickers and branded badges" },
+  { name: "Party & Candidate Promotional Materials", desc: "Print support for parties, candidates and organizations throughout the election period.", icon: Flag, img: campaignPromoImg, alt: "Printed promotional materials, badges and branded pens on a table" },
 ];
 
 export const ACCESSORIES: Service[] = [
