@@ -8,6 +8,7 @@ import { waLink } from "@/lib/business";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { pageHead, localBusinessJsonLd } from "@/lib/seo";
 import { CAMPAIGN } from "@/lib/services";
+import { useReveal } from "@/hooks/use-reveal";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -109,20 +110,12 @@ function Index() {
               Professional printing for candidates, campaign teams, political parties and organizations — from posters and flyers to stickers and branded campaign materials.
             </p>
             <div className="mt-8">
-              <Button asChild size="lg">
+              <Button asChild size="lg" className="btn-lift">
                 <Link to="/services">Request a Campaign Quote <ArrowRight className="ml-1 h-4 w-4" /></Link>
               </Button>
             </div>
           </div>
-          <div className="grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2">
-            {CAMPAIGN.map((s) => (
-              <div key={s.name} className="bg-card p-6">
-                <s.icon className="h-5 w-5 text-brand" />
-                <h3 className="mt-4 font-bold">{s.name}</h3>
-                <p className="mt-1.5 text-sm text-muted-foreground">{s.desc}</p>
-              </div>
-            ))}
-          </div>
+          <CampaignGrid />
         </div>
       </section>
 
@@ -156,6 +149,25 @@ function Index() {
         </div>
       </section>
     </>
+  );
+}
+
+function CampaignGrid() {
+  const ref = useReveal<HTMLDivElement>();
+  return (
+    <div ref={ref} className="grid gap-6 sm:grid-cols-2">
+      {CAMPAIGN.map((s) => (
+        <article key={s.name} className="svc-card group flex flex-col overflow-hidden rounded-lg border bg-card">
+          <div className="aspect-[4/3] overflow-hidden bg-surface">
+            <img src={s.img} alt={`${s.alt} — ${s.name} at Ngara Tech Hub, Nairobi`} loading="lazy" decoding="async" width={944} height={704} className="h-full w-full object-cover" />
+          </div>
+          <div className="flex flex-1 flex-col p-6">
+            <h3 className="font-bold">{s.name}</h3>
+            <p className="mt-1.5 flex-1 text-sm text-muted-foreground">{s.desc}</p>
+          </div>
+        </article>
+      ))}
+    </div>
   );
 }
 
