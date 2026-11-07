@@ -9,11 +9,13 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
+        default:
+          "bg-primary text-primary-foreground shadow hover:bg-brand hover:text-brand-foreground hover:shadow-[0_10px_24px_-6px_color-mix(in_oklab,var(--brand)_60%,transparent),0_0_22px_color-mix(in_oklab,var(--brand)_45%,transparent)]",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
-          "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
-        secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
+          "border border-input bg-background shadow-sm hover:border-brand hover:bg-brand hover:text-brand-foreground hover:shadow-[0_10px_24px_-6px_color-mix(in_oklab,var(--brand)_60%,transparent),0_0_22px_color-mix(in_oklab,var(--brand)_45%,transparent)]",
+        secondary:
+          "bg-secondary text-secondary-foreground shadow-sm hover:bg-brand hover:text-brand-foreground hover:shadow-[0_10px_24px_-6px_color-mix(in_oklab,var(--brand)_60%,transparent),0_0_22px_color-mix(in_oklab,var(--brand)_45%,transparent)]",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
