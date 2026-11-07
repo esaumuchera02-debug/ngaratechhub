@@ -27,6 +27,10 @@ function ServicesPage() {
       </section>
 
       <section id="printing" className="container-site pb-12">
+        <div className="mb-8 flex flex-wrap gap-3">
+          <Link to="/services/bulk-printing-ngara" className="btn-lift inline-flex items-center rounded-md border bg-card px-4 py-2.5 text-sm font-semibold">Bulk Printing in Ngara →</Link>
+          <Link to="/services/photocopying-ngara" className="btn-lift inline-flex items-center rounded-md border bg-card px-4 py-2.5 text-sm font-semibold">Photocopying in Ngara →</Link>
+        </div>
         <ShowcaseGrid onQuote={setQuote} />
       </section>
 
