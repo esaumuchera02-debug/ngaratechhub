@@ -1,0 +1,168 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, BadgeCheck } from "lucide-react";
+import bulkImg from "@/assets/svc-bulk.jpg";
+import colourImg from "@/assets/svc-colour.jpg";
+import { Button } from "@/components/ui/button";
+import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
+import { BUSINESS, waLink } from "@/lib/business";
+import { pageHead, SITE_URL } from "@/lib/seo";
+
+const PATH = "/services/bulk-printing-ngara";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  name: "Bulk Printing Services in Ngara, Nairobi",
+  serviceType: "Bulk printing",
+  description:
+    "Affordable bulk printing in Ngara, Nairobi — high-volume document printing in black & white or colour for students, offices, NGOs and businesses.",
+  areaServed: [
+    { "@type": "Place", name: "Ngara, Nairobi" },
+    { "@type": "City", name: "Nairobi" },
+  ],
+  provider: { "@type": "LocalBusiness", "@id": `${SITE_URL}/#business`, name: BUSINESS.name },
+  url: `${SITE_URL}${PATH}`,
+};
+
+export const Route = createFileRoute("/services/bulk-printing-ngara")({
+  head: () => ({
+    ...pageHead(
+      PATH,
+      "Bulk Printing Services in Ngara, Nairobi | Ngara Tech Hub",
+      "Affordable bulk printing in Ngara, Nairobi. High-volume document printing in black & white or colour for students, offices and businesses. Get a quote on WhatsApp.",
+    ),
+    scripts: [{ type: "application/ld+json", children: JSON.stringify(jsonLd) }],
+  }),
+  component: BulkPrintingPage,
+});
+
+const INCLUDED = [
+  "Academic notes, assignments, past papers and reports",
+  "Manuals, handouts and training materials",
+  "Office documents, forms and letterheads",
+  "Black & white and full-colour bulk printing",
+  "Single-sided or double-sided runs",
+  "Large orders handled in one visit",
+];
+
+const AUDIENCES = [
+  { title: "University & college students", text: "Affordable bulk printing for notes, assignments, projects and revision materials — priced for a student budget." },
+  { title: "Businesses & offices", text: "Bulk document printing in Nairobi for reports, manuals, forms and day-to-day office paperwork." },
+  { title: "Corporate clients & NGOs", text: "Reliable high-volume printing for trainings, events and programmes, in black & white or colour." },
+  { title: "The general public", text: "Anyone in Ngara and the surrounding areas with a big printing job — walk in or send your file on WhatsApp." },
+];
+
+function BulkPrintingPage() {
+  return (
+    <>
+      <section className="container-site pb-12 pt-16 md:pt-24">
+        <p className="eyebrow">Printing services · Ngara, Nairobi</p>
+        <h1 className="display mt-3 max-w-3xl text-4xl md:text-6xl">Affordable Bulk Printing Services in Ngara, Nairobi</h1>
+        <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
+          Need a big stack of documents printed without a big bill? Ngara Tech Hub offers affordable bulk printing in Ngara, Nairobi — high-volume document printing in black &amp; white or colour, done quickly and done right.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Button asChild size="lg">
+            <a href={waLink("Hello, I'd like a quote for bulk printing.")} target="_blank" rel="noreferrer">
+              <WhatsAppIcon className="h-4 w-4" /> Get a Bulk Printing Quote
+            </a>
+          </Button>
+          <Button asChild size="lg" variant="outline">
+            <Link to="/services">All printing services <ArrowRight className="ml-1 h-4 w-4" /></Link>
+          </Button>
+        </div>
+      </section>
+
+      <section className="container-site grid gap-10 pb-16 md:grid-cols-2 md:items-center">
+        <div className="overflow-hidden rounded-lg bg-surface">
+          <img
+            src={bulkImg}
+            alt="Stacks of bulk printed documents beside a printer at Ngara Tech Hub, Ngara Nairobi"
+            loading="lazy"
+            decoding="async"
+            width={944}
+            height={704}
+            className="aspect-[4/3] w-full object-cover"
+          />
+        </div>
+        <div>
+          <h2 className="display text-3xl md:text-4xl">What's included</h2>
+          <p className="mt-4 text-muted-foreground">
+            Our bulk printing service covers colour and black-and-white bulk printing for school, office and business documents. Send your file on WhatsApp or bring it in — we print high volumes at affordable rates.
+          </p>
+          <ul className="mt-6 grid gap-3">
+            {INCLUDED.map((item) => (
+              <li key={item} className="flex items-center gap-3 rounded-md border bg-card p-4 text-sm font-medium">
+                <BadgeCheck className="h-5 w-5 shrink-0 text-brand" /> {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="border-y bg-surface">
+        <div className="container-site py-16">
+          <h2 className="display text-3xl md:text-4xl">Who we print for</h2>
+          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {AUDIENCES.map((a) => (
+              <div key={a.title} className="rounded-lg border bg-card p-6">
+                <h3 className="font-bold">{a.title}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{a.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="container-site grid gap-10 py-16 md:grid-cols-2 md:items-center">
+        <div>
+          <h2 className="display text-3xl md:text-4xl">Colour or black &amp; white — your call</h2>
+          <p className="mt-4 text-muted-foreground">
+            Choose crisp black &amp; white for the most affordable bulk printing in Nairobi, or full colour when your charts, photos and presentations need to stand out. Either way, you get clean, consistent prints across the whole run.
+          </p>
+          <p className="mt-4 text-muted-foreground">
+            We're based in {BUSINESS.location} — easy to reach from the CBD, Parklands and the surrounding estates. Send your document on WhatsApp and we'll confirm the price before we print.
+          </p>
+          <div className="mt-8">
+            <Button asChild size="lg">
+              <a href={waLink("Hello, I'd like a quote for bulk printing.")} target="_blank" rel="noreferrer">
+                <WhatsAppIcon className="h-4 w-4" /> Chat on WhatsApp
+              </a>
+            </Button>
+          </div>
+        </div>
+        <div className="overflow-hidden rounded-lg bg-surface">
+          <img
+            src={colourImg}
+            alt="Full-colour bulk printed pages at Ngara Tech Hub, Ngara Nairobi"
+            loading="lazy"
+            decoding="async"
+            width={944}
+            height={704}
+            className="aspect-[4/3] w-full object-cover"
+          />
+        </div>
+      </section>
+
+      <section className="container-site pb-20">
+        <div className="rounded-lg border bg-card p-8 md:p-10">
+          <h2 className="display text-2xl md:text-3xl">Related services</h2>
+          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+            <Link to="/services/photocopying-ngara" className="group rounded-md border bg-background p-5 transition-colors hover:border-brand">
+              <h3 className="font-bold group-hover:text-brand">Photocopying in Ngara</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Quick, clean copies in single or bulk runs.</p>
+            </Link>
+            <Link to="/services" className="group rounded-md border bg-background p-5 transition-colors hover:border-brand">
+              <h3 className="font-bold group-hover:text-brand">All printing services</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Business cards, posters, stickers, labels and more.</p>
+            </Link>
+            <Link to="/contact" className="group rounded-md border bg-background p-5 transition-colors hover:border-brand">
+              <h3 className="font-bold group-hover:text-brand">Contact us</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Directions, opening hours and enquiries.</p>
+            </Link>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
