@@ -17,6 +17,7 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesBulkPrintingNgaraRouteImport } from './routes/services.bulk-printing-ngara'
 import { Route as ServicesPhotocopyingNgaraRouteImport } from './routes/services.photocopying-ngara'
 
@@ -59,6 +60,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ServicesIndexRoute = ServicesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ServicesRoute,
+} as any)
 const ServicesBulkPrintingNgaraRoute =
   ServicesBulkPrintingNgaraRouteImport.update({
     id: '/bulk-printing-ngara',
@@ -82,17 +88,18 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
+  '/services/': typeof ServicesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
-  '/services': typeof ServicesRouteWithChildren
   '/shop': typeof ShopRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
+  '/services': typeof ServicesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -106,6 +113,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
+  '/services/': typeof ServicesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -119,17 +127,18 @@ export interface FileRouteTypes {
     | '/admin'
     | '/services/bulk-printing-ngara'
     | '/services/photocopying-ngara'
+    | '/services/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/auth'
     | '/contact'
-    | '/services'
     | '/shop'
     | '/admin'
     | '/services/bulk-printing-ngara'
     | '/services/photocopying-ngara'
+    | '/services'
   id:
     | '__root__'
     | '/'
@@ -142,6 +151,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/services/bulk-printing-ngara'
     | '/services/photocopying-ngara'
+    | '/services/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -212,6 +222,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/services/': {
+      id: '/services/'
+      path: '/'
+      fullPath: '/services/'
+      preLoaderRoute: typeof ServicesIndexRouteImport
+      parentRoute: typeof ServicesRoute
+    }
     '/services/bulk-printing-ngara': {
       id: '/services/bulk-printing-ngara'
       path: '/bulk-printing-ngara'
@@ -243,11 +260,13 @@ const AuthenticatedRouteRouteWithChildren =
 interface ServicesRouteChildren {
   ServicesBulkPrintingNgaraRoute: typeof ServicesBulkPrintingNgaraRoute
   ServicesPhotocopyingNgaraRoute: typeof ServicesPhotocopyingNgaraRoute
+  ServicesIndexRoute: typeof ServicesIndexRoute
 }
 
 const ServicesRouteChildren: ServicesRouteChildren = {
   ServicesBulkPrintingNgaraRoute: ServicesBulkPrintingNgaraRoute,
   ServicesPhotocopyingNgaraRoute: ServicesPhotocopyingNgaraRoute,
+  ServicesIndexRoute: ServicesIndexRoute,
 }
 
 const ServicesRouteWithChildren = ServicesRoute._addFileChildren(
