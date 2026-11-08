@@ -9,6 +9,7 @@ import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { pageHead, localBusinessJsonLd } from "@/lib/seo";
 import { CAMPAIGN } from "@/lib/services";
 import { useReveal } from "@/hooks/use-reveal";
+import { useFlowReveal } from "@/hooks/use-flow-reveal";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -26,8 +27,9 @@ const TRUST = [
 ];
 
 function Index() {
+  const flowRef = useFlowReveal<HTMLDivElement>();
   return (
-    <>
+    <div ref={flowRef}>
       <section className="container-site grid items-center gap-10 pb-16 pt-12 md:pt-20 lg:grid-cols-[1fr_1.15fr]">
         <div className="fade-up">
           <p className="eyebrow">Ngara · Nairobi</p>
@@ -148,7 +150,7 @@ function Index() {
           </a>
         </div>
       </section>
-    </>
+    </div>
   );
 }
 
