@@ -257,3 +257,14 @@ html.theme-transition *::after {
   .svc-card, .svc-card img { transition: none !important; transform: none !important; }
   .reveal-on .svc-card:not(.is-visible) { opacity: 1; translate: none; }
 }
+
+/* Flow reveal: whole sections fade & rise as they scroll into view */
+@utility flow-reveal {
+  transition: opacity 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--d, 0ms);
+}
+.flow-on .flow-reveal:not(.is-visible) { opacity: 0; translate: 0 24px; }
+@media (prefers-reduced-motion: reduce) {
+  .flow-reveal { transition: none !important; }
+  .flow-on .flow-reveal:not(.is-visible) { opacity: 1; translate: none; }
+}
