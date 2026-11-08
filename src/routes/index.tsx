@@ -53,7 +53,7 @@ function Index() {
         </div>
       </section>
 
-      <section className="border-y bg-surface">
+      <section className="flow-reveal border-y bg-surface">
         <div className="container-site grid grid-cols-2 divide-x divide-y md:grid-cols-4 md:divide-y-0">
           {TRUST.map((t) => (
             <div key={t.title} className="p-6 md:p-8">
@@ -65,7 +65,7 @@ function Index() {
         </div>
       </section>
 
-      <section className="container-site py-24">
+      <section className="flow-reveal container-site py-24">
         <div className="max-w-2xl">
           <p className="eyebrow">What we do</p>
           <h2 className="display mt-3 text-4xl md:text-5xl">Two essentials. One trusted shop.</h2>
@@ -76,7 +76,7 @@ function Index() {
         </div>
       </section>
 
-      <section className="border-y bg-surface">
+      <section className="flow-reveal border-y bg-surface">
         <div className="container-site grid gap-10 py-20 md:grid-cols-[1.2fr_1fr] md:items-center">
           <div>
             <p className="eyebrow">Bulk printing &amp; photocopying</p>
@@ -103,7 +103,7 @@ function Index() {
         </div>
       </section>
 
-      <section className="container-site py-24">
+      <section className="flow-reveal container-site py-24">
         <div className="grid gap-10 md:grid-cols-[1fr_1.2fr] md:items-start">
           <div>
             <p className="eyebrow">Election &amp; campaign printing</p>
@@ -121,7 +121,7 @@ function Index() {
         </div>
       </section>
 
-      <section className="container-site pb-20">
+      <section className="flow-reveal container-site pb-20">
         <div className="grid gap-10 border-t pt-14 md:grid-cols-[1fr_1.4fr]">
           <h2 className="display text-3xl md:text-4xl">Printing, photocopy &amp; phone accessories in Ngara, Nairobi</h2>
           <div className="space-y-4 text-muted-foreground">
@@ -139,7 +139,7 @@ function Index() {
       </section>
 
 
-      <section className="container-site">
+      <section className="flow-reveal container-site">
         <div className="flex flex-col items-start justify-between gap-6 rounded-lg bg-primary p-10 text-primary-foreground md:flex-row md:items-center md:p-14">
           <div>
             <h2 className="display text-3xl md:text-4xl">Need something printed today?</h2>
