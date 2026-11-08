@@ -3,6 +3,7 @@ import { useState } from "react";
 import accessories from "@/assets/accessories.jpg";
 import { PRINTING, ACCESSORIES, CAMPAIGN, SHOWCASE, type Service } from "@/lib/services";
 import { useReveal } from "@/hooks/use-reveal";
+import { useFlowReveal } from "@/hooks/use-flow-reveal";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { EnquiryForm } from "@/components/site/EnquiryForm";
@@ -18,14 +19,15 @@ export const Route = createFileRoute("/services/")({
 
 function ServicesPage() {
   const [quote, setQuote] = useState<string | null>(null);
+  const flowRef = useFlowReveal<HTMLDivElement>();
   return (
-    <>
+    <div ref={flowRef}>
       <section className="container-site pb-12 pt-16 md:pt-24">
         <p className="eyebrow">Services</p>
         <h1 className="display mt-3 max-w-3xl text-5xl md:text-6xl">Everything you need, under one roof.</h1>
       </section>
 
-      <section id="printing" className="container-site pb-12">
+      <section id="printing" className="flow-reveal container-site pb-12">
         <div className="mb-8 flex flex-wrap gap-3">
           <Link to="/services/bulk-printing-ngara" className="btn-lift inline-flex items-center rounded-md border bg-card px-4 py-2.5 text-sm font-semibold">Bulk Printing in Ngara →</Link>
           <Link to="/services/photocopying-ngara" className="btn-lift inline-flex items-center rounded-md border bg-card px-4 py-2.5 text-sm font-semibold">Photocopying in Ngara →</Link>
@@ -55,13 +57,13 @@ function ServicesPage() {
           {quote && <EnquiryForm kind="quote" services={Array.from(new Set([...SHOWCASE.filter((x) => x.cta === "quote").map((x) => x.name), ...PRINTING.map((p) => p.name), ...CAMPAIGN.map((p) => p.name)]))} defaultService={quote} />}
         </DialogContent>
       </Dialog>
-    </>
+    </div>
   );
 }
 
 function Block({ id, img, eyebrow, title, children }: { id: string; img: string; eyebrow: string; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="container-site py-12">
+    <section id={id} className="flow-reveal container-site py-12">
       <div className="grid items-end gap-8 md:grid-cols-2">
         <div>
           <p className="eyebrow">{eyebrow}</p>

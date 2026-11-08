@@ -3,6 +3,7 @@ import shop from "@/assets/shop.jpg";
 import printing from "@/assets/printing.jpg";
 import accessories from "@/assets/accessories.jpg";
 import { pageHead } from "@/lib/seo";
+import { useFlowReveal } from "@/hooks/use-flow-reveal";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -19,8 +20,9 @@ const VALUES = [
 ];
 
 function About() {
+  const flowRef = useFlowReveal<HTMLDivElement>();
   return (
-    <>
+    <div ref={flowRef}>
       <section className="container-site grid gap-12 pb-16 pt-16 md:pt-24 lg:grid-cols-2">
         <div>
           <p className="eyebrow">About us</p>
@@ -32,11 +34,11 @@ function About() {
         </div>
       </section>
 
-      <section className="container-site">
+      <section className="flow-reveal container-site">
         <img src={shop} alt="Inside the Ngara Tech Hub printing and phone accessories shop in Ngara, Nairobi" loading="lazy" width={1408} height={912} className="aspect-[16/8] w-full rounded-lg object-cover" />
       </section>
 
-      <section className="container-site py-24">
+      <section className="flow-reveal container-site py-24">
         <p className="eyebrow">What we value</p>
         <div className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {VALUES.map((v, i) => (
@@ -49,7 +51,7 @@ function About() {
         </div>
       </section>
 
-      <section className="container-site">
+      <section className="flow-reveal container-site">
         <p className="eyebrow">Our space</p>
         <h2 className="display mt-3 text-3xl md:text-4xl">Where the work happens.</h2>
         <div className="mt-10 grid gap-5 md:grid-cols-2">
