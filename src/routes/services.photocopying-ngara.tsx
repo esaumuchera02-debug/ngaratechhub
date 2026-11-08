@@ -2,6 +2,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, BadgeCheck } from "lucide-react";
 import photocopyImg from "@/assets/svc-photocopy.jpg";
 import documentImg from "@/assets/svc-document.jpg";
+import audStudents from "@/assets/aud-copy-students.jpg";
+import audOffice from "@/assets/aud-copy-office.jpg";
+import audCorporate from "@/assets/aud-copy-corporate.jpg";
+import audPublic from "@/assets/aud-copy-public.jpg";
+import { AudienceGrid } from "@/components/site/AudienceGrid";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { BUSINESS, waLink } from "@/lib/business";
@@ -46,10 +51,10 @@ const INCLUDED = [
 ];
 
 const AUDIENCES = [
-  { title: "University & college students", text: "Affordable photocopying in Nairobi for notes, assignments and past papers — close to the colleges around Ngara." },
-  { title: "Businesses & offices", text: "Bulk photocopying services for reports, forms, contracts and everyday office paperwork." },
-  { title: "Corporate clients", text: "Clean, consistent copies for meetings, trainings and official documentation." },
-  { title: "The general public", text: "Walk in with any document — IDs, certificates, forms — and get quick copies while you wait." },
+  { title: "University & college students", text: "Affordable bulk printing and photocopying for notes, assignments, projects and revision materials — priced for a student budget.", img: audStudents, alt: "University students with photocopying lecture notes and study materials, Ngara Nairobi" },
+  { title: "Businesses & offices", text: "Bulk document printing and photocopying in Nairobi for reports, manuals, forms and day-to-day office paperwork.", img: audOffice, alt: "Office paperwork and reports for business photocopying in Nairobi" },
+  { title: "Corporate clients & NGOs", text: "Reliable high-volume printing and photocopying for trainings, events and programmes, in black & white or colour.", img: audCorporate, alt: "Training and event documents for corporate and NGO photocopying in Nairobi" },
+  { title: "The general public", text: "Anyone in Ngara and the surrounding areas with a big printing or photocopying job — walk in or send your file on WhatsApp.", img: audPublic, alt: "Customer collecting documents at a print shop counter in Ngara, Nairobi" },
 ];
 
 function PhotocopyingPage() {
@@ -103,14 +108,7 @@ function PhotocopyingPage() {
       <section className="border-y bg-surface">
         <div className="container-site py-16">
           <h2 className="display text-3xl md:text-4xl">Who we copy for</h2>
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {AUDIENCES.map((a) => (
-              <div key={a.title} className="rounded-lg border bg-card p-6">
-                <h3 className="font-bold">{a.title}</h3>
-                <p className="mt-2 text-sm text-muted-foreground">{a.text}</p>
-              </div>
-            ))}
-          </div>
+          <AudienceGrid items={AUDIENCES} />
         </div>
       </section>
 
