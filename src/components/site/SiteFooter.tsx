@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { BUSINESS, waLink } from "@/lib/business";
+import { TrustBadges } from "./TrustBadges";
 import { Logo } from "./Logo";
 
 export function SiteFooter() {
@@ -11,6 +12,7 @@ export function SiteFooter() {
           <p className="mt-4 max-w-sm text-sm text-muted-foreground">
             Phone accessories and professional printing in {BUSINESS.location}.
           </p>
+          <div className="mt-5"><TrustBadges compact /></div>
         </div>
         <div>
           <h3 className="text-sm font-bold">Explore</h3>
