@@ -1,18 +1,35 @@
-import { Phone } from "lucide-react";
+import { Home, Phone, Printer, ShoppingBag } from "lucide-react";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { BUSINESS, waLink } from "@/lib/business";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
+const TABS = [
+  { to: "/", label: "Home", Icon: Home },
+  { to: "/services", label: "Services", Icon: Printer },
+  { to: "/shop", label: "Shop", Icon: ShoppingBag },
+] as const;
+
 export function MobileActionBar() {
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  const tab = "glass-tab flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] font-semibold text-muted-foreground";
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 p-3 backdrop-blur md:hidden" style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
-      <div className="grid grid-cols-2 gap-3">
-        <a href={`tel:+${BUSINESS.whatsapp}`} className="inline-flex items-center justify-center gap-2 rounded-md border bg-card py-3 text-sm font-semibold active:scale-[0.98]">
-          <Phone className="h-4 w-4" /> Call Us
+    <div className="pointer-events-none fixed inset-x-0 z-40 flex justify-center px-4 md:hidden" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
+      <nav aria-label="Quick navigation" className="glass-tabbar pointer-events-auto grid w-full max-w-md grid-cols-5 gap-1 rounded-full p-1.5">
+        {TABS.map(({ to, label, Icon }) => {
+          const active = to === "/" ? path === "/" : path.startsWith(to);
+          return (
+            <Link key={to} to={to} data-active={active} aria-current={active ? "page" : undefined} className={tab}>
+              <Icon className="h-5 w-5" /> {label}
+            </Link>
+          );
+        })}
+        <a href={`tel:+${BUSINESS.whatsapp}`} className={tab}>
+          <Phone className="h-5 w-5" /> Call
         </a>
-        <a href={waLink("Hello Ngara Tech Hub!")} target="_blank" rel="noreferrer" className="inline-flex items-center justify-center gap-2 rounded-md bg-whatsapp py-3 text-sm font-semibold text-whatsapp-foreground active:scale-[0.98]">
+        <a href={waLink("Hello Ngara Tech Hub!")} target="_blank" rel="noreferrer" className="glass-tab flex flex-col items-center justify-center gap-0.5 rounded-full bg-whatsapp py-2 text-[11px] font-semibold text-whatsapp-foreground">
           <WhatsAppIcon /> WhatsApp
         </a>
-      </div>
+      </nav>
     </div>
   );
 }
