@@ -31,8 +31,11 @@ function Index() {
   const flowRef = useFlowReveal<HTMLDivElement>();
   return (
     <div ref={flowRef}>
-      <section className="container-site grid items-center gap-10 pb-16 pt-12 md:pt-20 lg:grid-cols-[1fr_1.15fr]">
-        <div className="fade-up">
+      <section className="relative isolate overflow-hidden">
+        <img src={hero} alt="Phone accessories, business cards, flyers and sticker printing at Ngara Tech Hub, Ngara Nairobi" fetchPriority="high" decoding="async" width={1600} height={1104} className="absolute inset-0 -z-20 h-full w-full object-cover object-[70%_center]" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-background/90 via-background/80 to-background/70 md:bg-gradient-to-r md:from-background md:via-background/85 md:to-background/10" />
+        <div className="container-site flex min-h-[560px] items-center py-20 md:min-h-[640px]">
+        <div className="fade-up max-w-2xl">
           <p className="eyebrow">Ngara · Nairobi</p>
           <h1 className="display mt-4 text-5xl md:text-6xl lg:text-7xl">
             Your Everyday Tech &amp; Printing Partner<span className="text-brand">.</span>
@@ -49,8 +52,6 @@ function Index() {
             </Button>
           </div>
         </div>
-        <div className="fade-up overflow-hidden rounded-lg bg-surface" style={{ animationDelay: "120ms" }}>
-          <img src={hero} alt="Phone accessories, business cards, flyers and sticker printing at Ngara Tech Hub, Ngara Nairobi" fetchPriority="high" decoding="async" width={1600} height={1104} className="h-full w-full object-cover" />
         </div>
       </section>
 
