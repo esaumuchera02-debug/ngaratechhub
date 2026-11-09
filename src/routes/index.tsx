@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BadgeCheck, FileText, GraduationCap, MapPin, Palette, Wallet, Zap, Smile } from "lucide-react";
+import { ArrowRight, BadgeCheck, FileText, GraduationCap, MapPin, MessageCircle, Palette, Wallet, Zap, Smile } from "lucide-react";
 import hero from "@/assets/hero.jpg";
 import printing from "@/assets/printing.jpg";
 import accessories from "@/assets/accessories.jpg";
