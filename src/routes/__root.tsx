@@ -101,7 +101,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
       </head>
-      <body className="pb-20 md:pb-0">
+      <body className="pb-28 md:pb-0">
         {children}
         <Scripts />
       </body>

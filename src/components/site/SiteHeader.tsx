@@ -20,7 +20,7 @@ export function SiteHeader() {
   const { count, setOpen: setCartOpen } = useCart();
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
+    <header className="glass-bar sticky top-0 z-40 border-b">
       <div className="container-site flex h-16 items-center justify-between gap-4">
         <Logo />
         <nav className="hidden items-center gap-8 md:flex">

@@ -404,3 +404,54 @@ html.theme-transition *::after {
   .trust-arrow { opacity: 1; }
   .trust-on .trust-card:not(.is-visible) { opacity: 1; translate: none; }
 }
+
+/* ---------- Liquid Glass ---------- */
+@utility glass-bar {
+  background: color-mix(in oklch, var(--background) 72%, transparent);
+  backdrop-filter: blur(18px) saturate(170%);
+  box-shadow: inset 0 -1px 0 color-mix(in oklch, var(--foreground) 6%, transparent);
+}
+
+@utility glass-tabbar {
+  position: relative;
+  background: linear-gradient(180deg,
+    color-mix(in oklch, var(--background) 78%, transparent),
+    color-mix(in oklch, var(--background) 58%, transparent));
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid color-mix(in oklch, var(--foreground) 10%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, white 55%, transparent),
+    0 10px 30px -8px color-mix(in oklch, var(--foreground) 28%, transparent),
+    0 2px 6px color-mix(in oklch, var(--foreground) 10%, transparent);
+  animation: tabbar-in 500ms cubic-bezier(.2,.8,.2,1) both, tabbar-float 3.5s ease-in-out 500ms infinite alternate;
+  &::before {
+    content: "";
+    position: absolute; inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(180deg, color-mix(in oklch, white 22%, transparent), transparent 55%);
+    mix-blend-mode: overlay;
+  }
+  &:hover, &:focus-within, &:active { animation-play-state: running, paused; }
+}
+
+@utility glass-tab {
+  position: relative;
+  transition: color 250ms ease, transform 250ms ease, background-color 250ms ease, box-shadow 250ms ease;
+  &:active { transform: scale(0.92); }
+  &:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  &[data-active="true"] {
+    color: var(--brand);
+    background: color-mix(in oklch, var(--brand) 14%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in oklch, white 45%, transparent), 0 0 0 1px color-mix(in oklch, var(--brand) 22%, transparent);
+    transform: scale(1.04);
+  }
+}
+
+@keyframes tabbar-in { from { opacity: 0; transform: translateY(24px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes tabbar-float { from { translate: 0 0; } to { translate: 0 -5px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-tabbar { animation: none !important; }
+  .glass-tab { transition: none !important; }
+}
