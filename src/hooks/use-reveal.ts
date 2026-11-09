@@ -1,24 +1,16 @@
-import { useEffect, useRef } from "react";
+import { useOnceReveal } from "@/hooks/use-once-reveal";
 
-/** Fades in `.svc-card` children with a stagger as they enter the viewport. */
+/**
+ * Fades in `.svc-card` children with a stagger as they enter the viewport.
+ * Each card animates once per page visit and then stays visible.
+ */
 export function useReveal<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !("IntersectionObserver" in window)) return;
-    const cards = Array.from(el.querySelectorAll<HTMLElement>(".svc-card"));
-    el.classList.add("reveal-on");
-    const io = new IntersectionObserver((entries) => {
-      const visible = entries.filter((e) => e.isIntersecting);
-      visible.forEach((e, i) => {
-        const t = e.target as HTMLElement;
-        t.style.setProperty("--d", `${Math.min(i, 6) * 70}ms`);
-        t.classList.add("is-visible");
-        io.unobserve(t);
-      });
-    }, { rootMargin: "0px 0px -40px 0px", threshold: 0.1 });
-    cards.forEach((c) => io.observe(c));
-    return () => io.disconnect();
-  }, []);
-  return ref;
+  return useOnceReveal<T>({
+    selector: ".svc-card",
+    containerClass: "reveal-on",
+    step: 70,
+    maxSteps: 6,
+    rootMargin: "0px 0px -40px 0px",
+    threshold: 0.1,
+  });
 }
