@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, BadgeCheck, FileText, GraduationCap, Palette, Wallet, Zap, Smile } from "lucide-react";
 import hero from "@/assets/hero.jpg";
-import printing from "@/assets/printing.jpg";
-import accessories from "@/assets/accessories.jpg";
+import printingAsset from "@/assets/branded-merch.png.asset.json";
+const printing = printingAsset.url;
+import accessoriesAsset from "@/assets/phone-accessories.jpg.asset.json";
+const accessories = accessoriesAsset.url;
 import { Button } from "@/components/ui/button";
 import { waLink } from "@/lib/business";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
