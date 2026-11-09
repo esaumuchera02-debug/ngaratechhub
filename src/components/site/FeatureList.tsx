@@ -1,37 +1,23 @@
-import { useEffect, useRef } from "react";
 import { ArrowRight, type LucideIcon } from "lucide-react";
+import { useOnceReveal } from "@/hooks/use-once-reveal";
 
 export type Feature = { text: string; icon: LucideIcon };
 
 /**
  * "What's included" rows: each line gets an icon chip, a staggered fade-and-rise
- * entrance as it scrolls into view, and a lively hover (lift, brand accent bar,
- * chip flips to brand blue, arrow slides in). Fully disabled for reduced motion.
+ * entrance as it scrolls into view (once per page visit — they stay put after),
+ * and a lively hover (lift, brand accent bar, chip flips to brand blue, arrow
+ * slides in). Fully disabled for reduced motion.
  */
 export function FeatureList({ items }: { items: Feature[] }) {
-  const ref = useRef<HTMLUListElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !("IntersectionObserver" in window)) return;
-    const rows = Array.from(el.querySelectorAll<HTMLElement>(".feature-item"));
-    el.classList.add("feature-on");
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries
-          .filter((e) => e.isIntersecting)
-          .forEach((e, i) => {
-            const t = e.target as HTMLElement;
-            t.style.setProperty("--d", `${Math.min(i, 6) * 70}ms`);
-            t.classList.add("is-visible");
-            io.unobserve(t);
-          });
-      },
-      { rootMargin: "0px 0px -40px 0px", threshold: 0.1 },
-    );
-    rows.forEach((r) => io.observe(r));
-    return () => io.disconnect();
-  }, []);
+  const ref = useOnceReveal<HTMLUListElement>({
+    selector: ".feature-item",
+    containerClass: "feature-on",
+    step: 70,
+    maxSteps: 6,
+    rootMargin: "0px 0px -40px 0px",
+    threshold: 0.1,
+  });
 
   return (
     <ul ref={ref} className="mt-6 grid gap-3">
