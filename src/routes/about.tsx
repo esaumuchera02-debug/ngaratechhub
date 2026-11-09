@@ -84,7 +84,7 @@ function About() {
             loading="lazy"
             width={1440}
             height={720}
-            className="aspect-[4/3] w-full rounded-lg object-cover object-[50%_55%] sm:aspect-[2/1] sm:object-[50%_33%]"
+            className="aspect-[4/3] w-full rounded-lg object-cover object-[50%_48%] sm:aspect-[2/1] sm:object-[50%_33%]"
           />
           <figcaption className="mt-3 text-sm text-muted-foreground">
             Our shop in Ngara — open for walk-in printing, photocopying and phone accessories.
