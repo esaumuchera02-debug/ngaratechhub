@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BadgeCheck } from "lucide-react";
+import { ArrowRight, BadgeCheck, BookOpen, Clock, Copy, FileText, Layers, Palette } from "lucide-react";
 import photocopyImg from "@/assets/svc-photocopy.jpg";
 import documentImg from "@/assets/svc-document.jpg";
 import audStudents from "@/assets/aud-copy-students.jpg";
@@ -7,6 +7,7 @@ import audOffice from "@/assets/aud-copy-office.jpg";
 import audCorporate from "@/assets/aud-copy-corporate.jpg";
 import audPublic from "@/assets/aud-copy-public.jpg";
 import { AudienceGrid } from "@/components/site/AudienceGrid";
+import { FeatureList } from "@/components/site/FeatureList";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { BUSINESS, waLink } from "@/lib/business";
@@ -42,12 +43,12 @@ export const Route = createFileRoute("/services/photocopying-ngara")({
 });
 
 const INCLUDED = [
-  "Single-page and multi-page document copies",
-  "Bulk photocopying services for large runs",
-  "Black & white and colour copies",
-  "Notes, assignments, reports and handouts",
-  "ID, certificate and official document copies",
-  "Copies made while you wait",
+  { text: "Single-page and multi-page document copies", icon: Copy },
+  { text: "Bulk photocopying services for large runs", icon: Layers },
+  { text: "Black & white and colour copies", icon: Palette },
+  { text: "Notes, assignments, reports and handouts", icon: BookOpen },
+  { text: "ID, certificate and official document copies", icon: BadgeCheck },
+  { text: "Copies made while you wait", icon: Clock },
 ];
 
 const AUDIENCES = [
@@ -95,13 +96,7 @@ function PhotocopyingPage() {
           <p className="mt-4 text-muted-foreground">
             Our photocopying services in Ngara cover everything from one-off copies to high-volume runs. Bring your document in, or send it on WhatsApp and collect your copies when they're ready.
           </p>
-          <ul className="mt-6 grid gap-3">
-            {INCLUDED.map((item) => (
-              <li key={item} className="flex items-center gap-3 rounded-md border bg-card p-4 text-sm font-medium">
-                <BadgeCheck className="h-5 w-5 shrink-0 text-brand" /> {item}
-              </li>
-            ))}
-          </ul>
+          <FeatureList items={INCLUDED} />
         </div>
       </section>
 

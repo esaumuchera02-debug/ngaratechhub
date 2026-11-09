@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BadgeCheck } from "lucide-react";
+import { ArrowRight, BookOpen, Copy, FileText, GraduationCap, Layers, Palette } from "lucide-react";
 import bulkImg from "@/assets/svc-bulk.jpg";
 import colourImg from "@/assets/svc-colour.jpg";
 import audStudents from "@/assets/aud-print-students.jpg";
@@ -7,6 +7,7 @@ import audOffice from "@/assets/aud-print-office.jpg";
 import audCorporate from "@/assets/aud-print-corporate.jpg";
 import audPublic from "@/assets/aud-print-public.jpg";
 import { AudienceGrid } from "@/components/site/AudienceGrid";
+import { FeatureList } from "@/components/site/FeatureList";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { BUSINESS, waLink } from "@/lib/business";
@@ -42,12 +43,12 @@ export const Route = createFileRoute("/services/bulk-printing-ngara")({
 });
 
 const INCLUDED = [
-  "Academic notes, assignments, past papers and reports",
-  "Manuals, handouts and training materials",
-  "Office documents, forms and letterheads",
-  "Black & white and full-colour bulk printing",
-  "Single-sided or double-sided runs",
-  "Large orders handled in one visit",
+  { text: "Academic notes, assignments, past papers and reports", icon: GraduationCap },
+  { text: "Manuals, handouts and training materials", icon: BookOpen },
+  { text: "Office documents, forms and letterheads", icon: FileText },
+  { text: "Black & white and full-colour bulk printing", icon: Palette },
+  { text: "Single-sided or double-sided runs", icon: Copy },
+  { text: "Large orders handled in one visit", icon: Layers },
 ];
 
 const AUDIENCES = [
@@ -95,13 +96,7 @@ function BulkPrintingPage() {
           <p className="mt-4 text-muted-foreground">
             Our bulk printing service covers colour and black-and-white bulk printing for school, office and business documents. Send your file on WhatsApp or bring it in — we print high volumes at affordable rates.
           </p>
-          <ul className="mt-6 grid gap-3">
-            {INCLUDED.map((item) => (
-              <li key={item} className="flex items-center gap-3 rounded-md border bg-card p-4 text-sm font-medium">
-                <BadgeCheck className="h-5 w-5 shrink-0 text-brand" /> {item}
-              </li>
-            ))}
-          </ul>
+          <FeatureList items={INCLUDED} />
         </div>
       </section>
 

@@ -268,3 +268,70 @@ html.theme-transition *::after {
   .flow-reveal { transition: none !important; }
   .flow-on .flow-reveal:not(.is-visible) { opacity: 1; translate: none; }
 }
+
+/* Feature list rows: staggered entrance + lively hover */
+@utility feature-item {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.28s cubic-bezier(0.2, 0.7, 0.2, 1),
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    opacity 0.5s ease,
+    translate 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: 0s, 0s, 0s, 0s, var(--d, 0ms), var(--d, 0ms);
+  &::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 3px;
+    background-color: var(--brand);
+    transform: scaleY(0);
+    transform-origin: center;
+    transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  & .feature-chip {
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease,
+      transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  & .feature-arrow {
+    opacity: 0;
+    transform: translateX(-6px);
+    transition:
+      opacity 0.25s ease,
+      transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: translateY(-3px) scale(1.01);
+      border-color: color-mix(in oklab, var(--brand) 45%, var(--color-border));
+      box-shadow: 0 14px 30px -18px color-mix(in oklab, var(--brand) 65%, transparent);
+    }
+    &:hover::before { transform: scaleY(1); }
+    &:hover .feature-chip {
+      background-color: var(--brand);
+      color: var(--brand-foreground);
+      transform: scale(1.08) rotate(-4deg);
+    }
+    &:hover .feature-arrow { opacity: 1; transform: none; }
+  }
+  &:active { transform: translateY(0) scale(0.995); transition-duration: 0.1s; }
+}
+
+.feature-on .feature-item:not(.is-visible) { opacity: 0; translate: 0 14px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .feature-item,
+  .feature-chip,
+  .feature-arrow,
+  .feature-item::before {
+    transition: none !important;
+    transform: none !important;
+  }
+  .feature-arrow { opacity: 1; }
+  .feature-on .feature-item:not(.is-visible) { opacity: 1; translate: none; }
+}
