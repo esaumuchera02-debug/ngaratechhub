@@ -47,8 +47,10 @@ import bulkImg from "@/assets/svc-bulk.jpg";
 import photocopyImg from "@/assets/svc-photocopy.jpg";
 import colourImg from "@/assets/svc-colour.jpg";
 import documentImg from "@/assets/svc-document.jpg";
-import stickersImg from "@/assets/svc-stickers.jpg";
-import cardsImg from "@/assets/svc-cards.jpg";
+import stickersAsset from "@/assets/bottle-label.png.asset.json";
+const stickersImg = stickersAsset.url;
+import cardsAsset from "@/assets/business-cards.png.asset.json";
+const cardsImg = cardsAsset.url;
 import postersImg from "@/assets/svc-posters.jpg";
 import brochuresImg from "@/assets/svc-brochures.jpg";
 import campaignImg from "@/assets/svc-campaign.jpg";
@@ -62,8 +64,8 @@ export const SHOWCASE: ShowcaseService[] = [
   { name: "Photocopying", desc: "Quick, clean copies in single or bulk runs while you wait.", img: photocopyImg, alt: "Document being photocopied on an office copier", cta: "quote" },
   { name: "Colour Printing", desc: "Vibrant colour prints for photos, charts, presentations and projects.", img: colourImg, alt: "Full-colour printed pages and ink cartridges", cta: "quote" },
   { name: "Document Printing", desc: "Crisp black & white prints for school, office and personal documents.", img: documentImg, alt: "Printed report document on a desk", cta: "quote" },
-  { name: "Stickers & Product Labels", desc: "Custom-cut stickers and product and bottle labels in any shape and size.", img: stickersImg, alt: "Custom stickers and printed labels on jars and bottles", cta: "quote" },
-  { name: "Business Cards", desc: "Sharp, professional cards on quality card stock.", img: cardsImg, alt: "Stack of premium business cards", cta: "quote" },
+  { name: "Stickers & Product Labels", desc: "Custom-cut stickers and product and bottle labels in any shape and size.", img: stickersImg, alt: "Custom printed label on a water bottle", cta: "quote" },
+  { name: "Business Cards", desc: "Sharp, professional cards on quality card stock.", img: cardsImg, alt: "Two printed business cards being exchanged", cta: "quote" },
   { name: "Posters & Flyers", desc: "Eye-catching posters and flyers for events, promotions and announcements.", img: postersImg, alt: "Printed posters and flyers on a print shop counter", cta: "quote" },
   { name: "Brochures", desc: "Clear, professional folded brochures that carry your message.", img: brochuresImg, alt: "Tri-fold printed brochures", cta: "quote" },
   { name: "Election & Campaign Printing", desc: "Posters, flyers, stickers and branded materials for candidates and campaign teams.", img: campaignImg, alt: "Stacks of campaign posters and stickers", cta: "quote" },
