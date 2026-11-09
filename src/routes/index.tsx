@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BadgeCheck, FileText, GraduationCap, Palette, Wallet, Zap, Smile } from "lucide-react";
+import { ArrowRight, BadgeCheck, FileText, GraduationCap, MapPin, Palette, Wallet, Zap, Smile } from "lucide-react";
 import hero from "@/assets/hero.jpg";
 import printing from "@/assets/printing.jpg";
 import accessories from "@/assets/accessories.jpg";
+import shopfront from "@/assets/shopfront.jpg.asset.json";
 import { Button } from "@/components/ui/button";
-import { waLink } from "@/lib/business";
+import { BUSINESS, waLink } from "@/lib/business";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { pageHead, localBusinessJsonLd } from "@/lib/seo";
 import { CAMPAIGN } from "@/lib/services";
@@ -159,6 +160,63 @@ function Index() {
         </div>
       </section>
 
+
+      <section className="flow-reveal container-site">
+        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+          <div>
+            <p className="eyebrow">Our shopfront</p>
+            <h2 className="display mt-3 text-3xl md:text-4xl">Walk in, or send your file ahead.</h2>
+            <p className="mt-5 text-lg text-muted-foreground">
+              That's our door in Ngara. Bring a memory card, a stack of pages or an empty phone —
+              printing, photocopying and phone accessories, sorted in one visit.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              {["Accessories", "Prints", "Photocopy", "Cyber services"].map((t) => (
+                <span
+                  key={t}
+                  className="rounded-full border border-border bg-accent px-3 py-1 text-xs font-semibold text-accent-foreground"
+                >
+                  {t}
+                </span>
+              ))}
+            </div>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a
+                href="https://www.google.com/maps/dir/?api=1&destination=Ngara,+Nairobi,+Kenya"
+                target="_blank"
+                rel="noreferrer"
+                className="btn-lift inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
+              >
+                <MapPin className="h-4 w-4" /> Get Directions
+              </a>
+              <a
+                href={waLink("Hello Ngara Tech Hub, I'd like to ask about your services.")}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-lift inline-flex items-center gap-2 rounded-md border border-border px-5 py-3 text-sm font-semibold"
+              >
+                <MessageCircle className="h-4 w-4 text-brand" /> Chat on WhatsApp
+              </a>
+            </div>
+            <p className="mt-5 text-sm text-muted-foreground">
+              {BUSINESS.location} · {BUSINESS.phoneDisplay}
+            </p>
+          </div>
+          <figure>
+            <img
+              src={shopfront.url}
+              alt="The Ngara Tech Hub Cyber shopfront in Ngara, Nairobi — accessories, prints and photocopy"
+              loading="lazy"
+              width={1440}
+              height={1920}
+              className="aspect-square w-full rounded-lg object-cover object-[50%_25%]"
+            />
+            <figcaption className="mt-3 text-sm text-muted-foreground">
+              Our shop in Ngara — open for walk-in printing, photocopying and phone accessories.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
 
       <section className="flow-reveal container-site">
         <div className="flex flex-col items-start justify-between gap-6 rounded-lg bg-primary p-10 text-primary-foreground md:flex-row md:items-center md:p-14">
