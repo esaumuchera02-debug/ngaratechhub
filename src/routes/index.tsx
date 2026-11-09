@@ -125,19 +125,19 @@ function Index() {
       </section>
 
       <section className="flow-reveal container-site py-24">
-        <div className="grid gap-10 md:grid-cols-[1fr_1.2fr] md:items-start">
-          <div>
-            <p className="eyebrow">Election &amp; campaign printing</p>
-            <h2 className="display mt-3 text-4xl md:text-5xl">Campaign materials that get you noticed.</h2>
-            <p className="mt-5 max-w-lg text-muted-foreground">
-              Professional printing for candidates, campaign teams, political parties and organizations — from posters and flyers to stickers and branded campaign materials.
-            </p>
-            <div className="mt-8">
-              <Button asChild size="lg" className="btn-lift">
-                <Link to="/services">Request a Campaign Quote <ArrowRight className="ml-1 h-4 w-4" /></Link>
-              </Button>
-            </div>
+        <div className="max-w-2xl">
+          <p className="eyebrow">Election &amp; campaign printing</p>
+          <h2 className="display mt-3 text-4xl md:text-5xl">Campaign materials that get you noticed.</h2>
+          <p className="mt-5 text-muted-foreground">
+            Professional printing for candidates, campaign teams, political parties and organizations — from posters and flyers to stickers and branded campaign materials.
+          </p>
+          <div className="mt-8">
+            <Button asChild size="lg" className="btn-lift">
+              <Link to="/services">Request a Campaign Quote <ArrowRight className="ml-1 h-4 w-4" /></Link>
+            </Button>
           </div>
+        </div>
+        <div className="mt-12">
           <CampaignGrid />
         </div>
       </section>
@@ -178,7 +178,7 @@ function Index() {
 function CampaignGrid() {
   const ref = useReveal<HTMLDivElement>();
   return (
-    <div ref={ref} className="grid gap-6 sm:grid-cols-2">
+    <div ref={ref} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {CAMPAIGN.map((s) => (
         <article key={s.name} className="svc-card group flex flex-col overflow-hidden rounded-lg border bg-card">
           <div className="aspect-[4/3] overflow-hidden bg-surface">
