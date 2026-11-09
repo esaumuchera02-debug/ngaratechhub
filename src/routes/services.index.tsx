@@ -111,7 +111,7 @@ function ShowcaseGrid({ onQuote }: { onQuote: (name: string) => void }) {
   const items = allowed ? SHOWCASE.filter((s) => allowed.includes(s.name)) : SHOWCASE;
   return (
     <>
-      <div className="-mx-1 mb-8 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Filter services">
+      <div className="-mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Filter services">
         {Object.keys(FILTERS).map((f) => (
           <button key={f} type="button" role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}
             className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 active:scale-95 ${filter === f ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-secondary"}`}>
