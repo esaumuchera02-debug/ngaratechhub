@@ -292,6 +292,19 @@ html.theme-transition *::after {
     transform-origin: center;
     transition: transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
+  & .feature-chip {
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease,
+      transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  & .feature-arrow {
+    opacity: 0;
+    transform: translateX(-6px);
+    transition:
+      opacity 0.25s ease,
+      transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
   @media (hover: hover) and (pointer: fine) {
     &:hover {
       transform: translateY(-3px) scale(1.01);
@@ -307,21 +320,6 @@ html.theme-transition *::after {
     &:hover .feature-arrow { opacity: 1; transform: none; }
   }
   &:active { transform: translateY(0) scale(0.995); transition-duration: 0.1s; }
-}
-
-.feature-chip {
-  transition:
-    background-color 0.25s ease,
-    color 0.25s ease,
-    transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.feature-arrow {
-  opacity: 0;
-  transform: translateX(-6px);
-  transition:
-    opacity 0.25s ease,
-    transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 .feature-on .feature-item:not(.is-visible) { opacity: 0; translate: 0 14px; }
