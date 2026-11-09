@@ -96,11 +96,11 @@ function Index() {
       </section>
 
       <section className="flow-reveal border-y bg-surface">
-        <div className="container-site grid gap-10 py-20 md:grid-cols-[1.2fr_1fr] md:items-center">
-          <div>
+        <div className="container-site py-20">
+          <div className="max-w-2xl">
             <p className="eyebrow">Bulk printing &amp; photocopying</p>
             <h2 className="display mt-3 text-4xl md:text-5xl">Big jobs, fair prices, ready fast.</h2>
-            <p className="mt-5 max-w-xl text-muted-foreground">
+            <p className="mt-5 text-muted-foreground">
               Affordable high-volume printing and photocopying for university and college students, offices, NGOs and businesses — in black &amp; white or colour, with reliable turnaround.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
@@ -112,13 +112,15 @@ function Index() {
               </Button>
             </div>
           </div>
-          <ul className="grid gap-3">
-            {["Academic notes, assignments and reports", "Manuals and office documents", "Black & white and colour printing", "Affordable rates for high-volume jobs"].map((item) => (
-              <li key={item} className="flex items-center gap-3 rounded-md border bg-card p-4 text-sm font-medium">
-                <BadgeCheck className="h-5 w-5 shrink-0 text-brand" /> {item}
-              </li>
-            ))}
-          </ul>
+          <FeatureList
+            layout="grid"
+            items={[
+              { text: "Academic notes, assignments and reports", icon: GraduationCap },
+              { text: "Manuals and office documents", icon: FileText },
+              { text: "Black & white and colour printing", icon: Palette },
+              { text: "Affordable rates for high-volume jobs", icon: Wallet },
+            ]}
+          />
         </div>
       </section>
 
