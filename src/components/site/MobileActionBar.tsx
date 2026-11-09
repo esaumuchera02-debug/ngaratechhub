@@ -1,3 +1,4 @@
+import { OpenStatus } from "./OpenStatus";
 import { Home, Phone, Printer, ShoppingBag } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { BUSINESS, waLink } from "@/lib/business";
@@ -38,7 +39,9 @@ export function AnnouncementBar() {
   return (
     <div className="bg-primary text-primary-foreground">
       <div className="container-site flex items-center justify-center gap-2 py-2 text-center text-xs font-medium sm:text-sm">
-        <span>Ngara, Nairobi</span>
+        <OpenStatus />
+        <span aria-hidden className="opacity-50">·</span>
+        <span className="hidden sm:inline">Ngara, Nairobi</span>
         <span aria-hidden className="opacity-50">·</span>
         <a href={waLink("Hello Ngara Tech Hub!")} target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">WhatsApp {BUSINESS.phoneDisplay}</a>
         <span aria-hidden className="hidden opacity-50 sm:inline">·</span>

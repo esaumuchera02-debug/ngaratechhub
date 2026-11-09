@@ -1,3 +1,4 @@
+import { TrustBadges } from "./TrustBadges";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cartWhatsAppMessage, useCart } from "@/lib/cart";
@@ -47,6 +48,7 @@ export function CartDrawer() {
               >
                 <WhatsAppIcon /> Order via WhatsApp
               </a>
+              <TrustBadges compact />
               <button onClick={clear} className="w-full text-xs text-muted-foreground hover:text-foreground">Clear cart</button>
             </div>
           </>

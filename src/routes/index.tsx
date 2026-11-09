@@ -11,6 +11,7 @@ import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { pageHead, localBusinessJsonLd } from "@/lib/seo";
 import { CAMPAIGN } from "@/lib/services";
 import { useReveal } from "@/hooks/use-reveal";
+import { FaqSection } from "@/components/site/FaqSection";
 import { HowItWorks } from "@/components/site/HowItWorks";
 import { FeatureList } from "@/components/site/FeatureList";
 import { useFlowReveal } from "@/hooks/use-flow-reveal";
@@ -161,6 +162,7 @@ function Index() {
         </div>
       </section>
 
+      <FaqSection />
 
       <section className="flow-reveal container-site">
         <div className="flex flex-col items-start justify-between gap-6 rounded-lg bg-primary p-10 text-primary-foreground md:flex-row md:items-center md:p-14">

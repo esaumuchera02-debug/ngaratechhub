@@ -4,6 +4,8 @@ import { BUSINESS, waLink } from "@/lib/business";
 import { EnquiryForm } from "@/components/site/EnquiryForm";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { PRINTING, ACCESSORIES } from "@/lib/services";
+import { OpenStatus } from "@/components/site/OpenStatus";
+import { TrustBadges } from "@/components/site/TrustBadges";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/contact")({
@@ -23,6 +25,7 @@ function Contact() {
       <a href={waLink("Hello Ngara Tech Hub!")} target="_blank" rel="noreferrer" className="btn-lift mt-8 inline-flex items-center gap-2 rounded-md bg-whatsapp px-6 py-3.5 font-semibold text-whatsapp-foreground hover:opacity-95">
         <WhatsAppIcon className="h-5 w-5" /> Chat on WhatsApp
       </a>
+      <div className="mt-6"><TrustBadges /></div>
 
       <div className="mt-16 grid gap-12 lg:grid-cols-[1fr_1.2fr]">
         <div className="space-y-8">
@@ -30,6 +33,7 @@ function Contact() {
           <Item icon={Phone} title="Phone"><a href={`tel:+${BUSINESS.whatsapp}`} className="hover:text-foreground">{BUSINESS.phoneDisplay}</a></Item>
           <Item icon={Mail} title="Email"><a href={`mailto:${BUSINESS.email}`} className="hover:text-foreground">{BUSINESS.email}</a></Item>
           <Item icon={Clock} title="Business hours">
+            <OpenStatus className="mb-2 text-sm font-semibold text-foreground" />
             <ul className="space-y-1">
               {BUSINESS.hours.map((h) => (
                 <li key={h.days} className="flex justify-between gap-6"><span>{h.days}</span><span>{h.time}</span></li>

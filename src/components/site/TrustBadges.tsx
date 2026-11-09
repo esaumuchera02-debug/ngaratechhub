@@ -1,4 +1,4 @@
-import { CreditCard, MapPin, Smartphone, Zap } from "lucide-react";
+import { MapPin, Smartphone, Zap } from "lucide-react";
 import { BUSINESS } from "@/lib/business";
 
 const BADGES = [
@@ -18,4 +18,3 @@ export function TrustBadges({ compact = false }: { compact?: boolean }) {
     </ul>
   );
 }
-export { CreditCard };

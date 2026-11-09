@@ -8,6 +8,7 @@ import audCorporate from "@/assets/aud-print-corporate.jpg";
 import audPublic from "@/assets/aud-print-public.jpg";
 import { AudienceGrid } from "@/components/site/AudienceGrid";
 import { FeatureList } from "@/components/site/FeatureList";
+import { PrintJobBuilder } from "@/components/site/PrintJobBuilder";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { BUSINESS, waLink } from "@/lib/business";
@@ -136,6 +137,8 @@ function BulkPrintingPage() {
           />
         </div>
       </section>
+
+      <PrintJobBuilder />
 
       <section className="container-site pb-20">
         <div className="rounded-lg border bg-card p-8 md:p-10">
