@@ -11,6 +11,7 @@ import { CAMPAIGN } from "@/lib/services";
 import { useReveal } from "@/hooks/use-reveal";
 import { HowItWorks } from "@/components/site/HowItWorks";
 import { useFlowReveal } from "@/hooks/use-flow-reveal";
+import { useOnceReveal } from "@/hooks/use-once-reveal";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -29,6 +30,14 @@ const TRUST = [
 
 function Index() {
   const flowRef = useFlowReveal<HTMLDivElement>();
+  const trustRef = useOnceReveal<HTMLDivElement>({
+    selector: ".trust-card",
+    containerClass: "trust-on",
+    step: 90,
+    maxSteps: 3,
+    rootMargin: "0px 0px -40px 0px",
+    threshold: 0.15,
+  });
   return (
     <div ref={flowRef}>
       <section className="relative isolate overflow-hidden">
@@ -55,12 +64,17 @@ function Index() {
         </div>
       </section>
 
-      <section className="flow-reveal border-y bg-surface">
-        <div className="container-site grid grid-cols-2 divide-x divide-y md:grid-cols-4 md:divide-y-0">
+      <section className="border-y bg-surface">
+        <div ref={trustRef} className="container-site grid grid-cols-2 divide-x divide-y md:grid-cols-4 md:divide-y-0">
           {TRUST.map((t) => (
-            <div key={t.title} className="p-6 md:p-8">
-              <t.icon className="h-6 w-6 text-brand" />
-              <h3 className="mt-4 font-bold">{t.title}</h3>
+            <div key={t.title} className="trust-card group p-6 md:p-8">
+              <span className="trust-chip grid h-11 w-11 place-items-center rounded-lg bg-accent text-brand">
+                <t.icon className="h-5 w-5" />
+              </span>
+              <div className="mt-4 flex items-center gap-2">
+                <h3 className="trust-title font-bold">{t.title}</h3>
+                <ArrowRight className="trust-arrow ml-auto h-4 w-4 shrink-0 text-brand" />
+              </div>
               <p className="mt-1 text-sm text-muted-foreground">{t.text}</p>
             </div>
           ))}
