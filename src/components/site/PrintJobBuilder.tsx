@@ -37,9 +37,9 @@ function Pills({ label, options, value, onChange }: { label: string; options: st
 
 export function PrintJobBuilder() {
   const [qty, setQty] = useState("100");
-  const [type, setType] = useState(TYPES[0]);
-  const [sides, setSides] = useState(SIDES[0]);
-  const [finish, setFinish] = useState(FINISH[0]);
+  const [type, setType] = useState<string>("Black & white");
+  const [sides, setSides] = useState<string>("Single-sided");
+  const [finish, setFinish] = useState<string>("None");
   const [notes, setNotes] = useState("");
   return (
     <section className="container-site pb-16">
