@@ -17,6 +17,7 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { CartDrawer } from "@/components/site/CartDrawer";
 import { Toaster } from "@/components/ui/sonner";
+import { MobileActionBar, AnnouncementBar } from "@/components/site/MobileActionBar";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { waLink } from "@/lib/business";
 
@@ -100,7 +101,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
       </head>
-      <body>
+      <body className="pb-20 md:pb-0">
         {children}
         <Scripts />
       </body>
@@ -113,18 +114,20 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <CartProvider>
+        <AnnouncementBar />
         <SiteHeader />
         <main>
           <Outlet />
         </main>
         <SiteFooter />
+        <MobileActionBar />
         <CartDrawer />
         <a
           href={waLink("Hello Ngara Tech Hub!")}
           target="_blank"
           rel="noreferrer"
           aria-label="Chat on WhatsApp"
-          className="wa-pulse fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lg transition-transform duration-250 ease-out hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="wa-pulse fixed bottom-5 right-5 z-40 hidden md:flex h-14 w-14 items-center justify-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lg transition-transform duration-250 ease-out hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           <WhatsAppIcon className="h-7 w-7" />
         </a>

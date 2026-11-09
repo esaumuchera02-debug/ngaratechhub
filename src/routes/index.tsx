@@ -9,6 +9,7 @@ import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { pageHead, localBusinessJsonLd } from "@/lib/seo";
 import { CAMPAIGN } from "@/lib/services";
 import { useReveal } from "@/hooks/use-reveal";
+import { HowItWorks } from "@/components/site/HowItWorks";
 import { useFlowReveal } from "@/hooks/use-flow-reveal";
 
 export const Route = createFileRoute("/")({
@@ -64,6 +65,8 @@ function Index() {
           ))}
         </div>
       </section>
+
+      <HowItWorks />
 
       <section className="flow-reveal container-site py-24">
         <div className="max-w-2xl">
