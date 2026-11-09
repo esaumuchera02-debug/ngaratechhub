@@ -39,6 +39,9 @@ function Contact() {
           <div className="overflow-hidden rounded-lg border">
             <iframe title="Map to Ngara Tech Hub" src={BUSINESS.mapEmbed} className="h-72 w-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
           </div>
+          <a href="https://www.google.com/maps/dir/?api=1&destination=Ngara,+Nairobi,+Kenya" target="_blank" rel="noreferrer" className="btn-lift inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">
+            <MapPin className="h-4 w-4" /> Get Directions
+          </a>
         </div>
         <div className="rounded-lg border p-6 md:p-10">
           <h2 className="text-2xl font-bold tracking-tight">Send an enquiry</h2>

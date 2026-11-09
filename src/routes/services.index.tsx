@@ -3,6 +3,7 @@ import { useState } from "react";
 import accessories from "@/assets/accessories.jpg";
 import { PRINTING, ACCESSORIES, CAMPAIGN, SHOWCASE, type Service } from "@/lib/services";
 import { useReveal } from "@/hooks/use-reveal";
+import { HowItWorks } from "@/components/site/HowItWorks";
 import { useFlowReveal } from "@/hooks/use-flow-reveal";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -47,6 +48,8 @@ function ServicesPage() {
           ))}
         </AccessoryGrid>
       </Block>
+
+      <HowItWorks />
 
       <Dialog open={!!quote} onOpenChange={(o) => !o && setQuote(null)}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
@@ -94,11 +97,38 @@ function AccessoryGrid({ children }: { children: React.ReactNode }) {
   return <div ref={ref} className="grid gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-2 lg:grid-cols-4">{children}</div>;
 }
 
+const FILTERS: Record<string, string[] | null> = {
+  All: null,
+  "Bulk & Documents": ["Bulk Printing", "Photocopying", "Colour Printing", "Document Printing"],
+  "Marketing & Branding": ["Business Cards", "Posters & Flyers", "Brochures", "Election & Campaign Printing", "Corporate Printing & Branding"],
+  "Stickers & Labels": ["Stickers & Product Labels"],
+  "Phone Accessories": ["Phone Accessories"],
+};
+
 function ShowcaseGrid({ onQuote }: { onQuote: (name: string) => void }) {
+  const [filter, setFilter] = useState("All");
+  const allowed = FILTERS[filter];
+  const items = allowed ? SHOWCASE.filter((s) => allowed.includes(s.name)) : SHOWCASE;
+  return (
+    <>
+      <div className="-mx-1 mb-8 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="Filter services">
+        {Object.keys(FILTERS).map((f) => (
+          <button key={f} type="button" role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}
+            className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 active:scale-95 ${filter === f ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-secondary"}`}>
+            {f}
+          </button>
+        ))}
+      </div>
+      <ShowcaseCards key={filter} items={items} onQuote={onQuote} />
+    </>
+  );
+}
+
+function ShowcaseCards({ items, onQuote }: { items: typeof SHOWCASE; onQuote: (name: string) => void }) {
   const ref = useReveal<HTMLDivElement>();
   return (
     <div ref={ref} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {SHOWCASE.map((s) => (
+      {items.map((s) => (
         <article key={s.name} className="svc-card group flex flex-col overflow-hidden rounded-lg border bg-card">
           <div className="aspect-[4/3] overflow-hidden bg-surface">
             <img src={s.img} alt={`${s.alt} — ${s.name} at Ngara Tech Hub, Nairobi`} loading="lazy" decoding="async" width={944} height={704} className="h-full w-full object-cover" />
