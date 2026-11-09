@@ -335,3 +335,72 @@ html.theme-transition *::after {
   .feature-arrow { opacity: 1; }
   .feature-on .feature-item:not(.is-visible) { opacity: 1; translate: none; }
 }
+
+/* Trust cards (Quality / Pricing / Speed / Satisfaction): staggered entrance + lively hover */
+@utility trust-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 0.25s ease,
+    opacity 0.6s ease,
+    translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: 0s, 0s, 0s, var(--d, 0ms), var(--d, 0ms);
+  &::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 0;
+    height: 3px;
+    background-color: var(--brand);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  & .trust-chip {
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease,
+      transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  & .trust-title { transition: color 0.25s ease; }
+  & .trust-arrow {
+    opacity: 0;
+    transform: translateX(-8px);
+    transition:
+      opacity 0.25s ease,
+      transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      transform: translateY(-4px) scale(1.01);
+      background-color: color-mix(in oklab, var(--brand) 7%, var(--color-card));
+      box-shadow: 0 16px 34px -20px color-mix(in oklab, var(--brand) 65%, transparent);
+    }
+    &:hover::before { transform: scaleX(1); }
+    &:hover .trust-chip {
+      background-color: var(--brand);
+      color: var(--brand-foreground);
+      transform: scale(1.08) rotate(-5deg);
+    }
+    &:hover .trust-title { color: var(--brand); }
+    &:hover .trust-arrow { opacity: 1; transform: none; }
+  }
+  &:active { transform: translateY(0) scale(0.995); transition-duration: 0.1s; }
+}
+
+.trust-on .trust-card:not(.is-visible) { opacity: 0; translate: 0 16px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .trust-card,
+  .trust-chip,
+  .trust-title,
+  .trust-arrow,
+  .trust-card::before {
+    transition: none !important;
+    transform: none !important;
+  }
+  .trust-arrow { opacity: 1; }
+  .trust-on .trust-card:not(.is-visible) { opacity: 1; translate: none; }
+}
