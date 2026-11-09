@@ -3,6 +3,7 @@ import { useState } from "react";
 import accessories from "@/assets/accessories.jpg";
 import { PRINTING, ACCESSORIES, CAMPAIGN, SHOWCASE, type Service } from "@/lib/services";
 import { useReveal } from "@/hooks/use-reveal";
+import { PrintHelper } from "@/components/site/PrintHelper";
 import { HowItWorks } from "@/components/site/HowItWorks";
 import { useFlowReveal } from "@/hooks/use-flow-reveal";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
@@ -35,6 +36,8 @@ function ServicesPage() {
         </div>
         <ShowcaseGrid onQuote={setQuote} />
       </section>
+
+      <PrintHelper />
 
       <Block id="accessories" img={accessories} eyebrow="Phone accessories" title="Accessories that keep you connected.">
         <AccessoryGrid>
