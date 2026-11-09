@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BadgeCheck, Wallet, Zap, Smile } from "lucide-react";
+import { ArrowRight, BadgeCheck, FileText, GraduationCap, Palette, Wallet, Zap, Smile } from "lucide-react";
 import hero from "@/assets/hero.jpg";
 import printing from "@/assets/printing.jpg";
 import accessories from "@/assets/accessories.jpg";
@@ -10,6 +10,7 @@ import { pageHead, localBusinessJsonLd } from "@/lib/seo";
 import { CAMPAIGN } from "@/lib/services";
 import { useReveal } from "@/hooks/use-reveal";
 import { HowItWorks } from "@/components/site/HowItWorks";
+import { FeatureList } from "@/components/site/FeatureList";
 import { useFlowReveal } from "@/hooks/use-flow-reveal";
 import { useOnceReveal } from "@/hooks/use-once-reveal";
 
