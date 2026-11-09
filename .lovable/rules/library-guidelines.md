@@ -1,4 +1,4 @@
-# Ngaratechhub Com — Guidelines
+# Ngaratechhub — Guidelines
 
 ## Components
 

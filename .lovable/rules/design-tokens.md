@@ -1,6 +1,6 @@
 # Design Tokens
 
-Token reference for **Ngaratechhub Com**. Use utility classes and CSS variables — never raw values.
+Token reference for **Ngaratechhub**. Use utility classes and CSS variables — never raw values.
 
 ## Colors
 

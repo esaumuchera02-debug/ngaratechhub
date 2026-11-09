@@ -1,6 +1,6 @@
 # Components
 
-Component catalog for **Ngaratechhub Com**. Import all components from `@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321`.
+Component catalog for **Ngaratechhub**. Import all components from `@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321`.
 
 ### AnnouncementBar
 
