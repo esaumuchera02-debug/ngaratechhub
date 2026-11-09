@@ -7,11 +7,11 @@ export const BUSINESS = {
   whatsapp: "254769705399",
   phoneDisplay: "+254 769 705 399",
   email: "ngaratechhub18@gmail.com",
-  hours: [
-    { days: "Monday – Friday", time: "8:00 AM – 7:00 PM" },
-    { days: "Saturday", time: "9:00 AM – 6:00 PM" },
-    { days: "Sunday", time: "Closed" },
-  ],
+  hours: [{ days: "Every day", time: "9:00 AM – 7:00 PM" }],
+  // 24h opening window in Nairobi time (EAT, UTC+3).
+  openHour: 9,
+  closeHour: 19,
+  payments: ["M-PESA", "Card", "Cash"],
   mapEmbed: "https://www.google.com/maps?q=Ngara,+Nairobi,+Kenya&output=embed",
 };
 
