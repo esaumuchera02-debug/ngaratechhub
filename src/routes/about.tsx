@@ -59,6 +59,6 @@ function About() {
           <img src={accessories} alt="Phone chargers, earbuds and cases on display at Ngara Tech Hub" loading="lazy" width={1200} height={912} className="aspect-[4/3] w-full rounded-lg object-cover" />
         </div>
       </section>
-    </>
+    </div>
   );
 }
