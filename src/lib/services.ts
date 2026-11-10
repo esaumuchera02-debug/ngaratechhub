@@ -56,16 +56,22 @@ import brochuresImg from "@/assets/svc-brochures.jpg";
 import campaignImg from "@/assets/svc-campaign.jpg";
 import corporateImg from "@/assets/svc-corporate.jpg";
 import accessoriesImg from "@/assets/accessories.jpg";
+import envelopesImg from "@/assets/svc-envelopes.jpg";
+import certificatesImg from "@/assets/svc-certificates.jpg";
+import letterheadsImg from "@/assets/svc-letterheads.jpg";
 
 export type ShowcaseService = { name: string; desc: string; img: string; alt: string; cta: "quote" | "whatsapp" };
 
 export const SHOWCASE: ShowcaseService[] = [
   { name: "Bulk Printing", desc: "High-volume printing for notes, assignments, reports and office documents at affordable rates.", img: bulkImg, alt: "Stacks of bulk printed documents beside a printer", cta: "quote" },
   { name: "Photocopying", desc: "Quick, clean copies in single or bulk runs while you wait.", img: photocopyImg, alt: "Document being photocopied on an office copier", cta: "quote" },
+  { name: "Document Printing", desc: "Crisp black & white and colour prints for school, office and personal documents.", img: documentImg, alt: "Printed report document on a desk", cta: "quote" },
   { name: "Colour Printing", desc: "Vibrant colour prints for photos, charts, presentations and projects.", img: colourImg, alt: "Full-colour printed pages and ink cartridges", cta: "quote" },
-  { name: "Document Printing", desc: "Crisp black & white prints for school, office and personal documents.", img: documentImg, alt: "Printed report document on a desk", cta: "quote" },
-  { name: "Stickers & Product Labels", desc: "Custom-cut stickers and product and bottle labels in any shape and size.", img: stickersImg, alt: "Custom printed label on a water bottle", cta: "quote" },
   { name: "Business Cards", desc: "Sharp, professional cards on quality card stock.", img: cardsImg, alt: "Two printed business cards being exchanged", cta: "quote" },
+  { name: "Envelopes", desc: "Branded envelopes printed with your logo and address.", img: envelopesImg, alt: "Printed branded envelopes in different sizes", cta: "quote" },
+  { name: "Certificates", desc: "Certificates for schools, workshops, events and awards.", img: certificatesImg, alt: "Printed award certificates with gold border and seal", cta: "quote" },
+  { name: "Letterheads", desc: "Professional letterheads that make every letter look official.", img: letterheadsImg, alt: "Printed company letterheads with a matching envelope", cta: "quote" },
+  { name: "Stickers & Product Labels", desc: "Custom-cut stickers and product and bottle labels in any shape and size.", img: stickersImg, alt: "Custom printed label on a water bottle", cta: "quote" },
   { name: "Posters & Flyers", desc: "Eye-catching posters and flyers for events, promotions and announcements.", img: postersImg, alt: "Printed posters and flyers on a print shop counter", cta: "quote" },
   { name: "Brochures", desc: "Clear, professional folded brochures that carry your message.", img: brochuresImg, alt: "Tri-fold printed brochures", cta: "quote" },
   { name: "Election & Campaign Printing", desc: "Posters, flyers, stickers and branded materials for candidates and campaign teams.", img: campaignImg, alt: "Stacks of campaign posters and stickers", cta: "quote" },
