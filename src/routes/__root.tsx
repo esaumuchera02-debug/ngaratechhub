@@ -15,7 +15,6 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "@/lib/cart";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import { SiteFooter } from "@/components/site/SiteFooter";
-import { CartDrawer } from "@/components/site/CartDrawer";
 import { Toaster } from "@/components/ui/sonner";
 import { MobileActionBar, AnnouncementBar } from "@/components/site/MobileActionBar";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
@@ -121,7 +120,6 @@ function RootComponent() {
         </main>
         <SiteFooter />
         <MobileActionBar />
-        <CartDrawer />
         <a
           href={waLink("Hello Ngara Tech Hub!")}
           target="_blank"
