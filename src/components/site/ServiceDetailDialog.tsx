@@ -69,6 +69,8 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
   const [binding, setBinding] = useState(d.binding?.[0]?.label);
   const [boundCopies, setBoundCopies] = useState(1);
   const [notes, setNotes] = useState("");
+  const [sizeW, setSizeW] = useState("");
+  const [sizeH, setSizeH] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
   const start = cardPrice(d);
@@ -79,6 +81,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
   const state = {
     selected, quantity: qty, turnaround, zone, date: zone ? date || undefined : undefined,
     artwork, fileName: artwork === "ready" ? file?.name : undefined, binding, boundCopies, notes,
+    size: d.customSize && sizeW && sizeH ? `${sizeW} × ${sizeH} cm` : undefined,
   };
   const quote = quoteOrder(d, state);
   const value = itemValue(d, state);
@@ -161,6 +164,18 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
               )}
             </div>
             <Desc className="mt-3 text-sm leading-relaxed text-muted-foreground">{d.about}</Desc>
+
+            {d.customSize && (
+              <Section title="Size" hint="width × height in cm">
+                <div className="flex items-center gap-2">
+                  <input inputMode="decimal" aria-label="Width in cm" placeholder="Width" value={sizeW} onChange={(e) => setSizeW(e.target.value.replace(/[^0-9.]/g, "").slice(0, 5))} className="h-12 w-24 rounded-lg border bg-background px-3 text-base" />
+                  <span className="text-muted-foreground">×</span>
+                  <input inputMode="decimal" aria-label="Height in cm" placeholder="Height" value={sizeH} onChange={(e) => setSizeH(e.target.value.replace(/[^0-9.]/g, "").slice(0, 5))} className="h-12 w-24 rounded-lg border bg-background px-3 text-base" />
+                  <span className="text-sm text-muted-foreground">cm</span>
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground">Any size. Not sure? Leave it empty and we'll advise on WhatsApp. Price is confirmed for your size and finishing.</p>
+              </Section>
+            )}
 
             {d.options.map((g) => (
               <Section key={g.label} title={g.label}>
