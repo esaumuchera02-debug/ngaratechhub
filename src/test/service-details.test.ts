@@ -23,9 +23,11 @@ describe("owner-supplied printing prices (KES)", () => {
     expect(unitPrice(get("Document Printing"), { "Print colour": "Black & white" })).toBe(10);
     expect(unitPrice(get("Document Printing"), { "Print colour": "Colour" })).toBe(20);
   });
-  it("bulk black & white printing is 10 per page; colour bulk has no invented price", () => {
-    expect(unitPrice(get("Bulk Printing"), { "Print colour": "Black & white" })).toBe(10);
-    expect(unitPrice(get("Bulk Printing"), { "Print colour": "Colour" })).toBeUndefined();
+  it("bulk printing shows no price anywhere — card, options and calculator", () => {
+    const d = get("Bulk Printing");
+    expect(unitPrice(d, { "Print colour": "Black & white" })).toBeUndefined();
+    expect(unitPrice(d, { "Print colour": "Colour" })).toBeUndefined();
+    expect(d.options.flatMap((g) => g.choices).every((c) => c.price === undefined)).toBe(true);
   });
   it("photo printing is 100 per photo", () => {
     expect(startingPrice(get("Photo Printing"))).toBe(100);
@@ -35,9 +37,11 @@ describe("owner-supplied printing prices (KES)", () => {
     expect(SHOWCASE.some((s) => s.name === "Colour Printing")).toBe(false);
     expect(SHOWCASE.some((s) => s.name === "Photo Printing")).toBe(true);
   });
-  it("bulk printing card shows no price, but the calculator still prices B&W pages", () => {
+  it("bulk printing card and order summary show no price", () => {
     expect(cardPrice(get("Bulk Printing"))).toBeUndefined();
-    expect(quoteOrder(get("Bulk Printing"), { selected: base(get("Bulk Printing")), quantity: 100 }).total).toBe(1000);
+    const quote = quoteOrder(get("Bulk Printing"), { selected: base(get("Bulk Printing")), quantity: 100 });
+    expect(quote.total).toBe(0);
+    expect(quote.lines.every((l) => l.amount === undefined)).toBe(true);
   });
   it("photocopying is 5 per black & white copy; colour copies have no invented price", () => {
     expect(unitPrice(get("Photocopying"), { "Copy colour": "Black & white" })).toBe(5);
@@ -48,10 +52,13 @@ describe("owner-supplied printing prices (KES)", () => {
     expect(startingPrice(get("Brochures"))).toBe(70);
     expect(quoteOrder(get("Brochures"), { selected: base(get("Brochures")), quantity: 50 }).total).toBe(3500);
   });
-  it("bulk photocopying works like bulk printing: no card price, 5 per B&W copy in the calculator", () => {
+  it("bulk photocopying shows no price anywhere — card, options and calculator", () => {
     const d = get("Bulk Photocopying");
     expect(cardPrice(d)).toBeUndefined();
-    expect(quoteOrder(d, { selected: base(d), quantity: 200 }).total).toBe(1000);
+    expect(d.options.flatMap((g) => g.choices).every((c) => c.price === undefined)).toBe(true);
+    const quote = quoteOrder(d, { selected: base(d), quantity: 200 });
+    expect(quote.total).toBe(0);
+    expect(quote.lines.every((l) => l.amount === undefined)).toBe(true);
   });
   it("other cards still show their starting price", () => expect(cardPrice(get("Business Cards"))).toBe(10));
   it("posters have no invented price", () => expect(unitPrice(get("Posters & Flyers"), { Type: "Posters" })).toBeUndefined());
@@ -99,7 +106,7 @@ describe("fees the owner has not supplied are never guessed", () => {
   it("tape binding is pending and only offered on bulk and document printing", () => {
     const d = get("Bulk Printing");
     const quote = quoteOrder(d, { selected: base(d), quantity: 200, binding: "Tape binding", boundCopies: 4 });
-    expect(quote.total).toBe(2000);
+    expect(quote.total).toBe(0);
     expect(quote.pending).toContain("Tape binding × 4 copies");
     const withTape = Object.entries(SERVICE_DETAILS).filter(([, x]) => x.binding?.some((b) => b.label === "Tape binding")).map(([n]) => n);
     expect(withTape.sort()).toEqual(["Bulk Photocopying", "Bulk Printing", "Document Printing"]);
@@ -121,10 +128,11 @@ describe("WhatsApp order message", () => {
     const msg = buildOrderMessage({ service: "Photocopying", detail: d, state: { selected: base(d), quantity: 500 } });
     expect(msg).toContain("Estimated total: KES 2,500");
   });
-  it("prices bulk black & white photocopies at KES 5 each", () => {
+  it("bulk photocopying message contains no price, only items to confirm", () => {
     const d = get("Bulk Photocopying");
     const msg = buildOrderMessage({ service: "Bulk Photocopying", detail: d, state: { selected: base(d), quantity: 1000 } });
-    expect(msg).toContain("KES 5");
+    expect(msg).not.toContain("Estimated total");
+    expect(msg).toContain("To confirm:");
   });
   it("adds no price line for unpriced services", () => {
     const d = get("Stickers & Product Labels");
