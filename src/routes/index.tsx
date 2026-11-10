@@ -47,20 +47,20 @@ function Index() {
       <section className="relative isolate overflow-hidden">
         <img src={hero} alt="Phone accessories, business cards, flyers and sticker printing at Ngara Tech Hub, Ngara Nairobi" fetchPriority="high" decoding="async" width={1600} height={1104} className="absolute inset-0 -z-20 h-full w-full object-cover object-[70%_center]" />
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-background/90 via-background/80 to-background/70 md:bg-gradient-to-r md:from-background md:via-background/85 md:to-background/10" />
-        <div className="container-site flex min-h-[560px] items-center py-20 md:min-h-[640px]">
-        <div className="fade-up max-w-2xl">
+        <div className="container-site flex min-h-[520px] items-end pb-12 pt-16 sm:items-center sm:py-20 md:min-h-[640px]">
+        <div className="fade-up w-full max-w-2xl">
           <p className="eyebrow">Ngara · Nairobi</p>
-          <h1 className="display mt-4 text-5xl md:text-6xl lg:text-7xl">
+          <h1 className="display mt-3 text-[2.5rem] leading-[1.05] sm:mt-4 sm:text-5xl md:text-6xl lg:text-7xl">
             Your Everyday Tech &amp; Printing Partner<span className="text-brand">.</span>
           </h1>
-          <p className="mt-6 max-w-lg text-lg text-muted-foreground">
+          <p className="mt-5 max-w-lg text-base text-muted-foreground sm:mt-6 sm:text-lg">
             From quality phone accessories to professional printing solutions, we make your everyday needs easier, faster, and more affordable.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild size="lg">
+          <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
+            <Button asChild size="lg" className="h-12 w-full sm:h-11 sm:w-auto">
               <Link to="/services">Explore Our Services <ArrowRight className="ml-1 h-4 w-4" /></Link>
             </Button>
-            <Button asChild size="lg" variant="outline">
+            <Button asChild size="lg" variant="outline" className="h-12 w-full bg-background/70 sm:h-11 sm:w-auto">
               <Link to="/shop">Shop Accessories</Link>
             </Button>
           </div>
@@ -69,17 +69,19 @@ function Index() {
       </section>
 
       <section className="border-y bg-surface">
-        <div ref={trustRef} className="container-site grid grid-cols-2 divide-x divide-y md:grid-cols-4 md:divide-y-0">
+        <div ref={trustRef} className="container-site grid grid-cols-1 divide-y py-2 sm:grid-cols-2 sm:divide-x sm:py-0 md:grid-cols-4 md:divide-y-0">
           {TRUST.map((t) => (
-            <div key={t.title} className="trust-card group p-6 md:p-8">
-              <span className="trust-chip grid h-11 w-11 place-items-center rounded-lg bg-accent text-brand">
+            <div key={t.title} className="trust-card group grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 px-1 py-5 sm:block sm:p-6 md:p-8">
+              <span className="trust-chip grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-accent text-brand">
                 <t.icon className="h-5 w-5" />
               </span>
-              <div className="mt-4 flex items-center gap-2">
-                <h3 className="trust-title font-bold">{t.title}</h3>
-                <ArrowRight className="trust-arrow ml-auto h-4 w-4 shrink-0 text-brand" />
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 sm:mt-4">
+                  <h3 className="trust-title font-bold">{t.title}</h3>
+                  <ArrowRight className="trust-arrow ml-auto hidden h-4 w-4 shrink-0 text-brand sm:block" />
+                </div>
+                <p className="mt-1 text-sm text-muted-foreground">{t.text}</p>
               </div>
-              <p className="mt-1 text-sm text-muted-foreground">{t.text}</p>
             </div>
           ))}
         </div>
