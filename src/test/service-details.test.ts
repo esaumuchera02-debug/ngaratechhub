@@ -76,8 +76,17 @@ describe("turnaround options", () => {
   const d = get("Business Cards");
   const q = (turnaround: "rush" | "express" | "standard") => quoteOrder(d, { selected: base(d), quantity: 100, turnaround }).total;
   it("standard (3 days) adds nothing", () => expect(q("standard")).toBe(1000));
-  it("express (2 days) adds KES 500", () => expect(q("express")).toBe(1500));
-  it("rush (24 hrs) adds KES 1,500", () => expect(q("rush")).toBe(2500));
+  // 100 cards = KES 1,000 item value
+  it("express adds 15% of the item value", () => expect(q("express")).toBe(1150));
+  it("rush adds 30% of the item value", () => expect(q("rush")).toBe(1300));
+  it("express has a KES 150 minimum", () => expect(quoteOrder(d, { selected: base(d), quantity: 10, turnaround: "express" }).total).toBe(250));
+  it("rush has a KES 300 minimum", () => expect(quoteOrder(d, { selected: base(d), quantity: 10, turnaround: "rush" }).total).toBe(400));
+  it("rush on a KES 5,000 order adds KES 1,500", () => expect(quoteOrder(d, { selected: base(d), quantity: 500, turnaround: "rush" }).total).toBe(6500));
+  it("bulk jobs keep the turnaround charge for WhatsApp", () => {
+    const b = get("Bulk Printing");
+    const quote = quoteOrder(b, { selected: base(b), quantity: 1000, turnaround: "rush" });
+    expect(quote.pending.some((l) => l.startsWith("Rush"))).toBe(true);
+  });
   it("rush is Nairobi only", () => {
     const rush = TURNAROUND.find((t) => t.id === "rush")!;
     expect(turnaroundAllowed(rush, "outside")).toBe(false);
@@ -119,8 +128,8 @@ describe("WhatsApp order message", () => {
     const msg = buildOrderMessage({ service: "Business Cards", detail: d, state: { selected: { ...base(d), "Print sides": "Double-sided" }, quantity: 100, turnaround: "express", artwork: "design" } });
     expect(msg).toContain("Print sides: Double-sided");
     expect(msg).toContain("Quantity: 100 cards");
-    expect(msg).toContain("Turnaround: Express — 2 days (+KES 500)");
-    expect(msg).toContain("Estimated total: KES 1,500");
+    expect(msg).toContain("Turnaround: Express — 2 days (+KES 150)");
+    expect(msg).toContain("Estimated total: KES 1,150");
     expect(msg).toContain("To confirm: Designing fee");
   });
   it("prices black & white photocopies at KES 5 each", () => {

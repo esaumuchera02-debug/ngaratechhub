@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import {
-  ARTWORK_MAX_BYTES, ARTWORK_TYPES, DELIVERY_ZONES, SERVICE_DETAILS, TURNAROUND, buildOrderMessage, orderDetails,
+  ARTWORK_MAX_BYTES, ARTWORK_TYPES, DELIVERY_ZONES, SERVICE_DETAILS, TURNAROUND, turnaroundFee, turnaroundRule, itemValue, buildOrderMessage, orderDetails,
   cardPrice, quoteOrder, turnaroundAllowed, type ArtworkMode, type ServiceDetail, type TurnaroundId,
 } from "@/lib/service-details";
 import type { ShowcaseService } from "@/lib/services";
@@ -81,6 +81,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
     artwork, fileName: artwork === "ready" ? file?.name : undefined, binding, boundCopies, notes,
   };
   const quote = quoteOrder(d, state);
+  const value = itemValue(d, state);
   const message = buildOrderMessage({ service: service.name, detail: d, state });
   const t = TURNAROUND.find((x) => x.id === turnaround)!;
   const minDate = useMemo(() => isoDay(t.days), [t.days]);
@@ -244,7 +245,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
                             <Icon className="hidden h-4 w-4 shrink-0 text-muted-foreground sm:block" />
                             <span className="text-sm font-bold sm:text-base">{o.time}</span>
                           </span>
-                          <span className={`text-xs ${o.fee ? "text-muted-foreground" : "font-semibold text-whatsapp"}`}>{o.fee ? `+${formatKES(o.fee)}` : "No extra"}</span>
+                          <span className={`text-xs ${o.rate ? "text-muted-foreground" : "font-semibold text-whatsapp"}`}>{(() => { if (!o.rate) return "No extra"; const f = turnaroundFee(o, value); return f !== undefined ? `+${formatKES(f)}` : turnaroundRule(o); })()}</span>
                           <span className="mt-2 flex items-center gap-1 text-[11px] text-muted-foreground"><MapPin className="h-3 w-3 shrink-0" />{o.regions}</span>
                         </button>
                       );
@@ -359,7 +360,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
               {d.printJob && (
                 <p className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
                   <Truck className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>Ready in <b className="text-foreground">{t.time}</b>{turnaround !== "rush" && <> · Need it faster? <b className="text-foreground">Rush</b>: 24 hrs in Nairobi (+{formatKES(TURNAROUND[0]!.fee)})</>}</span>
+                  <span>Ready in <b className="text-foreground">{t.time}</b>{turnaround !== "rush" && <> · Need it faster? <b className="text-foreground">Rush</b>: 24 hrs in Nairobi ({(() => { const f = turnaroundFee(TURNAROUND[0]!, value); return f !== undefined ? `+${formatKES(f)}` : turnaroundRule(TURNAROUND[0]!); })()})</>}</span>
                 </p>
               )}
             </section>
