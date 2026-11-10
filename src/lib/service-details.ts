@@ -111,7 +111,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   Photocopying: {
     about: "Quick, clean copies of documents, IDs, certificates and notes — single copies or small runs.",
     unit: "copy", units: "copies",
-    options: [{ label: "Copy colour", choices: [{ label: "Black & white", price: 5 }, { label: "Colour" }] }, SIDES],
+    options: [{ label: "Copy colour", choices: [{ label: "Black & white", price: 5 }, { label: "Colour", price: 10 }] }, SIDES],
     quantities: [10, 50, 100, 250, 500],
     includes: ["Single copies or bulk runs", "Black & white or colour", "Small jobs done while you wait"],
     link: { to: "/services/photocopying-ngara", label: "More about photocopying in Ngara" },
