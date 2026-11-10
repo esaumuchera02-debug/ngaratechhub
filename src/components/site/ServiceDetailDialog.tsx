@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft, ArrowRight, CalendarDays, Check, ChevronDown, Clock, FileUp, MapPin, Minus, Palette, Plus,
   ShoppingCart, Truck, X, Zap,
@@ -7,7 +7,7 @@ import {
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import {
   ARTWORK_MAX_BYTES, ARTWORK_TYPES, DELIVERY_ZONES, SERVICE_DETAILS, TURNAROUND, buildOrderMessage, orderDetails,
-  quoteOrder, startingPrice, turnaroundAllowed, type ArtworkMode, type ServiceDetail, type TurnaroundId,
+  cardPrice, quoteOrder, turnaroundAllowed, type ArtworkMode, type ServiceDetail, type TurnaroundId,
 } from "@/lib/service-details";
 import type { ShowcaseService } from "@/lib/services";
 import { formatKES, waLink } from "@/lib/business";
@@ -62,7 +62,10 @@ function DetailBody({ service, d, onClose }: { service: ShowcaseService; d: Serv
   const [notes, setNotes] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const start = startingPrice(d);
+  const start = cardPrice(d);
+  const navigate = useNavigate();
+  const addingRef = useRef(false);
+  const [adding, setAdding] = useState(false);
   const setQ = (n: number) => setQty(Math.min(100000, Math.max(1, Math.round(n) || 1)));
   const state = {
     selected, quantity: qty, turnaround, zone, date: zone ? date || undefined : undefined,
@@ -91,15 +94,20 @@ function DetailBody({ service, d, onClose }: { service: ShowcaseService; d: Serv
   };
 
   const addToCart = () => {
+    // Guard against double taps adding the same order twice.
+    if (addingRef.current) return;
+    addingRef.current = true;
+    setAdding(true);
     cart.add({
       id: `svc-${service.name}-${Date.now()}`,
       name: `${service.name} — ${qty.toLocaleString("en-KE")} ${qty === 1 ? d.unit : d.units}`,
       price: hasPrice ? quote.total : null,
       details: orderDetails(d, state),
       pending: quote.pending.length ? quote.pending : undefined,
+      lines: quote.lines,
     });
     onClose();
-    cart.setOpen(true);
+    void navigate({ to: "/cart" });
   };
 
   const choiceBtn = (on: boolean) =>
@@ -139,7 +147,7 @@ function DetailBody({ service, d, onClose }: { service: ShowcaseService; d: Serv
                   <span className="text-sm text-muted-foreground">starting price · per {d.unit}</span>
                 </>
               ) : (
-                <span className="rounded-full bg-secondary px-3 py-1 text-sm font-medium">Price confirmed on WhatsApp</span>
+                <span className="rounded-full bg-secondary px-3 py-1 text-sm font-medium">{d.hideCardPrice ? "Price based on your pages & options" : "Price confirmed on WhatsApp"}</span>
               )}
             </div>
             <DialogDescription className="mt-3 text-sm leading-relaxed text-muted-foreground">{d.about}</DialogDescription>
@@ -368,9 +376,9 @@ function DetailBody({ service, d, onClose }: { service: ShowcaseService; d: Serv
           <p className="truncate text-lg font-extrabold leading-tight">{hasPrice ? formatKES(quote.total) : "Price on WhatsApp"}</p>
         </div>
         <div className="grid grid-cols-2 gap-2 md:flex md:shrink-0">
-          <button type="button" onClick={addToCart}
-            className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground">
-            <ShoppingCart className="h-4 w-4" /> Add to Cart
+          <button type="button" onClick={addToCart} disabled={adding} aria-busy={adding}
+            className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-70">
+            <ShoppingCart className="h-4 w-4" /> {adding ? "Adding…" : "Add to Cart"}
           </button>
           <a href={waLink(message)} target="_blank" rel="noreferrer"
             className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-whatsapp px-4 py-3 text-sm font-semibold text-whatsapp-foreground">
