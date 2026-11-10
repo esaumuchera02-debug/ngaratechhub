@@ -10,6 +10,7 @@ export type Service = { name: string; desc: string; icon: LucideIcon };
 export const PRINTING: Service[] = [
   { name: "Bulk Printing & Photocopying", desc: "High-volume document printing and photocopying in black & white or colour — notes, assignments, reports, manuals and office documents at affordable rates.", icon: Layers },
   { name: "Document Printing", desc: "Crisp black & white and colour prints for school, office and personal documents.", icon: FileText },
+  { name: "Bulk Photocopying", desc: "Large photocopy runs of notes, past papers, handouts and forms — affordable and handled in one visit.", img: bulkCopyImg, alt: "Office staff collecting a large photocopying job", cta: "quote" },
   { name: "Photocopying", desc: "Quick, clean copies in single or bulk runs while you wait.", icon: Copy },
   { name: "Business Cards", desc: "Sharp, professional cards on quality card stock that leave a lasting impression.", icon: IdCard },
   { name: "Posters & Flyers", desc: "Eye-catching posters and flyers for events, promotions and announcements.", icon: Image },
@@ -45,6 +46,7 @@ export const ACCESSORIES: Service[] = [
 
 import bulkImg from "@/assets/svc-bulk.jpg";
 import photocopyImg from "@/assets/svc-photocopy.jpg";
+import bulkCopyImg from "@/assets/aud-copy-office.jpg";
 import colourImg from "@/assets/svc-colour.jpg";
 import documentImg from "@/assets/svc-document.jpg";
 import stickersAsset from "@/assets/bottle-label.png.asset.json";
