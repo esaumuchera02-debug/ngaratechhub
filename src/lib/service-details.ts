@@ -1,10 +1,12 @@
-// Per-service detail content for the clickable service cards on /services.
-// PRICES: only the owner-supplied starting prices live here (KES). Every other
-// service shows "price confirmed on WhatsApp" — never invent prices, option
-// surcharges, delivery fees or turnaround times.
+// Per-service detail content + ordering rules for the clickable service cards on /services.
+// PRICES: only owner-supplied amounts live here (KES). Anything the owner has not
+// priced yet (designing fees, binding fees, delivery zones) is `undefined` and shows
+// "confirmed on WhatsApp" — never invent amounts. Fill them in here when supplied.
 
 export type Choice = { label: string; price?: number };
 export type OptionGroup = { label: string; choices: Choice[] };
+/** Binding add-on choice. `fee` is per bound copy; undefined = confirmed on WhatsApp. */
+export type BindingChoice = { label: string; fee?: number };
 
 export type ServiceDetail = {
   about: string;
@@ -16,21 +18,58 @@ export type ServiceDetail = {
   quantities: number[];
   includes: string[];
   link?: { to: "/services/bulk-printing-ngara" | "/services/photocopying-ngara" | "/shop"; label: string };
+  /** Printing jobs get turnaround, delivery, artwork and design-assistance sections. */
+  printJob: boolean;
+  /** Designing fee (KES, per order) when the customer needs design help. undefined = confirmed on WhatsApp. */
+  designFee?: number;
+  /** Binding add-on — bulk printing and document printing only. First choice = no binding. */
+  binding?: BindingChoice[];
 };
+
+/* ---------------- Configurable fees ---------------- */
+
+export type TurnaroundId = "rush" | "express" | "standard";
+export type Turnaround = { id: TurnaroundId; label: string; time: string; days: number; fee: number; regions: string; nairobiOnly: boolean };
+
+/** Owner-supplied production options (flat per order). */
+export const TURNAROUND: Turnaround[] = [
+  { id: "rush", label: "Rush", time: "24 hrs", days: 1, fee: 1500, regions: "Nairobi only", nairobiOnly: true },
+  { id: "express", label: "Express", time: "2 days", days: 2, fee: 500, regions: "All regions", nairobiOnly: false },
+  { id: "standard", label: "Standard", time: "3 days", days: 3, fee: 0, regions: "All regions", nairobiOnly: false },
+];
+
+export type DeliveryZone = { id: string; label: string; nairobi: boolean; fee?: number };
+
+/** Delivery zones. Fees not supplied yet — set `fee` (KES) when the owner confirms them. */
+export const DELIVERY_ZONES: DeliveryZone[] = [
+  { id: "ngara-cbd", label: "Ngara & Nairobi CBD", nairobi: true },
+  { id: "nairobi", label: "Other Nairobi areas", nairobi: true },
+  { id: "outside", label: "Outside Nairobi", nairobi: false },
+];
+
+/** Tape binding fee per bound copy (KES). Not supplied yet. */
+export const TAPE_BINDING_FEE: number | undefined = undefined;
+
+export const ARTWORK_TYPES = ["pdf", "ai", "psd", "jpg", "jpeg", "png"];
+export const ARTWORK_MAX_BYTES = 50 * 1024 * 1024;
+
+/* ---------------- Services ---------------- */
 
 const SIDES: OptionGroup = { label: "Print sides", choices: [{ label: "Single-sided" }, { label: "Double-sided" }] };
 const COLOUR: OptionGroup = { label: "Print colour", choices: [{ label: "Black & white" }, { label: "Colour" }] };
 const COLOUR_FIRST: OptionGroup = { label: "Print colour", choices: [{ label: "Colour" }, { label: "Black & white" }] };
-const DESIGN: OptionGroup = { label: "Design", choices: [{ label: "I have a design" }, { label: "Design it for me" }] };
+const FINISH: OptionGroup = { label: "Finish", choices: [{ label: "Matte" }, { label: "Gloss" }] };
 
 export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   "Bulk Printing": {
     about: "High-volume printing for notes, assignments, past papers, reports, manuals and office documents — handled in one visit.",
     unit: "page", units: "pages",
-    options: [COLOUR, SIDES, { label: "Finishing", choices: [{ label: "None" }, { label: "Stapled" }, { label: "Spiral binding" }] }],
+    options: [{ label: "Print colour", choices: [{ label: "Black & white", price: 10 }, { label: "Colour" }] }, SIDES],
     quantities: [50, 100, 250, 500, 1000],
     includes: ["Black & white or full-colour runs", "Single or double-sided", "Students, offices, churches and schools"],
     link: { to: "/services/bulk-printing-ngara", label: "More about bulk printing in Ngara" },
+    printJob: true,
+    binding: [{ label: "No binding", fee: 0 }, { label: "Tape binding", fee: TAPE_BINDING_FEE }, { label: "Stapled" }, { label: "Spiral binding" }],
   },
   Photocopying: {
     about: "Quick, clean copies of documents, IDs, certificates and notes — single copies or bulk runs.",
@@ -39,13 +78,16 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     quantities: [10, 50, 100, 250, 500],
     includes: ["Single copies or bulk runs", "Black & white or colour", "Small jobs done while you wait"],
     link: { to: "/services/photocopying-ngara", label: "More about photocopying in Ngara" },
+    printJob: true,
   },
   "Document Printing": {
     about: "Crisp prints for school, office and personal documents from your PDF, Word file or phone.",
-    price: 20, unit: "page", units: "pages",
-    options: [{ label: "Print colour", choices: [{ label: "Black & white", price: 20 }, { label: "Colour", price: 20 }] }, SIDES],
+    price: 10, unit: "page", units: "pages",
+    options: [{ label: "Print colour", choices: [{ label: "Black & white", price: 10 }, { label: "Colour", price: 20 }] }, SIDES],
     quantities: [1, 5, 10, 25, 50],
     includes: ["PDF, Word, images or phone files", "Black & white or colour", "Most small prints ready while you wait"],
+    printJob: true,
+    binding: [{ label: "No binding", fee: 0 }, { label: "Tape binding", fee: TAPE_BINDING_FEE }],
   },
   "Colour Printing": {
     about: "Vibrant colour prints for photos, charts, presentations and school projects.",
@@ -53,34 +95,39 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     options: [{ label: "Paper", choices: [{ label: "Standard printing paper" }, { label: "Quality card stock" }] }, SIDES],
     quantities: [1, 10, 25, 50, 100],
     includes: ["Photos, charts and presentations", "Standard paper or card stock"],
+    printJob: true,
   },
   "Business Cards": {
     about: "Sharp, professional business cards on quality card stock that leave a lasting impression.",
     price: 10, unit: "card", units: "cards",
-    options: [SIDES, DESIGN],
+    options: [SIDES, { label: "Paper", choices: [{ label: "Quality card stock" }] }, FINISH],
     quantities: [50, 100, 200, 500, 1000],
     includes: ["Quality card stock", "Single or double-sided", "We can design it for you"],
+    printJob: true,
   },
   Envelopes: {
     about: "Branded envelopes printed with your logo, address and contact details.",
     price: 25, unit: "envelope", units: "envelopes",
-    options: [COLOUR_FIRST, DESIGN],
+    options: [{ label: "Size", choices: [{ label: "DL (letter)" }, { label: "C5 (A5)" }, { label: "C4 (A4)" }] }, COLOUR_FIRST],
     quantities: [25, 50, 100, 250, 500],
     includes: ["Your logo and address", "Matches your letterheads and cards"],
+    printJob: true,
   },
   Certificates: {
     about: "Certificates for schools, workshops, churches, events and awards — printed with names ready to present.",
     price: 60, unit: "certificate", units: "certificates",
-    options: [{ label: "Paper", choices: [{ label: "Quality card stock" }, { label: "Standard printing paper" }] }, DESIGN],
+    options: [{ label: "Paper", choices: [{ label: "Quality card stock" }, { label: "Standard printing paper" }] }, FINISH],
     quantities: [1, 10, 25, 50, 100],
     includes: ["Individual names on each certificate", "School, event and award designs"],
+    printJob: true,
   },
   Letterheads: {
     about: "Professional letterheads that make every letter, invoice and quotation look official.",
     price: 45, unit: "letterhead", units: "letterheads",
-    options: [COLOUR_FIRST, DESIGN],
+    options: [{ label: "Paper", choices: [{ label: "Standard printing paper" }, { label: "Quality paper" }] }, COLOUR_FIRST],
     quantities: [25, 50, 100, 250, 500],
     includes: ["Your logo and contact details", "Matches your envelopes and cards"],
+    printJob: true,
   },
   "Stickers & Product Labels": {
     about: "Custom-cut stickers and product labels in any shape and size, including water-resistant bottle labels.",
@@ -91,34 +138,44 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     ],
     quantities: [50, 100, 250, 500, 1000],
     includes: ["Any shape and size", "Water-resistant options for bottles"],
+    printJob: true,
   },
   "Posters & Flyers": {
     about: "Eye-catching flyers and posters for events, promotions, churches and announcements.",
     unit: "piece", units: "pieces",
-    options: [{ label: "Type", choices: [{ label: "Flyers", price: 20 }, { label: "Posters" }] }, COLOUR_FIRST, DESIGN],
+    options: [
+      { label: "Type", choices: [{ label: "Flyers", price: 20 }, { label: "Posters" }] },
+      { label: "Size", choices: [{ label: "A5" }, { label: "A4" }, { label: "A3" }] },
+      { label: "Paper", choices: [{ label: "Standard paper" }, { label: "Gloss paper" }] },
+      COLOUR_FIRST,
+    ],
     quantities: [50, 100, 250, 500, 1000],
     includes: ["Events, promotions and announcements", "We can design it for you"],
+    printJob: true,
   },
   Brochures: {
     about: "Clear, professional folded brochures that carry your message.",
     unit: "brochure", units: "brochures",
-    options: [COLOUR_FIRST, DESIGN],
+    options: [COLOUR_FIRST],
     quantities: [50, 100, 250, 500],
     includes: ["Folded brochures", "We can design it for you"],
+    printJob: true,
   },
   "Election & Campaign Printing": {
     about: "Posters, flyers, stickers and branded materials for candidates, campaign teams, parties and organisations.",
     unit: "piece", units: "pieces",
-    options: [{ label: "Item", choices: [{ label: "Campaign posters" }, { label: "Flyers & brochures" }, { label: "Campaign stickers" }, { label: "Branded materials" }] }, DESIGN],
+    options: [{ label: "Item", choices: [{ label: "Campaign posters" }, { label: "Flyers & brochures" }, { label: "Campaign stickers" }, { label: "Branded materials" }] }],
     quantities: [100, 500, 1000, 5000],
     includes: ["Candidates, parties and campaign teams", "Large quantities welcome"],
+    printJob: true,
   },
   "Corporate Printing & Branding": {
     about: "Branded materials that keep your business consistent and recognisable.",
     unit: "piece", units: "pieces",
-    options: [{ label: "Item", choices: [{ label: "Branded stationery" }, { label: "Business cards" }, { label: "Letterheads & envelopes" }, { label: "Other branded materials" }] }, DESIGN],
+    options: [{ label: "Item", choices: [{ label: "Branded stationery" }, { label: "Business cards" }, { label: "Letterheads & envelopes" }, { label: "Other branded materials" }] }],
     quantities: [50, 100, 250, 500],
     includes: ["Consistent branding across materials", "Graphic design available"],
+    printJob: true,
   },
   "Phone Accessories": {
     about: "Chargers, earbuds, cases, screen protectors, cables and genuine Oraimo gear — in our Ngara shop.",
@@ -127,8 +184,11 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     quantities: [1, 2, 3, 5],
     includes: ["Android and iPhone", "Genuine Oraimo products"],
     link: { to: "/shop", label: "Browse the online shop" },
+    printJob: false,
   },
 };
+
+/* ---------------- Pricing ---------------- */
 
 /** Lowest starting price for a service (base or any priced choice). */
 export function startingPrice(d: ServiceDetail): number | undefined {
@@ -145,25 +205,90 @@ export function unitPrice(d: ServiceDetail, selected: Record<string, string>): n
   return d.price;
 }
 
-export function buildOrderMessage(a: {
-  service: string;
-  detail: ServiceDetail;
+export type ArtworkMode = "ready" | "later" | "design";
+
+export type OrderState = {
   selected: Record<string, string>;
   quantity: number;
+  turnaround?: TurnaroundId;
+  /** Delivery zone id; undefined = pick up at the shop. */
+  zone?: string;
+  /** yyyy-mm-dd */
+  date?: string;
+  artwork?: ArtworkMode;
+  fileName?: string;
+  binding?: string;
+  boundCopies?: number;
   notes?: string;
-}) {
-  const { detail: d } = a;
-  const price = unitPrice(d, a.selected);
-  const fmt = (n: number) => `KES ${n.toLocaleString("en-KE")}`;
+};
+
+export type QuoteLine = { label: string; amount?: number };
+export type Quote = { lines: QuoteLine[]; total: number; pending: string[]; unit?: number };
+
+export const turnaroundAllowed = (t: Turnaround, zoneId?: string) =>
+  !t.nairobiOnly || !zoneId || DELIVERY_ZONES.find((z) => z.id === zoneId)?.nairobi === true;
+
+const fmt = (n: number) => `KES ${n.toLocaleString("en-KE")}`;
+
+/** Live order breakdown. Amounts that are not configured yet go to `pending`, never guessed. */
+export function quoteOrder(d: ServiceDetail, s: OrderState): Quote {
+  const lines: QuoteLine[] = [];
+  const unit = unitPrice(d, s.selected);
+  const q = s.quantity;
+  lines.push({ label: `${q.toLocaleString("en-KE")} ${q === 1 ? d.unit : d.units}${unit !== undefined ? ` × ${fmt(unit)}` : ""}`, amount: unit !== undefined ? unit * q : undefined });
+
+  if (d.binding && s.binding && s.binding !== d.binding[0]?.label) {
+    const b = d.binding.find((x) => x.label === s.binding);
+    const copies = Math.max(1, s.boundCopies ?? 1);
+    if (b) lines.push({ label: `${b.label} × ${copies} ${copies === 1 ? "copy" : "copies"}`, amount: b.fee !== undefined ? b.fee * copies : undefined });
+  }
+  if (d.printJob) {
+    if (s.artwork === "design") lines.push({ label: "Designing fee", amount: d.designFee });
+    const t = TURNAROUND.find((x) => x.id === (s.turnaround ?? "standard"));
+    if (t && t.fee > 0) lines.push({ label: `${t.label} turnaround (${t.time})`, amount: t.fee });
+    const z = DELIVERY_ZONES.find((x) => x.id === s.zone);
+    if (z) lines.push({ label: `Delivery — ${z.label}`, amount: z.fee });
+  }
+  return {
+    lines,
+    unit,
+    total: lines.reduce((sum, l) => sum + (l.amount ?? 0), 0),
+    pending: lines.filter((l) => l.amount === undefined).map((l) => l.label),
+  };
+}
+
+/** Human-readable order lines, shared by the WhatsApp message and the cart. */
+export function orderDetails(d: ServiceDetail, s: OrderState): string[] {
+  const out = d.options.map((g) => `${g.label}: ${s.selected[g.label]}`);
+  if (d.binding && s.binding && s.binding !== d.binding[0]?.label) out.push(`Binding: ${s.binding} (${Math.max(1, s.boundCopies ?? 1)} bound ${(s.boundCopies ?? 1) === 1 ? "copy" : "copies"})`);
+  if (d.printJob) {
+    const t = TURNAROUND.find((x) => x.id === (s.turnaround ?? "standard"));
+    if (t) out.push(`Turnaround: ${t.label} — ${t.time}${t.fee ? ` (+${fmt(t.fee)})` : " (no extra)"}`);
+    const z = DELIVERY_ZONES.find((x) => x.id === s.zone);
+    out.push(z ? `Delivery: ${z.label}${s.date ? ` on ${s.date}` : ""}` : "Delivery: I'll pick up at the shop in Ngara");
+    if (s.artwork === "design") out.push("Artwork: I need design assistance");
+    else if (s.artwork === "ready" && s.fileName) out.push(`Artwork: ${s.fileName} (I'll attach it in this chat)`);
+    else out.push("Artwork: I'll send it on WhatsApp");
+  }
+  return out;
+}
+
+export function buildOrderMessage(a: { service: string; detail: ServiceDetail; state: OrderState }) {
+  const { detail: d, state: s } = a;
+  const quote = quoteOrder(d, s);
+  const priced = quote.lines.filter((l) => l.amount !== undefined && l.amount > 0);
   return [
     "Order — Ngara Tech Hub",
     "",
     `Service: ${a.service}`,
-    ...d.options.map((g) => `${g.label}: ${a.selected[g.label]}`),
-    `Quantity: ${a.quantity} ${a.quantity === 1 ? d.unit : d.units}`,
-    price !== undefined ? `Starting price: ${fmt(price)} per ${d.unit} (estimate ${fmt(price * a.quantity)})` : null,
-    a.notes?.trim() ? `Notes: ${a.notes.trim()}` : null,
+    `Quantity: ${s.quantity.toLocaleString("en-KE")} ${s.quantity === 1 ? d.unit : d.units}`,
+    ...orderDetails(d, s),
+    s.notes?.trim() ? `Notes: ${s.notes.trim()}` : null,
+    priced.length ? "" : null,
+    ...priced.map((l) => `${l.label}: ${fmt(l.amount!)}`),
+    priced.length ? `Estimated total: ${fmt(quote.total)}` : null,
+    quote.pending.length ? `To confirm: ${quote.pending.join(", ")}` : null,
     "",
-    price !== undefined ? "Please confirm the final price and when it can be ready." : "Please confirm the price and when it can be ready.",
+    "Please confirm the final price before you start.",
   ].filter((l) => l !== null).join("\n");
 }
