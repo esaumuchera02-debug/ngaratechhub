@@ -45,6 +45,8 @@ function ServicesPage() {
         </AccessoryGrid>
       </Block>
 
+      <PrintHelper />
+
       <HowItWorks />
 
     </div>
