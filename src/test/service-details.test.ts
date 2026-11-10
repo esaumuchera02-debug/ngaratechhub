@@ -137,6 +137,11 @@ describe("WhatsApp order message", () => {
     const msg = buildOrderMessage({ service: "Photocopying", detail: d, state: { selected: base(d), quantity: 500 } });
     expect(msg).toContain("Estimated total: KES 2,500");
   });
+  it("prices colour photocopies at KES 10 each", () => {
+    const d = get("Photocopying");
+    const msg = buildOrderMessage({ service: "Photocopying", detail: d, state: { selected: { ...base(d), "Copy colour": "Colour" }, quantity: 200 } });
+    expect(msg).toContain("Estimated total: KES 2,000");
+  });
   it("bulk photocopying message contains no price, only items to confirm", () => {
     const d = get("Bulk Photocopying");
     const msg = buildOrderMessage({ service: "Bulk Photocopying", detail: d, state: { selected: base(d), quantity: 1000 } });
