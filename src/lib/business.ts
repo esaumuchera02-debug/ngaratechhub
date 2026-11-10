@@ -2,7 +2,7 @@
 export const BUSINESS = {
   name: "Ngara Tech Hub",
   tagline: "Accessories and Prints",
-  location: "Ngara, Nairobi, Kenya",
+  location: "Highlands Plaza, Ground Floor, Opposite Qwetu Parklands, Ngara, Nairobi",
   // International format, digits only (no +).
   whatsapp: "254769705399",
   phoneDisplay: "+254 769 705 399",
@@ -12,7 +12,7 @@ export const BUSINESS = {
   openHour: 9,
   closeHour: 19,
   payments: ["M-PESA", "Card", "Cash"],
-  mapEmbed: "https://www.google.com/maps?q=Ngara,+Nairobi,+Kenya&output=embed",
+  mapEmbed: "https://www.google.com/maps?q=Highlands+Plaza,+Ngara,+Nairobi,+Kenya&output=embed",
 };
 
 export function waLink(message?: string) {
