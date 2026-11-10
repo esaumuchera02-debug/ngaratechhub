@@ -24,6 +24,8 @@ export type ServiceDetail = {
   designFee?: number | undefined;
   /** Binding add-on — bulk printing and document printing only. First choice = no binding. */
   binding?: BindingChoice[];
+  /** Hide the price tag on the service card; the price comes only from the ordering calculator. */
+  hideCardPrice?: boolean;
 };
 
 /* ---------------- Configurable fees ---------------- */
@@ -69,6 +71,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     includes: ["Black & white or full-colour runs", "Single or double-sided", "Students, offices, churches and schools"],
     link: { to: "/services/bulk-printing-ngara", label: "More about bulk printing in Ngara" },
     printJob: true,
+    hideCardPrice: true,
     binding: [{ label: "No binding", fee: 0 }, { label: "Tape binding", fee: TAPE_BINDING_FEE }, { label: "Stapled" }, { label: "Spiral binding" }],
   },
   Photocopying: {
@@ -89,12 +92,12 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     printJob: true,
     binding: [{ label: "No binding", fee: 0 }, { label: "Tape binding", fee: TAPE_BINDING_FEE }],
   },
-  "Colour Printing": {
-    about: "Vibrant colour prints for photos, charts, presentations and school projects.",
-    unit: "page", units: "pages",
-    options: [{ label: "Paper", choices: [{ label: "Standard printing paper" }, { label: "Quality card stock" }] }, SIDES],
-    quantities: [1, 10, 25, 50, 100],
-    includes: ["Photos, charts and presentations", "Standard paper or card stock"],
+  "Photo Printing": {
+    about: "Sharp, vibrant prints of your photos — family pictures, portraits, events and keepsakes. For colour documents, choose Document Printing.",
+    price: 100, unit: "photo", units: "photos",
+    options: [],
+    quantities: [1, 5, 10, 20, 50],
+    includes: ["Prints from your phone or flash disk", "Tell us the photo size in the notes"],
     printJob: true,
   },
   "Business Cards": {
@@ -194,6 +197,11 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
 export function startingPrice(d: ServiceDetail): number | undefined {
   const prices = [d.price, ...d.options.flatMap((g) => g.choices.map((c) => c.price))].filter((p): p is number => typeof p === "number");
   return prices.length ? Math.min(...prices) : undefined;
+}
+
+/** Price tag shown on the service card (undefined = no price tag). */
+export function cardPrice(d: ServiceDetail): number | undefined {
+  return d.hideCardPrice ? undefined : startingPrice(d);
 }
 
 /** Unit price for the current selection: a priced choice wins, else the base price. */

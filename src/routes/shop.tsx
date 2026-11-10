@@ -1,8 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Search, ShoppingBag, ImageOff } from "lucide-react";
-import { toast } from "sonner";
 import { productsQuery, type Product } from "@/lib/products";
 import { PRODUCT_CATEGORIES, formatKES, waLink } from "@/lib/business";
 import { useCart } from "@/lib/cart";
@@ -74,7 +73,8 @@ function ShopPage() {
 }
 
 function ProductCard({ p }: { p: Product }) {
-  const { add, setOpen } = useCart();
+  const { add } = useCart();
+  const navigate = useNavigate();
   return (
     <article className="group flex flex-col">
       <div className="aspect-square overflow-hidden rounded-lg bg-surface">
@@ -93,7 +93,7 @@ function ProductCard({ p }: { p: Product }) {
           disabled={!p.in_stock}
           onClick={() => {
             add({ id: p.id, name: p.name, price: p.price });
-            toast.success(`${p.name} added to cart`, { action: { label: "View cart", onClick: () => setOpen(true) } });
+            void navigate({ to: "/cart" });
           }}
           className="btn-lift inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-95 disabled:opacity-40"
         >

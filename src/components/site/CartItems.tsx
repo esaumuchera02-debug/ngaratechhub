@@ -1,0 +1,63 @@
+import { Minus, Plus, Trash2 } from "lucide-react";
+import { useCart, type CartItem } from "@/lib/cart";
+import { formatKES } from "@/lib/business";
+
+/** Cart rows shared by the cart page and the cart drawer. */
+export function CartItemList({ items, highlightId, roomy = false }: { items: CartItem[]; highlightId?: string | null; roomy?: boolean }) {
+  const { setQty, remove } = useCart();
+  return (
+    <ul className={roomy ? "space-y-3" : "divide-y"}>
+      {items.map((i) => {
+        const isNew = !!highlightId && i.id === highlightId;
+        return (
+          <li
+            key={i.id}
+            className={roomy ? `rounded-xl border bg-card p-4 transition-shadow duration-300 sm:p-5 ${isNew ? "border-brand ring-1 ring-brand" : ""}` : "py-4"}
+          >
+            <div className="flex items-start gap-3">
+              <div className="min-w-0 flex-1">
+                {isNew && <span className="mb-1.5 inline-flex rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-bold text-brand">Just added</span>}
+                <p className={`font-semibold ${roomy ? "text-base" : "truncate text-sm"}`}>{i.name}</p>
+                <p className="text-xs text-muted-foreground">
+                  {i.price == null && i.details ? "Price confirmed on WhatsApp" : `${formatKES(i.price)}${i.details ? " per order" : " each"}`}
+                </p>
+              </div>
+              <button onClick={() => remove(i.id)} aria-label={`Remove ${i.name}`} className="rounded-md p-1.5 text-muted-foreground transition-all duration-200 hover:bg-secondary hover:text-destructive active:scale-90">
+                <Trash2 className="h-4 w-4" />
+              </button>
+            </div>
+
+            {i.details && i.details.length > 0 && (
+              <ul className={`mt-2 space-y-0.5 leading-snug text-muted-foreground ${roomy ? "text-xs sm:text-sm" : "text-[11px]"}`}>
+                {i.details.map((d) => <li key={d}>{d}</li>)}
+              </ul>
+            )}
+
+            {roomy && i.lines && i.lines.length > 0 && (
+              <dl className="mt-3 space-y-1.5 rounded-lg bg-surface px-3.5 py-3 text-sm">
+                {i.lines.map((l) => (
+                  <div key={l.label} className="flex justify-between gap-3">
+                    <dt className="text-muted-foreground">{l.label}</dt>
+                    <dd className={l.amount === undefined ? "text-right text-xs text-muted-foreground" : "font-medium"}>{l.amount === undefined ? "Confirmed on WhatsApp" : formatKES(l.amount)}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
+            {!roomy && i.pending && i.pending.length > 0 && (
+              <p className="mt-0.5 text-[11px] text-foreground/70">To confirm: {i.pending.join(", ")}</p>
+            )}
+
+            <div className="mt-3 flex items-center justify-between gap-3">
+              <div className="flex items-center rounded-md border">
+                <button className="rounded-l-md p-2 transition-colors duration-200 hover:bg-secondary active:scale-90" onClick={() => setQty(i.id, i.qty - 1)} aria-label="Decrease"><Minus className="h-3.5 w-3.5" /></button>
+                <span className="w-8 text-center text-sm font-semibold" aria-label="Quantity">{i.qty}</span>
+                <button className="rounded-r-md p-2 transition-colors duration-200 hover:bg-secondary active:scale-90" onClick={() => setQty(i.id, i.qty + 1)} aria-label="Increase"><Plus className="h-3.5 w-3.5" /></button>
+              </div>
+              <p className="text-sm font-bold">{i.price == null ? "On WhatsApp" : formatKES(i.price * i.qty)}</p>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

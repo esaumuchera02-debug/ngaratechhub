@@ -17,7 +17,7 @@ const NAV = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
-  const { count, setOpen: setCartOpen } = useCart();
+  const { count } = useCart();
 
   return (
     <header className="glass-bar sticky top-0 z-40 border-b">
@@ -45,8 +45,8 @@ export function SiteHeader() {
             <WhatsAppIcon /> WhatsApp
           </a>
           <ThemeToggle />
-          <button
-            onClick={() => setCartOpen(true)}
+          <Link
+            to="/cart"
             className="relative inline-flex h-10 w-10 items-center justify-center rounded-md transition-colors duration-200 hover:bg-secondary active:scale-95"
             aria-label={`Open cart (${count} items)`}
           >
@@ -56,7 +56,7 @@ export function SiteHeader() {
                 {count}
               </span>
             )}
-          </button>
+          </Link>
           <button
             className="inline-flex h-10 w-10 items-center justify-center rounded-md transition-colors duration-200 hover:bg-secondary active:scale-95 md:hidden"
             onClick={() => setOpen((o) => !o)}
