@@ -54,7 +54,7 @@ describe("turnaround options", () => {
 
 describe("fees the owner has not supplied are never guessed", () => {
   it("designing fee is pending and not added to the total", () => {
-    const d = get("Flyers" in SERVICE_DETAILS ? "Flyers" : "Posters & Flyers");
+    const d = get("Posters & Flyers");
     const quote = quoteOrder(d, { selected: { ...base(d), Type: "Flyers" }, quantity: 100, artwork: "design" });
     expect(quote.total).toBe(2000);
     expect(quote.pending).toContain("Designing fee");
