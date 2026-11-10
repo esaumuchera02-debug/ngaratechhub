@@ -134,6 +134,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     includes: ["A3 size — twice the size of A4", "Black & white or full colour", "From your PDF, image or phone file"],
     printJob: true,
   },
+  "Photo Printing": {
     about: "Sharp, vibrant prints of your photos — family pictures, portraits, events and keepsakes. For colour documents, choose Document Printing.",
     price: 100, unit: "photo", units: "photos",
     options: [],
