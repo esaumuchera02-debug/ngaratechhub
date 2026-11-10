@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  DELIVERY_ZONES, SERVICE_DETAILS, TURNAROUND, buildOrderMessage, quoteOrder, startingPrice, turnaroundAllowed, unitPrice,
+  DELIVERY_ZONES, SERVICE_DETAILS, TURNAROUND, buildOrderMessage, cardPrice, quoteOrder, startingPrice, turnaroundAllowed, unitPrice,
   type ServiceDetail,
 } from "@/lib/service-details";
 import { cartWhatsAppMessage } from "@/lib/cart";
@@ -27,9 +27,22 @@ describe("owner-supplied printing prices (KES)", () => {
     expect(unitPrice(get("Bulk Printing"), { "Print colour": "Black & white" })).toBe(10);
     expect(unitPrice(get("Bulk Printing"), { "Print colour": "Colour" })).toBeUndefined();
   });
+  it("photo printing is 100 per photo", () => {
+    expect(startingPrice(get("Photo Printing"))).toBe(100);
+    expect(quoteOrder(get("Photo Printing"), { selected: {}, quantity: 3 }).total).toBe(300);
+  });
+  it("colour printing was renamed to photo printing", () => {
+    expect(SHOWCASE.some((s) => s.name === "Colour Printing")).toBe(false);
+    expect(SHOWCASE.some((s) => s.name === "Photo Printing")).toBe(true);
+  });
+  it("bulk printing card shows no price, but the calculator still prices B&W pages", () => {
+    expect(cardPrice(get("Bulk Printing"))).toBeUndefined();
+    expect(quoteOrder(get("Bulk Printing"), { selected: base(get("Bulk Printing")), quantity: 100 }).total).toBe(1000);
+  });
+  it("other cards still show their starting price", () => expect(cardPrice(get("Business Cards"))).toBe(10));
   it("posters have no invented price", () => expect(unitPrice(get("Posters & Flyers"), { Type: "Posters" })).toBeUndefined());
   it("services without a supplied price show none", () => {
-    for (const s of ["Photocopying", "Colour Printing", "Stickers & Product Labels", "Brochures", "Election & Campaign Printing", "Corporate Printing & Branding", "Phone Accessories"]) {
+    for (const s of ["Photocopying", "Stickers & Product Labels", "Brochures", "Election & Campaign Printing", "Corporate Printing & Branding", "Phone Accessories"]) {
       expect(startingPrice(get(s))).toBeUndefined();
     }
   });
