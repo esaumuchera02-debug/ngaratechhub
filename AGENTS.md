@@ -14,3 +14,6 @@
 
 ## Cart
 - The `/cart` page is the main cart (Add to Cart navigates there; header cart icon links there); rows come from `src/components/site/CartItems.tsx`, shared with the optional `CartDrawer`; why: one cart layout, and the drawer stays exported for the design system.
+
+## Service pages
+- Each service card links to `/services/printing/$slug` (slugs in `SERVICE_SLUGS`, `src/lib/services.ts`), which renders the ordering view from `ServiceDetailDialog.tsx` in page mode; why: shareable, SEO-indexable links. New services need a slug and a sitemap entry.
