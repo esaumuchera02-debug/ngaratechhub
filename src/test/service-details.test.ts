@@ -43,9 +43,9 @@ describe("owner-supplied printing prices (KES)", () => {
     expect(quote.total).toBe(0);
     expect(quote.lines.every((l) => l.amount === undefined)).toBe(true);
   });
-  it("photocopying is 5 per black & white copy; colour copies have no invented price", () => {
+  it("photocopying is 5 per black & white copy and 10 per colour copy", () => {
     expect(unitPrice(get("Photocopying"), { "Copy colour": "Black & white" })).toBe(5);
-    expect(unitPrice(get("Photocopying"), { "Copy colour": "Colour" })).toBeUndefined();
+    expect(unitPrice(get("Photocopying"), { "Copy colour": "Colour" })).toBe(10);
     expect(cardPrice(get("Photocopying"))).toBe(5);
   });
   it("brochures are 70 each", () => {
