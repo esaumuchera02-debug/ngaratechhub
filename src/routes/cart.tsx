@@ -15,17 +15,16 @@ export const Route = createFileRoute("/cart")({
   component: CartPage,
 });
 
-function ContinueShopping({ className = "" }: { className?: string }) {
-  return (
-    <Link to="/services" hash="printing"
-      className={`btn-lift inline-flex items-center justify-center gap-2 rounded-md border border-foreground/20 bg-card px-4 py-3 text-sm font-semibold text-foreground hover:border-foreground/40 ${className}`}>
-      <ArrowLeft className="h-4 w-4" /> Continue Shopping
-    </Link>
-  );
+/** Back to where the customer was shopping: the shop for accessories, otherwise printing services. */
+function ContinueShopping({ toShop = false }: { toShop?: boolean }) {
+  const cls = "btn-lift inline-flex items-center justify-center gap-2 rounded-md border border-foreground/20 bg-card px-4 py-3 text-sm font-semibold text-foreground hover:border-foreground/40";
+  const body = <><ArrowLeft className="h-4 w-4" /> Continue Shopping</>;
+  return toShop ? <Link to="/shop" className={cls}>{body}</Link> : <Link to="/services" hash="printing" className={cls}>{body}</Link>;
 }
 
 function CartPage() {
   const { items, total, clear, lastAddedId, ready } = useCart();
+  const toShop = !!lastAddedId && !lastAddedId.startsWith("svc-");
   const pending = items.some((i) => i.price == null || i.pending?.length);
 
   return (
@@ -66,7 +65,7 @@ function CartPage() {
             </div>
 
             <div className="mt-4 grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
-              <ContinueShopping />
+              <ContinueShopping toShop={toShop} />
               <a href={waLink(cartWhatsAppMessage(items))} target="_blank" rel="noreferrer"
                 className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-whatsapp px-4 py-3 text-sm font-semibold text-whatsapp-foreground hover:opacity-95">
                 <WhatsAppIcon className="h-4 w-4" /> Order via WhatsApp
