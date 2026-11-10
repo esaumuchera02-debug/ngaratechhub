@@ -17,7 +17,7 @@ export const Route = createFileRoute("/cart")({
 
 /** Back to where the customer was shopping: the shop for accessories, otherwise printing services. */
 function ContinueShopping({ toShop = false }: { toShop?: boolean }) {
-  const cls = "btn-lift inline-flex items-center justify-center gap-2 rounded-md border border-foreground/20 bg-card px-4 py-3 text-sm font-semibold text-foreground hover:border-foreground/40";
+  const cls = "btn-lift inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md border border-foreground/20 bg-card px-3 py-3 text-sm font-semibold text-foreground hover:border-foreground/40";
   const body = <><ArrowLeft className="h-4 w-4" /> Continue Shopping</>;
   return toShop ? <Link to="/shop" className={cls}>{body}</Link> : <Link to="/services" hash="printing" className={cls}>{body}</Link>;
 }
@@ -45,7 +45,7 @@ function CartPage() {
           </div>
         </div>
       ) : (
-        <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_380px] lg:items-start">
+        <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_420px] lg:items-start">
           <CartItemList items={items} highlightId={lastAddedId} roomy />
 
           <aside className="rounded-xl border bg-card p-5 lg:sticky lg:top-24" aria-label="Cart summary">
@@ -64,10 +64,10 @@ function CartPage() {
               <p className="whitespace-nowrap text-2xl font-extrabold tracking-tight">{formatKES(total)}</p>
             </div>
 
-            <div className="mt-4 grid grid-cols-1 gap-2 min-[380px]:grid-cols-2">
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <ContinueShopping toShop={toShop} />
               <a href={waLink(cartWhatsAppMessage(items))} target="_blank" rel="noreferrer"
-                className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-whatsapp px-4 py-3 text-sm font-semibold text-whatsapp-foreground hover:opacity-95">
+                className="btn-lift order-first inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md bg-whatsapp px-3 py-3 text-sm font-semibold text-whatsapp-foreground hover:opacity-95 sm:order-none">
                 <WhatsAppIcon className="h-4 w-4" /> Order via WhatsApp
               </a>
             </div>
