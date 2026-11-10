@@ -28,8 +28,6 @@ function ServicesPage() {
         <p className="mt-4 max-w-2xl text-muted-foreground">Tap any service to see its options and starting price, then order on WhatsApp.</p>
       </section>
 
-      <PrintHelper />
-
       <section id="printing" className="flow-reveal container-site pb-12">
         <ShowcaseGrid />
       </section>
@@ -46,6 +44,8 @@ function ServicesPage() {
           ))}
         </AccessoryGrid>
       </Block>
+
+      <PrintHelper />
 
       <HowItWorks />
 
