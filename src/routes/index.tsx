@@ -15,6 +15,7 @@ import { FaqSection } from "@/components/site/FaqSection";
 import { HowItWorks } from "@/components/site/HowItWorks";
 import { FeatureList } from "@/components/site/FeatureList";
 import { useFlowReveal } from "@/hooks/use-flow-reveal";
+import { FindUsStrip, RealWorkGallery } from "@/components/site/HomeExtras";
 import { useOnceReveal } from "@/hooks/use-once-reveal";
 
 export const Route = createFileRoute("/")({
@@ -87,6 +88,7 @@ function Index() {
         </div>
       </section>
 
+      <FindUsStrip />
       <HowItWorks />
 
       <section className="flow-reveal container-site py-14 md:py-24">
@@ -164,6 +166,7 @@ function Index() {
         </div>
       </section>
 
+      <RealWorkGallery />
       <FaqSection />
 
       <section className="flow-reveal container-site">
