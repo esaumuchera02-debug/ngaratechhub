@@ -31,14 +31,36 @@ export type ServiceDetail = {
 /* ---------------- Configurable fees ---------------- */
 
 export type TurnaroundId = "rush" | "express" | "standard";
-export type Turnaround = { id: TurnaroundId; label: string; time: string; days: number; fee: number; regions: string; nairobiOnly: boolean };
+export type Turnaround = { id: TurnaroundId; label: string; time: string; days: number; rate: number; min: number; regions: string; nairobiOnly: boolean };
 
-/** Owner-supplied production options (flat per order). */
+/** Owner-supplied production options: a percentage of the item value with a minimum charge. */
 export const TURNAROUND: Turnaround[] = [
-  { id: "rush", label: "Rush", time: "24 hrs", days: 1, fee: 1500, regions: "Nairobi only", nairobiOnly: true },
-  { id: "express", label: "Express", time: "2 days", days: 2, fee: 500, regions: "All regions", nairobiOnly: false },
-  { id: "standard", label: "Standard", time: "3 days", days: 3, fee: 0, regions: "All regions", nairobiOnly: false },
+  { id: "rush", label: "Rush", time: "24 hrs", days: 1, rate: 0.3, min: 300, regions: "Nairobi only", nairobiOnly: true },
+  { id: "express", label: "Express", time: "2 days", days: 2, rate: 0.15, min: 150, regions: "All regions", nairobiOnly: false },
+  { id: "standard", label: "Standard", time: "3 days", days: 3, rate: 0, min: 0, regions: "All regions", nairobiOnly: false },
 ];
+
+/** Turnaround charge for an item value; undefined when the item value is not known (e.g. bulk jobs). */
+export function turnaroundFee(t: Turnaround, itemValue: number | undefined): number | undefined {
+  if (t.rate === 0) return 0;
+  if (itemValue === undefined) return undefined;
+  return Math.max(t.min, Math.round(itemValue * t.rate));
+}
+
+/** Short label for a turnaround card, e.g. "+30% (min KES 300)". */
+export const turnaroundRule = (t: Turnaround) => (t.rate === 0 ? "No extra" : `+${Math.round(t.rate * 100)}% (min KES ${t.min.toLocaleString("en-KE")})`);
+
+/** Item value the turnaround percentage applies to: printing + binding, before design and delivery. */
+export function itemValue(d: ServiceDetail, s: OrderState): number | undefined {
+  const unit = unitPrice(d, s.selected);
+  if (unit === undefined) return undefined;
+  let v = unit * s.quantity;
+  if (d.binding && s.binding && s.binding !== d.binding[0]?.label) {
+    const b = d.binding.find((x) => x.label === s.binding);
+    if (b) { if (b.fee === undefined) return undefined; v += b.fee * Math.max(1, s.boundCopies ?? 1); }
+  }
+  return v;
+}
 
 export type DeliveryZone = { id: string; label: string; nairobi: boolean; fee?: number | undefined };
 
@@ -263,7 +285,7 @@ export function quoteOrder(d: ServiceDetail, s: OrderState): Quote {
   if (d.printJob) {
     if (s.artwork === "design") lines.push({ label: "Designing fee", amount: d.designFee });
     const t = TURNAROUND.find((x) => x.id === (s.turnaround ?? "standard"));
-    if (t && t.fee > 0) lines.push({ label: `${t.label} turnaround (${t.time})`, amount: t.fee });
+    if (t && t.rate > 0) lines.push({ label: `${t.label} turnaround (${t.time})`, amount: turnaroundFee(t, itemValue(d, s)) });
     const z = DELIVERY_ZONES.find((x) => x.id === s.zone);
     if (z) lines.push({ label: `Delivery — ${z.label}`, amount: z.fee });
   }
@@ -281,7 +303,7 @@ export function orderDetails(d: ServiceDetail, s: OrderState): string[] {
   if (d.binding && s.binding && s.binding !== d.binding[0]?.label) out.push(`Binding: ${s.binding} (${Math.max(1, s.boundCopies ?? 1)} bound ${(s.boundCopies ?? 1) === 1 ? "copy" : "copies"})`);
   if (d.printJob) {
     const t = TURNAROUND.find((x) => x.id === (s.turnaround ?? "standard"));
-    if (t) out.push(`Turnaround: ${t.label} — ${t.time}${t.fee ? ` (+${fmt(t.fee)})` : " (no extra)"}`);
+    if (t) { const f = turnaroundFee(t, itemValue(d, s)); out.push(`Turnaround: ${t.label} — ${t.time}${t.rate === 0 ? " (no extra)" : f !== undefined ? ` (+${fmt(f)})` : " (charge confirmed on WhatsApp)"}`); }
     const z = DELIVERY_ZONES.find((x) => x.id === s.zone);
     out.push(z ? `Delivery: ${z.label}${s.date ? ` on ${s.date}` : ""}` : "Delivery: I'll pick up at the shop in Ngara");
     if (s.artwork === "design") out.push("Artwork: I need design assistance");
