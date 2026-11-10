@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import accessories from "@/assets/accessories.jpg";
 import { ArrowRight } from "lucide-react";
-import { ACCESSORIES, SHOWCASE, type Service, type ShowcaseService } from "@/lib/services";
+import { ACCESSORIES, SERVICE_SLUGS, SHOWCASE, type Service, type ShowcaseService } from "@/lib/services";
 import { SERVICE_DETAILS, cardPrice } from "@/lib/service-details";
 import { useReveal } from "@/hooks/use-reveal";
 import { PrintHelper } from "@/components/site/PrintHelper";
