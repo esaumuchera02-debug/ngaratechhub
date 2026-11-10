@@ -58,7 +58,6 @@ export const ARTWORK_MAX_BYTES = 50 * 1024 * 1024;
 /* ---------------- Services ---------------- */
 
 const SIDES: OptionGroup = { label: "Print sides", choices: [{ label: "Single-sided" }, { label: "Double-sided" }] };
-const COLOUR: OptionGroup = { label: "Print colour", choices: [{ label: "Black & white" }, { label: "Colour" }] };
 const COLOUR_FIRST: OptionGroup = { label: "Print colour", choices: [{ label: "Colour" }, { label: "Black & white" }] };
 const FINISH: OptionGroup = { label: "Finish", choices: [{ label: "Matte" }, { label: "Gloss" }] };
 

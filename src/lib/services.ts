@@ -10,7 +10,6 @@ export type Service = { name: string; desc: string; icon: LucideIcon };
 export const PRINTING: Service[] = [
   { name: "Bulk Printing & Photocopying", desc: "High-volume document printing and photocopying in black & white or colour — notes, assignments, reports, manuals and office documents at affordable rates.", icon: Layers },
   { name: "Document Printing", desc: "Crisp black & white and colour prints for school, office and personal documents.", icon: FileText },
-  { name: "Bulk Photocopying", desc: "Large photocopy runs of notes, past papers, handouts and forms — affordable and handled in one visit.", img: bulkCopyImg, alt: "Office staff collecting a large photocopying job", cta: "quote" },
   { name: "Photocopying", desc: "Quick, clean copies in single or bulk runs while you wait.", icon: Copy },
   { name: "Business Cards", desc: "Sharp, professional cards on quality card stock that leave a lasting impression.", icon: IdCard },
   { name: "Posters & Flyers", desc: "Eye-catching posters and flyers for events, promotions and announcements.", icon: Image },
@@ -66,6 +65,7 @@ export type ShowcaseService = { name: string; desc: string; img: string; alt: st
 
 export const SHOWCASE: ShowcaseService[] = [
   { name: "Bulk Printing", desc: "High-volume printing for notes, assignments, reports and office documents at affordable rates.", img: bulkImg, alt: "Stacks of bulk printed documents beside a printer", cta: "quote" },
+  { name: "Bulk Photocopying", desc: "Large photocopy runs of notes, past papers, handouts and forms — affordable and handled in one visit.", img: bulkCopyImg, alt: "Office staff collecting a large photocopying job", cta: "quote" },
   { name: "Photocopying", desc: "Quick, clean copies in single or bulk runs while you wait.", img: photocopyImg, alt: "Document being photocopied on an office copier", cta: "quote" },
   { name: "Document Printing", desc: "Crisp black & white and colour prints for school, office and personal documents.", img: documentImg, alt: "Printed report document on a desk", cta: "quote" },
   { name: "Photo Printing", desc: "Sharp, vibrant prints of your photos — portraits, family pictures and event memories.", img: colourImg, alt: "Full-colour photo prints and ink cartridges", cta: "quote" },
