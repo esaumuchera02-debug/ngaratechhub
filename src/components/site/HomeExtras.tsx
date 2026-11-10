@@ -38,10 +38,10 @@ export function RealWorkGallery() {
     <section className="container-site py-14 md:py-20">
       <p className="eyebrow">From our shop</p>
       <h2 className="display mt-2 text-3xl md:text-4xl">Jobs we've done</h2>
-      <div className="mt-8 -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:px-0 md:grid md:grid-cols-4 md:overflow-visible">
+      <div className="mt-8 -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto overscroll-x-contain touch-auto px-5 pb-2 md:mx-0 md:px-0 md:grid md:grid-cols-4 md:overflow-visible">
         {WORK.map((w) => (
-          <figure key={w.label} className="svc-card w-[75%] shrink-0 snap-start overflow-hidden rounded-xl border bg-card md:w-auto">
-            <img src={w.src} alt={w.alt} loading="lazy" className="aspect-[4/3] w-full object-cover" />
+          <figure key={w.label} className="svc-card w-[75%] shrink-0 snap-start snap-always overflow-hidden rounded-xl border bg-card md:w-auto">
+            <img src={w.src} alt={w.alt} loading="lazy" draggable={false} className="aspect-[4/3] w-full object-cover" />
             <figcaption className="px-4 py-3 text-sm font-semibold">{w.label}</figcaption>
           </figure>
         ))}
