@@ -14,7 +14,8 @@ export function FindUsStrip() {
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-background text-brand"><MapPin className="h-5 w-5" /></span>
           <div>
             <p className="font-bold">Highlands Plaza, Ground Floor</p>
-            <p className="text-sm text-muted-foreground">Opposite Qwetu Parklands, Ngara · <OpenStatus className="inline font-semibold text-foreground" /></p>
+            <p className="text-sm text-muted-foreground">Opposite Qwetu Parklands, Ngara</p>
+            <p className="mt-1 text-sm"><OpenStatus className="font-semibold text-foreground" /></p>
           </div>
         </div>
         <a href={BUSINESS.directions} target="_blank" rel="noreferrer" className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">
@@ -37,9 +38,9 @@ export function RealWorkGallery() {
     <section className="container-site py-14 md:py-20">
       <p className="eyebrow">From our shop</p>
       <h2 className="display mt-2 text-3xl md:text-4xl">Jobs we've done</h2>
-      <div className="mt-8 flex snap-x gap-4 overflow-x-auto pb-2 md:grid md:grid-cols-4 md:overflow-visible">
+      <div className="mt-8 -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:px-0 md:grid md:grid-cols-4 md:overflow-visible">
         {WORK.map((w) => (
-          <figure key={w.label} className="svc-card w-64 shrink-0 snap-start overflow-hidden rounded-xl border bg-card md:w-auto">
+          <figure key={w.label} className="svc-card w-[75%] shrink-0 snap-start overflow-hidden rounded-xl border bg-card md:w-auto">
             <img src={w.src} alt={w.alt} loading="lazy" className="aspect-[4/3] w-full object-cover" />
             <figcaption className="px-4 py-3 text-sm font-semibold">{w.label}</figcaption>
           </figure>
