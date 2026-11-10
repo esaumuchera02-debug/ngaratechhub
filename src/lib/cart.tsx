@@ -27,6 +27,8 @@ type CartCtx = {
   setOpen: (o: boolean) => void;
   /** Id of the item most recently added (highlighted on the cart page). */
   lastAddedId: string | null;
+  /** True once the saved cart has been read from this browser. */
+  ready: boolean;
 };
 
 const Ctx = createContext<CartCtx | null>(null);
@@ -71,7 +73,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const total = cartTotal(items);
 
   return (
-    <Ctx.Provider value={{ items, add, setQty, remove, clear, count, total, open, setOpen, lastAddedId }}>{children}</Ctx.Provider>
+    <Ctx.Provider value={{ items, add, setQty, remove, clear, count, total, open, setOpen, lastAddedId, ready: loaded }}>{children}</Ctx.Provider>
   );
 }
 
