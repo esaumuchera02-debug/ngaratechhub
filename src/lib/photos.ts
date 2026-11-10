@@ -33,6 +33,8 @@ import audCopyCorporate from "@/assets/stock/aud-copy-corporate.jpg.asset.json";
 import audCopyPublic from "@/assets/stock/aud-copy-public.jpg.asset.json";
 import bulkReports from "@/assets/stock/bulk-printed-reports.jpg.asset.json";
 import copyPages from "@/assets/stock/copy-printed-pages.jpg.asset.json";
+import a3Printing from "@/assets/stock/svc-a3-printing.jpg.asset.json";
+import lamination from "@/assets/stock/svc-lamination.jpg.asset.json";
 
 export const PHOTOS = {
   heroDesktop: heroDesktop.url,
@@ -63,6 +65,8 @@ export const PHOTOS = {
   audCopyPublic: audCopyPublic.url,
   bulkReports: bulkReports.url,
   copyPages: copyPages.url,
+  a3Printing: a3Printing.url,
+  lamination: lamination.url,
 } as const;
 
 /** Source record for each stock photo (kept for licensing reference). */
@@ -95,4 +99,6 @@ export const PHOTO_CREDITS: Record<keyof typeof PHOTOS, { pexelsId: number; by?:
   audCopyPublic: { pexelsId: 7964541, by: "Felicity Tai" },
   bulkReports: { pexelsId: 6693647, by: "Tima Miroshnichenko" },
   copyPages: { pexelsId: 8512133, by: "Artem Podrez" },
+  a3Printing: { pexelsId: 9574509 },
+  lamination: { pexelsId: 8761297 },
 };

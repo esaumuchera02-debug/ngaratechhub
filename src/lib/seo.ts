@@ -62,6 +62,8 @@ export const localBusinessJsonLd = {
     itemListElement: [
       "Bulk printing and photocopying",
       "Document printing",
+      "A3 printing",
+      "Lamination",
       "Photocopying",
       "Election and campaign printing",
       "Business card printing",
