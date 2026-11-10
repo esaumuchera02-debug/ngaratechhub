@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, BadgeCheck, FileText, GraduationCap, Palette, Wallet, Zap, Smile } from "lucide-react";
-import hero from "@/assets/hero.jpg";
+import { PHOTOS } from "@/lib/photos";
 import printingAsset from "@/assets/branded-merch.png.asset.json";
 const printing = printingAsset.url;
 import accessoriesAsset from "@/assets/phone-accessories.jpg.asset.json";
@@ -46,7 +46,10 @@ function Index() {
   return (
     <div ref={flowRef}>
       <section className="relative isolate overflow-hidden">
-        <img src={hero} alt="Phone accessories, business cards, flyers and sticker printing at Ngara Tech Hub, Ngara Nairobi" fetchPriority="high" decoding="async" width={1600} height={1104} className="absolute inset-0 -z-20 h-full w-full object-cover object-[70%_center]" />
+        <picture>
+          <source media="(max-width: 767px)" srcSet={PHOTOS.heroMobile} width={1080} height={1350} />
+          <img src={PHOTOS.heroDesktop} alt="Commercial printing press stacking freshly printed sheets" fetchPriority="high" decoding="async" width={2400} height={1142} className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
+        </picture>
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-background/90 via-background/80 to-background/70 md:bg-gradient-to-r md:from-background md:via-background/85 md:to-background/10" />
         <div className="container-site flex min-h-[520px] items-end pb-12 pt-16 sm:items-center sm:py-20 md:min-h-[640px]">
         <div className="fade-up w-full max-w-2xl">

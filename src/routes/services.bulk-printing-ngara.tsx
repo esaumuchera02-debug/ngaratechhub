@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, Copy, FileText, GraduationCap, Layers, Palette } from "lucide-react";
-import bulkImg from "@/assets/svc-bulk.jpg";
-import colourImg from "@/assets/svc-colour.jpg";
-import audStudents from "@/assets/aud-print-students.jpg";
-import audOffice from "@/assets/aud-print-office.jpg";
-import audCorporate from "@/assets/aud-print-corporate.jpg";
-import audPublic from "@/assets/aud-print-public.jpg";
+import { PHOTOS } from "@/lib/photos";
+const bulkImg = PHOTOS.bulk;
+const colourImg = PHOTOS.bulkReports;
+const audStudents = PHOTOS.audPrintStudents;
+const audOffice = PHOTOS.audPrintOffice;
+const audCorporate = PHOTOS.audPrintCorporate;
+const audPublic = PHOTOS.audPrintPublic;
 import { AudienceGrid } from "@/components/site/AudienceGrid";
 import { FeatureList } from "@/components/site/FeatureList";
 import { PrintJobBuilder } from "@/components/site/PrintJobBuilder";
@@ -53,10 +54,10 @@ const INCLUDED = [
 ];
 
 const AUDIENCES = [
-  { title: "University & college students", text: "Affordable bulk printing and photocopying for notes, assignments, projects and revision materials — priced for a student budget.", img: audStudents, alt: "University students with printing lecture notes and study materials, Ngara Nairobi" },
-  { title: "Businesses & offices", text: "Bulk document printing and photocopying in Nairobi for reports, manuals, forms and day-to-day office paperwork.", img: audOffice, alt: "Office paperwork and reports for business printing in Nairobi" },
-  { title: "Corporate clients & NGOs", text: "Reliable high-volume printing and photocopying for trainings, events and programmes, in black & white or colour.", img: audCorporate, alt: "Training and event documents for corporate and NGO printing in Nairobi" },
-  { title: "The general public", text: "Anyone in Ngara and the surrounding areas with a big printing or photocopying job — walk in or send your file on WhatsApp.", img: audPublic, alt: "Customer collecting documents at a print shop counter in Ngara, Nairobi" },
+  { title: "University & college students", text: "Affordable bulk printing and photocopying for notes, assignments, projects and revision materials — priced for a student budget.", img: audStudents, alt: "University students studying together with printed notes" },
+  { title: "Businesses & offices", text: "Bulk document printing and photocopying in Nairobi for reports, manuals, forms and day-to-day office paperwork.", img: audOffice, alt: "Colleagues reviewing printed office documents" },
+  { title: "Corporate clients & NGOs", text: "Reliable high-volume printing and photocopying for trainings, events and programmes, in black & white or colour.", img: audCorporate, alt: "Printed contract being reviewed and signed" },
+  { title: "The general public", text: "Anyone in Ngara and the surrounding areas with a big printing or photocopying job — walk in or send your file on WhatsApp.", img: audPublic, alt: "Customer paying at a shop counter" },
 ];
 
 function BulkPrintingPage() {
@@ -84,7 +85,7 @@ function BulkPrintingPage() {
         <div className="overflow-hidden rounded-lg bg-surface">
           <img
             src={bulkImg}
-            alt="Stacks of bulk printed documents beside a printer at Ngara Tech Hub, Ngara Nairobi"
+            alt="Binders packed with bulk printed documents"
             loading="lazy"
             decoding="async"
             width={944}
@@ -128,7 +129,7 @@ function BulkPrintingPage() {
         <div className="overflow-hidden rounded-lg bg-surface">
           <img
             src={colourImg}
-            alt="Full-colour bulk printed pages at Ngara Tech Hub, Ngara Nairobi"
+            alt="Bulk printed reports held together with binder clips"
             loading="lazy"
             decoding="async"
             width={944}

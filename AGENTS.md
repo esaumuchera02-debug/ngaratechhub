@@ -20,3 +20,6 @@
 
 ## Legal & consent
 - The cookie notice (`src/components/site/CookieConsent.tsx`, mounted in `src/routes/__root.tsx`) reads and writes the visitor's answer only through `src/lib/consent.ts` (localStorage key `nth-cookie-consent`); it links to the `/privacy` and `/cookies` routes, which are also footer links and sitemap entries; why: one consent record, and the policy pages stay discoverable.
+
+## Photos
+- Stock photos are CDN asset pointers in `src/assets/stock/` exposed only through `PHOTOS` (with source IDs in `PHOTO_CREDITS`) in `src/lib/photos.ts`; the owner's own shop photos stay as separate pointers in `src/assets/` and are used wherever a page claims to show the shop itself; why: one place to swap images, and stock photos are never presented as the shop.
