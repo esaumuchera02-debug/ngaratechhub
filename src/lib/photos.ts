@@ -19,10 +19,10 @@ import posters from "@/assets/stock/svc-posters.jpg.asset.json";
 import brochures from "@/assets/stock/svc-brochures.jpg.asset.json";
 import campaign from "@/assets/stock/svc-campaign.jpg.asset.json";
 import corporate from "@/assets/stock/svc-corporate.jpg.asset.json";
-import campaignPosters from "@/assets/stock/campaign-posters.jpg.asset.json";
+import campaignPosters from "@/assets/stock/campaign-posters-press.jpg.asset.json";
 import campaignFlyers from "@/assets/stock/campaign-flyers.jpg.asset.json";
 import campaignStickers from "@/assets/stock/campaign-stickers.jpg.asset.json";
-import campaignPromo from "@/assets/stock/campaign-promo.jpg.asset.json";
+import campaignPromo from "@/assets/stock/campaign-promo-rally.jpg.asset.json";
 import audPrintStudents from "@/assets/stock/aud-print-students.jpg.asset.json";
 import audPrintOffice from "@/assets/stock/aud-print-office.jpg.asset.json";
 import audPrintCorporate from "@/assets/stock/aud-print-corporate.jpg.asset.json";
@@ -81,7 +81,7 @@ export const PHOTO_CREDITS: Record<keyof typeof PHOTOS, { pexelsId: number; by?:
   brochures: { pexelsId: 7648514, by: "RDNE Stock project" },
   campaign: { pexelsId: 15904364, by: "Miguel González" },
   corporate: { pexelsId: 7598009, by: "Leeloo The First" },
-  campaignPosters: { pexelsId: 3964837 },
+  campaignPosters: { pexelsId: 40241484, by: "Yara Solis Fuentes" },
   campaignFlyers: { pexelsId: 6565761, by: "cottonbro studio" },
   campaignStickers: { pexelsId: 2783837, by: "Javon Swaby" },
   campaignPromo: { pexelsId: 9566142, by: "Ethan Strunk" },

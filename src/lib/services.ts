@@ -28,7 +28,7 @@ const campaignPromoImg = PHOTOS.campaignPromo;
 export type CampaignService = Service & { img: string; alt: string };
 
 export const CAMPAIGN: CampaignService[] = [
-  { name: "Campaign Posters", desc: "Bold, high-impact posters for candidates, parties and campaign teams.", icon: Megaphone, img: campaignPostersImg, alt: "Colourful printed posters pasted on a street notice board" },
+  { name: "Campaign Posters", desc: "Bold, high-impact posters for candidates, parties and campaign teams.", icon: Megaphone, img: campaignPostersImg, alt: "Colourful poster coming off a large-format printer" },
   { name: "Candidate Flyers & Brochures", desc: "Clear, professional flyers and brochures that carry your message door to door.", icon: Newspaper, img: campaignFlyersImg, alt: "A printed flyer being handed to a passer-by" },
   { name: "Campaign Stickers & Branded Materials", desc: "Stickers and branded campaign materials in any quantity.", icon: Sticker, img: campaignStickersImg, alt: "Assorted printed stickers spread across a table" },
   { name: "Party & Candidate Promotional Materials", desc: "Print support for parties, candidates and organizations throughout the election period.", icon: Flag, img: campaignPromoImg, alt: "Campaigner speaking through a megaphone at an outdoor rally" },
