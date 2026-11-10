@@ -6,9 +6,9 @@ export type CartItem = {
   price: number | null;
   qty: number;
   /** Configured printing order: chosen options shown in the cart and WhatsApp message. */
-  details?: string[];
+  details?: string[] | undefined;
   /** Parts of the price still to be confirmed on WhatsApp. */
-  pending?: string[];
+  pending?: string[] | undefined;
 };
 
 type CartCtx = {

@@ -6,7 +6,7 @@
 export type Choice = { label: string; price?: number };
 export type OptionGroup = { label: string; choices: Choice[] };
 /** Binding add-on choice. `fee` is per bound copy; undefined = confirmed on WhatsApp. */
-export type BindingChoice = { label: string; fee?: number };
+export type BindingChoice = { label: string; fee?: number | undefined };
 
 export type ServiceDetail = {
   about: string;
@@ -21,7 +21,7 @@ export type ServiceDetail = {
   /** Printing jobs get turnaround, delivery, artwork and design-assistance sections. */
   printJob: boolean;
   /** Designing fee (KES, per order) when the customer needs design help. undefined = confirmed on WhatsApp. */
-  designFee?: number;
+  designFee?: number | undefined;
   /** Binding add-on — bulk printing and document printing only. First choice = no binding. */
   binding?: BindingChoice[];
 };
@@ -38,7 +38,7 @@ export const TURNAROUND: Turnaround[] = [
   { id: "standard", label: "Standard", time: "3 days", days: 3, fee: 0, regions: "All regions", nairobiOnly: false },
 ];
 
-export type DeliveryZone = { id: string; label: string; nairobi: boolean; fee?: number };
+export type DeliveryZone = { id: string; label: string; nairobi: boolean; fee?: number | undefined };
 
 /** Delivery zones. Fees not supplied yet — set `fee` (KES) when the owner confirms them. */
 export const DELIVERY_ZONES: DeliveryZone[] = [
@@ -210,20 +210,20 @@ export type ArtworkMode = "ready" | "later" | "design";
 export type OrderState = {
   selected: Record<string, string>;
   quantity: number;
-  turnaround?: TurnaroundId;
+  turnaround?: TurnaroundId | undefined;
   /** Delivery zone id; undefined = pick up at the shop. */
-  zone?: string;
+  zone?: string | undefined;
   /** yyyy-mm-dd */
-  date?: string;
-  artwork?: ArtworkMode;
-  fileName?: string;
-  binding?: string;
-  boundCopies?: number;
-  notes?: string;
+  date?: string | undefined;
+  artwork?: ArtworkMode | undefined;
+  fileName?: string | undefined;
+  binding?: string | undefined;
+  boundCopies?: number | undefined;
+  notes?: string | undefined;
 };
 
-export type QuoteLine = { label: string; amount?: number };
-export type Quote = { lines: QuoteLine[]; total: number; pending: string[]; unit?: number };
+export type QuoteLine = { label: string; amount?: number | undefined };
+export type Quote = { lines: QuoteLine[]; total: number; pending: string[]; unit?: number | undefined };
 
 export const turnaroundAllowed = (t: Turnaround, zoneId?: string) =>
   !t.nairobiOnly || !zoneId || DELIVERY_ZONES.find((z) => z.id === zoneId)?.nairobi === true;
