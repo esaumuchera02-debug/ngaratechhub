@@ -7,7 +7,7 @@ export const FAQS = [
   { q: "What are your opening hours?", a: "We're open every day from 9:00 AM to 7:00 PM." },
   { q: "How can I pay?", a: `We accept ${BUSINESS.payments.join(", ")}.` },
   { q: "Where are you located?", a: "We're in Ngara, Nairobi. Use the Get Directions button on our Contact page for Google Maps directions." },
-  { q: "How much does printing cost?", a: "Prices depend on the job. Send us the details on WhatsApp and we'll confirm the price before we print." },
+  { q: "How much does printing cost?", a: "Starting prices are on our Services page — for example business cards from KES 10 each and document printing from KES 20 per page. For other jobs, send us the details on WhatsApp and we'll confirm the price before we print." },
 ];
 
 export function FaqSection() {
