@@ -2,9 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import accessories from "@/assets/accessories.jpg";
 import { ArrowRight } from "lucide-react";
-import { ACCESSORIES, SHOWCASE, type Service, type ShowcaseService } from "@/lib/services";
+import { ACCESSORIES, SERVICE_SLUGS, SHOWCASE, type Service, type ShowcaseService } from "@/lib/services";
 import { SERVICE_DETAILS, cardPrice } from "@/lib/service-details";
-import { ServiceDetailDialog } from "@/components/site/ServiceDetailDialog";
 import { useReveal } from "@/hooks/use-reveal";
 import { PrintHelper } from "@/components/site/PrintHelper";
 import { HowItWorks } from "@/components/site/HowItWorks";
@@ -20,7 +19,6 @@ export const Route = createFileRoute("/services/")({
 });
 
 function ServicesPage() {
-  const [open, setOpen] = useState<ShowcaseService | null>(null);
   const flowRef = useFlowReveal<HTMLDivElement>();
   return (
     <div ref={flowRef}>
@@ -33,7 +31,7 @@ function ServicesPage() {
       <PrintHelper />
 
       <section id="printing" className="flow-reveal container-site pb-12">
-        <ShowcaseGrid onOpen={setOpen} />
+        <ShowcaseGrid />
       </section>
 
       <Block id="accessories" img={accessories} eyebrow="Phone accessories" title="Accessories that keep you connected.">
@@ -51,7 +49,6 @@ function ServicesPage() {
 
       <HowItWorks />
 
-      <ServiceDetailDialog service={open} onClose={() => setOpen(null)} />
     </div>
   );
 }
@@ -98,7 +95,7 @@ const FILTERS: Record<string, string[] | null> = {
   "Phone Accessories": ["Phone Accessories"],
 };
 
-function ShowcaseGrid({ onOpen }: { onOpen: (s: ShowcaseService) => void }) {
+function ShowcaseGrid() {
   const [filter, setFilter] = useState("All");
   const allowed = FILTERS[filter];
   const items = allowed ? SHOWCASE.filter((s) => allowed.includes(s.name)) : SHOWCASE;
@@ -112,12 +109,12 @@ function ShowcaseGrid({ onOpen }: { onOpen: (s: ShowcaseService) => void }) {
           </button>
         ))}
       </div>
-      <ShowcaseCards key={filter} items={items} onOpen={onOpen} />
+      <ShowcaseCards key={filter} items={items} />
     </>
   );
 }
 
-function ShowcaseCards({ items, onOpen }: { items: ShowcaseService[]; onOpen: (s: ShowcaseService) => void }) {
+function ShowcaseCards({ items }: { items: ShowcaseService[] }) {
   const ref = useReveal<HTMLDivElement>();
   return (
     <div ref={ref} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -125,7 +122,7 @@ function ShowcaseCards({ items, onOpen }: { items: ShowcaseService[]; onOpen: (s
         const d = SERVICE_DETAILS[s.name];
         const start = d ? cardPrice(d) : undefined;
         return (
-          <button key={s.name} type="button" onClick={() => onOpen(s)} aria-label={`${s.name}${start !== undefined ? ` — from ${formatKES(start)} per ${d?.unit}` : ""} — view options and order`}
+          <Link key={s.name} to="/services/printing/$slug" params={{ slug: SERVICE_SLUGS[s.name]! }} aria-label={`${s.name}${start !== undefined ? ` — from ${formatKES(start)} per ${d?.unit}` : ""} — view options and order`}
             className="svc-card group flex flex-col overflow-hidden rounded-lg border bg-card text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface">
               <img src={s.img} alt={`${s.alt} — ${s.name} at Ngara Tech Hub, Nairobi`} loading="lazy" decoding="async" width={944} height={704} className="h-full w-full object-cover" />
@@ -163,7 +160,7 @@ function ShowcaseCards({ items, onOpen }: { items: ShowcaseService[]; onOpen: (s
                 Order <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
               </span>
             </div>
-          </button>
+          </Link>
         );
       })}
     </div>

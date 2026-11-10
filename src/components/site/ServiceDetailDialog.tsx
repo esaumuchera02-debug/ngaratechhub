@@ -44,7 +44,16 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   );
 }
 
-function DetailBody({ service, d, onClose }: { service: ShowcaseService; d: ServiceDetail; onClose: () => void }) {
+/** Full-page ordering view used by /services/printing/$slug (shareable link). */
+export function ServiceOrderPage({ service }: { service: ShowcaseService }) {
+  const d = SERVICE_DETAILS[service.name];
+  if (!d) return null;
+  return <DetailBody key={service.name} service={service} d={d} onClose={() => {}} page />;
+}
+
+function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseService; d: ServiceDetail; onClose: () => void; page?: boolean }) {
+  const Title = page ? "h1" : DialogTitle;
+  const Desc = page ? "p" : DialogDescription;
   const cart = useCart();
   const [selected, setSelected] = useState<Record<string, string>>(() =>
     Object.fromEntries(d.options.map((g) => [g.label, g.choices[0]?.label ?? ""])),
@@ -115,7 +124,7 @@ function DetailBody({ service, d, onClose }: { service: ShowcaseService; d: Serv
 
   return (
     <>
-      <div className="relative flex-1 overflow-y-auto overscroll-contain">
+      <div className={page ? "relative" : "relative flex-1 overflow-y-auto overscroll-contain"}>
         <div className="md:grid md:grid-cols-[0.9fr_1.1fr]">
           <div className="relative md:sticky md:top-0 md:self-start md:p-6">
             <img
@@ -125,9 +134,9 @@ function DetailBody({ service, d, onClose }: { service: ShowcaseService; d: Serv
               height={704}
               className="aspect-[16/10] w-full bg-surface object-cover md:aspect-[4/5] md:rounded-lg"
             />
-            <DialogClose className="btn-lift absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/85 px-3.5 py-2 text-sm font-semibold backdrop-blur md:hidden">
+            {!page && <DialogClose className="btn-lift absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background/85 px-3.5 py-2 text-sm font-semibold backdrop-blur md:hidden">
               <ArrowLeft className="h-4 w-4" /> Services
-            </DialogClose>
+            </DialogClose>}
             {d.includes.length > 0 && (
               <ul className="hidden space-y-2 pt-5 text-sm text-muted-foreground md:block">
                 {d.includes.map((i) => (
@@ -139,7 +148,7 @@ function DetailBody({ service, d, onClose }: { service: ShowcaseService; d: Serv
 
           <div className="px-5 pb-8 pt-5 md:py-6 md:pl-2 md:pr-6">
             <p className="eyebrow">Ngara Tech Hub</p>
-            <DialogTitle className="display mt-2 pr-10 text-2xl leading-tight md:text-3xl">{service.name}</DialogTitle>
+            <Title className="display mt-2 pr-10 text-2xl leading-tight md:text-3xl">{service.name}</Title>
             <div className="mt-3 flex flex-wrap items-baseline gap-x-2">
               {start !== undefined ? (
                 <>
@@ -150,7 +159,7 @@ function DetailBody({ service, d, onClose }: { service: ShowcaseService; d: Serv
                 <span className="rounded-full bg-secondary px-3 py-1 text-sm font-medium">{d.hideCardPrice ? "Price based on your pages & options" : "Price confirmed on WhatsApp"}</span>
               )}
             </div>
-            <DialogDescription className="mt-3 text-sm leading-relaxed text-muted-foreground">{d.about}</DialogDescription>
+            <Desc className="mt-3 text-sm leading-relaxed text-muted-foreground">{d.about}</Desc>
 
             {d.options.map((g) => (
               <Section key={g.label} title={g.label}>
@@ -370,7 +379,7 @@ function DetailBody({ service, d, onClose }: { service: ShowcaseService; d: Serv
         </div>
       </div>
 
-      <div className="border-t bg-background/95 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:flex md:items-center md:gap-4 md:px-6">
+      <div className={page ? "sticky bottom-24 z-20 mx-3 rounded-xl border bg-background/95 px-5 py-3 shadow-lg backdrop-blur md:bottom-4 md:mx-0 md:flex md:items-center md:gap-4 md:px-6" : "border-t bg-background/95 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:flex md:items-center md:gap-4 md:px-6"}>
         <div className="mb-2.5 flex items-baseline justify-between gap-3 md:mb-0 md:block md:min-w-0 md:flex-1">
           <p className="text-xs text-muted-foreground">{quote.pending.length ? "Estimated total" : "Total"}</p>
           <p className="truncate text-lg font-extrabold leading-tight">{hasPrice ? formatKES(quote.total) : "Price on WhatsApp"}</p>
@@ -387,9 +396,9 @@ function DetailBody({ service, d, onClose }: { service: ShowcaseService; d: Serv
         </div>
       </div>
 
-      <DialogClose aria-label="Close" className="btn-lift absolute right-3 top-3 z-10 hidden h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-background/85 backdrop-blur md:inline-flex">
+      {!page && <DialogClose aria-label="Close" className="btn-lift absolute right-3 top-3 z-10 hidden h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-background/85 backdrop-blur md:inline-flex">
         <X className="h-4 w-4" />
-      </DialogClose>
+      </DialogClose>}
     </>
   );
 }
