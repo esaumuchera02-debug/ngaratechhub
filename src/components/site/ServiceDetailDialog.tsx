@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, Minus, Plus, X } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { SERVICE_DETAILS, buildOrderMessage, startingPrice, unitPrice } from "@/lib/service-details";
+import { SERVICE_DETAILS, buildOrderMessage, startingPrice, unitPrice, type ServiceDetail } from "@/lib/service-details";
 import type { ShowcaseService } from "@/lib/services";
 import { formatKES, waLink } from "@/lib/business";
 import { WhatsAppIcon } from "./WhatsAppIcon";
@@ -11,18 +11,17 @@ export function ServiceDetailDialog({ service, onClose }: { service: ShowcaseSer
   return (
     <Dialog open={!!service} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="flex h-[100dvh] max-h-[100dvh] w-full max-w-none flex-col gap-0 overflow-hidden rounded-none border-0 p-0 sm:h-auto sm:max-h-[90vh] sm:max-w-4xl sm:rounded-xl sm:border [&>button:last-child]:hidden">
-        {service && <DetailBody key={service.name} service={service} />}
+        {service && SERVICE_DETAILS[service.name] && <DetailBody key={service.name} service={service} d={SERVICE_DETAILS[service.name]!} />}
       </DialogContent>
     </Dialog>
   );
 }
 
-function DetailBody({ service }: { service: ShowcaseService }) {
-  const d = SERVICE_DETAILS[service.name];
+function DetailBody({ service, d }: { service: ShowcaseService; d: ServiceDetail }) {
   const [selected, setSelected] = useState<Record<string, string>>(() =>
-    Object.fromEntries(d.options.map((g) => [g.label, g.choices[0].label])),
+    Object.fromEntries(d.options.map((g) => [g.label, g.choices[0]?.label ?? ""])),
   );
-  const [qty, setQty] = useState(d.quantities[0]);
+  const [qty, setQty] = useState<number>(d.quantities[0] ?? 1);
   const [notes, setNotes] = useState("");
   const price = unitPrice(d, selected);
   const start = startingPrice(d);

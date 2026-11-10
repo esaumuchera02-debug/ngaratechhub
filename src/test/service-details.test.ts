@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { SERVICE_DETAILS, buildOrderMessage, startingPrice, unitPrice } from "@/lib/service-details";
+import { SERVICE_DETAILS, buildOrderMessage, startingPrice, unitPrice, type ServiceDetail } from "@/lib/service-details";
 import { SHOWCASE } from "@/lib/services";
 
-const d = SERVICE_DETAILS;
+const d = new Proxy(SERVICE_DETAILS, { get: (t, k: string) => t[k]! }) as Record<string, ServiceDetail>;
 
 describe("owner-supplied printing prices (KES)", () => {
   it("business cards start at 10", () => expect(startingPrice(d["Business Cards"])).toBe(10));
@@ -21,7 +21,7 @@ describe("owner-supplied printing prices (KES)", () => {
     }
   });
   it("every service card has detail content", () => {
-    for (const s of SHOWCASE) expect(d[s.name], s.name).toBeDefined();
+    for (const s of SHOWCASE) expect(SERVICE_DETAILS[s.name], s.name).toBeDefined();
   });
 });
 

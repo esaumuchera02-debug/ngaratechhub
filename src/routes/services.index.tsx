@@ -124,7 +124,7 @@ function ShowcaseCards({ items, onOpen }: { items: ShowcaseService[]; onOpen: (s
       {items.map((s) => {
         const d = SERVICE_DETAILS[s.name];
         const start = d ? startingPrice(d) : undefined;
-        const fromLabel = start !== undefined ? (d.price === undefined ? `From ${formatKES(start)}` : formatKES(start)) : null;
+        const fromLabel = d && start !== undefined ? (d.price === undefined ? `From ${formatKES(start)}` : formatKES(start)) : null;
         return (
           <button key={s.name} type="button" onClick={() => onOpen(s)} aria-label={`${s.name} — view options and order`}
             className="svc-card group flex flex-col overflow-hidden rounded-lg border bg-card text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -132,7 +132,7 @@ function ShowcaseCards({ items, onOpen }: { items: ShowcaseService[]; onOpen: (s
               <img src={s.img} alt={`${s.alt} — ${s.name} at Ngara Tech Hub, Nairobi`} loading="lazy" decoding="async" width={944} height={704} className="h-full w-full object-cover" />
               {fromLabel && (
                 <span className="absolute left-3 top-3 rounded-full bg-background/90 px-3 py-1 text-xs font-bold shadow-sm backdrop-blur">
-                  {fromLabel}{d.price !== undefined && <span className="font-medium text-muted-foreground"> / {d.unit}</span>}
+                  {fromLabel}{d?.price !== undefined && <span className="font-medium text-muted-foreground"> / {d?.unit}</span>}
                 </span>
               )}
             </div>
