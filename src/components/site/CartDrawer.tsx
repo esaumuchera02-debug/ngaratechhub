@@ -25,8 +25,8 @@ export function CartDrawer() {
                     <p className="text-xs text-muted-foreground">{i.price == null && i.details ? "Price confirmed on WhatsApp" : formatKES(i.price)}</p>
                     {i.details && i.details.length > 0 && (
                       <ul className="mt-1 space-y-0.5 text-[11px] leading-snug text-muted-foreground">
-                        {i.details.map((d) => <li key={d} className="truncate">{d}</li>)}
-                        {i.pending && i.pending.length > 0 && <li className="truncate text-foreground/70">To confirm: {i.pending.join(", ")}</li>}
+                        {i.details.map((d) => <li key={d}>{d}</li>)}
+                        {i.pending && i.pending.length > 0 && <li className="text-foreground/70">To confirm: {i.pending.join(", ")}</li>}
                       </ul>
                     )}
                   </div>

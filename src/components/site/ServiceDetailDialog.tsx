@@ -337,7 +337,7 @@ function DetailBody({ service, d, onClose }: { service: ShowcaseService; d: Serv
                   <p className="font-semibold">Total</p>
                   <p className="text-xs text-muted-foreground">{quote.pending.length ? "Plus items confirmed on WhatsApp" : "Final price confirmed before we print"}</p>
                 </div>
-                <p className="text-2xl font-extrabold tracking-tight">{hasPrice ? formatKES(quote.total) : "On WhatsApp"}</p>
+                <p className="whitespace-nowrap text-xl font-extrabold tracking-tight sm:text-2xl">{hasPrice ? formatKES(quote.total) : "On WhatsApp"}</p>
               </div>
               {d.printJob && (
                 <p className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
