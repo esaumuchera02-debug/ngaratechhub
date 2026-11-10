@@ -154,3 +154,13 @@ describe("WhatsApp order message", () => {
     expect(msg).toContain("KES 1,000");
   });
 });
+
+describe("stickers are priced by size and finishing", () => {
+  const d = get("Stickers & Product Labels");
+  it("has no fixed price", () => expect(quoteOrder(d, { selected: base(d), quantity: 100 }).total).toBe(0));
+  it("sends size and finishing in the order", () => {
+    const msg = buildOrderMessage({ service: "Stickers & Product Labels", detail: d, state: { selected: { ...base(d), Finishing: "Gloss" }, quantity: 100, size: "5 × 7 cm" } });
+    expect(msg).toContain("Size: 5 × 7 cm");
+    expect(msg).toContain("Finishing: Gloss");
+  });
+});

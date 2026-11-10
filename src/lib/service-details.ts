@@ -22,6 +22,8 @@ export type ServiceDetail = {
   printJob: boolean;
   /** Designing fee (KES, per order) when the customer needs design help. undefined = confirmed on WhatsApp. */
   designFee?: number | undefined;
+  /** Ask the customer for a custom size (width × height in cm); the price depends on it. */
+  customSize?: boolean;
   /** Binding add-on — bulk printing and document printing only. First choice = no binding. */
   binding?: BindingChoice[];
   /** Hide the price tag on the service card; the price comes only from the ordering calculator. */
@@ -169,11 +171,12 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     unit: "piece", units: "pieces",
     options: [
       { label: "Type", choices: [{ label: "Stickers" }, { label: "Product labels" }, { label: "Water bottle labels" }] },
-      { label: "Material", choices: [{ label: "Sticker / label material" }, { label: "Water-resistant label material" }] },
+      { label: "Finishing", choices: [{ label: "Matte" }, { label: "Gloss" }, { label: "Water-resistant" }, { label: "Not sure — advise me" }] },
     ],
     quantities: [50, 100, 250, 500, 1000],
-    includes: ["Any shape and size", "Water-resistant options for bottles"],
+    includes: ["Any shape and size — price depends on size and finishing", "Water-resistant options for bottles"],
     printJob: true,
+    customSize: true,
   },
   "Posters & Flyers": {
     about: "Eye-catching flyers and posters for events, promotions, churches and announcements.",
@@ -260,6 +263,8 @@ export type OrderState = {
   binding?: string | undefined;
   boundCopies?: number | undefined;
   notes?: string | undefined;
+  /** Custom size in cm, e.g. "5 × 7 cm". */
+  size?: string | undefined;
 };
 
 export type QuoteLine = { label: string; amount?: number | undefined };
@@ -300,6 +305,7 @@ export function quoteOrder(d: ServiceDetail, s: OrderState): Quote {
 /** Human-readable order lines, shared by the WhatsApp message and the cart. */
 export function orderDetails(d: ServiceDetail, s: OrderState): string[] {
   const out = d.options.map((g) => `${g.label}: ${s.selected[g.label]}`);
+  if (d.customSize) out.unshift(`Size: ${s.size?.trim() || "not sure — please advise"}`);
   if (d.binding && s.binding && s.binding !== d.binding[0]?.label) out.push(`Binding: ${s.binding} (${Math.max(1, s.boundCopies ?? 1)} bound ${(s.boundCopies ?? 1) === 1 ? "copy" : "copies"})`);
   if (d.printJob) {
     const t = TURNAROUND.find((x) => x.id === (s.turnaround ?? "standard"));
