@@ -3,7 +3,7 @@ import { useState } from "react";
 import accessories from "@/assets/accessories.jpg";
 import { ArrowRight } from "lucide-react";
 import { ACCESSORIES, SHOWCASE, type Service, type ShowcaseService } from "@/lib/services";
-import { SERVICE_DETAILS, startingPrice } from "@/lib/service-details";
+import { SERVICE_DETAILS, cardPrice } from "@/lib/service-details";
 import { ServiceDetailDialog } from "@/components/site/ServiceDetailDialog";
 import { useReveal } from "@/hooks/use-reveal";
 import { PrintHelper } from "@/components/site/PrintHelper";
@@ -91,7 +91,7 @@ function AccessoryGrid({ children }: { children: React.ReactNode }) {
 
 const FILTERS: Record<string, string[] | null> = {
   All: null,
-  "Bulk & Documents": ["Bulk Printing", "Photocopying", "Document Printing", "Colour Printing"],
+  "Bulk & Documents": ["Bulk Printing", "Photocopying", "Document Printing", "Photo Printing"],
   Stationery: ["Business Cards", "Envelopes", "Certificates", "Letterheads"],
   "Marketing & Branding": ["Posters & Flyers", "Brochures", "Election & Campaign Printing", "Corporate Printing & Branding"],
   "Stickers & Labels": ["Stickers & Product Labels"],
@@ -123,7 +123,7 @@ function ShowcaseCards({ items, onOpen }: { items: ShowcaseService[]; onOpen: (s
     <div ref={ref} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((s) => {
         const d = SERVICE_DETAILS[s.name];
-        const start = d ? startingPrice(d) : undefined;
+        const start = d ? cardPrice(d) : undefined;
         return (
           <button key={s.name} type="button" onClick={() => onOpen(s)} aria-label={`${s.name}${start !== undefined ? ` — from ${formatKES(start)} per ${d?.unit}` : ""} — view options and order`}
             className="svc-card group flex flex-col overflow-hidden rounded-lg border bg-card text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -147,6 +147,11 @@ function ShowcaseCards({ items, onOpen }: { items: ShowcaseService[]; onOpen: (s
                     <span className="text-2xl font-extrabold tracking-tight text-brand">{formatKES(start)}</span>
                     <span className="text-sm font-medium text-muted-foreground"> / {d?.unit}</span>
                   </span>
+                </span>
+              ) : d?.hideCardPrice ? (
+                <span className="leading-tight">
+                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Price</span>
+                  <span className="mt-1 block text-sm font-bold">Based on your pages & options</span>
                 </span>
               ) : (
                 <span className="leading-tight">

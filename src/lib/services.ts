@@ -66,7 +66,7 @@ export const SHOWCASE: ShowcaseService[] = [
   { name: "Bulk Printing", desc: "High-volume printing for notes, assignments, reports and office documents at affordable rates.", img: bulkImg, alt: "Stacks of bulk printed documents beside a printer", cta: "quote" },
   { name: "Photocopying", desc: "Quick, clean copies in single or bulk runs while you wait.", img: photocopyImg, alt: "Document being photocopied on an office copier", cta: "quote" },
   { name: "Document Printing", desc: "Crisp black & white and colour prints for school, office and personal documents.", img: documentImg, alt: "Printed report document on a desk", cta: "quote" },
-  { name: "Colour Printing", desc: "Vibrant colour prints for photos, charts, presentations and projects.", img: colourImg, alt: "Full-colour printed pages and ink cartridges", cta: "quote" },
+  { name: "Photo Printing", desc: "Sharp, vibrant prints of your photos — portraits, family pictures and event memories.", img: colourImg, alt: "Full-colour photo prints and ink cartridges", cta: "quote" },
   { name: "Business Cards", desc: "Sharp, professional cards on quality card stock.", img: cardsImg, alt: "Two printed business cards being exchanged", cta: "quote" },
   { name: "Envelopes", desc: "Branded envelopes printed with your logo and address.", img: envelopesImg, alt: "Printed branded envelopes in different sizes", cta: "quote" },
   { name: "Certificates", desc: "Certificates for schools, workshops, events and awards.", img: certificatesImg, alt: "Printed award certificates with gold border and seal", cta: "quote" },
