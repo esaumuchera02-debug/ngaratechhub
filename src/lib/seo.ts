@@ -37,6 +37,7 @@ export const localBusinessJsonLd = {
   email: BUSINESS.email,
   address: {
     "@type": "PostalAddress",
+    streetAddress: "Highlands Plaza, Ground Floor, Opposite Qwetu Parklands",
     addressLocality: "Ngara, Nairobi",
     addressRegion: "Nairobi",
     addressCountry: "KE",
