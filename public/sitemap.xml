@@ -8,7 +8,9 @@
   <url><loc>https://ngaratechhub.lovable.app/services/printing/bulk-photocopying</loc><priority>0.8</priority></url>
   <url><loc>https://ngaratechhub.lovable.app/services/printing/photocopying</loc><priority>0.8</priority></url>
   <url><loc>https://ngaratechhub.lovable.app/services/printing/documents</loc><priority>0.8</priority></url>
+  <url><loc>https://ngaratechhub.lovable.app/services/printing/a3-printing</loc><priority>0.8</priority></url>
   <url><loc>https://ngaratechhub.lovable.app/services/printing/photo-printing</loc><priority>0.8</priority></url>
+  <url><loc>https://ngaratechhub.lovable.app/services/printing/lamination</loc><priority>0.8</priority></url>
   <url><loc>https://ngaratechhub.lovable.app/services/printing/business-cards</loc><priority>0.8</priority></url>
   <url><loc>https://ngaratechhub.lovable.app/services/printing/envelopes</loc><priority>0.8</priority></url>
   <url><loc>https://ngaratechhub.lovable.app/services/printing/certificates</loc><priority>0.8</priority></url>

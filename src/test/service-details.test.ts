@@ -60,6 +60,21 @@ describe("owner-supplied printing prices (KES)", () => {
     expect(quote.total).toBe(0);
     expect(quote.lines.every((l) => l.amount === undefined)).toBe(true);
   });
+  it("A3 printing: black & white 20, colour 30 per page", () => {
+    const d = get("A3 Printing");
+    expect(unitPrice(d, { "Print colour": "Black & white" })).toBe(20);
+    expect(unitPrice(d, { "Print colour": "Colour" })).toBe(30);
+    expect(cardPrice(d)).toBe(20);
+    expect(quoteOrder(d, { selected: { ...base(d), "Print colour": "Colour" }, quantity: 10 }).total).toBe(300);
+  });
+  it("lamination: ID size 50, A4 70, A3 100 — printing not included", () => {
+    const d = get("Lamination");
+    expect(unitPrice(d, { Size: "ID size" })).toBe(50);
+    expect(unitPrice(d, { Size: "A4" })).toBe(70);
+    expect(unitPrice(d, { Size: "A3" })).toBe(100);
+    expect(quoteOrder(d, { selected: { Size: "A4" }, quantity: 3 }).total).toBe(210);
+    expect(d.about).toMatch(/printing is charged separately/);
+  });
   it("other cards still show their starting price", () => expect(cardPrice(get("Business Cards"))).toBe(10));
   it("posters have no invented price", () => expect(unitPrice(get("Posters & Flyers"), { Type: "Posters" })).toBeUndefined());
   it("services without a supplied price show none", () => {

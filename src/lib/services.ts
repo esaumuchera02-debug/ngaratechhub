@@ -62,6 +62,8 @@ const accessoriesImg = accessoriesAsset.url;
 const envelopesImg = PHOTOS.envelopes;
 const certificatesImg = PHOTOS.certificates;
 const letterheadsImg = PHOTOS.letterheads;
+const a3Img = PHOTOS.a3Printing;
+const laminationImg = PHOTOS.lamination;
 
 export type ShowcaseService = { name: string; desc: string; img: string; alt: string; cta: "quote" | "whatsapp" };
 
@@ -70,7 +72,9 @@ export const SHOWCASE: ShowcaseService[] = [
   { name: "Bulk Photocopying", desc: "Large photocopy runs of notes, past papers, handouts and forms — affordable and handled in one visit.", img: bulkCopyImg, alt: "Man running a copy job on an office photocopier", cta: "quote" },
   { name: "Photocopying", desc: "Quick, clean copies in single or bulk runs while you wait.", img: photocopyImg, alt: "Document being placed on a photocopier", cta: "quote" },
   { name: "Document Printing", desc: "Crisp black & white and colour prints for school, office and personal documents.", img: documentImg, alt: "Hands holding freshly printed document pages", cta: "quote" },
+  { name: "A3 Printing", desc: "Large A3 prints in black & white or colour — charts, drawings, timetables, notices and posters.", img: a3Img, alt: "Large-format production printer in a print room", cta: "quote" },
   { name: "Photo Printing", desc: "Sharp, vibrant prints of your photos — portraits, family pictures and event memories.", img: colourImg, alt: "Hand holding a stack of printed photographs", cta: "quote" },
+  { name: "Lamination", desc: "Protect certificates, IDs, documents and charts with a clear, durable laminate — ID size, A4 and A3.", img: laminationImg, alt: "ID badges in clear plastic covers on lanyards", cta: "quote" },
   { name: "Business Cards", desc: "Sharp, professional cards on quality card stock.", img: cardsImg, alt: "Two printed business cards being exchanged", cta: "quote" },
   { name: "Envelopes", desc: "Branded envelopes printed with your logo and address.", img: envelopesImg, alt: "Neatly fanned paper envelopes", cta: "quote" },
   { name: "Certificates", desc: "Certificates for schools, workshops, events and awards.", img: certificatesImg, alt: "Stack of framed printed certificates", cta: "quote" },
@@ -89,7 +93,9 @@ export const SERVICE_SLUGS: Record<string, string> = {
   "Bulk Photocopying": "bulk-photocopying",
   "Photocopying": "photocopying",
   "Document Printing": "documents",
+  "A3 Printing": "a3-printing",
   "Photo Printing": "photo-printing",
+  "Lamination": "lamination",
   "Business Cards": "business-cards",
   "Envelopes": "envelopes",
   "Certificates": "certificates",
