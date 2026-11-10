@@ -80,3 +80,26 @@ export const SHOWCASE: ShowcaseService[] = [
   { name: "Corporate Printing & Branding", desc: "Branded materials that keep your business consistent and recognisable.", img: corporateImg, alt: "Corporate branded stationery set", cta: "quote" },
   { name: "Phone Accessories", desc: "Chargers, earbuds, cases, screen protectors, cables and genuine Oraimo gear.", img: accessoriesImg, alt: "Phone accessories including chargers and earbuds", cta: "whatsapp" },
 ];
+
+/** Shareable URL slug for each showcase service: /services/printing/<slug>. */
+export const SERVICE_SLUGS: Record<string, string> = {
+  "Bulk Printing": "bulk-printing",
+  "Bulk Photocopying": "bulk-photocopying",
+  "Photocopying": "photocopying",
+  "Document Printing": "documents",
+  "Photo Printing": "photo-printing",
+  "Business Cards": "business-cards",
+  "Envelopes": "envelopes",
+  "Certificates": "certificates",
+  "Letterheads": "letterheads",
+  "Stickers & Product Labels": "stickers-labels",
+  "Posters & Flyers": "flyers",
+  "Brochures": "brochures",
+  "Election & Campaign Printing": "campaign-printing",
+  "Corporate Printing & Branding": "corporate-branding",
+  "Phone Accessories": "phone-accessories",
+};
+
+export function serviceBySlug(slug: string): ShowcaseService | undefined {
+  return SHOWCASE.find((s) => SERVICE_SLUGS[s.name] === slug);
+}
