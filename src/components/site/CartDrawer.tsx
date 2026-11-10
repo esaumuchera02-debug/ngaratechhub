@@ -22,7 +22,13 @@ export function CartDrawer() {
                 <li key={i.id} className="flex items-center gap-3 py-4">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{i.name}</p>
-                    <p className="text-xs text-muted-foreground">{formatKES(i.price)}</p>
+                    <p className="text-xs text-muted-foreground">{i.price == null && i.details ? "Price confirmed on WhatsApp" : formatKES(i.price)}</p>
+                    {i.details && i.details.length > 0 && (
+                      <ul className="mt-1 space-y-0.5 text-[11px] leading-snug text-muted-foreground">
+                        {i.details.map((d) => <li key={d}>{d}</li>)}
+                        {i.pending && i.pending.length > 0 && <li className="text-foreground/70">To confirm: {i.pending.join(", ")}</li>}
+                      </ul>
+                    )}
                   </div>
                   <div className="flex items-center rounded-md border">
                     <button className="rounded-l-md p-1.5 transition-colors duration-200 hover:bg-secondary active:scale-90" onClick={() => setQty(i.id, i.qty - 1)} aria-label="Decrease"><Minus className="h-3.5 w-3.5" /></button>

@@ -124,23 +124,38 @@ function ShowcaseCards({ items, onOpen }: { items: ShowcaseService[]; onOpen: (s
       {items.map((s) => {
         const d = SERVICE_DETAILS[s.name];
         const start = d ? startingPrice(d) : undefined;
-        const fromLabel = d && start !== undefined ? (d.price === undefined ? `From ${formatKES(start)}` : formatKES(start)) : null;
         return (
-          <button key={s.name} type="button" onClick={() => onOpen(s)} aria-label={`${s.name} — view options and order`}
+          <button key={s.name} type="button" onClick={() => onOpen(s)} aria-label={`${s.name}${start !== undefined ? ` — from ${formatKES(start)} per ${d?.unit}` : ""} — view options and order`}
             className="svc-card group flex flex-col overflow-hidden rounded-lg border bg-card text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface">
               <img src={s.img} alt={`${s.alt} — ${s.name} at Ngara Tech Hub, Nairobi`} loading="lazy" decoding="async" width={944} height={704} className="h-full w-full object-cover" />
-              {fromLabel && (
-                <span className="absolute left-3 top-3 rounded-full bg-background/90 px-3 py-1 text-xs font-bold shadow-sm backdrop-blur">
-                  {fromLabel}{d?.price !== undefined && <span className="font-medium text-muted-foreground"> / {d?.unit}</span>}
+              {start !== undefined && (
+                <span className="absolute left-3 top-3 rounded-full bg-brand px-3 py-1 text-xs font-extrabold text-brand-foreground shadow-md">
+                  From {formatKES(start)}
                 </span>
               )}
             </div>
-            <div className="flex flex-1 flex-col p-6">
+            <div className="flex flex-1 flex-col p-6 pb-0">
               <h3 className="text-lg font-bold">{s.name}</h3>
               <p className="mt-1.5 flex-1 text-sm text-muted-foreground">{s.desc}</p>
-              <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand">
-                View options & order <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+            </div>
+            <div className="mx-6 mb-6 mt-5 flex items-end justify-between gap-3 rounded-lg border border-brand/20 bg-brand/5 px-4 py-3 transition-colors duration-300 group-hover:border-brand/40 group-hover:bg-brand/10">
+              {start !== undefined ? (
+                <span className="leading-none">
+                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Starting at</span>
+                  <span className="mt-1 block">
+                    <span className="text-2xl font-extrabold tracking-tight text-brand">{formatKES(start)}</span>
+                    <span className="text-sm font-medium text-muted-foreground"> / {d?.unit}</span>
+                  </span>
+                </span>
+              ) : (
+                <span className="leading-tight">
+                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Price</span>
+                  <span className="mt-1 block text-sm font-bold">Quoted on WhatsApp</span>
+                </span>
+              )}
+              <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand">
+                Order <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
               </span>
             </div>
           </button>

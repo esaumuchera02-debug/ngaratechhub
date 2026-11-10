@@ -10,4 +10,4 @@
 <!-- LOVABLE:END -->
 
 ## Services
-- Service detail content and the only allowed printing prices live in `src/lib/service-details.ts` (keyed by `SHOWCASE` names); why: one source for cards, the detail dialog, WhatsApp messages and tests in `src/test/service-details.test.ts`.
+- Service detail content, the only allowed printing prices, and order fees (turnaround, delivery zones, binding, per-service design fee) live in `src/lib/service-details.ts` (keyed by `SHOWCASE` names); unsupplied fees stay `undefined` and render "confirmed on WhatsApp"; `quoteOrder()` is the single pricing calculator; why: one source for cards, the ordering dialog, cart, WhatsApp messages and tests in `src/test/service-details.test.ts`.

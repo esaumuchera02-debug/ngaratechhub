@@ -1,37 +1,114 @@
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Check, Minus, Plus, X } from "lucide-react";
+import {
+  ArrowLeft, ArrowRight, CalendarDays, Check, ChevronDown, Clock, FileUp, MapPin, Minus, Palette, Plus,
+  ShoppingCart, Truck, X, Zap,
+} from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { SERVICE_DETAILS, buildOrderMessage, startingPrice, unitPrice, type ServiceDetail } from "@/lib/service-details";
+import {
+  ARTWORK_MAX_BYTES, ARTWORK_TYPES, DELIVERY_ZONES, SERVICE_DETAILS, TURNAROUND, buildOrderMessage, orderDetails,
+  quoteOrder, startingPrice, turnaroundAllowed, type ArtworkMode, type ServiceDetail, type TurnaroundId,
+} from "@/lib/service-details";
 import type { ShowcaseService } from "@/lib/services";
 import { formatKES, waLink } from "@/lib/business";
+import { useCart } from "@/lib/cart";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
 export function ServiceDetailDialog({ service, onClose }: { service: ShowcaseService | null; onClose: () => void }) {
   return (
     <Dialog open={!!service} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="flex h-[100dvh] max-h-[100dvh] w-full max-w-none flex-col gap-0 overflow-hidden rounded-none border-0 p-0 sm:h-auto sm:max-h-[90vh] sm:max-w-4xl sm:rounded-xl sm:border [&>button:last-child]:hidden">
-        {service && SERVICE_DETAILS[service.name] && <DetailBody key={service.name} service={service} d={SERVICE_DETAILS[service.name]!} />}
+      <DialogContent className="flex h-[100dvh] max-h-[100dvh] w-full max-w-none flex-col gap-0 overflow-hidden rounded-none border-0 p-0 sm:h-auto sm:max-h-[92vh] sm:max-w-5xl sm:rounded-xl sm:border [&>button:last-child]:hidden">
+        {service && SERVICE_DETAILS[service.name] && (
+          <DetailBody key={service.name} service={service} d={SERVICE_DETAILS[service.name]!} onClose={onClose} />
+        )}
       </DialogContent>
     </Dialog>
   );
 }
 
-function DetailBody({ service, d }: { service: ShowcaseService; d: ServiceDetail }) {
+const ICON = { rush: Zap, express: Clock, standard: Truck } as const;
+const isoDay = (offset: number) => {
+  const t = new Date(Date.now() + offset * 86400000);
+  return t.toISOString().slice(0, 10);
+};
+
+function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <section className="mt-7">
+      <div className="mb-2.5 flex items-baseline justify-between gap-3">
+        <h3 className="text-sm font-semibold">{title}</h3>
+        {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function DetailBody({ service, d, onClose }: { service: ShowcaseService; d: ServiceDetail; onClose: () => void }) {
+  const cart = useCart();
   const [selected, setSelected] = useState<Record<string, string>>(() =>
     Object.fromEntries(d.options.map((g) => [g.label, g.choices[0]?.label ?? ""])),
   );
   const [qty, setQty] = useState<number>(d.quantities[0] ?? 1);
+  const [turnaround, setTurnaround] = useState<TurnaroundId>("standard");
+  const [deliveryOpen, setDeliveryOpen] = useState(false);
+  const [zone, setZone] = useState<string | undefined>();
+  const [date, setDate] = useState("");
+  const [artwork, setArtwork] = useState<ArtworkMode>("later");
+  const [file, setFile] = useState<{ name: string; size: number } | null>(null);
+  const [fileError, setFileError] = useState("");
+  const [binding, setBinding] = useState(d.binding?.[0]?.label);
+  const [boundCopies, setBoundCopies] = useState(1);
   const [notes, setNotes] = useState("");
-  const price = unitPrice(d, selected);
+  const fileRef = useRef<HTMLInputElement>(null);
+
   const start = startingPrice(d);
   const setQ = (n: number) => setQty(Math.min(100000, Math.max(1, Math.round(n) || 1)));
-  const message = buildOrderMessage({ service: service.name, detail: d, selected, quantity: qty, notes });
+  const state = {
+    selected, quantity: qty, turnaround, zone, date: zone ? date || undefined : undefined,
+    artwork, fileName: artwork === "ready" ? file?.name : undefined, binding, boundCopies, notes,
+  };
+  const quote = quoteOrder(d, state);
+  const message = buildOrderMessage({ service: service.name, detail: d, state });
+  const t = TURNAROUND.find((x) => x.id === turnaround)!;
+  const minDate = useMemo(() => isoDay(t.days), [t.days]);
+  const hasPrice = quote.lines.some((l) => l.amount !== undefined && l.amount > 0);
+
+  const pickZone = (id: string | undefined) => {
+    setZone(id);
+    const rush = TURNAROUND[0]!;
+    if (turnaround === "rush" && !turnaroundAllowed(rush, id)) setTurnaround("express");
+  };
+
+  const onFile = (f: File | undefined) => {
+    setFileError("");
+    if (!f) return;
+    const ext = f.name.split(".").pop()?.toLowerCase() ?? "";
+    if (!ARTWORK_TYPES.includes(ext)) return setFileError("Please choose a PDF, AI, PSD, JPG or PNG file.");
+    if (f.size > ARTWORK_MAX_BYTES) return setFileError("That file is over 50MB — send it on WhatsApp instead.");
+    setFile({ name: f.name, size: f.size });
+    setArtwork("ready");
+  };
+
+  const addToCart = () => {
+    cart.add({
+      id: `svc-${service.name}-${Date.now()}`,
+      name: `${service.name} — ${qty.toLocaleString("en-KE")} ${qty === 1 ? d.unit : d.units}`,
+      price: hasPrice ? quote.total : null,
+      details: orderDetails(d, state),
+      pending: quote.pending.length ? quote.pending : undefined,
+    });
+    onClose();
+    cart.setOpen(true);
+  };
+
+  const choiceBtn = (on: boolean) =>
+    `relative rounded-lg border px-3.5 py-3 text-left text-sm transition-all duration-200 active:scale-[0.98] ${on ? "border-brand bg-brand/10 font-semibold ring-1 ring-brand" : "bg-card hover:border-foreground/30"}`;
 
   return (
     <>
       <div className="relative flex-1 overflow-y-auto overscroll-contain">
-        <div className="md:grid md:grid-cols-[1fr_1.1fr]">
+        <div className="md:grid md:grid-cols-[0.9fr_1.1fr]">
           <div className="relative md:sticky md:top-0 md:self-start md:p-6">
             <img
               src={service.img}
@@ -52,13 +129,13 @@ function DetailBody({ service, d }: { service: ShowcaseService; d: ServiceDetail
             )}
           </div>
 
-          <div className="px-5 pb-6 pt-5 md:py-6 md:pl-2 md:pr-6">
+          <div className="px-5 pb-8 pt-5 md:py-6 md:pl-2 md:pr-6">
             <p className="eyebrow">Ngara Tech Hub</p>
             <DialogTitle className="display mt-2 pr-10 text-2xl leading-tight md:text-3xl">{service.name}</DialogTitle>
             <div className="mt-3 flex flex-wrap items-baseline gap-x-2">
               {start !== undefined ? (
                 <>
-                  <span className="text-3xl font-extrabold tracking-tight">{formatKES(start)}</span>
+                  <span className="text-3xl font-extrabold tracking-tight text-brand">{formatKES(start)}</span>
                   <span className="text-sm text-muted-foreground">starting price · per {d.unit}</span>
                 </>
               ) : (
@@ -68,47 +145,31 @@ function DetailBody({ service, d }: { service: ShowcaseService; d: ServiceDetail
             <DialogDescription className="mt-3 text-sm leading-relaxed text-muted-foreground">{d.about}</DialogDescription>
 
             {d.options.map((g) => (
-              <fieldset key={g.label} className="mt-6">
-                <legend className="mb-2 text-sm font-semibold">{g.label}</legend>
-                <div className={`grid gap-2 ${g.choices.length > 3 ? "grid-cols-2" : g.choices.length === 3 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-2"}`}>
+              <Section key={g.label} title={g.label}>
+                <div className={`grid gap-2 ${g.choices.length === 3 ? "grid-cols-2 sm:grid-cols-3" : g.choices.length === 1 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-2"}`}>
                   {g.choices.map((c) => {
                     const on = selected[g.label] === c.label;
                     return (
-                      <button
-                        key={c.label}
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => setSelected((s) => ({ ...s, [g.label]: c.label }))}
-                        className={`relative rounded-lg border px-3.5 py-3 text-left text-sm transition-all duration-200 active:scale-[0.98] ${on ? "border-brand bg-brand/10 font-semibold ring-1 ring-brand" : "bg-card hover:border-foreground/30"}`}
-                      >
+                      <button key={c.label} type="button" aria-pressed={on} onClick={() => setSelected((s) => ({ ...s, [g.label]: c.label }))} className={choiceBtn(on)}>
                         <span className="block pr-5">{c.label}</span>
-                        {c.price !== undefined && <span className="mt-0.5 block text-xs text-muted-foreground">{formatKES(c.price)}</span>}
+                        {c.price !== undefined && <span className="mt-0.5 block text-xs font-semibold text-brand">{formatKES(c.price)} / {d.unit}</span>}
                         {g.choices.some((x) => x.price !== undefined) && c.price === undefined && <span className="mt-0.5 block text-xs text-muted-foreground">Ask for price</span>}
                         {on && <Check className="absolute right-2.5 top-2.5 h-4 w-4 text-brand" />}
                       </button>
                     );
                   })}
                 </div>
-              </fieldset>
+              </Section>
             ))}
 
-            <fieldset className="mt-6">
-              <legend className="mb-2 text-sm font-semibold">Quantity</legend>
-              <div className="flex items-center gap-3">
-                <div className="inline-flex items-center overflow-hidden rounded-lg border bg-card">
-                  <button type="button" aria-label="Decrease quantity" onClick={() => setQ(qty - 1)} className="flex h-11 w-11 items-center justify-center transition-colors hover:bg-secondary active:scale-95"><Minus className="h-4 w-4" /></button>
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    min={1}
-                    value={qty}
-                    onChange={(e) => setQ(Number(e.target.value))}
-                    aria-label="Quantity"
-                    className="h-11 w-20 border-x bg-transparent text-center text-sm font-semibold [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
-                  />
-                  <button type="button" aria-label="Increase quantity" onClick={() => setQ(qty + 1)} className="flex h-11 w-11 items-center justify-center transition-colors hover:bg-secondary active:scale-95"><Plus className="h-4 w-4" /></button>
-                </div>
-                <span className="text-sm text-muted-foreground">{qty === 1 ? d.unit : d.units}</span>
+            <Section title="Quantity" hint={qty === 1 ? d.unit : d.units}>
+              <div className="inline-flex items-center overflow-hidden rounded-lg border bg-card">
+                <button type="button" aria-label="Decrease quantity" onClick={() => setQ(qty - 1)} className="flex h-12 w-12 items-center justify-center transition-colors hover:bg-secondary active:scale-95"><Minus className="h-4 w-4" /></button>
+                <input
+                  type="number" inputMode="numeric" min={1} value={qty} onChange={(e) => setQ(Number(e.target.value))} aria-label="Quantity"
+                  className="h-12 w-24 border-x bg-transparent text-center text-base font-semibold [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
+                />
+                <button type="button" aria-label="Increase quantity" onClick={() => setQ(qty + 1)} className="flex h-12 w-12 items-center justify-center transition-colors hover:bg-secondary active:scale-95"><Plus className="h-4 w-4" /></button>
               </div>
               <div className="-mx-5 mt-3 flex gap-2 overflow-x-auto px-5 pb-1 md:mx-0 md:flex-wrap md:px-0">
                 {d.quantities.map((n) => (
@@ -118,23 +179,173 @@ function DetailBody({ service, d }: { service: ShowcaseService; d: ServiceDetail
                   </button>
                 ))}
               </div>
-            </fieldset>
+            </Section>
 
-            {price !== undefined ? (
-              <div className="mt-6 rounded-lg bg-surface p-4">
-                <p className="text-sm">
-                  {qty.toLocaleString("en-KE")} {qty === 1 ? d.unit : d.units} × {formatKES(price)} = <strong className="text-base">{formatKES(price * qty)}</strong>
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">Starting price. We confirm the final price on WhatsApp before we print.</p>
-              </div>
-            ) : (
-              <p className="mt-6 rounded-lg bg-surface p-4 text-xs text-muted-foreground">Send your choices on WhatsApp and we'll confirm the price before we start.</p>
+            {d.binding && (
+              <Section title="Binding" hint="Optional add-on">
+                <div className="grid grid-cols-2 gap-2">
+                  {d.binding.map((b, i) => {
+                    const on = binding === b.label;
+                    return (
+                      <button key={b.label} type="button" aria-pressed={on} onClick={() => setBinding(b.label)} className={choiceBtn(on)}>
+                        <span className="block pr-5">{b.label}</span>
+                        {i > 0 && <span className="mt-0.5 block text-xs text-muted-foreground">{b.fee !== undefined ? `+${formatKES(b.fee)} per copy` : "Fee confirmed on WhatsApp"}</span>}
+                        {on && <Check className="absolute right-2.5 top-2.5 h-4 w-4 text-brand" />}
+                      </button>
+                    );
+                  })}
+                </div>
+                {binding !== d.binding[0]?.label && (
+                  <label className="mt-3 flex items-center justify-between gap-3 rounded-lg border bg-card px-3.5 py-2.5 text-sm">
+                    <span>How many bound copies?</span>
+                    <input type="number" inputMode="numeric" min={1} value={boundCopies}
+                      onChange={(e) => setBoundCopies(Math.min(10000, Math.max(1, Math.round(Number(e.target.value)) || 1)))}
+                      className="h-9 w-20 rounded-md border bg-background text-center font-semibold" aria-label="Bound copies" />
+                  </label>
+                )}
+              </Section>
             )}
 
-            <label className="mt-6 block text-sm font-semibold">
+            {d.printJob && (
+              <>
+                <Section title="Turnaround" hint="How fast we produce it">
+                  <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Turnaround">
+                    {TURNAROUND.map((o) => {
+                      const on = turnaround === o.id;
+                      const allowed = turnaroundAllowed(o, zone);
+                      const Icon = ICON[o.id];
+                      return (
+                        <button key={o.id} type="button" role="radio" aria-checked={on} disabled={!allowed} onClick={() => setTurnaround(o.id)}
+                          className={`relative flex flex-col rounded-xl border p-2.5 text-left transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 sm:p-3.5 ${on ? "border-foreground bg-card shadow-md ring-1 ring-foreground" : "bg-card hover:border-foreground/30"}`}>
+                          <span className={`inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${o.id === "rush" ? "bg-primary text-primary-foreground" : o.id === "express" ? "bg-brand/15 text-brand" : "bg-whatsapp/15 text-whatsapp"}`}>
+                            {o.label}
+                          </span>
+                          <span className={`absolute right-2.5 top-2.5 flex h-4 w-4 items-center justify-center rounded-full border sm:h-5 sm:w-5 ${on ? "border-foreground bg-foreground text-background" : ""}`}>
+                            {on && <Check className="h-3 w-3" />}
+                          </span>
+                          <span className="mt-2.5 flex items-center gap-1.5">
+                            <Icon className="hidden h-4 w-4 shrink-0 text-muted-foreground sm:block" />
+                            <span className="text-sm font-bold sm:text-base">{o.time}</span>
+                          </span>
+                          <span className={`text-xs ${o.fee ? "text-muted-foreground" : "font-semibold text-whatsapp"}`}>{o.fee ? `+${formatKES(o.fee)}` : "No extra"}</span>
+                          <span className="mt-2 flex items-center gap-1 text-[11px] text-muted-foreground"><MapPin className="h-3 w-3 shrink-0" />{o.regions}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </Section>
+
+                <Section title="Delivery" hint="Optional">
+                  <div className="overflow-hidden rounded-xl border bg-card">
+                    <button type="button" aria-expanded={deliveryOpen} onClick={() => setDeliveryOpen((o) => !o)} className="flex w-full items-center gap-3 px-4 py-3.5 text-left text-sm transition-colors hover:bg-secondary/60">
+                      <Truck className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      <span className="min-w-0 flex-1">
+                        <span className="font-semibold">Delivery zone & fee</span>
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {zone ? `${DELIVERY_ZONES.find((z) => z.id === zone)?.label} · ${(() => { const f = DELIVERY_ZONES.find((z) => z.id === zone)?.fee; return f !== undefined ? formatKES(f) : "fee confirmed on WhatsApp"; })()}` : "Pick up at our Ngara shop"}
+                        </span>
+                      </span>
+                      <ChevronDown className={`h-4 w-4 shrink-0 transition-transform duration-300 ${deliveryOpen ? "rotate-180" : ""}`} />
+                    </button>
+                    <div className={`grid transition-all duration-300 ease-out ${deliveryOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
+                      <div className="overflow-hidden">
+                        <div className="space-y-2 border-t p-3">
+                          {[{ id: undefined as string | undefined, label: "No delivery — I'll pick up in Ngara", fee: 0 as number | undefined }, ...DELIVERY_ZONES].map((z) => {
+                            const on = zone === z.id;
+                            return (
+                              <button key={z.label} type="button" aria-pressed={on} onClick={() => pickZone(z.id)} className={`${choiceBtn(on)} flex w-full items-center justify-between gap-3`}>
+                                <span>{z.label}</span>
+                                <span className="shrink-0 text-xs text-muted-foreground">{z.id === undefined ? "Free" : z.fee !== undefined ? formatKES(z.fee) : "Fee on WhatsApp"}</span>
+                              </button>
+                            );
+                          })}
+                          {zone && (
+                            <label className="flex items-center gap-3 rounded-lg border bg-background px-3.5 py-2.5 text-sm">
+                              <CalendarDays className="h-4 w-4 shrink-0 text-muted-foreground" />
+                              <span className="flex-1">Delivery date</span>
+                              <input type="date" min={minDate} value={date} onChange={(e) => setDate(e.target.value)} className="rounded-md border bg-background px-2 py-1.5 text-sm" aria-label="Choose a delivery date" />
+                            </label>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </Section>
+
+                <Section title="Your design" hint="Optional">
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    {([
+                      { id: "ready", label: "I have artwork", sub: "Print-ready file" },
+                      { id: "later", label: "Send it later", sub: "On WhatsApp" },
+                      { id: "design", label: "I need design assistance", sub: d.designFee !== undefined ? `+${formatKES(d.designFee)} designing fee` : "Designing fee confirmed on WhatsApp" },
+                    ] as const).map((o) => {
+                      const on = artwork === o.id;
+                      return (
+                        <button key={o.id} type="button" aria-pressed={on} onClick={() => setArtwork(o.id)} className={choiceBtn(on)}>
+                          <span className="block pr-5">{o.label}</span>
+                          <span className="mt-0.5 block text-xs font-normal text-muted-foreground">{o.sub}</span>
+                          {on && <Check className="absolute right-2.5 top-2.5 h-4 w-4 text-brand" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {artwork === "ready" && (
+                    <button type="button" onClick={() => fileRef.current?.click()}
+                      className="mt-3 flex w-full items-start gap-3 rounded-xl border border-dashed bg-card px-4 py-4 text-left transition-colors hover:border-brand hover:bg-brand/5">
+                      <FileUp className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
+                      <span className="min-w-0 text-sm">
+                        <span className="block truncate font-semibold">{file ? file.name : "Upload your design"}</span>
+                        <span className="block text-xs text-muted-foreground">
+                          {file ? `${(file.size / 1024 / 1024).toFixed(1)} MB · tap to change. WhatsApp opens without the file — attach it in the chat.` : "PDF, AI, PSD, JPG or PNG, max 50MB. Or send it later on WhatsApp."}
+                        </span>
+                      </span>
+                    </button>
+                  )}
+                  <input ref={fileRef} type="file" accept=".pdf,.ai,.psd,.jpg,.jpeg,.png" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
+                  {fileError && <p className="mt-2 text-xs font-medium text-destructive">{fileError}</p>}
+                  {artwork === "design" && (
+                    <p className="mt-3 flex items-start gap-2 rounded-lg bg-brand/10 px-3.5 py-2.5 text-xs text-foreground">
+                      <Palette className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+                      We'll design it for you. {d.designFee !== undefined ? `A designing fee of ${formatKES(d.designFee)} is added to your order.` : "We'll tell you the designing fee on WhatsApp before we start."}
+                    </p>
+                  )}
+                </Section>
+              </>
+            )}
+
+            <label className="mt-7 block text-sm font-semibold">
               Anything else? <span className="font-normal text-muted-foreground">(optional)</span>
               <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={500} rows={2} placeholder="Size, wording, deadline…" className="mt-2 w-full rounded-lg border bg-background px-3 py-2 text-sm font-normal" />
             </label>
+
+            <section className="mt-7 rounded-xl border bg-surface p-4" aria-label="Order summary">
+              <h3 className="text-sm font-semibold">Order summary</h3>
+              <dl className="mt-3 space-y-2 text-sm">
+                <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Service</dt><dd className="text-right font-medium">{service.name}</dd></div>
+                {quote.unit !== undefined && (
+                  <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Unit price</dt><dd>{formatKES(quote.unit)} / {d.unit}</dd></div>
+                )}
+                {quote.lines.map((l) => (
+                  <div key={l.label} className="flex justify-between gap-3">
+                    <dt className="text-muted-foreground">{l.label}</dt>
+                    <dd className={l.amount === undefined ? "text-right text-xs text-muted-foreground" : "font-medium"}>{l.amount === undefined ? "Confirmed on WhatsApp" : formatKES(l.amount)}</dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-3 flex items-end justify-between gap-3 rounded-lg bg-background px-4 py-3">
+                <div>
+                  <p className="font-semibold">Total</p>
+                  <p className="text-xs text-muted-foreground">{quote.pending.length ? "Plus items confirmed on WhatsApp" : "Final price confirmed before we print"}</p>
+                </div>
+                <p className="whitespace-nowrap text-xl font-extrabold tracking-tight sm:text-2xl">{hasPrice ? formatKES(quote.total) : "On WhatsApp"}</p>
+              </div>
+              {d.printJob && (
+                <p className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
+                  <Truck className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>Ready in <b className="text-foreground">{t.time}</b>{turnaround !== "rush" && <> · Need it faster? <b className="text-foreground">Rush</b>: 24 hrs in Nairobi (+{formatKES(TURNAROUND[0]!.fee)})</>}</span>
+                </p>
+              )}
+            </section>
 
             <ul className="mt-6 space-y-2 text-sm text-muted-foreground md:hidden">
               {d.includes.map((i) => (
@@ -151,25 +362,21 @@ function DetailBody({ service, d }: { service: ShowcaseService; d: ServiceDetail
         </div>
       </div>
 
-      <div className="flex items-center gap-3 border-t bg-background/95 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:px-6">
-        <div className="min-w-0 flex-1">
-          {price !== undefined ? (
-            <>
-              <p className="text-xs text-muted-foreground">Estimate</p>
-              <p className="truncate text-lg font-extrabold leading-tight">{formatKES(price * qty)}</p>
-            </>
-          ) : (
-            <p className="text-xs text-muted-foreground">Price confirmed on WhatsApp</p>
-          )}
+      <div className="border-t bg-background/95 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:flex md:items-center md:gap-4 md:px-6">
+        <div className="mb-2.5 flex items-baseline justify-between gap-3 md:mb-0 md:block md:min-w-0 md:flex-1">
+          <p className="text-xs text-muted-foreground">{quote.pending.length ? "Estimated total" : "Total"}</p>
+          <p className="truncate text-lg font-extrabold leading-tight">{hasPrice ? formatKES(quote.total) : "Price on WhatsApp"}</p>
         </div>
-        <a
-          href={waLink(message)}
-          target="_blank"
-          rel="noreferrer"
-          className="btn-lift inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-whatsapp px-5 py-3 text-sm font-semibold text-whatsapp-foreground"
-        >
-          <WhatsAppIcon className="h-4 w-4" /> Order via WhatsApp
-        </a>
+        <div className="grid grid-cols-2 gap-2 md:flex md:shrink-0">
+          <button type="button" onClick={addToCart}
+            className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground">
+            <ShoppingCart className="h-4 w-4" /> Add to Cart
+          </button>
+          <a href={waLink(message)} target="_blank" rel="noreferrer"
+            className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-whatsapp px-4 py-3 text-sm font-semibold text-whatsapp-foreground">
+            <WhatsAppIcon className="h-4 w-4" /> Order via WhatsApp
+          </a>
+        </div>
       </div>
 
       <DialogClose aria-label="Close" className="btn-lift absolute right-3 top-3 z-10 hidden h-10 w-10 items-center justify-center rounded-full border border-border/60 bg-background/85 backdrop-blur md:inline-flex">

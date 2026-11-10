@@ -1,10 +1,19 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
-export type CartItem = { id: string; name: string; price: number | null; qty: number };
+export type CartItem = {
+  id: string;
+  name: string;
+  price: number | null;
+  qty: number;
+  /** Configured printing order: chosen options shown in the cart and WhatsApp message. */
+  details?: string[] | undefined;
+  /** Parts of the price still to be confirmed on WhatsApp. */
+  pending?: string[] | undefined;
+};
 
 type CartCtx = {
   items: CartItem[];
-  add: (item: Omit<CartItem, "qty">) => void;
+  add: (item: Omit<CartItem, "qty">, qty?: number) => void;
   setQty: (id: string, qty: number) => void;
   remove: (id: string) => void;
   clear: () => void;
@@ -33,11 +42,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(KEY, JSON.stringify(items));
   }, [items]);
 
-  const add: CartCtx["add"] = (item) =>
+  const add: CartCtx["add"] = (item, qty = 1) =>
     setItems((prev) => {
       const ex = prev.find((p) => p.id === item.id);
-      if (ex) return prev.map((p) => (p.id === item.id ? { ...p, qty: p.qty + 1 } : p));
-      return [...prev, { ...item, qty: 1 }];
+      if (ex) return prev.map((p) => (p.id === item.id ? { ...p, qty: p.qty + qty } : p));
+      return [...prev, { ...item, qty }];
     });
   const setQty = (id: string, qty: number) =>
     setItems((prev) => (qty <= 0 ? prev.filter((p) => p.id !== id) : prev.map((p) => (p.id === id ? { ...p, qty } : p))));
@@ -58,9 +67,16 @@ export function useCart() {
 }
 
 export function cartWhatsAppMessage(items: CartItem[]) {
-  const lines = items.map(
-    (i) => `• ${i.name} x${i.qty}${i.price != null ? ` — KES ${(i.price * i.qty).toLocaleString("en-KE")}` : ""}`,
+  const lines = items.map((i) =>
+    [
+      `• ${i.name} x${i.qty}${i.price != null ? ` — KES ${(i.price * i.qty).toLocaleString("en-KE")}` : ""}`,
+      ...(i.details ?? []).map((d) => `   - ${d}`),
+      i.pending?.length ? `   - To confirm: ${i.pending.join(", ")}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n"),
   );
   const total = items.reduce((s, i) => s + (i.price ?? 0) * i.qty, 0);
-  return `Hello Ngara Tech Hub, I'd like to order:\n${lines.join("\n")}\n\nEstimated total: KES ${total.toLocaleString("en-KE")}`;
+  const pending = items.some((i) => i.price == null || i.pending?.length);
+  return `Hello Ngara Tech Hub, I'd like to order:\n${lines.join("\n")}\n\nEstimated total: KES ${total.toLocaleString("en-KE")}${pending ? "\nPlease confirm the final price." : ""}`;
 }
