@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import accessories from "@/assets/accessories.jpg";
+import accessoriesAsset from "@/assets/phone-accessories.jpg.asset.json";
+const accessories = accessoriesAsset.url;
 import { ArrowRight } from "lucide-react";
 import { ACCESSORIES, SERVICE_SLUGS, SHOWCASE, type Service, type ShowcaseService } from "@/lib/services";
 import { SERVICE_DETAILS, cardPrice } from "@/lib/service-details";
@@ -61,7 +62,7 @@ function Block({ id, img, eyebrow, title, children }: { id: string; img: string;
           <p className="eyebrow">{eyebrow}</p>
           <h2 className="display mt-3 text-3xl md:text-4xl">{title}</h2>
         </div>
-        <img src={img} alt={`${eyebrow} in Ngara, Nairobi — Ngara Tech Hub`} loading="lazy" decoding="async" width={1200} height={912} className="aspect-[16/9] w-full rounded-lg object-cover" />
+        <img src={img} alt={`${eyebrow} on display at Ngara Tech Hub, Ngara Nairobi`} loading="lazy" decoding="async" width={1200} height={912} className="aspect-[16/9] w-full rounded-lg object-cover" />
       </div>
       <div className="mt-10">{children}</div>
     </section>
@@ -125,7 +126,7 @@ function ShowcaseCards({ items }: { items: ShowcaseService[] }) {
           <Link key={s.name} to="/services/printing/$slug" params={{ slug: SERVICE_SLUGS[s.name]! }} aria-label={`${s.name}${start !== undefined ? ` — from ${formatKES(start)} per ${d?.unit}` : ""} — view options and order`}
             className="svc-card group flex flex-col overflow-hidden rounded-lg border bg-card text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface">
-              <img src={s.img} alt={`${s.alt} — ${s.name} at Ngara Tech Hub, Nairobi`} loading="lazy" decoding="async" width={944} height={704} className="h-full w-full object-cover" />
+              <img src={s.img} alt={`${s.alt} — ${s.name}`} loading="lazy" decoding="async" width={944} height={704} className="h-full w-full object-cover" />
               {start !== undefined && (
                 <span className="absolute left-3 top-3 rounded-full bg-brand px-3 py-1 text-xs font-extrabold text-brand-foreground shadow-md">
                   From {formatKES(start)}

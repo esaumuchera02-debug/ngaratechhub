@@ -19,18 +19,19 @@ export const PRINTING: Service[] = [
   { name: "Graphic Design", desc: "Logos, layouts and print-ready artwork designed for your brand.", icon: PenTool },
 ];
 
-import campaignPostersImg from "@/assets/svc-campaign-posters.jpg";
-import campaignFlyersImg from "@/assets/svc-campaign-flyers.jpg";
-import campaignStickersImg from "@/assets/svc-campaign-stickers.jpg";
-import campaignPromoImg from "@/assets/svc-campaign-promo.jpg";
+import { PHOTOS } from "@/lib/photos";
+const campaignPostersImg = PHOTOS.campaignPosters;
+const campaignFlyersImg = PHOTOS.campaignFlyers;
+const campaignStickersImg = PHOTOS.campaignStickers;
+const campaignPromoImg = PHOTOS.campaignPromo;
 
 export type CampaignService = Service & { img: string; alt: string };
 
 export const CAMPAIGN: CampaignService[] = [
-  { name: "Campaign Posters", desc: "Bold, high-impact posters for candidates, parties and campaign teams.", icon: Megaphone, img: campaignPostersImg, alt: "Stack of freshly printed campaign posters on a print shop counter" },
-  { name: "Candidate Flyers & Brochures", desc: "Clear, professional flyers and brochures that carry your message door to door.", icon: Newspaper, img: campaignFlyersImg, alt: "Printed campaign flyers and folded brochures arranged on a desk" },
-  { name: "Campaign Stickers & Branded Materials", desc: "Stickers and branded campaign materials in any quantity.", icon: Sticker, img: campaignStickersImg, alt: "Sheets of printed campaign stickers and branded badges" },
-  { name: "Party & Candidate Promotional Materials", desc: "Print support for parties, candidates and organizations throughout the election period.", icon: Flag, img: campaignPromoImg, alt: "Printed promotional materials, badges and branded pens on a table" },
+  { name: "Campaign Posters", desc: "Bold, high-impact posters for candidates, parties and campaign teams.", icon: Megaphone, img: campaignPostersImg, alt: "Colourful printed posters pasted on a street notice board" },
+  { name: "Candidate Flyers & Brochures", desc: "Clear, professional flyers and brochures that carry your message door to door.", icon: Newspaper, img: campaignFlyersImg, alt: "A printed flyer being handed to a passer-by" },
+  { name: "Campaign Stickers & Branded Materials", desc: "Stickers and branded campaign materials in any quantity.", icon: Sticker, img: campaignStickersImg, alt: "Assorted printed stickers spread across a table" },
+  { name: "Party & Candidate Promotional Materials", desc: "Print support for parties, candidates and organizations throughout the election period.", icon: Flag, img: campaignPromoImg, alt: "Campaigner speaking through a megaphone at an outdoor rally" },
 ];
 
 export const ACCESSORIES: Service[] = [
@@ -43,41 +44,42 @@ export const ACCESSORIES: Service[] = [
   { name: "Other Mobile Accessories", desc: "Holders, memory cards, adapters and more.", icon: Package },
 ];
 
-import bulkImg from "@/assets/svc-bulk.jpg";
-import photocopyImg from "@/assets/svc-photocopy.jpg";
-import bulkCopyImg from "@/assets/aud-copy-office.jpg";
-import colourImg from "@/assets/svc-colour.jpg";
-import documentImg from "@/assets/svc-document.jpg";
+const bulkImg = PHOTOS.bulk;
+const photocopyImg = PHOTOS.photocopy;
+const bulkCopyImg = PHOTOS.bulkCopy;
+const colourImg = PHOTOS.photoPrints;
+const documentImg = PHOTOS.documents;
 import stickersAsset from "@/assets/bottle-label.png.asset.json";
 const stickersImg = stickersAsset.url;
 import cardsAsset from "@/assets/business-cards.png.asset.json";
 const cardsImg = cardsAsset.url;
-import postersImg from "@/assets/svc-posters.jpg";
-import brochuresImg from "@/assets/svc-brochures.jpg";
-import campaignImg from "@/assets/svc-campaign.jpg";
-import corporateImg from "@/assets/svc-corporate.jpg";
-import accessoriesImg from "@/assets/accessories.jpg";
-import envelopesImg from "@/assets/svc-envelopes.jpg";
-import certificatesImg from "@/assets/svc-certificates.jpg";
-import letterheadsImg from "@/assets/svc-letterheads.jpg";
+const postersImg = PHOTOS.posters;
+const brochuresImg = PHOTOS.brochures;
+const campaignImg = PHOTOS.campaign;
+const corporateImg = PHOTOS.corporate;
+import accessoriesAsset from "@/assets/phone-accessories.jpg.asset.json";
+const accessoriesImg = accessoriesAsset.url;
+const envelopesImg = PHOTOS.envelopes;
+const certificatesImg = PHOTOS.certificates;
+const letterheadsImg = PHOTOS.letterheads;
 
 export type ShowcaseService = { name: string; desc: string; img: string; alt: string; cta: "quote" | "whatsapp" };
 
 export const SHOWCASE: ShowcaseService[] = [
-  { name: "Bulk Printing", desc: "High-volume printing for notes, assignments, reports and office documents at affordable rates.", img: bulkImg, alt: "Stacks of bulk printed documents beside a printer", cta: "quote" },
-  { name: "Bulk Photocopying", desc: "Large photocopy runs of notes, past papers, handouts and forms — affordable and handled in one visit.", img: bulkCopyImg, alt: "Office staff collecting a large photocopying job", cta: "quote" },
-  { name: "Photocopying", desc: "Quick, clean copies in single or bulk runs while you wait.", img: photocopyImg, alt: "Document being photocopied on an office copier", cta: "quote" },
-  { name: "Document Printing", desc: "Crisp black & white and colour prints for school, office and personal documents.", img: documentImg, alt: "Printed report document on a desk", cta: "quote" },
-  { name: "Photo Printing", desc: "Sharp, vibrant prints of your photos — portraits, family pictures and event memories.", img: colourImg, alt: "Full-colour photo prints and ink cartridges", cta: "quote" },
+  { name: "Bulk Printing", desc: "High-volume printing for notes, assignments, reports and office documents at affordable rates.", img: bulkImg, alt: "Binders packed with bulk printed documents", cta: "quote" },
+  { name: "Bulk Photocopying", desc: "Large photocopy runs of notes, past papers, handouts and forms — affordable and handled in one visit.", img: bulkCopyImg, alt: "Man running a copy job on an office photocopier", cta: "quote" },
+  { name: "Photocopying", desc: "Quick, clean copies in single or bulk runs while you wait.", img: photocopyImg, alt: "Document being placed on a photocopier", cta: "quote" },
+  { name: "Document Printing", desc: "Crisp black & white and colour prints for school, office and personal documents.", img: documentImg, alt: "Hands holding freshly printed document pages", cta: "quote" },
+  { name: "Photo Printing", desc: "Sharp, vibrant prints of your photos — portraits, family pictures and event memories.", img: colourImg, alt: "Hand holding a stack of printed photographs", cta: "quote" },
   { name: "Business Cards", desc: "Sharp, professional cards on quality card stock.", img: cardsImg, alt: "Two printed business cards being exchanged", cta: "quote" },
-  { name: "Envelopes", desc: "Branded envelopes printed with your logo and address.", img: envelopesImg, alt: "Printed branded envelopes in different sizes", cta: "quote" },
-  { name: "Certificates", desc: "Certificates for schools, workshops, events and awards.", img: certificatesImg, alt: "Printed award certificates with gold border and seal", cta: "quote" },
-  { name: "Letterheads", desc: "Professional letterheads that make every letter look official.", img: letterheadsImg, alt: "Printed company letterheads with a matching envelope", cta: "quote" },
+  { name: "Envelopes", desc: "Branded envelopes printed with your logo and address.", img: envelopesImg, alt: "Neatly fanned paper envelopes", cta: "quote" },
+  { name: "Certificates", desc: "Certificates for schools, workshops, events and awards.", img: certificatesImg, alt: "Stack of framed printed certificates", cta: "quote" },
+  { name: "Letterheads", desc: "Professional letterheads that make every letter look official.", img: letterheadsImg, alt: "Printed company stationery on a clipboard", cta: "quote" },
   { name: "Stickers & Product Labels", desc: "Custom-cut stickers and product and bottle labels in any shape and size.", img: stickersImg, alt: "Custom printed label on a water bottle", cta: "quote" },
-  { name: "Posters & Flyers", desc: "Eye-catching posters and flyers for events, promotions and announcements.", img: postersImg, alt: "Printed posters and flyers on a print shop counter", cta: "quote" },
-  { name: "Brochures", desc: "Clear, professional folded brochures that carry your message.", img: brochuresImg, alt: "Tri-fold printed brochures", cta: "quote" },
-  { name: "Election & Campaign Printing", desc: "Posters, flyers, stickers and branded materials for candidates and campaign teams.", img: campaignImg, alt: "Stacks of campaign posters and stickers", cta: "quote" },
-  { name: "Corporate Printing & Branding", desc: "Branded materials that keep your business consistent and recognisable.", img: corporateImg, alt: "Corporate branded stationery set", cta: "quote" },
+  { name: "Posters & Flyers", desc: "Eye-catching posters and flyers for events, promotions and announcements.", img: postersImg, alt: "Stacks of freshly printed leaflets", cta: "quote" },
+  { name: "Brochures", desc: "Clear, professional folded brochures that carry your message.", img: brochuresImg, alt: "Folded printed programme brochures", cta: "quote" },
+  { name: "Election & Campaign Printing", desc: "Posters, flyers, stickers and branded materials for candidates and campaign teams.", img: campaignImg, alt: "Megaphone raised at a campaign rally", cta: "quote" },
+  { name: "Corporate Printing & Branding", desc: "Branded materials that keep your business consistent and recognisable.", img: corporateImg, alt: "Printed brand materials laid out on a desk", cta: "quote" },
   { name: "Phone Accessories", desc: "Chargers, earbuds, cases, screen protectors, cables and genuine Oraimo gear.", img: accessoriesImg, alt: "Phone accessories including chargers and earbuds", cta: "whatsapp" },
 ];
 

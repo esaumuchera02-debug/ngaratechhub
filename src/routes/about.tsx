@@ -1,7 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { MapPin, MessageCircle } from "lucide-react";
-import printing from "@/assets/printing.jpg";
-import accessories from "@/assets/accessories.jpg";
+import printingAsset from "@/assets/branded-merch.png.asset.json";
+import accessoriesAsset from "@/assets/phone-accessories.jpg.asset.json";
+const printing = printingAsset.url;
+const accessories = accessoriesAsset.url;
 import shopfront from "@/assets/shopfront.jpg.asset.json";
 import { pageHead } from "@/lib/seo";
 import { BUSINESS, waLink } from "@/lib/business";
@@ -109,7 +111,7 @@ function About() {
         <p className="eyebrow">Our space</p>
         <h2 className="display mt-3 text-3xl md:text-4xl">Where the work happens.</h2>
         <div className="mt-10 grid gap-5 md:grid-cols-2">
-          <img src={printing} alt="Document printing and photocopy station in Ngara, Nairobi" loading="lazy" width={1200} height={912} className="aspect-[4/3] w-full rounded-lg object-cover" />
+          <img src={printing} alt="Branded printing work from Ngara Tech Hub, Ngara Nairobi" loading="lazy" width={1200} height={912} className="aspect-[4/3] w-full rounded-lg object-cover" />
           <img src={accessories} alt="Phone chargers, earbuds and cases on display at Ngara Tech Hub" loading="lazy" width={1200} height={912} className="aspect-[4/3] w-full rounded-lg object-cover" />
         </div>
       </section>
