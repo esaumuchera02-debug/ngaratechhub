@@ -17,3 +17,6 @@
 
 ## Service pages
 - Each service card links to `/services/printing/$slug` (slugs in `SERVICE_SLUGS`, `src/lib/services.ts`), which renders the ordering view from `ServiceDetailDialog.tsx` in page mode; why: shareable, SEO-indexable links. New services need a slug and a sitemap entry.
+
+## Legal & consent
+- The cookie notice (`src/components/site/CookieConsent.tsx`, mounted in `src/routes/__root.tsx`) reads and writes the visitor's answer only through `src/lib/consent.ts` (localStorage key `nth-cookie-consent`); it links to the `/privacy` and `/cookies` routes, which are also footer links and sitemap entries; why: one consent record, and the policy pages stay discoverable.

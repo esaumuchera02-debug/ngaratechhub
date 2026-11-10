@@ -18,6 +18,7 @@ import { SiteFooter } from "@/components/site/SiteFooter";
 import { Toaster } from "@/components/ui/sonner";
 import { MobileActionBar, AnnouncementBar } from "@/components/site/MobileActionBar";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
+import { CookieConsent } from "@/components/site/CookieConsent";
 import { waLink } from "@/lib/business";
 
 function NotFoundComponent() {
@@ -130,6 +131,7 @@ function RootComponent() {
           <WhatsAppIcon className="h-7 w-7" />
         </a>
         <Toaster />
+        <CookieConsent />
       </CartProvider>
     </QueryClientProvider>
   );

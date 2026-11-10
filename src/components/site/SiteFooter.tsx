@@ -35,7 +35,11 @@ export function SiteFooter() {
       <div className="border-t">
         <div className="container-site flex flex-col justify-between gap-2 py-6 text-xs text-muted-foreground sm:flex-row">
           <span>© {new Date().getFullYear()} Ngara Tech Hub. All rights reserved.</span>
-          <Link to="/admin" className="hover:text-foreground">Admin</Link>
+          <div className="flex flex-wrap gap-x-4 gap-y-1">
+            <Link to="/privacy" className="hover:text-foreground">Privacy Policy</Link>
+            <Link to="/cookies" className="hover:text-foreground">Cookie Policy</Link>
+            <Link to="/admin" className="hover:text-foreground">Admin</Link>
+          </div>
         </div>
       </div>
     </footer>

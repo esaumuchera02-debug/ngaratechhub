@@ -57,7 +57,7 @@ function About() {
           </div>
           <div className="mt-8 flex flex-wrap gap-3">
             <a
-              href="https://www.google.com/maps/dir/?api=1&destination=Ngara,+Nairobi,+Kenya"
+              href={BUSINESS.directions}
               target="_blank"
               rel="noreferrer"
               className="btn-lift inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground"
