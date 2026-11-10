@@ -74,10 +74,21 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     hideCardPrice: true,
     binding: [{ label: "No binding", fee: 0 }, { label: "Tape binding", fee: TAPE_BINDING_FEE }, { label: "Stapled" }, { label: "Spiral binding" }],
   },
-  Photocopying: {
-    about: "Quick, clean copies of documents, IDs, certificates and notes — single copies or bulk runs.",
+  "Bulk Photocopying": {
+    about: "High-volume photocopying for notes, past papers, handouts, forms and office documents — large runs handled in one visit.",
     unit: "copy", units: "copies",
-    options: [COLOUR, SIDES],
+    options: [{ label: "Copy colour", choices: [{ label: "Black & white", price: 5 }, { label: "Colour" }] }, SIDES],
+    quantities: [50, 100, 250, 500, 1000],
+    includes: ["Large runs of notes, handouts and forms", "Single or double-sided", "Students, offices, churches and schools"],
+    link: { to: "/services/photocopying-ngara", label: "More about photocopying in Ngara" },
+    printJob: true,
+    hideCardPrice: true,
+    binding: [{ label: "No binding", fee: 0 }, { label: "Tape binding", fee: TAPE_BINDING_FEE }, { label: "Stapled" }, { label: "Spiral binding" }],
+  },
+  Photocopying: {
+    about: "Quick, clean copies of documents, IDs, certificates and notes — single copies or small runs.",
+    unit: "copy", units: "copies",
+    options: [{ label: "Copy colour", choices: [{ label: "Black & white", price: 5 }, { label: "Colour" }] }, SIDES],
     quantities: [10, 50, 100, 250, 500],
     includes: ["Single copies or bulk runs", "Black & white or colour", "Small jobs done while you wait"],
     link: { to: "/services/photocopying-ngara", label: "More about photocopying in Ngara" },
@@ -158,7 +169,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   },
   Brochures: {
     about: "Clear, professional folded brochures that carry your message.",
-    unit: "brochure", units: "brochures",
+    price: 70, unit: "brochure", units: "brochures",
     options: [COLOUR_FIRST],
     quantities: [50, 100, 250, 500],
     includes: ["Folded brochures", "We can design it for you"],

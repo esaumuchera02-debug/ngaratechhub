@@ -91,7 +91,7 @@ function AccessoryGrid({ children }: { children: React.ReactNode }) {
 
 const FILTERS: Record<string, string[] | null> = {
   All: null,
-  "Bulk & Documents": ["Bulk Printing", "Photocopying", "Document Printing", "Photo Printing"],
+  "Bulk & Documents": ["Bulk Printing", "Bulk Photocopying", "Photocopying", "Document Printing", "Photo Printing"],
   Stationery: ["Business Cards", "Envelopes", "Certificates", "Letterheads"],
   "Marketing & Branding": ["Posters & Flyers", "Brochures", "Election & Campaign Printing", "Corporate Printing & Branding"],
   "Stickers & Labels": ["Stickers & Product Labels"],

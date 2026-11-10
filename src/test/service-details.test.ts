@@ -39,10 +39,24 @@ describe("owner-supplied printing prices (KES)", () => {
     expect(cardPrice(get("Bulk Printing"))).toBeUndefined();
     expect(quoteOrder(get("Bulk Printing"), { selected: base(get("Bulk Printing")), quantity: 100 }).total).toBe(1000);
   });
+  it("photocopying is 5 per black & white copy; colour copies have no invented price", () => {
+    expect(unitPrice(get("Photocopying"), { "Copy colour": "Black & white" })).toBe(5);
+    expect(unitPrice(get("Photocopying"), { "Copy colour": "Colour" })).toBeUndefined();
+    expect(cardPrice(get("Photocopying"))).toBe(5);
+  });
+  it("brochures are 70 each", () => {
+    expect(startingPrice(get("Brochures"))).toBe(70);
+    expect(quoteOrder(get("Brochures"), { selected: base(get("Brochures")), quantity: 50 }).total).toBe(3500);
+  });
+  it("bulk photocopying works like bulk printing: no card price, 5 per B&W copy in the calculator", () => {
+    const d = get("Bulk Photocopying");
+    expect(cardPrice(d)).toBeUndefined();
+    expect(quoteOrder(d, { selected: base(d), quantity: 200 }).total).toBe(1000);
+  });
   it("other cards still show their starting price", () => expect(cardPrice(get("Business Cards"))).toBe(10));
   it("posters have no invented price", () => expect(unitPrice(get("Posters & Flyers"), { Type: "Posters" })).toBeUndefined());
   it("services without a supplied price show none", () => {
-    for (const s of ["Photocopying", "Stickers & Product Labels", "Brochures", "Election & Campaign Printing", "Corporate Printing & Branding", "Phone Accessories"]) {
+    for (const s of ["Stickers & Product Labels", "Election & Campaign Printing", "Corporate Printing & Branding", "Phone Accessories"]) {
       expect(startingPrice(get(s))).toBeUndefined();
     }
   });
@@ -88,7 +102,7 @@ describe("fees the owner has not supplied are never guessed", () => {
     expect(quote.total).toBe(2000);
     expect(quote.pending).toContain("Tape binding × 4 copies");
     const withTape = Object.entries(SERVICE_DETAILS).filter(([, x]) => x.binding?.some((b) => b.label === "Tape binding")).map(([n]) => n);
-    expect(withTape.sort()).toEqual(["Bulk Printing", "Document Printing"]);
+    expect(withTape.sort()).toEqual(["Bulk Photocopying", "Bulk Printing", "Document Printing"]);
   });
 });
 
