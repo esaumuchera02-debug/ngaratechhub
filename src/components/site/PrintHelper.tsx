@@ -42,8 +42,8 @@ export function PrintHelper() {
   }
 
   return (
-    <section id="helper" className="flow-reveal container-site py-12">
-      <div className="grid gap-8 rounded-lg border bg-card p-6 md:grid-cols-2 md:p-10">
+    <section id="helper" className="flow-reveal container-site pb-12">
+      <div className="grid gap-8 rounded-xl border border-brand/40 bg-card p-6 shadow-lg ring-1 ring-brand/15 md:grid-cols-2 md:p-10">
         <div>
           <p className="eyebrow flex items-center gap-2"><Sparkles className="h-4 w-4" /> Printing helper</p>
           <h2 className="display mt-3 text-3xl md:text-4xl">Not sure what to order?</h2>
