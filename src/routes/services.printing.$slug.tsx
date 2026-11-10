@@ -24,7 +24,7 @@ export const Route = createFileRoute("/services/printing/$slug")({
     const h = pageHead(path, title, desc);
     return {
       ...h,
-      meta: [...h.meta, { property: "og:type", content: "product" }],
+      meta: h.meta.map((m) => ("property" in m && m.property === "og:type" ? { property: "og:type", content: "product" } : m)),
       scripts: [{
         type: "application/ld+json",
         children: JSON.stringify({
