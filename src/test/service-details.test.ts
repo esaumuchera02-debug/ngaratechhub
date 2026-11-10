@@ -116,9 +116,19 @@ describe("WhatsApp order message", () => {
     expect(msg).toContain("Estimated total: KES 1,500");
     expect(msg).toContain("To confirm: Designing fee");
   });
-  it("adds no price line for unpriced services", () => {
+  it("prices black & white photocopies at KES 5 each", () => {
     const d = get("Photocopying");
     const msg = buildOrderMessage({ service: "Photocopying", detail: d, state: { selected: base(d), quantity: 500 } });
+    expect(msg).toContain("Estimated total: KES 2,500");
+  });
+  it("prices bulk black & white photocopies at KES 5 each", () => {
+    const d = get("Bulk Photocopying");
+    const msg = buildOrderMessage({ service: "Bulk Photocopying", detail: d, state: { selected: base(d), quantity: 1000 } });
+    expect(msg).toContain("KES 5");
+  });
+  it("adds no price line for unpriced services", () => {
+    const d = get("Stickers & Product Labels");
+    const msg = buildOrderMessage({ service: "Stickers & Product Labels", detail: d, state: { selected: base(d), quantity: 50 } });
     expect(msg).not.toMatch(/KES/);
   });
   it("cart message carries the chosen options", () => {
