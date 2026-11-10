@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { SERVICE_DETAILS, buildOrderMessage, startingPrice, unitPrice, type ServiceDetail } from "@/lib/service-details";
+import {
+  DELIVERY_ZONES, SERVICE_DETAILS, TURNAROUND, buildOrderMessage, quoteOrder, startingPrice, turnaroundAllowed, unitPrice,
+  type ServiceDetail,
+} from "@/lib/service-details";
+import { cartWhatsAppMessage } from "@/lib/cart";
 import { SHOWCASE } from "@/lib/services";
 
 function get(name: string): ServiceDetail {
@@ -7,6 +11,7 @@ function get(name: string): ServiceDetail {
   if (!x) throw new Error(`missing ${name}`);
   return x;
 }
+const base = (d: ServiceDetail) => Object.fromEntries(d.options.map((g) => [g.label, g.choices[0]!.label]));
 
 describe("owner-supplied printing prices (KES)", () => {
   it("business cards start at 10", () => expect(startingPrice(get("Business Cards"))).toBe(10));
@@ -14,13 +19,17 @@ describe("owner-supplied printing prices (KES)", () => {
   it("certificates start at 60", () => expect(startingPrice(get("Certificates"))).toBe(60));
   it("flyers start at 20", () => expect(unitPrice(get("Posters & Flyers"), { Type: "Flyers" })).toBe(20));
   it("letterheads start at 45", () => expect(startingPrice(get("Letterheads"))).toBe(45));
-  it("documents: black & white 20, colour 20", () => {
-    expect(unitPrice(get("Document Printing"), { "Print colour": "Black & white" })).toBe(20);
+  it("documents: black & white 10, colour 20", () => {
+    expect(unitPrice(get("Document Printing"), { "Print colour": "Black & white" })).toBe(10);
     expect(unitPrice(get("Document Printing"), { "Print colour": "Colour" })).toBe(20);
+  });
+  it("bulk black & white printing is 10 per page; colour bulk has no invented price", () => {
+    expect(unitPrice(get("Bulk Printing"), { "Print colour": "Black & white" })).toBe(10);
+    expect(unitPrice(get("Bulk Printing"), { "Print colour": "Colour" })).toBeUndefined();
   });
   it("posters have no invented price", () => expect(unitPrice(get("Posters & Flyers"), { Type: "Posters" })).toBeUndefined());
   it("services without a supplied price show none", () => {
-    for (const s of ["Bulk Printing", "Photocopying", "Colour Printing", "Stickers & Product Labels", "Brochures", "Election & Campaign Printing", "Corporate Printing & Branding", "Phone Accessories"]) {
+    for (const s of ["Photocopying", "Colour Printing", "Stickers & Product Labels", "Brochures", "Election & Campaign Printing", "Corporate Printing & Branding", "Phone Accessories"]) {
       expect(startingPrice(get(s))).toBeUndefined();
     }
   });
@@ -29,15 +38,65 @@ describe("owner-supplied printing prices (KES)", () => {
   });
 });
 
+describe("turnaround options", () => {
+  const d = get("Business Cards");
+  const q = (turnaround: "rush" | "express" | "standard") => quoteOrder(d, { selected: base(d), quantity: 100, turnaround }).total;
+  it("standard (3 days) adds nothing", () => expect(q("standard")).toBe(1000));
+  it("express (2 days) adds KES 500", () => expect(q("express")).toBe(1500));
+  it("rush (24 hrs) adds KES 1,500", () => expect(q("rush")).toBe(2500));
+  it("rush is Nairobi only", () => {
+    const rush = TURNAROUND.find((t) => t.id === "rush")!;
+    expect(turnaroundAllowed(rush, "outside")).toBe(false);
+    expect(turnaroundAllowed(rush, "ngara-cbd")).toBe(true);
+    expect(turnaroundAllowed(rush, undefined)).toBe(true);
+  });
+});
+
+describe("fees the owner has not supplied are never guessed", () => {
+  it("designing fee is pending and not added to the total", () => {
+    const d = get("Flyers" in SERVICE_DETAILS ? "Flyers" : "Posters & Flyers");
+    const quote = quoteOrder(d, { selected: { ...base(d), Type: "Flyers" }, quantity: 100, artwork: "design" });
+    expect(quote.total).toBe(2000);
+    expect(quote.pending).toContain("Designing fee");
+  });
+  it("no designing fee when the customer has artwork", () => {
+    const d = get("Business Cards");
+    expect(quoteOrder(d, { selected: base(d), quantity: 100, artwork: "ready" }).lines.map((l) => l.label)).not.toContain("Designing fee");
+  });
+  it("delivery fees are pending", () => {
+    const d = get("Business Cards");
+    const quote = quoteOrder(d, { selected: base(d), quantity: 100, zone: DELIVERY_ZONES[0]!.id });
+    expect(quote.total).toBe(1000);
+    expect(quote.pending[0]).toMatch(/Delivery/);
+  });
+  it("tape binding is pending and only offered on bulk and document printing", () => {
+    const d = get("Bulk Printing");
+    const quote = quoteOrder(d, { selected: base(d), quantity: 200, binding: "Tape binding", boundCopies: 4 });
+    expect(quote.total).toBe(2000);
+    expect(quote.pending).toContain("Tape binding × 4 copies");
+    const withTape = Object.entries(SERVICE_DETAILS).filter(([, x]) => x.binding?.some((b) => b.label === "Tape binding")).map(([n]) => n);
+    expect(withTape.sort()).toEqual(["Bulk Printing", "Document Printing"]);
+  });
+});
+
 describe("WhatsApp order message", () => {
-  it("includes choices, quantity and estimate", () => {
-    const msg = buildOrderMessage({ service: "Business Cards", detail: get("Business Cards"), selected: { "Print sides": "Double-sided", Design: "I have a design" }, quantity: 100 });
+  it("includes choices, quantity, turnaround and estimate", () => {
+    const d = get("Business Cards");
+    const msg = buildOrderMessage({ service: "Business Cards", detail: d, state: { selected: { ...base(d), "Print sides": "Double-sided" }, quantity: 100, turnaround: "express", artwork: "design" } });
     expect(msg).toContain("Print sides: Double-sided");
     expect(msg).toContain("Quantity: 100 cards");
-    expect(msg).toContain("KES 10 per card (estimate KES 1,000)");
+    expect(msg).toContain("Turnaround: Express — 2 days (+KES 500)");
+    expect(msg).toContain("Estimated total: KES 1,500");
+    expect(msg).toContain("To confirm: Designing fee");
   });
   it("adds no price line for unpriced services", () => {
-    const msg = buildOrderMessage({ service: "Bulk Printing", detail: get("Bulk Printing"), selected: { "Print colour": "Colour", "Print sides": "Single-sided", Finishing: "None" }, quantity: 500 });
+    const d = get("Photocopying");
+    const msg = buildOrderMessage({ service: "Photocopying", detail: d, state: { selected: base(d), quantity: 500 } });
     expect(msg).not.toMatch(/KES/);
+  });
+  it("cart message carries the chosen options", () => {
+    const msg = cartWhatsAppMessage([{ id: "x", name: "Business Cards — 100 cards", price: 1000, qty: 1, details: ["Finish: Gloss"] }]);
+    expect(msg).toContain("Finish: Gloss");
+    expect(msg).toContain("KES 1,000");
   });
 });
