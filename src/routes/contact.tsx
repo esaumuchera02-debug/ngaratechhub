@@ -43,7 +43,7 @@ function Contact() {
           <div className="overflow-hidden rounded-lg border">
             <iframe title="Map to Ngara Tech Hub" src={BUSINESS.mapEmbed} className="h-72 w-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
           </div>
-          <a href={BUSINESS.directions} target="_blank" rel="noreferrer" className="btn-lift inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">
+          <a href={BUSINESS.directions} target="_blank" rel="noreferrer" className="btn-lift flex w-full items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 sm:inline-flex sm:w-auto text-sm font-semibold text-primary-foreground">
             <MapPin className="h-4 w-4" /> Get Directions
           </a>
         </div>
