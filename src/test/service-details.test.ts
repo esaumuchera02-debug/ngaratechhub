@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  DELIVERY_ZONES, SERVICE_DETAILS, TURNAROUND, buildOrderMessage, cardPrice, quoteOrder, startingPrice, turnaroundAllowed, unitPrice,
+  DELIVERY_ZONES, SERVICE_DETAILS, TURNAROUND, buildOrderMessage, cardPrice, quoteOrder, priceList, startingPrice, turnaroundAllowed, unitPrice,
   type ServiceDetail,
 } from "@/lib/service-details";
 import { cartWhatsAppMessage } from "@/lib/cart";
@@ -182,5 +182,26 @@ describe("stickers are priced by size and finishing", () => {
     const msg = buildOrderMessage({ service: "Stickers & Product Labels", detail: d, state: { selected: { ...base(d), Finishing: "Gloss" }, quantity: 100, size: "5 × 7 cm" } });
     expect(msg).toContain("Size: 5 × 7 cm");
     expect(msg).toContain("Finishing: Gloss");
+  });
+});
+
+describe("laminate it too", () => {
+  const get = (n: string) => SERVICE_DETAILS[n]!;
+  const b = (d: ServiceDetail) => Object.fromEntries(d.options.map((g) => [g.label, g.choices[0]!.label]));
+  it("A3 B&W x10 laminated adds KES 100 per sheet", () => {
+    const d = get("A3 Printing");
+    expect(quoteOrder(d, { selected: b(d), quantity: 10, laminate: true }).total).toBe(1200);
+  });
+  it("documents laminate only chosen sheets at KES 70", () => {
+    const d = get("Document Printing");
+    expect(quoteOrder(d, { selected: b(d), quantity: 10, laminate: true, laminatedSheets: 2 }).total).toBe(240);
+  });
+  it("no lamination when not chosen", () => {
+    const d = get("Document Printing");
+    expect(quoteOrder(d, { selected: b(d), quantity: 10 }).total).toBe(100);
+  });
+  it("price list hides bulk prices", () => {
+    const rows = priceList(["Bulk Printing", "Bulk Photocopying", "A3 Printing"]).map((r) => r.service);
+    expect(rows).toEqual(["A3 Printing"]);
   });
 });

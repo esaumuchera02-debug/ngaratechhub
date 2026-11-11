@@ -94,7 +94,7 @@ function OrderAgain() {
   return (
     <section className="mt-12" aria-labelledby="order-again">
       <h2 id="order-again" className="text-xl font-bold">Order again</h2>
-      <p className="mt-1 text-sm text-muted-foreground">Orders you sent from this phone or computer. Prices are updated when you add them.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Orders you sent from this phone or computer. Prices shown are from when you first ordered; we confirm the final price on WhatsApp.</p>
       <ul className="mt-4 grid gap-3 md:grid-cols-2">
         {history.map((o) => (
           <li key={o.at} className="flex items-start justify-between gap-4 rounded-xl border bg-card p-4">
