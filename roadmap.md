@@ -7,3 +7,5 @@
 - [x] Hide Bulk Printing card price, rename Colour Printing → Photo Printing (KES 100), Add to Cart goes to a cart page, Continue Shopping button
 - [ ] Owner to supply: designing fee per service, tape binding fee, delivery zone fees
 - [x] Replace every AI picture with real photography (Pexels stock + owner's shop photos); hero has phone and computer crops
+
+- [ ] Recommend UI/UX improvements (user asked; suggestions only, await go-ahead)
