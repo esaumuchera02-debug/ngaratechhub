@@ -4,7 +4,7 @@ import accessoriesAsset from "@/assets/phone-accessories.jpg.asset.json";
 const accessories = accessoriesAsset.url;
 import { ArrowRight } from "lucide-react";
 import { ACCESSORIES, SERVICE_SLUGS, SHOWCASE, type Service, type ShowcaseService } from "@/lib/services";
-import { SERVICE_DETAILS, cardPrice } from "@/lib/service-details";
+import { SERVICE_DETAILS, cardPrice, priceList } from "@/lib/service-details";
 import { useReveal } from "@/hooks/use-reveal";
 import { PrintHelper } from "@/components/site/PrintHelper";
 import { HowItWorks } from "@/components/site/HowItWorks";
@@ -27,11 +27,14 @@ function ServicesPage() {
         <p className="eyebrow">Services</p>
         <h1 className="display mt-3 max-w-3xl text-5xl md:text-6xl">Everything you need, under one roof.</h1>
         <p className="mt-4 max-w-2xl text-muted-foreground">Tap any service to see its options and starting price, then order on WhatsApp.</p>
+        <a href="#prices" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">See the full price list <ArrowRight className="h-4 w-4" /></a>
       </section>
 
       <section id="printing" className="flow-reveal container-site pb-12">
         <ShowcaseGrid />
       </section>
+
+      <PriceList />
 
       <Block id="accessories" img={accessories} eyebrow="Phone accessories" title="Accessories that keep you connected.">
         <AccessoryGrid>
@@ -110,8 +113,38 @@ function ShowcaseGrid() {
           </button>
         ))}
       </div>
-      <ShowcaseCards key={filter} items={items} />
+      {allowed ? <ShowcaseCards key={filter} items={items} /> : <GroupedCards />}
     </>
+  );
+}
+
+/** "All" view: on phones, swipeable rows per group; on larger screens one flat grid (wrappers use md:contents). */
+function GroupedCards() {
+  const ref = useReveal<HTMLDivElement>();
+  const groups = Object.entries(FILTERS)
+    .filter((e): e is [string, string[]] => e[1] !== null)
+    .map(([label, names]) => ({ label, items: names.map((n) => SHOWCASE.find((s) => s.name === n)).filter((s): s is ShowcaseService => !!s) }));
+  const grouped = new Set(groups.flatMap((g) => g.items.map((s) => s.name)));
+  const rest = SHOWCASE.filter((s) => !grouped.has(s.name));
+  if (rest.length) groups.push({ label: "More services", items: rest });
+  return (
+    <div ref={ref} className="space-y-9 md:grid md:grid-cols-2 md:gap-6 md:space-y-0 lg:grid-cols-3">
+      {groups.map((g) => (
+        <div key={g.label} className="md:contents">
+          <div className="mb-3 flex items-baseline justify-between md:hidden">
+            <h2 className="text-lg font-bold">{g.label}</h2>
+            {g.items.length > 1 && <span className="text-xs text-muted-foreground">{g.items.length} services · swipe</span>}
+          </div>
+          <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 md:contents">
+            {g.items.map((s) => (
+              <div key={s.name} className={`flex shrink-0 snap-start md:contents ${g.items.length > 1 ? "w-[82%]" : "w-full"}`}>
+                <ShowcaseCard s={s} />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -119,12 +152,19 @@ function ShowcaseCards({ items }: { items: ShowcaseService[] }) {
   const ref = useReveal<HTMLDivElement>();
   return (
     <div ref={ref} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((s) => {
+      {items.map((s) => <ShowcaseCard key={s.name} s={s} />)}
+    </div>
+  );
+}
+
+function ShowcaseCard({ s }: { s: ShowcaseService }) {
+  {
+      {
         const d = SERVICE_DETAILS[s.name];
         const start = d ? cardPrice(d) : undefined;
         return (
-          <Link key={s.name} to="/services/printing/$slug" params={{ slug: SERVICE_SLUGS[s.name]! }} aria-label={`${s.name}${start !== undefined ? ` — from ${formatKES(start)} per ${d?.unit}` : ""} — view options and order`}
-            className="svc-card group flex flex-col overflow-hidden rounded-lg border bg-card text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <Link to="/services/printing/$slug" params={{ slug: SERVICE_SLUGS[s.name]! }} aria-label={`${s.name}${start !== undefined ? ` — from ${formatKES(start)} per ${d?.unit}` : ""} — view options and order`}
+            className="svc-card group flex w-full flex-col overflow-hidden rounded-lg border bg-card text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface">
               <img src={s.img} alt={`${s.alt} — ${s.name}`} loading="lazy" decoding="async" width={944} height={704} className="h-full w-full object-cover" />
               {start !== undefined && (

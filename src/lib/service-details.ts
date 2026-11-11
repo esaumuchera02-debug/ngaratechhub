@@ -375,3 +375,24 @@ export function buildOrderMessage(a: { service: string; detail: ServiceDetail; s
     "Please confirm the final price before you start.",
   ].filter((l) => l !== null).join("\n");
 }
+
+/* ---------------- Price list ---------------- */
+
+export type PriceRow = { service: string; unit: string; items: { label: string; price: number }[]; note?: string };
+
+/** Owner-supplied prices for the Services page price list. Hidden-price and unpriced services are left out. */
+export function priceList(names: string[]): PriceRow[] {
+  const rows: PriceRow[] = [];
+  for (const service of names) {
+    const d = SERVICE_DETAILS[service];
+    if (!d || d.hideCardPrice) continue;
+    const group = d.options.find((g) => g.choices.some((c) => c.price !== undefined));
+    const items = group
+      ? group.choices.filter((c): c is Choice & { price: number } => c.price !== undefined).map((c) => ({ label: c.label, price: c.price }))
+      : d.price !== undefined ? [{ label: "", price: d.price }] : [];
+    if (!items.length) continue;
+    const note = service === "Lamination" ? "Printing charged separately" : d.laminate ? `Lamination +KES ${d.laminate.fee} / sheet` : undefined;
+    rows.push({ service, unit: d.unit, items, ...(note ? { note } : {}) });
+  }
+  return rows;
+}
