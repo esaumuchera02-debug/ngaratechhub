@@ -10,8 +10,13 @@ const TABS = [
   { to: "/shop", label: "Shop", Icon: ShoppingBag },
 ] as const;
 
+/** Pages with a sticky order bar (shareable service order pages). */
+export const isOrderPage = (path: string) => path.startsWith("/services/printing/");
+
 export function MobileActionBar() {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  // Service order pages have their own sticky total bar; hide the menu there so the order stays visible.
+  if (isOrderPage(path)) return null;
   const tab = "glass-tab flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] font-semibold text-muted-foreground";
   return (
     <div className="pointer-events-none fixed inset-x-0 z-40 flex justify-center px-4 md:hidden" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
