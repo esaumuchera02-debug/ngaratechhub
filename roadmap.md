@@ -5,14 +5,14 @@
 - [x] Use the real shopfront photo on the About Us page (replaced the AI shop-interior strip)
 - [x] New prices (B&W 10, docs 10/20), bolder card prices, full ordering window (turnaround, delivery, artwork, design help, tape binding, live summary, Add to Cart)
 - [x] Hide Bulk Printing card price, rename Colour Printing → Photo Printing (KES 100), Add to Cart goes to a cart page, Continue Shopping button
-- [ ] Owner to supply: designing fee per service, tape binding fee, delivery zone fees
+- [x] Owner to supply: designing fee per service, tape binding fee, delivery zone fees
 - [x] Replace every AI picture with real photography (Pexels stock + owner's shop photos); hero has phone and computer crops
 
 - [x] Recommend UI/UX improvements (sent; waiting for owner to pick which to build)
-- [ ] UI round: hide bottom menu on service order pages
-- [ ] UI round: price list table on Services page
-- [ ] UI round: "Laminate it too" add-on on printing pages
-- [ ] UI round: WhatsApp file option first
-- [ ] UI round: slim cookie notice on phones
-- [ ] UI round: grouped swipe rows for service cards on phones
-- [ ] UI round: "Order again" in cart
+- [x] UI round: hide bottom menu on service order pages
+- [x] UI round: price list table on Services page
+- [x] UI round: "Laminate it too" add-on on printing pages
+- [x] UI round: WhatsApp file option first
+- [x] UI round: slim cookie notice on phones
+- [x] UI round: grouped swipe rows for service cards on phones
+- [x] UI round: "Order again" in cart
