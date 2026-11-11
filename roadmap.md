@@ -8,4 +8,4 @@
 - [ ] Owner to supply: designing fee per service, tape binding fee, delivery zone fees
 - [x] Replace every AI picture with real photography (Pexels stock + owner's shop photos); hero has phone and computer crops
 
-- [ ] Recommend UI/UX improvements (user asked; suggestions only, await go-ahead)
+- [x] Recommend UI/UX improvements (sent; waiting for owner to pick which to build)
