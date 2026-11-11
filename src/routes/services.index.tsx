@@ -158,8 +158,6 @@ function ShowcaseCards({ items }: { items: ShowcaseService[] }) {
 }
 
 function ShowcaseCard({ s }: { s: ShowcaseService }) {
-  {
-      {
         const d = SERVICE_DETAILS[s.name];
         const start = d ? cardPrice(d) : undefined;
         return (
@@ -203,7 +201,40 @@ function ShowcaseCard({ s }: { s: ShowcaseService }) {
             </div>
           </Link>
         );
-      })}
-    </div>
+}
+
+function PriceList() {
+  const rows = priceList(SHOWCASE.map((s) => s.name));
+  return (
+    <section id="prices" className="flow-reveal container-site scroll-mt-24 pb-14">
+      <div className="rounded-2xl border bg-card p-5 md:p-8">
+        <p className="eyebrow">Price list</p>
+        <h2 className="display mt-2 text-3xl md:text-4xl">What does it cost?</h2>
+        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Our everyday prices in KES. Bulk printing, bulk photocopying and custom jobs are priced for your order on WhatsApp.</p>
+        <ul className="mt-6 divide-y">
+          {rows.map((r) => (
+            <li key={r.service}>
+              <Link to="/services/printing/$slug" params={{ slug: SERVICE_SLUGS[r.service]! }}
+                className="group flex flex-col gap-2 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+                <span className="min-w-0">
+                  <span className="font-semibold group-hover:text-brand">{r.service}</span>
+                  {r.note && <span className="block text-xs text-muted-foreground">{r.note}</span>}
+                </span>
+                <span className="flex flex-wrap gap-1.5 sm:justify-end">
+                  {r.items.map((i) => (
+                    <span key={i.label || r.service} className="rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold">
+                      {i.label && <span className="text-muted-foreground">{i.label} </span>}
+                      <span className="text-brand">{formatKES(i.price)}</span>
+                      <span className="font-normal text-muted-foreground"> / {r.unit}</span>
+                    </span>
+                  ))}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 text-xs text-muted-foreground">Rush (24 hrs) and Express (2 days) cost extra; Standard (3 days) is free. Final price is confirmed before we print.</p>
+      </div>
+    </section>
   );
 }
