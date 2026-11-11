@@ -5,7 +5,7 @@
 - [x] Use the real shopfront photo on the About Us page (replaced the AI shop-interior strip)
 - [x] New prices (B&W 10, docs 10/20), bolder card prices, full ordering window (turnaround, delivery, artwork, design help, tape binding, live summary, Add to Cart)
 - [x] Hide Bulk Printing card price, rename Colour Printing → Photo Printing (KES 100), Add to Cart goes to a cart page, Continue Shopping button
-- [x] Owner to supply: designing fee per service, tape binding fee, delivery zone fees
+- [ ] Owner to supply: designing fee per service, tape binding fee, delivery zone fees
 - [x] Replace every AI picture with real photography (Pexels stock + owner's shop photos); hero has phone and computer crops
 
 - [x] Recommend UI/UX improvements (sent; waiting for owner to pick which to build)
