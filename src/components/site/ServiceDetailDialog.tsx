@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft, ArrowRight, CalendarDays, Check, ChevronDown, Clock, FileUp, MapPin, Minus, Palette, Plus,
-  ShoppingCart, Truck, X, Zap,
+  ShoppingCart, Smartphone, Truck, X, Zap,
 } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import {
@@ -68,6 +68,8 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
   const [fileError, setFileError] = useState("");
   const [binding, setBinding] = useState(d.binding?.[0]?.label);
   const [boundCopies, setBoundCopies] = useState(1);
+  const [laminate, setLaminate] = useState(false);
+  const [lamSheets, setLamSheets] = useState<number | undefined>();
   const [notes, setNotes] = useState("");
   const [sizeW, setSizeW] = useState("");
   const [sizeH, setSizeH] = useState("");
@@ -81,6 +83,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
   const state = {
     selected, quantity: qty, turnaround, zone, date: zone ? date || undefined : undefined,
     artwork, fileName: artwork === "ready" ? file?.name : undefined, binding, boundCopies, notes,
+    laminate, laminatedSheets: lamSheets,
     size: d.customSize && sizeW && sizeH ? `${sizeW} × ${sizeH} cm` : undefined,
   };
   const quote = quoteOrder(d, state);
@@ -164,6 +167,12 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
               )}
             </div>
             <Desc className="mt-3 text-sm leading-relaxed text-muted-foreground">{d.about}</Desc>
+            {d.printJob && (
+              <p className="mt-4 flex items-start gap-2.5 rounded-lg border border-whatsapp/25 bg-whatsapp/10 px-3.5 py-2.5 text-xs leading-relaxed text-foreground">
+                <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-whatsapp" />
+                <span><b>Printing from your phone?</b> Choose your options, tap <b>Order via WhatsApp</b>, then send your file in the same chat.</span>
+              </p>
+            )}
 
             {d.customSize && (
               <Section title="Size" hint="width × height in cm">
@@ -239,6 +248,30 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
               </Section>
             )}
 
+            {d.laminate && (
+              <Section title="Laminate it too?" hint="Optional add-on">
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" aria-pressed={!laminate} onClick={() => setLaminate(false)} className={choiceBtn(!laminate)}>
+                    <span className="block pr-5">No lamination</span>
+                    {!laminate && <Check className="absolute right-2.5 top-2.5 h-4 w-4 text-brand" />}
+                  </button>
+                  <button type="button" aria-pressed={laminate} onClick={() => setLaminate(true)} className={choiceBtn(laminate)}>
+                    <span className="block pr-5">Laminate ({d.laminate.label})</span>
+                    <span className="mt-0.5 block text-xs font-semibold text-brand">+{formatKES(d.laminate.fee)} / sheet</span>
+                    {laminate && <Check className="absolute right-2.5 top-2.5 h-4 w-4 text-brand" />}
+                  </button>
+                </div>
+                {laminate && (
+                  <label className="mt-3 flex items-center justify-between gap-3 rounded-lg border bg-card px-3.5 py-2.5 text-sm">
+                    <span>How many sheets to laminate?</span>
+                    <input type="number" inputMode="numeric" min={1} value={lamSheets ?? qty}
+                      onChange={(e) => setLamSheets(Math.min(100000, Math.max(1, Math.round(Number(e.target.value)) || 1)))}
+                      className="h-9 w-20 rounded-md border bg-background text-center font-semibold" aria-label="Sheets to laminate" />
+                  </label>
+                )}
+              </Section>
+            )}
+
             {d.printJob && (
               <>
                 <Section title="Turnaround" hint="How fast we produce it">
@@ -305,11 +338,11 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
                   </div>
                 </Section>
 
-                <Section title="Your design" hint="Optional">
+                <Section title="Your file or design" hint="Optional">
                   <div className="grid gap-2 sm:grid-cols-3">
                     {([
-                      { id: "ready", label: "I have artwork", sub: "Print-ready file" },
-                      { id: "later", label: "Send it later", sub: "On WhatsApp" },
+                      { id: "later", label: "Send it on WhatsApp", sub: "Easiest from your phone" },
+                      { id: "ready", label: "Upload it here", sub: "PDF, image or design file" },
                       { id: "design", label: "I need design assistance", sub: d.designFee !== undefined ? `+${formatKES(d.designFee)} designing fee` : "Designing fee confirmed on WhatsApp" },
                     ] as const).map((o) => {
                       const on = artwork === o.id;
@@ -395,7 +428,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
         </div>
       </div>
 
-      <div className={page ? "sticky bottom-24 z-20 mx-3 rounded-xl border bg-background/95 px-5 py-3 shadow-lg backdrop-blur md:bottom-4 md:mx-0 md:flex md:items-center md:gap-4 md:px-6" : "border-t bg-background/95 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:flex md:items-center md:gap-4 md:px-6"}>
+      <div className={page ? "sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-3 rounded-xl border bg-background/95 px-5 py-3 shadow-lg backdrop-blur md:bottom-4 md:mx-0 md:flex md:items-center md:gap-4 md:px-6" : "border-t bg-background/95 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:flex md:items-center md:gap-4 md:px-6"}>
         <div className="mb-2.5 flex items-baseline justify-between gap-3 md:mb-0 md:block md:min-w-0 md:flex-1">
           <p className="text-xs text-muted-foreground">{quote.pending.length ? "Estimated total" : "Total"}</p>
           <p className="truncate text-lg font-extrabold leading-tight">{hasPrice ? formatKES(quote.total) : "Price on WhatsApp"}</p>

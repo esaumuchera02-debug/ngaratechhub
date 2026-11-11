@@ -99,3 +99,36 @@ export function cartWhatsAppMessage(items: CartItem[]) {
   const pending = items.some((i) => i.price == null || i.pending?.length);
   return `Hello Ngara Tech Hub, I'd like to order:\n${lines.join("\n")}\n\nEstimated total: KES ${total.toLocaleString("en-KE")}${pending ? "\nPlease confirm the final price." : ""}`;
 }
+
+/* ---------------- Order again ---------------- */
+
+export type PastOrder = { at: number; items: CartItem[] };
+export const HISTORY_KEY = "nth-order-history";
+const HISTORY_MAX = 5;
+
+/** Orders this visitor sent on WhatsApp from this browser, newest first. */
+export function readOrderHistory(): PastOrder[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(HISTORY_KEY);
+    const list = raw ? (JSON.parse(raw) as PastOrder[]) : [];
+    return Array.isArray(list) ? list.filter((o) => Array.isArray(o.items) && o.items.length) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Remember a sent order (last 5) in this browser — skipped when the visitor declined cookies. */
+export function saveOrderToHistory(items: CartItem[], declined: boolean) {
+  if (typeof window === "undefined" || declined || !items.length) return;
+  try {
+    const next = [{ at: Date.now(), items }, ...readOrderHistory()].slice(0, HISTORY_MAX);
+    window.localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+  } catch {
+    /* storage blocked */
+  }
+}
+
+/** Fresh cart copies of a past order's items (new ids, same kind prefix). */
+export const reorderItems = (o: PastOrder, now = Date.now()) =>
+  o.items.map((i, n) => ({ ...i, id: `${i.id}-again-${now}-${n}` }));

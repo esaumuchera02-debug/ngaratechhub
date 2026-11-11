@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ShoppingBag } from "lucide-react";
-import { cartWhatsAppMessage, useCart } from "@/lib/cart";
+import { useEffect, useState } from "react";
+import { ArrowLeft, RotateCcw, ShoppingBag } from "lucide-react";
+import { cartWhatsAppMessage, readOrderHistory, reorderItems, saveOrderToHistory, useCart, type PastOrder } from "@/lib/cart";
+import { readConsent } from "@/lib/consent";
 import { formatKES, waLink } from "@/lib/business";
 import { pageHead } from "@/lib/seo";
 import { CartItemList } from "@/components/site/CartItems";
@@ -66,7 +68,7 @@ function CartPage() {
 
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <ContinueShopping toShop={toShop} />
-              <a href={waLink(cartWhatsAppMessage(items))} target="_blank" rel="noreferrer"
+              <a href={waLink(cartWhatsAppMessage(items))} target="_blank" rel="noreferrer" onClick={() => saveOrderToHistory(items, readConsent() === "declined")}
                 className="btn-lift order-first inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md bg-whatsapp px-3 py-3 text-sm font-semibold text-whatsapp-foreground hover:opacity-95 sm:order-none">
                 <WhatsAppIcon className="h-4 w-4" /> Order via WhatsApp
               </a>
@@ -76,6 +78,40 @@ function CartPage() {
           </aside>
         </div>
       )}
+
+      <OrderAgain />
+    </section>
+  );
+}
+
+/** Orders sent from this browser before, with one tap to put them back in the cart. */
+function OrderAgain() {
+  const { add } = useCart();
+  const [history, setHistory] = useState<PastOrder[]>([]);
+  const [added, setAdded] = useState<number | null>(null);
+  useEffect(() => setHistory(readOrderHistory()), []);
+  if (!history.length) return null;
+  return (
+    <section className="mt-12" aria-labelledby="order-again">
+      <h2 id="order-again" className="text-xl font-bold">Order again</h2>
+      <p className="mt-1 text-sm text-muted-foreground">Orders you sent from this phone or computer. Prices are updated when you add them.</p>
+      <ul className="mt-4 grid gap-3 md:grid-cols-2">
+        {history.map((o) => (
+          <li key={o.at} className="flex items-start justify-between gap-4 rounded-xl border bg-card p-4">
+            <div className="min-w-0">
+              <p className="text-xs text-muted-foreground">{new Date(o.at).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}</p>
+              <ul className="mt-1 space-y-0.5 text-sm">
+                {o.items.slice(0, 3).map((i) => <li key={i.id} className="truncate font-medium">{i.name}{i.qty > 1 ? ` × ${i.qty}` : ""}</li>)}
+                {o.items.length > 3 && <li className="text-xs text-muted-foreground">+{o.items.length - 3} more</li>}
+              </ul>
+            </div>
+            <button type="button" onClick={() => { reorderItems(o).forEach(({ qty, ...i }) => add(i, qty)); setAdded(o.at); }}
+              className="btn-lift inline-flex shrink-0 items-center gap-1.5 rounded-md border border-foreground/20 px-3 py-2 text-sm font-semibold hover:border-foreground/40">
+              <RotateCcw className="h-4 w-4" /> {added === o.at ? "Added" : "Add again"}
+            </button>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

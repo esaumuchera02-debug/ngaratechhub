@@ -20,6 +20,11 @@ const OWN = [
     where: "Your browser (localStorage)",
   },
   {
+    name: "Past orders",
+    what: "Your last 5 orders sent on WhatsApp, so you can order them again from the cart. Not saved if you decline cookies.",
+    where: "Your browser (localStorage)",
+  },
+  {
     name: "Theme",
     what: "Whether you chose light or dark mode.",
     where: "Your browser (localStorage)",

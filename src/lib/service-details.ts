@@ -28,6 +28,8 @@ export type ServiceDetail = {
   binding?: BindingChoice[];
   /** Hide the price tag on the service card; the price comes only from the ordering calculator. */
   hideCardPrice?: boolean;
+  /** "Laminate it too" add-on: lamination size and its owner-supplied price per laminated sheet. */
+  laminate?: { label: string; fee: number };
 };
 
 /* ---------------- Configurable fees ---------------- */
@@ -61,6 +63,7 @@ export function itemValue(d: ServiceDetail, s: OrderState): number | undefined {
     const b = d.binding.find((x) => x.label === s.binding);
     if (b) { if (b.fee === undefined) return undefined; v += b.fee * Math.max(1, s.boundCopies ?? 1); }
   }
+  if (d.laminate && s.laminate) v += d.laminate.fee * laminatedSheets(s);
   return v;
 }
 
@@ -72,6 +75,9 @@ export const DELIVERY_ZONES: DeliveryZone[] = [
   { id: "nairobi", label: "Other Nairobi areas", nairobi: true },
   { id: "outside", label: "Outside Nairobi", nairobi: false },
 ];
+
+/** Owner-supplied lamination prices per sheet (KES), lamination only — printing is extra. */
+export const LAMINATION_FEES = { id: 50, a4: 70, a3: 100 } as const;
 
 /** Tape binding fee per bound copy (KES). Not supplied yet. */
 export const TAPE_BINDING_FEE: number | undefined = undefined;
@@ -125,6 +131,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     includes: ["PDF, Word, images or phone files", "Black & white or colour", "Most small prints ready while you wait"],
     printJob: true,
     binding: [{ label: "No binding", fee: 0 }, { label: "Tape binding", fee: TAPE_BINDING_FEE }],
+    laminate: { label: "A4", fee: LAMINATION_FEES.a4 },
   },
   "A3 Printing": {
     about: "Large A3 prints (twice the size of A4) for charts, drawings, timetables, notices, menus and posters.",
@@ -133,6 +140,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     quantities: [1, 5, 10, 25, 50],
     includes: ["A3 size — twice the size of A4", "Black & white or full colour", "From your PDF, image or phone file"],
     printJob: true,
+    laminate: { label: "A3", fee: LAMINATION_FEES.a3 },
   },
   "Photo Printing": {
     about: "Sharp, vibrant prints of your photos — family pictures, portraits, events and keepsakes. For colour documents, choose Document Printing.",
@@ -145,7 +153,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   Lamination: {
     about: "Clear, durable lamination that protects certificates, IDs, documents, charts and photos. Prices are for lamination only — printing is charged separately.",
     unit: "sheet", units: "sheets",
-    options: [{ label: "Size", choices: [{ label: "ID size", price: 50 }, { label: "A4", price: 70 }, { label: "A3", price: 100 }] }],
+    options: [{ label: "Size", choices: [{ label: "ID size", price: LAMINATION_FEES.id }, { label: "A4", price: LAMINATION_FEES.a4 }, { label: "A3", price: LAMINATION_FEES.a3 }] }],
     quantities: [1, 2, 5, 10, 20],
     includes: ["ID size, A4 and A3", "Lamination only — printing charged separately", "Bring your document or we print it first"],
     printJob: false,
@@ -173,6 +181,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     quantities: [1, 10, 25, 50, 100],
     includes: ["Individual names on each certificate", "School, event and award designs"],
     printJob: true,
+    laminate: { label: "A4", fee: LAMINATION_FEES.a4 },
   },
   Letterheads: {
     about: "Professional letterheads that make every letter, invoice and quotation look official.",
@@ -281,7 +290,14 @@ export type OrderState = {
   notes?: string | undefined;
   /** Custom size in cm, e.g. "5 × 7 cm". */
   size?: string | undefined;
+  /** "Laminate it too" add-on chosen. */
+  laminate?: boolean | undefined;
+  /** Sheets to laminate; defaults to the order quantity. */
+  laminatedSheets?: number | undefined;
 };
+
+/** Sheets to laminate: the customer's number, else the whole order. */
+export const laminatedSheets = (s: OrderState) => Math.max(1, s.laminatedSheets ?? s.quantity);
 
 export type QuoteLine = { label: string; amount?: number | undefined };
 export type Quote = { lines: QuoteLine[]; total: number; pending: string[]; unit?: number | undefined };
@@ -303,6 +319,10 @@ export function quoteOrder(d: ServiceDetail, s: OrderState): Quote {
     const copies = Math.max(1, s.boundCopies ?? 1);
     if (b) lines.push({ label: `${b.label} × ${copies} ${copies === 1 ? "copy" : "copies"}`, amount: b.fee !== undefined ? b.fee * copies : undefined });
   }
+  if (d.laminate && s.laminate) {
+    const n = laminatedSheets(s);
+    lines.push({ label: `Lamination (${d.laminate.label}) × ${n.toLocaleString("en-KE")} ${n === 1 ? "sheet" : "sheets"}`, amount: d.laminate.fee * n });
+  }
   if (d.printJob) {
     if (s.artwork === "design") lines.push({ label: "Designing fee", amount: d.designFee });
     const t = TURNAROUND.find((x) => x.id === (s.turnaround ?? "standard"));
@@ -323,6 +343,7 @@ export function orderDetails(d: ServiceDetail, s: OrderState): string[] {
   const out = d.options.map((g) => `${g.label}: ${s.selected[g.label]}`);
   if (d.customSize) out.unshift(`Size: ${s.size?.trim() || "not sure — please advise"}`);
   if (d.binding && s.binding && s.binding !== d.binding[0]?.label) out.push(`Binding: ${s.binding} (${Math.max(1, s.boundCopies ?? 1)} bound ${(s.boundCopies ?? 1) === 1 ? "copy" : "copies"})`);
+  if (d.laminate && s.laminate) out.push(`Lamination: ${d.laminate.label} × ${laminatedSheets(s).toLocaleString("en-KE")} ${laminatedSheets(s) === 1 ? "sheet" : "sheets"}`);
   if (d.printJob) {
     const t = TURNAROUND.find((x) => x.id === (s.turnaround ?? "standard"));
     if (t) { const f = turnaroundFee(t, itemValue(d, s)); out.push(`Turnaround: ${t.label} — ${t.time}${t.rate === 0 ? " (no extra)" : f !== undefined ? ` (+${fmt(f)})` : " (charge confirmed on WhatsApp)"}`); }
@@ -353,4 +374,25 @@ export function buildOrderMessage(a: { service: string; detail: ServiceDetail; s
     "",
     "Please confirm the final price before you start.",
   ].filter((l) => l !== null).join("\n");
+}
+
+/* ---------------- Price list ---------------- */
+
+export type PriceRow = { service: string; unit: string; items: { label: string; price: number }[]; note?: string };
+
+/** Owner-supplied prices for the Services page price list. Hidden-price and unpriced services are left out. */
+export function priceList(names: string[]): PriceRow[] {
+  const rows: PriceRow[] = [];
+  for (const service of names) {
+    const d = SERVICE_DETAILS[service];
+    if (!d || d.hideCardPrice) continue;
+    const group = d.options.find((g) => g.choices.some((c) => c.price !== undefined));
+    const items = group
+      ? group.choices.filter((c): c is Choice & { price: number } => c.price !== undefined).map((c) => ({ label: c.label, price: c.price }))
+      : d.price !== undefined ? [{ label: "", price: d.price }] : [];
+    if (!items.length) continue;
+    const note = service === "Lamination" ? "Printing charged separately" : d.laminate ? `Lamination +KES ${d.laminate.fee} / sheet` : undefined;
+    rows.push({ service, unit: d.unit, items, ...(note ? { note } : {}) });
+  }
+  return rows;
 }
