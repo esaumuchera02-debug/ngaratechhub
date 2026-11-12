@@ -2,8 +2,13 @@ import { BUSINESS } from "./business";
 
 export const SITE_URL = "https://ngaratechhub.lovable.app";
 
+/** Share-sized (1200x630) absolute URL for a Pexels photo already shown on the page. */
+export function pexelsShare(pexelsId: number) {
+  return `https://images.pexels.com/photos/${pexelsId}/pexels-photo-${pexelsId}.jpeg?auto=compress&cs=tinysrgb&w=1200&h=630&fit=crop`;
+}
+
 /** Per-page head: unique title/description, OG/Twitter tags and a self-referencing canonical. */
-export function pageHead(path: string, title: string, description: string) {
+export function pageHead(path: string, title: string, description: string, image?: string) {
   const url = `${SITE_URL}${path}`;
   return {
     meta: [
@@ -19,6 +24,12 @@ export function pageHead(path: string, title: string, description: string) {
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: description },
+      ...(image
+        ? [
+            { property: "og:image", content: image },
+            { name: "twitter:image", content: image },
+          ]
+        : []),
     ],
     links: [{ rel: "canonical", href: url }],
   };
