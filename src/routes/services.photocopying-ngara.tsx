@@ -12,7 +12,7 @@ import { FeatureList } from "@/components/site/FeatureList";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { BUSINESS, waLink } from "@/lib/business";
-import { pageHead, SITE_URL } from "@/lib/seo";
+import { pageHead, SITE_URL, pexelsShare } from "@/lib/seo";
 
 const PATH = "/services/photocopying-ngara";
 
