@@ -19,7 +19,7 @@ function Contact() {
   return (
     <section className="container-site pb-10 pt-16 md:pt-24">
       <p className="eyebrow">Contact</p>
-      <h1 className="display mt-3 text-5xl md:text-6xl">Let's talk.</h1>
+      <h1 className="display mt-3 text-5xl md:text-6xl">Contact Ngara Tech Hub.</h1>
       <p className="mt-4 max-w-lg text-lg text-muted-foreground">WhatsApp is the fastest way to reach us — send a message, a photo or your print file.</p>
 
       <a href={waLink("Hello Ngara Tech Hub!")} target="_blank" rel="noreferrer" className="btn-lift mt-8 inline-flex items-center gap-2 rounded-md bg-whatsapp px-6 py-3.5 font-semibold text-whatsapp-foreground hover:opacity-95">

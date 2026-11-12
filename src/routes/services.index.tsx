@@ -10,11 +10,11 @@ import { PrintHelper } from "@/components/site/PrintHelper";
 import { HowItWorks } from "@/components/site/HowItWorks";
 import { useFlowReveal } from "@/hooks/use-flow-reveal";
 import { formatKES, waLink } from "@/lib/business";
-import { pageHead } from "@/lib/seo";
+import { pageHead, pexelsShare } from "@/lib/seo";
 
 export const Route = createFileRoute("/services/")({
   head: () => ({
-    ...pageHead('/services', 'Bulk Printing, Photocopying & Campaign Printing in Ngara, Nairobi | Ngara Tech Hub', 'Bulk printing and photocopying, election and campaign printing, business cards, posters, stickers, bottle labels, branding and graphic design in Ngara, Nairobi. Request a quote.'),
+    ...pageHead('/services', 'Bulk Printing, Photocopying & Campaign Printing in Ngara, Nairobi | Ngara Tech Hub', 'Bulk printing and photocopying, election and campaign printing, business cards, posters, stickers, bottle labels, branding and graphic design in Ngara, Nairobi. Request a quote.', pexelsShare(357514)),
   }),
   component: ServicesPage,
 });
@@ -25,7 +25,7 @@ function ServicesPage() {
     <div ref={flowRef}>
       <section className="container-site pb-10 pt-16 md:pt-24">
         <p className="eyebrow">Services</p>
-        <h1 className="display mt-3 max-w-3xl text-5xl md:text-6xl">Everything you need, under one roof.</h1>
+        <h1 className="display mt-3 max-w-3xl text-5xl md:text-6xl">Printing, photocopy &amp; phone accessories in Ngara.</h1>
         <p className="mt-4 max-w-2xl text-muted-foreground">Tap any service to see its options and starting price, then order on WhatsApp.</p>
         <a href="#prices" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">See the full price list <ArrowRight className="h-4 w-4" /></a>
       </section>

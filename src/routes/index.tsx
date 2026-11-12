@@ -8,7 +8,7 @@ const accessories = accessoriesAsset.url;
 import { Button } from "@/components/ui/button";
 import { waLink } from "@/lib/business";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
-import { pageHead, localBusinessJsonLd } from "@/lib/seo";
+import { pageHead, localBusinessJsonLd, pexelsShare } from "@/lib/seo";
 import { CAMPAIGN } from "@/lib/services";
 import { useReveal } from "@/hooks/use-reveal";
 import { FaqSection } from "@/components/site/FaqSection";
@@ -20,7 +20,7 @@ import { useOnceReveal } from "@/hooks/use-once-reveal";
 
 export const Route = createFileRoute("/")({
   head: () => ({
-    ...pageHead('/', 'Bulk Printing, Photocopy & Phone Accessories in Ngara, Nairobi | Ngara Tech Hub', 'Bulk printing and photocopying in Ngara, Nairobi: documents, campaign printing, stickers, bottle labels, business cards, posters and branding — plus phone accessories. Chat on WhatsApp.'),
+    ...pageHead('/', 'Bulk Printing, Photocopy & Phone Accessories in Ngara, Nairobi | Ngara Tech Hub', 'Bulk printing and photocopying in Ngara, Nairobi: documents, campaign printing, stickers, bottle labels, business cards, posters and branding — plus phone accessories. Chat on WhatsApp.', pexelsShare(9550363)),
     scripts: [{ type: "application/ld+json", children: JSON.stringify(localBusinessJsonLd) }],
   }),
   component: Index,
@@ -73,6 +73,7 @@ function Index() {
       </section>
 
       <section className="border-y bg-surface">
+        <h2 className="sr-only">Why choose Ngara Tech Hub</h2>
         <div ref={trustRef} className="container-site grid grid-cols-1 divide-y py-2 sm:grid-cols-2 sm:divide-x sm:py-0 md:grid-cols-4 md:divide-y-0">
           {TRUST.map((t) => (
             <div key={t.title} className="trust-card group grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 px-1 py-5 sm:block sm:p-6 md:p-8">

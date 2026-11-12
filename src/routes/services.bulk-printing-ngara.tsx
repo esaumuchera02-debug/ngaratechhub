@@ -13,7 +13,7 @@ import { PrintJobBuilder } from "@/components/site/PrintJobBuilder";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { BUSINESS, waLink } from "@/lib/business";
-import { pageHead, SITE_URL } from "@/lib/seo";
+import { pageHead, SITE_URL, pexelsShare } from "@/lib/seo";
 
 const PATH = "/services/bulk-printing-ngara";
 
@@ -38,6 +38,7 @@ export const Route = createFileRoute("/services/bulk-printing-ngara")({
       PATH,
       "Bulk Printing Services in Ngara, Nairobi | Ngara Tech Hub",
       "Affordable bulk printing in Ngara, Nairobi. High-volume document printing in black & white or colour for students, offices and businesses. Get a quote on WhatsApp.",
+      pexelsShare(357514),
     ),
     scripts: [{ type: "application/ld+json", children: JSON.stringify(jsonLd) }],
   }),

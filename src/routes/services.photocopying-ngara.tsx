@@ -12,7 +12,7 @@ import { FeatureList } from "@/components/site/FeatureList";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { BUSINESS, waLink } from "@/lib/business";
-import { pageHead, SITE_URL } from "@/lib/seo";
+import { pageHead, SITE_URL, pexelsShare } from "@/lib/seo";
 
 const PATH = "/services/photocopying-ngara";
 
@@ -37,6 +37,7 @@ export const Route = createFileRoute("/services/photocopying-ngara")({
       PATH,
       "Photocopying Services in Ngara, Nairobi | Ngara Tech Hub",
       "Professional photocopying services in Ngara, Nairobi. Affordable single and bulk document photocopying near Parklands for students, offices and the public. Walk in or WhatsApp us.",
+      pexelsShare(9301887),
     ),
     scripts: [{ type: "application/ld+json", children: JSON.stringify(jsonLd) }],
   }),
