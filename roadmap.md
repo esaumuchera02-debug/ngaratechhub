@@ -16,3 +16,5 @@
 - [x] UI round: slim cookie notice on phones
 - [x] UI round: grouped swipe rows for service cards on phones
 - [x] UI round: "Order again" in cart
+- [x] SEO: fix homepage/contact/services headings, add link-preview images (verified in browser)
+- [ ] Help owner find a custom domain (search availability, present options)
