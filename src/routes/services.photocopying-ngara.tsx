@@ -37,6 +37,7 @@ export const Route = createFileRoute("/services/photocopying-ngara")({
       PATH,
       "Photocopying Services in Ngara, Nairobi | Ngara Tech Hub",
       "Professional photocopying services in Ngara, Nairobi. Affordable single and bulk document photocopying near Parklands for students, offices and the public. Walk in or WhatsApp us.",
+      pexelsShare(9301887),
     ),
     scripts: [{ type: "application/ld+json", children: JSON.stringify(jsonLd) }],
   }),
