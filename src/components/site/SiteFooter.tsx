@@ -17,7 +17,10 @@ export function SiteFooter() {
         <div>
           <h3 className="text-sm font-bold">Explore</h3>
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+            <li><Link to="/" className="hover:text-foreground">Home</Link></li>
             <li><Link to="/services" className="hover:text-foreground">Services</Link></li>
+            <li><Link to="/services/bulk-printing-ngara" className="hover:text-foreground">Bulk Printing in Ngara</Link></li>
+            <li><Link to="/services/photocopying-ngara" className="hover:text-foreground">Photocopying in Ngara</Link></li>
             <li><Link to="/shop" className="hover:text-foreground">Shop</Link></li>
             <li><Link to="/about" className="hover:text-foreground">About Us</Link></li>
             <li><Link to="/contact" className="hover:text-foreground">Contact</Link></li>

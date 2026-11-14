@@ -62,7 +62,7 @@ function Item({ icon: Icon, title, children }: { icon: typeof MapPin; title: str
     <div className="flex gap-4">
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground"><Icon className="h-5 w-5" /></div>
       <div className="min-w-0 flex-1">
-        <h3 className="text-sm font-bold">{title}</h3>
+        <h2 className="text-sm font-bold">{title}</h2>
         <div className="mt-1 text-muted-foreground">{children}</div>
       </div>
     </div>

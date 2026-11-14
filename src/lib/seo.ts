@@ -35,10 +35,21 @@ export function pageHead(path: string, title: string, description: string, image
   };
 }
 
+/** Utility and admin pages retain metadata, but must not enter search results. */
+export function privatePageHead(path: string, title: string, description: string) {
+  const head = pageHead(path, title, description);
+  return {
+    ...head,
+    meta: head.meta.map((meta) =>
+      "name" in meta && meta.name === "robots" ? { name: "robots", content: "noindex, follow" } : meta,
+    ),
+  };
+}
+
 /** LocalBusiness JSON-LD — only verified details (name, area, phone, services). */
 export const localBusinessJsonLd = {
   "@context": "https://schema.org",
-  "@type": "LocalBusiness",
+  "@type": ["LocalBusiness", "Organization"],
   "@id": `${SITE_URL}/#business`,
   name: BUSINESS.name,
   description:
@@ -46,6 +57,14 @@ export const localBusinessJsonLd = {
   url: SITE_URL,
   telephone: `+${BUSINESS.whatsapp}`,
   email: BUSINESS.email,
+  hasMap: BUSINESS.directions,
+  paymentAccepted: BUSINESS.payments.join(", "),
+  openingHoursSpecification: {
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+    opens: `${String(BUSINESS.openHour).padStart(2, "0")}:00`,
+    closes: `${String(BUSINESS.closeHour).padStart(2, "0")}:00`,
+  },
   address: {
     "@type": "PostalAddress",
     streetAddress: "Highlands Plaza, Ground Floor, Opposite Qwetu Parklands",

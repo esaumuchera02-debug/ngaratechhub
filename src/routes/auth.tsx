@@ -5,17 +5,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { privatePageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({
-    meta: [
-      { title: "Admin sign in — Ngara Tech Hub" },
-      { name: "description", content: "Sign in to manage products and enquiries." },
-      { property: "og:title", content: "Admin sign in — Ngara Tech Hub" },
-      { property: "og:description", content: "Admin access for Ngara Tech Hub." },
-      { name: "robots", content: "noindex" },
-    ],
-  }),
+  head: () => privatePageHead("/auth", "Admin sign in — Ngara Tech Hub", "Sign in to manage Ngara Tech Hub products and customer enquiries."),
   component: AuthPage,
 });
 

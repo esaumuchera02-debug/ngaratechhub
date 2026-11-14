@@ -1,15 +1,16 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Search, ShoppingBag, ImageOff } from "lucide-react";
 import { productsQuery, type Product } from "@/lib/products";
-import { PRODUCT_CATEGORIES, formatKES, waLink } from "@/lib/business";
+import { BUSINESS, PRODUCT_CATEGORIES, formatKES, waLink } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 import { Input } from "@/components/ui/input";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/shop")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(productsQuery),
   head: () => ({
     ...pageHead('/shop', 'Buy Phone Accessories in Ngara, Nairobi — Chargers, Earbuds, Oraimo | Ngara Tech Hub', 'Shop phone chargers, earbuds, screen protectors, phone cases, cables and Oraimo accessories in Ngara, Nairobi. Prices in KES, order on WhatsApp.'),
   }),
@@ -17,7 +18,7 @@ export const Route = createFileRoute("/shop")({
 });
 
 function ShopPage() {
-  const { data = [], isLoading } = useQuery(productsQuery);
+  const { data } = useSuspenseQuery(productsQuery);
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("All");
 
@@ -31,7 +32,13 @@ function ShopPage() {
   return (
     <section className="container-site pb-10 pt-16 md:pt-24">
       <p className="eyebrow">Shop</p>
-      <h1 className="display mt-3 text-5xl md:text-6xl">Accessories</h1>
+      <h1 className="display mt-3 text-5xl md:text-6xl">Phone accessories in Ngara</h1>
+      <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
+        Shop chargers, USB-C, Lightning and Micro-USB cables, earbuds, earphones, phone cases, screen protectors and Oraimo accessories at Ngara Tech Hub in Nairobi. Check the listed prices in KES and ask us on WhatsApp about compatibility and current stock.
+      </p>
+      <p className="mt-3 max-w-2xl text-muted-foreground">
+        Visit {BUSINESS.location}, open daily from 9am to 7pm. Need documents or business stationery too? Explore our <Link to="/services" className="font-medium text-foreground underline underline-offset-4">printing and photocopying services</Link>, or <Link to="/contact" className="font-medium text-foreground underline underline-offset-4">contact us for directions</Link>.
+      </p>
 
       <div className="mt-10 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="relative w-full lg:max-w-sm">
@@ -51,11 +58,8 @@ function ShopPage() {
         </div>
       </div>
 
-      {isLoading ? (
-        <div className="mt-10 grid grid-cols-2 gap-6 md:grid-cols-3 lg:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, i) => <div key={i} className="aspect-square animate-pulse rounded-lg bg-surface" />)}
-        </div>
-      ) : filtered.length === 0 ? (
+      <h2 className="sr-only">Phone accessory catalogue</h2>
+      {filtered.length === 0 ? (
         <div className="mt-16 rounded-lg border border-dashed p-12 text-center">
           <p className="font-semibold">{data.length === 0 ? "Products are being added soon." : "No products match your search."}</p>
           <p className="mt-2 text-sm text-muted-foreground">Ask us on WhatsApp — we likely have what you need.</p>

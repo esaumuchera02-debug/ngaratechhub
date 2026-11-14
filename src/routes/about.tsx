@@ -5,13 +5,14 @@ import accessoriesAsset from "@/assets/phone-accessories.jpg.asset.json";
 const printing = printingAsset.url;
 const accessories = accessoriesAsset.url;
 import shopfront from "@/assets/shopfront.jpg.asset.json";
-import { pageHead } from "@/lib/seo";
+import { pageHead, localBusinessJsonLd } from "@/lib/seo";
 import { BUSINESS, waLink } from "@/lib/business";
 import { useFlowReveal } from "@/hooks/use-flow-reveal";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
     ...pageHead('/about', 'About Us — Ngara Tech Hub, Printing & Accessories Shop in Ngara, Nairobi', 'Learn about Ngara Tech Hub, a local Ngara, Nairobi business offering reliable printing, photocopying, branding and quality phone accessories.'),
+    scripts: [{ type: "application/ld+json", children: JSON.stringify(localBusinessJsonLd) }],
   }),
   component: About,
 });

@@ -23,3 +23,8 @@
 
 ## Photos
 - Stock photos are CDN asset pointers in `src/assets/stock/` exposed only through `PHOTOS` (with source IDs in `PHOTO_CREDITS`) in `src/lib/photos.ts`; the owner's own shop photos stay as separate pointers in `src/assets/` and are used wherever a page claims to show the shop itself; why: one place to swap images, and stock photos are never presented as the shop.
+
+## Search indexing
+- Keep the static public sitemap aligned with content routes and service slugs, omit utility/admin URLs and non-authoritative lastmod dates, and validate coverage in SEO tests; why: all discoverable pages must be represented without misleading freshness claims.
+- Public Shop products load through the existing query in the route loader and useSuspenseQuery; why: initial HTML must include the actual public catalogue rather than loading placeholders.
+- Use pageHead for public pages and privatePageHead for administration, reusing one business entity ID across LocalBusiness/Organization and Service schema; why: canonical URLs, indexing policy and business identity remain consistent without duplicate entities.

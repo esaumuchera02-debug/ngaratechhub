@@ -14,17 +14,16 @@ export const Route = createFileRoute("/services/printing/$slug")({
     return { name: service.name, slug: params.slug };
   },
   head: ({ params, loaderData }) => {
-    if (!loaderData) return { meta: [{ title: "Service not found | Ngara Tech Hub" }, { name: "robots", content: "noindex" }] };
-    const service = serviceBySlug(params.slug)!;
-    const d = SERVICE_DETAILS[service.name]!;
+    const service = loaderData ? serviceBySlug(params.slug) : undefined;
+    const d = service ? SERVICE_DETAILS[service.name] : undefined;
+    if (!service || !d) return { meta: [{ title: "Service unavailable | Ngara Tech Hub" }, { name: "robots", content: "noindex" }] };
     const start = cardPrice(d);
     const path = `/services/printing/${params.slug}`;
     const title = `${service.name} in Ngara, Nairobi${start !== undefined ? ` — from ${formatKES(start)}` : ""} | Ngara Tech Hub`;
-    const desc = `${service.desc} Choose your options, see the price and order on WhatsApp — Ngara Tech Hub, Nairobi.`;
+    const desc = `${service.desc} ${start !== undefined ? "Choose options and order" : "Request a personalised quote"} on WhatsApp at Ngara Tech Hub, Ngara, Nairobi.`;
     const h = pageHead(path, title, desc);
     return {
       ...h,
-      meta: h.meta.map((m) => ("property" in m && m.property === "og:type" ? { property: "og:type", content: "product" } : m)),
       scripts: [{
         type: "application/ld+json",
         children: JSON.stringify({
@@ -35,6 +34,18 @@ export const Route = createFileRoute("/services/printing/$slug")({
             { "@type": "ListItem", position: 2, name: "Services", item: `${SITE_URL}/services` },
             { "@type": "ListItem", position: 3, name: service.name, item: `${SITE_URL}${path}` },
           ],
+        }),
+      }, {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Service",
+          "@id": `${SITE_URL}${path}#service`,
+          name: service.name,
+          description: service.desc,
+          url: `${SITE_URL}${path}`,
+          provider: { "@id": `${SITE_URL}/#business` },
+          areaServed: { "@type": "City", name: "Nairobi" },
         }),
       }],
     };
@@ -56,7 +67,8 @@ export const Route = createFileRoute("/services/printing/$slug")({
 
 function ServicePage() {
   const { slug } = Route.useParams();
-  const service = serviceBySlug(slug)!;
+  const service = serviceBySlug(slug);
+  if (!service) throw notFound();
   return (
     <div className="container-site pb-16 pt-6 md:pt-10">
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
