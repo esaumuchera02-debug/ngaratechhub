@@ -1,8 +1,8 @@
 # Roadmap
 
-- [ ] SEO audit: verify public-page crawlability, metadata, canonical URLs and HTTP status codes
-- [ ] SEO audit: validate sitemap coverage and crawler rules, improve Shop content and business schema
-- [ ] SEO audit: run regression checks and report fixes and publishing requirement
+- [x] SEO audit: verify public-page crawlability, metadata, canonical URLs and HTTP status codes
+- [x] SEO audit: validate sitemap coverage and crawler rules, improve Shop content and business schema
+- [x] SEO audit: run regression checks and report fixes and publishing requirement
 
 - [x] Scroll entrance animations play only once per page visit (items stay visible when scrolling back up)
 - [x] Make the homepage "Quality Products / Affordable Pricing / Fast Service / Customer Satisfaction" cards lively
