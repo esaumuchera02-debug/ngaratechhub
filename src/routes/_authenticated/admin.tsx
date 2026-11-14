@@ -12,9 +12,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { privatePageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  head: () => ({ meta: [{ title: "Admin — Ngara Tech Hub" }, { name: "robots", content: "noindex" }] }),
+  head: () => privatePageHead("/admin", "Admin — Ngara Tech Hub", "Private administration for Ngara Tech Hub products and enquiries."),
   component: Admin,
 });
 
