@@ -4,6 +4,13 @@ import { pageHead, privatePageHead, localBusinessJsonLd, SITE_URL } from "@/lib/
 import { SERVICE_SLUGS } from "@/lib/services";
 
 describe("Search indexing policy", () => {
+  it("identifies the primary custom domain, not its redirecting hosting alias", () => {
+    expect(SITE_URL).toBe("https://www.ngaratech.co.ke");
+    expect(pageHead("/services", "Services", "Printing services").links).toEqual([
+      { rel: "canonical", href: "https://www.ngaratech.co.ke/services" },
+    ]);
+  });
+
   it("uses a self-referencing published canonical for each public page", () => {
     for (const path of ["/", "/shop", "/services", "/about", "/contact", ...Object.values(SERVICE_SLUGS).map((slug) => `/services/printing/${slug}`)]) {
       const head = pageHead(path, path, "Page description");

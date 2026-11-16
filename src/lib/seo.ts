@@ -1,6 +1,6 @@
 import { BUSINESS } from "./business";
 
-export const SITE_URL = "https://ngaratechhub.lovable.app";
+export const SITE_URL = "https://www.ngaratech.co.ke";
 
 /** Share-sized (1200x630) absolute URL for a Pexels photo already shown on the page. */
 export function pexelsShare(pexelsId: number) {
