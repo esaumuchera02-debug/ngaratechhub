@@ -1,7 +1,8 @@
 # Roadmap
 
 - [x] Correct redirecting canonical targets and verify all 26 public pages and custom-domain sitemap
-- [ ] Publish canonical corrections and submit the live custom-domain sitemap to Google (awaiting user request to publish)
+- [x] Publish canonical corrections and verify live custom-domain canonicals, sitemap and robots discovery
+- [ ] Submit the live custom-domain sitemap to Google (submission approval declined)
 
 - [x] SEO audit: verify public-page crawlability, metadata, canonical URLs and HTTP status codes
 - [x] SEO audit: validate sitemap coverage and crawler rules, improve Shop content and business schema
