@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Correct redirecting canonical targets, verify custom-domain sitemap and submit it to Google after publishing
+
 - [x] SEO audit: verify public-page crawlability, metadata, canonical URLs and HTTP status codes
 - [x] SEO audit: validate sitemap coverage and crawler rules, improve Shop content and business schema
 - [x] SEO audit: run regression checks and report fixes and publishing requirement
