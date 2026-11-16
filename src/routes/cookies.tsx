@@ -7,7 +7,7 @@ export const Route = createFileRoute("/cookies")({
     ...pageHead(
       "/cookies",
       "Cookie Policy — Ngara Tech Hub, Ngara, Nairobi",
-      "The cookies and browser storage used by ngaratechhub.lovable.app: your cart, theme and cookie choice, plus Google Fonts, Google Maps and WhatsApp.",
+      "The cookies and browser storage used by Ngara Tech Hub: your cart, theme and cookie choice, plus Google Fonts, Google Maps and WhatsApp.",
     ),
   }),
   component: Cookies,
