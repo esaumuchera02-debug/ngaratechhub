@@ -2,6 +2,30 @@
 
 Component catalog for **Ngaratechhub**. Import all components from `@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321`.
 
+### Accordion
+
+```ts
+import { Accordion } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
+### AccordionContent
+
+```ts
+import { AccordionContent } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
+### AccordionItem
+
+```ts
+import { AccordionItem } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
+### AccordionTrigger
+
+```ts
+import { AccordionTrigger } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
 ### AnnouncementBar
 
 ```ts
@@ -34,6 +58,12 @@ import { Button } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f1608
 import { CartDrawer } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
 ```
 
+### CartItemList
+
+```ts
+import { CartItemList } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
 ### CartProvider
 
 ```ts
@@ -46,16 +76,100 @@ import { CartProvider } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b
 import { Constants } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
 ```
 
+### CookieConsent
+
+```ts
+import { CookieConsent } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
+### Dialog
+
+```ts
+import { Dialog } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
+### DialogClose
+
+```ts
+import { DialogClose } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
+### DialogContent
+
+```ts
+import { DialogContent } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
+### DialogDescription
+
+```ts
+import { DialogDescription } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
+### DialogFooter
+
+```ts
+import { DialogFooter } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
+### DialogHeader
+
+```ts
+import { DialogHeader } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
+### DialogOverlay
+
+```ts
+import { DialogOverlay } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
+### DialogPortal
+
+```ts
+import { DialogPortal } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
+### DialogTitle
+
+```ts
+import { DialogTitle } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
+### DialogTrigger
+
+```ts
+import { DialogTrigger } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
 ### EnquiryForm
 
 ```ts
 import { EnquiryForm } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
 ```
 
+### FaqSection
+
+```ts
+import { FaqSection } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
 ### FeatureList
 
 ```ts
 import { FeatureList } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
+### FindUsStrip
+
+```ts
+import { FindUsStrip } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
+### GoogleAdsTag
+
+```ts
+import { GoogleAdsTag } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
 ```
 
 ### HowItWorks
@@ -88,10 +202,40 @@ import { Logo } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853
 import { MobileActionBar } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
 ```
 
+### OpenStatus
+
+```ts
+import { OpenStatus } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
 ### PrintHelper
 
 ```ts
 import { PrintHelper } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
+### PrintJobBuilder
+
+```ts
+import { PrintJobBuilder } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
+### RealWorkGallery
+
+```ts
+import { RealWorkGallery } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
+### ServiceDetailDialog
+
+```ts
+import { ServiceDetailDialog } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
+### ServiceOrderPage
+
+```ts
+import { ServiceOrderPage } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
 ```
 
 ### Sheet
@@ -182,6 +326,12 @@ import { Textarea } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f16
 
 ```ts
 import { ThemeToggle } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
+```
+
+### TrustBadges
+
+```ts
+import { TrustBadges } from "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321"
 ```
 
 ### WhatsAppIcon

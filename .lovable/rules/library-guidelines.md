@@ -4,7 +4,7 @@
 
 The design system exports these components — import them from `@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321` and compose them before building anything from scratch:
 
-`AnnouncementBar`, `AudienceGrid`, `Button`, `CartDrawer`, `CartProvider`, `Constants`, `EnquiryForm`, `FeatureList`, `HowItWorks`, `Input`, `Label`, `Logo`, `MobileActionBar`, `PrintHelper`, `SheetClose`, `SheetContent`, `SheetDescription`, `SheetFooter`, `SheetHeader`, `SheetOverlay`, `SheetPortal`, `SheetTitle`, `SheetTrigger`, `Sheet`, `SiteFooter`, `SiteHeader`, `Textarea`, `ThemeToggle`, `WhatsAppIcon`
+`AccordionContent`, `AccordionItem`, `AccordionTrigger`, `Accordion`, `AnnouncementBar`, `AudienceGrid`, `Button`, `CartDrawer`, `CartItemList`, `CartProvider`, `Constants`, `CookieConsent`, `DialogClose`, `DialogContent`, `DialogDescription`, `DialogFooter`, `DialogHeader`, `DialogOverlay`, `DialogPortal`, `DialogTitle`, `DialogTrigger`, `Dialog`, `EnquiryForm`, `FaqSection`, `FeatureList`, `FindUsStrip`, `GoogleAdsTag`, `HowItWorks`, `Input`, `Label`, `Logo`, `MobileActionBar`, `OpenStatus`, `PrintHelper`, `PrintJobBuilder`, `RealWorkGallery`, `ServiceDetailDialog`, `ServiceOrderPage`, `SheetClose`, `SheetContent`, `SheetDescription`, `SheetFooter`, `SheetHeader`, `SheetOverlay`, `SheetPortal`, `SheetTitle`, `SheetTrigger`, `Sheet`, `SiteFooter`, `SiteHeader`, `Textarea`, `ThemeToggle`, `TrustBadges`, `WhatsAppIcon`
 
 Per-component details (import stanzas, props, variants, examples) live in `.lovable/rules/libraries/{slug}/components.md` — on disk, not auto-loaded. Read that file or the component source when the name alone isn't enough.
 

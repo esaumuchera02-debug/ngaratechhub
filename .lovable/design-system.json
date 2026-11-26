@@ -2,7 +2,7 @@
   "meta": {
     "name": "Ngaratechhub",
     "package": "@ws-c360bc7623dc4448977d/6b1d19c8-b7df-4b2b-af4e-b1f160853321",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "framework": "react",
     "css_framework": "tailwind",
     "starter_template": "custom_design_system_tailwind",
@@ -11,14 +11,15 @@
     ],
     "source_type": "local",
     "source_manifest": {
-      "#enrichment": "e9f951ec02450cf205383ca54c9466560696dd4be400e23cac6caa8b99f4d8ac",
+      "#enrichment": "9cff9d2fd680199d81b7d9225887215d84574b69d53a090b8e0fd50041d1e5e4",
       ".gitignore": "6d9e901a692b46a83707c245fb03bc91",
       ".lovable/meta.yaml": "954a981e8847ec1692669dbb04ae9ae9",
+      ".lovable/north-star/north-star.md": "1edd8cde7da151f81b8f7954948e1b85",
       ".lovable/project.json": "ad60a410ef7fc7b7dc703f91d5be753a",
       ".lovable/sources.yaml": "f39f708c65f19e1a4add806fe3098f6d",
       ".prettierignore": "7279a476f196a2da5f7edd18db568dc6",
       ".prettierrc": "185ef0234746ab738ac1ab6cec5e2bd9",
-      "AGENTS.md": "3da3c4cd15b686e79a248c25735d6aaf",
+      "AGENTS.md": "65200817525d36d29a006685ec3c11b7",
       "README.md": "15ccc2c959c0bff2136261ce044c418f",
       "bunfig.toml": "44f440fc23b426e3176ee72e92f8f9f0",
       "components.json": "30d3d035361ce807021f5c54620962e9",
@@ -30,59 +31,72 @@
       "drizzle/migrations/meta/_journal.json": "801802a1a3693f864ee7b30186210874",
       "drizzle/schema.ts": "a60267d05d7dd11572f02686241f37c6",
       "eslint.config.js": "345bdd57e188e0e4525edcd00e5003f5",
-      "package.json": "e9c84ffea78757ea63fd520e5b199c3d",
+      "package.json": "a3d4c5d79c9e7c5486f93673e28c13c0",
       "public/apple-touch-icon.png": "e07212610f8bda1bc03047e349c3822f",
       "public/favicon-16x16.png": "2d844e98b0368b73dba4d470f92635b7",
       "public/favicon-32x32.png": "0bc4b9a5bde0540ea061fe1146c9202d",
       "public/favicon-48x48.png": "551fd584f0476a78c33749d1b44a9ae5",
       "public/google076d5dd962798268.html": "5dc507f2fae3acea1d75ee2d548fcb4a",
       "public/icon-512.png": "48231760c3f68d344f40d914897bbfba",
-      "public/robots.txt": "292820335d9988b2d20d6953c87954bc",
-      "public/sitemap.xml": "466861195671ef6da902113c247583e2",
-      "roadmap.md": "3c97b89182d539fbe70831991571d5ab",
+      "public/robots.txt": "23b588fd76af4c38a0e4aa5666d519ed",
+      "public/sitemap.xml": "3b2bed5f1f81474af4035828cb9950ef",
+      "roadmap.md": "6e47621f908ab2d67d9bd6f59a486354",
       "src/ai-gateway.types.ts": "0a11dcb04c06fbe90382a1d2f35e3e30",
-      "src/assets/accessories.jpg": "3eeebc50d95851b1066da42d6bb1bc80",
-      "src/assets/aud-copy-corporate.jpg": "c5f5a23212434ffc377ffa11accc785c",
-      "src/assets/aud-copy-office.jpg": "79d023e02ee03e8a89411e5dbb364515",
-      "src/assets/aud-copy-public.jpg": "0b1a4a7fca316d9888fed374a75307e3",
-      "src/assets/aud-copy-students.jpg": "a4f1c2613c5b886fc623e2e05c813d13",
-      "src/assets/aud-print-corporate.jpg": "336099ee3b6dc3a552212e57c295eba1",
-      "src/assets/aud-print-office.jpg": "238afe029a2507ae083cf30816cc8fb4",
-      "src/assets/aud-print-public.jpg": "9714425d938af033d8000e33a9d9ad54",
-      "src/assets/aud-print-students.jpg": "a58e64dfc254818ed0abf6f31fd3417c",
       "src/assets/bottle-label.png.asset.json": "d01472f23386f8e4154a74111a3c4eee",
       "src/assets/branded-merch.png.asset.json": "07d8f47d759e9d3430cc6b5ce02394bf",
       "src/assets/business-cards.png.asset.json": "dba6765bd0fee19d6dc0b4a34662e8f7",
-      "src/assets/hero.jpg": "13b06f3225d7b7bfa682cb53ca8d229d",
       "src/assets/phone-accessories.jpg.asset.json": "a51c1d2fc10bf1d38317cce429012fc3",
-      "src/assets/printing.jpg": "a4ee13f4195f2c3fd3c725625ce68456",
-      "src/assets/shop.jpg": "63299e1a498d918595dac9c7a6f4afb7",
       "src/assets/shopfront.jpg.asset.json": "fed1cf8f9b0d5137893d616dcf0110a9",
-      "src/assets/svc-brochures.jpg": "5c5e4ca17e92fb107154911005091ac0",
-      "src/assets/svc-bulk.jpg": "134d68f846525d08959d2199cd85585f",
-      "src/assets/svc-campaign-flyers.jpg": "27b83469bc1e3bfffdaf82f23be17d0e",
-      "src/assets/svc-campaign-posters.jpg": "e9ba8a5cf01e5cd4522af32acb46780d",
-      "src/assets/svc-campaign-promo.jpg": "34abdf2541411e5da3f36432d01518fe",
-      "src/assets/svc-campaign-stickers.jpg": "b5b99dcae2fbcda64c2fe85e4ead90ee",
-      "src/assets/svc-campaign.jpg": "ffd038c390b4279c863fa157d1abe765",
-      "src/assets/svc-cards.jpg": "bd7e5c998ccfef588e089938748419ba",
-      "src/assets/svc-colour.jpg": "1d4ebbe03f4d2a390601216cd33fc0af",
-      "src/assets/svc-corporate.jpg": "f271ecfb56a20438519f7570661cc24f",
-      "src/assets/svc-document.jpg": "da4ff1dd74fceaf10d04585c422546bd",
-      "src/assets/svc-photocopy.jpg": "b569066e1961ec823bc3bf367d1c5def",
-      "src/assets/svc-posters.jpg": "27bd2004e3368a21fe8479427f1ced0a",
-      "src/assets/svc-stickers.jpg": "ae35cd58d3f6e3959f0fe36a93f4c72b",
+      "src/assets/stock/aud-copy-corporate.jpg.asset.json": "4d4660863752c853b7093f32d426d19a",
+      "src/assets/stock/aud-copy-office.jpg.asset.json": "e2e4f02c09287ea92e7c4744b2b6f1e1",
+      "src/assets/stock/aud-copy-public.jpg.asset.json": "f277b9e4b155d936c753e95f0a83d833",
+      "src/assets/stock/aud-copy-students.jpg.asset.json": "76ef36d93e168efcbf924b7932be9d9d",
+      "src/assets/stock/aud-print-corporate.jpg.asset.json": "c322786ab7a604303fa73b4bdedad7bd",
+      "src/assets/stock/aud-print-office.jpg.asset.json": "ea6e1746fb5fd3c2eca277b68810c0ca",
+      "src/assets/stock/aud-print-public.jpg.asset.json": "3f67bac35f1444359c602b7ad1ef4863",
+      "src/assets/stock/aud-print-students.jpg.asset.json": "cc761b58ba933d012c4b1ed6e50127db",
+      "src/assets/stock/bulk-printed-reports.jpg.asset.json": "80f23324bd5251f53e4968dffe988c3f",
+      "src/assets/stock/campaign-flyers.jpg.asset.json": "0dce816c37cb02171c7fa7fadd08d0a0",
+      "src/assets/stock/campaign-posters-press.jpg.asset.json": "6b636032b28516c9ca1c645792adc1a2",
+      "src/assets/stock/campaign-promo-rally.jpg.asset.json": "c7def1868b5055ec32de1007694d594c",
+      "src/assets/stock/campaign-stickers.jpg.asset.json": "076eb52f361bf445b0368799b5625ba1",
+      "src/assets/stock/copy-printed-pages.jpg.asset.json": "fe9d1c265dcd81a76d1cbb879d9fb1ce",
+      "src/assets/stock/hero-desktop.jpg.asset.json": "31a9580006986584ecea02026f4bb7b7",
+      "src/assets/stock/hero-mobile.jpg.asset.json": "8e69c8e30b1bdbb2061b09fc9cde1bb8",
+      "src/assets/stock/svc-a3-printing.jpg.asset.json": "6ea2dbb6445d60c0ca1d2cc73f48bf45",
+      "src/assets/stock/svc-brochures.jpg.asset.json": "a0eb98e9a1d870830c20d29080b2df95",
+      "src/assets/stock/svc-bulk-copy.jpg.asset.json": "2414d24ac505c51d0c6334a60440c39b",
+      "src/assets/stock/svc-bulk.jpg.asset.json": "eb913aa288f169da6a31e8bc65ee73c5",
+      "src/assets/stock/svc-campaign.jpg.asset.json": "8714223bb62f6d1778ab4177229d9ef9",
+      "src/assets/stock/svc-certificates.jpg.asset.json": "e434943c85715a10a0120a8d71a40229",
+      "src/assets/stock/svc-corporate.jpg.asset.json": "7ab550b466de5d5a1f9c966c12d048ff",
+      "src/assets/stock/svc-document.jpg.asset.json": "e11b8cfe12beea10614ef98a846c0fc4",
+      "src/assets/stock/svc-envelopes.jpg.asset.json": "d9bad9ca0b3890c38ca713f8038d67b0",
+      "src/assets/stock/svc-lamination.jpg.asset.json": "4eaf2620f858ec9a8785b74dc51e0f4c",
+      "src/assets/stock/svc-letterheads.jpg.asset.json": "8483bf5048e5814ae6a05c81e42816e6",
+      "src/assets/stock/svc-photo-prints.jpg.asset.json": "d1bff3a282a77e72685ba0f91888726f",
+      "src/assets/stock/svc-photocopy.jpg.asset.json": "45e3865562d97035294bbce800e835cc",
+      "src/assets/stock/svc-posters.jpg.asset.json": "9ac3ba625633f056e9da5b2e90180019",
       "src/components/site/AudienceGrid.tsx": "eebab4a00ba6aec5968e85208cc1bdfb",
-      "src/components/site/CartDrawer.tsx": "306e7aaf6748cfa2e715c1dd3c2a4bd7",
+      "src/components/site/CartDrawer.tsx": "1b75c23cea88d8c309ae4b509704b003",
+      "src/components/site/CartItems.tsx": "8464f090a9974ce456db8372067b3660",
+      "src/components/site/CookieConsent.tsx": "3d604e2e1e57ae44f27fa819cc3f599c",
       "src/components/site/EnquiryForm.tsx": "91309ff2f472486c4fe5be084359ac70",
+      "src/components/site/FaqSection.tsx": "7c24e913fb4fe9ef5063317894ff1deb",
       "src/components/site/FeatureList.tsx": "c7ca182bc3861b98827d5376962ce725",
-      "src/components/site/HowItWorks.tsx": "fa93dabacf70f560dec9ea2fcf4bc45b",
+      "src/components/site/GoogleAdsTag.tsx": "c9f1ddfab8adb6053e71c0300a0184ed",
+      "src/components/site/HomeExtras.tsx": "8432507a3e67da6fe289128c598df9fa",
+      "src/components/site/HowItWorks.tsx": "7769f6520023f1fedaee8f1b95376e6e",
       "src/components/site/Logo.tsx": "310d95c573a992e3b57bea3cfa40bdbe",
-      "src/components/site/MobileActionBar.tsx": "a6b470cfddf168d26e118d45b9c5849c",
-      "src/components/site/PrintHelper.tsx": "8f531e534b688e1560becc1548566586",
-      "src/components/site/SiteFooter.tsx": "cb10f74e53fd0c8fc03fd21fdc42c9e7",
-      "src/components/site/SiteHeader.tsx": "06b0eb3a29ab3976caf3b8ccdc36efcb",
+      "src/components/site/MobileActionBar.tsx": "6fe1d1eeb0d171ec0d39537f51a829cd",
+      "src/components/site/OpenStatus.tsx": "24c6cc386f49fa54a916900f505c39ff",
+      "src/components/site/PrintHelper.tsx": "3cd27bef3b8b0a5d1cfb116b069611a5",
+      "src/components/site/PrintJobBuilder.tsx": "736c2406333b951d5de9705aa9d03b1b",
+      "src/components/site/ServiceDetailDialog.tsx": "be8419d7fc4057903aa629406da5fc06",
+      "src/components/site/SiteFooter.tsx": "66afa435b4e8c2939aab68548a925f01",
+      "src/components/site/SiteHeader.tsx": "4f153c9a97bfe397b8cbeebf527d5cae",
       "src/components/site/ThemeToggle.tsx": "9026c4045a0983b59a40acdeda156f22",
+      "src/components/site/TrustBadges.tsx": "683db0b302ba7e16a2e7186cf9caada7",
       "src/components/site/WhatsAppIcon.tsx": "37b490d2a5f4ad3f3524d65514f21d1e",
       "src/components/ui/accordion.tsx": "55f9dda62b4e3913c9b23e5015a86aef",
       "src/components/ui/alert-dialog.tsx": "96350e949e9b7b674545430a410ab89c",
@@ -144,41 +158,52 @@
       "src/integrations/supabase/cron-auth.ts": "6c04781ff98ada5977945fae55d39385",
       "src/integrations/supabase/previewAuthStorage.ts": "91a2fb985d2b9c9cf27a5151806d0d50",
       "src/integrations/supabase/types.ts": "dde29774656d359b119f838e1a33ee50",
-      "src/lib/business.ts": "53ed9a016d80459ff47baf28bcf5f46b",
-      "src/lib/cart.tsx": "903a32d2e64633ce3b548bb96765a92d",
+      "src/lib/analytics.ts": "7f0b99181e057bfff150bd48894e48a9",
+      "src/lib/business.ts": "e598b9793a9447a4e5b2d7493bda8b2f",
+      "src/lib/cart.tsx": "efcbad927d465b7da38d0a16258a9858",
+      "src/lib/consent.ts": "fa27e7e5221358294b8bb439b230d6af",
       "src/lib/enquiry-reply.functions.ts": "3360857cc4c94478345da8f93add29b0",
       "src/lib/enquiry-reply.ts": "e71d02a084f98b628e7450b47447e607",
       "src/lib/error-capture.ts": "f630d9686a9a989170f22eff4de7b30d",
       "src/lib/error-page.ts": "8da0ddd7569bac2676b9a5c8edff8a36",
       "src/lib/lovable-error-reporting.ts": "920280997099588d609de792663bcbf0",
+      "src/lib/photos.ts": "6f5b44c511a434065bcdd9009fa4739a",
       "src/lib/print-helper.functions.ts": "4c13d413ad61e28d8bb373565805f57e",
       "src/lib/products.ts": "fbb7efed902073b9a5e2e56ca7a012f4",
       "src/lib/reveal-once.ts": "444830c930d85a087eabde94814e6634",
-      "src/lib/seo.ts": "e4d06d633f5b2d916d017cb9c613c079",
-      "src/lib/services.ts": "ae414dda5441dd4f415b4c46639c2715",
+      "src/lib/seo.ts": "fca174d9f93b73663546af5eefc6d53d",
+      "src/lib/service-details.ts": "45d58b0576c82587a1fbcf902a9b891b",
+      "src/lib/services.ts": "abb1315f7384be3c2e66ee48c9332978",
       "src/lib/utils.ts": "d9837f38cc05303254571985e3164050",
-      "src/routeTree.gen.ts": "be8f8e5e17ca1282f96166781e7e0213",
+      "src/routeTree.gen.ts": "2fe016c1004071f3632590e4c4e03ee4",
       "src/router.tsx": "8f905e713b0eba7fa8148b7995a708c9",
       "src/routes/README.md": "b3a2f259b66fd1a11f54b6d5ac83bf57",
-      "src/routes/__root.tsx": "e5508e2e9bab1855813dd4f43e6cfe96",
-      "src/routes/_authenticated/admin.tsx": "df81caedb2663cad2609da465b9d5f62",
+      "src/routes/__root.tsx": "6b0d0567cf0fc2ec071ec52802865e66",
+      "src/routes/_authenticated/admin.tsx": "f8421d704e0b569fd4b1f8f172c56883",
       "src/routes/_authenticated/route.tsx": "e49cb2b737ab32295e73fb98e7e2964c",
-      "src/routes/about.tsx": "d348667796c7e042f0d79ff8506563e7",
-      "src/routes/auth.tsx": "0aa710602716b6d8e8faf09c3ff7b348",
-      "src/routes/contact.tsx": "52dc8036ef112ef55eb35e737a69241a",
-      "src/routes/index.tsx": "4a6e42ebd76f04b57df1a944259adf86",
-      "src/routes/services.bulk-printing-ngara.tsx": "9e3e79cc93203c8f5c0cc3849f2bdd9c",
-      "src/routes/services.index.tsx": "b531f6b189c55eeeb1b0a2c39c3e1647",
-      "src/routes/services.photocopying-ngara.tsx": "2bf67aa82abd7addf730845c903913e0",
+      "src/routes/about.tsx": "1b2946e74be79adf88e7a9ddfd05ac48",
+      "src/routes/auth.tsx": "4ee06c36eb1163ed4e9c5ca562859beb",
+      "src/routes/cart.tsx": "458b3d116251a785481ee5280e725e69",
+      "src/routes/contact.tsx": "a792572d9484f6bf1da3fb27a7cb645a",
+      "src/routes/cookies.tsx": "8b37906f71611f1901a831c156413b1c",
+      "src/routes/index.tsx": "b9c5aa26642d4451043293428347af3d",
+      "src/routes/privacy.tsx": "615a901dfdfdbe9dad72f9582ada8476",
+      "src/routes/services.bulk-printing-ngara.tsx": "c386a4071d751f69fe4ae015c7e35858",
+      "src/routes/services.index.tsx": "3d1555d1ea8c82ed3f27674c3d0cdc82",
+      "src/routes/services.photocopying-ngara.tsx": "c7a606c6b75ae4a391f41ffda4b078e7",
+      "src/routes/services.printing.$slug.tsx": "e7028b57eadee5c1a5ade721db34a226",
       "src/routes/services.tsx": "3cb19137ce2d441ad39581a44d8a221d",
-      "src/routes/shop.tsx": "7eef4499fa4bb8eb9f1b115295f57369",
+      "src/routes/shop.tsx": "72c3f52f288f4d1dabff514481c8e196",
       "src/server.ts": "c7bbc49bb70e318af618d92775ee0f27",
       "src/start.ts": "d77c1c12904be5077c6955d9b30071af",
       "src/styles.css": "1931e4768149493b459f7209507961cd",
       "src/test/app-routing.test.tsx": "dda0393c89450a1e5b7874b424dca80d",
+      "src/test/consent.test.ts": "71c25130cfa0d3915a543b4c889936f8",
       "src/test/enquiry-form.test.tsx": "df7358f32b1aa519c2e844a504df021b",
       "src/test/enquiry-reply.test.ts": "61c485bc59f9eb7eedde19e4f954dba6",
       "src/test/print-helper.test.ts": "fff8858d80f8abab70e93f22117c1dc1",
+      "src/test/seo.test.ts": "a99d5d08771cb6c1604db66cd047964c",
+      "src/test/service-details.test.ts": "967f943f11160ced20ebfaa6acc24eb0",
       "src/test/setup.ts": "ef5807c07db57482ab718e40246688a2",
       "supabase/config.toml": "512066f3ef19290a388d7a7ff1a9dd1f",
       "tsconfig.json": "3d34aff71739a382bec105bad1c6948f",
@@ -392,13 +417,43 @@
       "import_path": ""
     },
     {
+      "name": "CartItemList",
+      "file": "src/components/site/CartItems",
+      "import_path": ""
+    },
+    {
+      "name": "CookieConsent",
+      "file": "src/components/site/CookieConsent",
+      "import_path": ""
+    },
+    {
       "name": "EnquiryForm",
       "file": "src/components/site/EnquiryForm",
       "import_path": ""
     },
     {
+      "name": "FaqSection",
+      "file": "src/components/site/FaqSection",
+      "import_path": ""
+    },
+    {
       "name": "FeatureList",
       "file": "src/components/site/FeatureList",
+      "import_path": ""
+    },
+    {
+      "name": "GoogleAdsTag",
+      "file": "src/components/site/GoogleAdsTag",
+      "import_path": ""
+    },
+    {
+      "name": "FindUsStrip",
+      "file": "src/components/site/HomeExtras",
+      "import_path": ""
+    },
+    {
+      "name": "RealWorkGallery",
+      "file": "src/components/site/HomeExtras",
       "import_path": ""
     },
     {
@@ -422,8 +477,28 @@
       "import_path": ""
     },
     {
+      "name": "OpenStatus",
+      "file": "src/components/site/OpenStatus",
+      "import_path": ""
+    },
+    {
       "name": "PrintHelper",
       "file": "src/components/site/PrintHelper",
+      "import_path": ""
+    },
+    {
+      "name": "PrintJobBuilder",
+      "file": "src/components/site/PrintJobBuilder",
+      "import_path": ""
+    },
+    {
+      "name": "ServiceDetailDialog",
+      "file": "src/components/site/ServiceDetailDialog",
+      "import_path": ""
+    },
+    {
+      "name": "ServiceOrderPage",
+      "file": "src/components/site/ServiceDetailDialog",
       "import_path": ""
     },
     {
@@ -442,8 +517,33 @@
       "import_path": ""
     },
     {
+      "name": "TrustBadges",
+      "file": "src/components/site/TrustBadges",
+      "import_path": ""
+    },
+    {
       "name": "WhatsAppIcon",
       "file": "src/components/site/WhatsAppIcon",
+      "import_path": ""
+    },
+    {
+      "name": "Accordion",
+      "file": "src/components/ui/accordion",
+      "import_path": ""
+    },
+    {
+      "name": "AccordionItem",
+      "file": "src/components/ui/accordion",
+      "import_path": ""
+    },
+    {
+      "name": "AccordionTrigger",
+      "file": "src/components/ui/accordion",
+      "import_path": ""
+    },
+    {
+      "name": "AccordionContent",
+      "file": "src/components/ui/accordion",
       "import_path": ""
     },
     {
@@ -481,6 +581,56 @@
           "default": "false"
         }
       ]
+    },
+    {
+      "name": "Dialog",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogPortal",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogOverlay",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogTrigger",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogClose",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogContent",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogHeader",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogFooter",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogTitle",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
+    },
+    {
+      "name": "DialogDescription",
+      "file": "src/components/ui/dialog",
+      "import_path": ""
     },
     {
       "name": "Input",
@@ -573,51 +723,6 @@
   ],
   "assets": [
     {
-      "file": "src/assets/accessories.jpg",
-      "kind": "image",
-      "format": "jpg"
-    },
-    {
-      "file": "src/assets/aud-copy-corporate.jpg",
-      "kind": "image",
-      "format": "jpg"
-    },
-    {
-      "file": "src/assets/aud-copy-office.jpg",
-      "kind": "image",
-      "format": "jpg"
-    },
-    {
-      "file": "src/assets/aud-copy-public.jpg",
-      "kind": "image",
-      "format": "jpg"
-    },
-    {
-      "file": "src/assets/aud-copy-students.jpg",
-      "kind": "image",
-      "format": "jpg"
-    },
-    {
-      "file": "src/assets/aud-print-corporate.jpg",
-      "kind": "image",
-      "format": "jpg"
-    },
-    {
-      "file": "src/assets/aud-print-office.jpg",
-      "kind": "image",
-      "format": "jpg"
-    },
-    {
-      "file": "src/assets/aud-print-public.jpg",
-      "kind": "image",
-      "format": "jpg"
-    },
-    {
-      "file": "src/assets/aud-print-students.jpg",
-      "kind": "image",
-      "format": "jpg"
-    },
-    {
       "file": "src/assets/bottle-label.png.asset.json",
       "kind": "image",
       "format": "png",
@@ -636,25 +741,10 @@
       "pointer": true
     },
     {
-      "file": "src/assets/hero.jpg",
-      "kind": "image",
-      "format": "jpg"
-    },
-    {
       "file": "src/assets/phone-accessories.jpg.asset.json",
       "kind": "image",
       "format": "jpg",
       "pointer": true
-    },
-    {
-      "file": "src/assets/printing.jpg",
-      "kind": "image",
-      "format": "jpg"
-    },
-    {
-      "file": "src/assets/shop.jpg",
-      "kind": "image",
-      "format": "jpg"
     },
     {
       "file": "src/assets/shopfront.jpg.asset.json",
@@ -663,74 +753,184 @@
       "pointer": true
     },
     {
-      "file": "src/assets/svc-brochures.jpg",
+      "file": "src/assets/stock/aud-copy-corporate.jpg.asset.json",
       "kind": "image",
-      "format": "jpg"
+      "format": "jpg",
+      "pointer": true
     },
     {
-      "file": "src/assets/svc-bulk.jpg",
+      "file": "src/assets/stock/aud-copy-office.jpg.asset.json",
       "kind": "image",
-      "format": "jpg"
+      "format": "jpg",
+      "pointer": true
     },
     {
-      "file": "src/assets/svc-campaign-flyers.jpg",
+      "file": "src/assets/stock/aud-copy-public.jpg.asset.json",
       "kind": "image",
-      "format": "jpg"
+      "format": "jpg",
+      "pointer": true
     },
     {
-      "file": "src/assets/svc-campaign-posters.jpg",
+      "file": "src/assets/stock/aud-copy-students.jpg.asset.json",
       "kind": "image",
-      "format": "jpg"
+      "format": "jpg",
+      "pointer": true
     },
     {
-      "file": "src/assets/svc-campaign-promo.jpg",
+      "file": "src/assets/stock/aud-print-corporate.jpg.asset.json",
       "kind": "image",
-      "format": "jpg"
+      "format": "jpg",
+      "pointer": true
     },
     {
-      "file": "src/assets/svc-campaign-stickers.jpg",
+      "file": "src/assets/stock/aud-print-office.jpg.asset.json",
       "kind": "image",
-      "format": "jpg"
+      "format": "jpg",
+      "pointer": true
     },
     {
-      "file": "src/assets/svc-campaign.jpg",
+      "file": "src/assets/stock/aud-print-public.jpg.asset.json",
       "kind": "image",
-      "format": "jpg"
+      "format": "jpg",
+      "pointer": true
     },
     {
-      "file": "src/assets/svc-cards.jpg",
+      "file": "src/assets/stock/aud-print-students.jpg.asset.json",
       "kind": "image",
-      "format": "jpg"
+      "format": "jpg",
+      "pointer": true
     },
     {
-      "file": "src/assets/svc-colour.jpg",
+      "file": "src/assets/stock/bulk-printed-reports.jpg.asset.json",
       "kind": "image",
-      "format": "jpg"
+      "format": "jpg",
+      "pointer": true
     },
     {
-      "file": "src/assets/svc-corporate.jpg",
+      "file": "src/assets/stock/campaign-flyers.jpg.asset.json",
       "kind": "image",
-      "format": "jpg"
+      "format": "jpg",
+      "pointer": true
     },
     {
-      "file": "src/assets/svc-document.jpg",
+      "file": "src/assets/stock/campaign-posters-press.jpg.asset.json",
       "kind": "image",
-      "format": "jpg"
+      "format": "jpg",
+      "pointer": true
     },
     {
-      "file": "src/assets/svc-photocopy.jpg",
+      "file": "src/assets/stock/campaign-promo-rally.jpg.asset.json",
       "kind": "image",
-      "format": "jpg"
+      "format": "jpg",
+      "pointer": true
     },
     {
-      "file": "src/assets/svc-posters.jpg",
+      "file": "src/assets/stock/campaign-stickers.jpg.asset.json",
       "kind": "image",
-      "format": "jpg"
+      "format": "jpg",
+      "pointer": true
     },
     {
-      "file": "src/assets/svc-stickers.jpg",
+      "file": "src/assets/stock/copy-printed-pages.jpg.asset.json",
       "kind": "image",
-      "format": "jpg"
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/stock/hero-desktop.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/stock/hero-mobile.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/stock/svc-a3-printing.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/stock/svc-brochures.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/stock/svc-bulk-copy.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/stock/svc-bulk.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/stock/svc-campaign.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/stock/svc-certificates.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/stock/svc-corporate.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/stock/svc-document.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/stock/svc-envelopes.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/stock/svc-lamination.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/stock/svc-letterheads.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/stock/svc-photo-prints.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/stock/svc-photocopy.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
+    },
+    {
+      "file": "src/assets/stock/svc-posters.jpg.asset.json",
+      "kind": "image",
+      "format": "jpg",
+      "pointer": true
     }
   ]
 }
