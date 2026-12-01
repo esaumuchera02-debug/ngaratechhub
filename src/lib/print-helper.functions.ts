@@ -9,49 +9,29 @@ const Input = z.object({
   colour: z.enum(["Not sure", "Black & white", "Colour"]).optional(),
 });
 
-const PRICE = /(ksh|kes|shillings?|\/=|\bprice\b.*\d|\d+\s*(bob|sh)\b)|\b(same[- ]day|within \d+|in \d+ (hours?|minutes?|days?)|\d+\s*(hrs?|hours?|minutes?|mins?|days?))\b/i;
+// Rule-based matcher: public, no paid AI calls, never mentions prices or turnaround.
+const RULES: Array<{ service: string; words: RegExp; options: string[]; reason: string; questions: string[] }> = [
+  { service: "Campaign Posters", words: /campaign|election|candidate|party|vote|politic/i, options: ["Colour", "Standard printing paper"], reason: "Campaign printing covers posters, flyers and stickers for candidates and teams.", questions: ["What sizes and items do you need?"] },
+  { service: "Water Bottle Labels", words: /bottle|water[- ]?resist|waterproof/i, options: ["Water-resistant label material", "Colour"], reason: "Water-resistant labels hold up on bottled products.", questions: ["What size should each label be?"] },
+  { service: "Stickers & Labels", words: /sticker|label/i, options: ["Sticker / label material", "Colour"], reason: "Custom stickers and labels can be cut to any shape and size.", questions: ["What size and shape do you need?"] },
+  { service: "Business Cards", words: /business card|\bcards?\b/i, options: ["Quality card stock", "Single-sided or double-sided (to confirm)"], reason: "Business cards are printed on quality card stock.", questions: ["Do you already have a design?"] },
+  { service: "Posters & Flyers", words: /poster|flyer|leaflet|event|promo|brochure/i, options: ["Colour", "Standard printing paper"], reason: "Posters and flyers suit events, promotions and announcements.", questions: ["What size do you need?"] },
+  { service: "Graphic Design", words: /logo|design|artwork/i, options: ["Colour"], reason: "Our design help can prepare print-ready artwork for you.", questions: ["What should the design include?"] },
+  { service: "Custom Branding", words: /brand|company|corporate|letterhead|envelope/i, options: ["Colour", "Standard printing paper"], reason: "Branded materials keep your business consistent.", questions: ["Which items do you need branded?"] },
+  { service: "Photocopying", words: /photocop|copy|copies/i, options: ["Black & white"], reason: "Photocopying handles single or bulk copies.", questions: ["How many pages and copies?"] },
+  { service: "Bulk Printing & Photocopying", words: /bulk|notes|assignment|report|manual|past paper|handout|\b\d{3,}\b/i, options: ["Black & white", "Standard printing paper", "Single-sided or double-sided (to confirm)"], reason: "Bulk printing suits large runs of documents.", questions: ["How many pages and copies?"] },
+];
 
 export const recommendPrinting = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => Input.parse(d))
   .handler(async ({ data }): Promise<{ advice: PrintAdvice | null; error: string | null }> => {
-    const { PRINTING, CAMPAIGN } = await import("./services");
-    const { generateResponse, GatewayError } = await import("@lovable.dev/ai-gateway");
-    const names = [...PRINTING, ...CAMPAIGN].map((s) => s.name);
-    const catalog = [...PRINTING, ...CAMPAIGN].map((s) => `- ${s.name}: ${s.desc}`).join("\n");
-    const OPTIONS = ["Black & white", "Colour", "Standard printing paper", "Quality card stock", "Sticker / label material", "Water-resistant label material", "Single-sided or double-sided (to confirm)"];
-    try {
-      const res = await generateResponse({
-        model: "openai/gpt-6-astra",
-        instructions: `You help customers of Ngara Tech Hub, a print shop in Ngara, Nairobi, pick a service.
-Choose exactly ONE service from this list (use the exact name):
-${catalog}
-Choose 1-3 options ONLY from: ${OPTIONS.join("; ")}.
-NEVER mention prices, costs, discounts, turnaround times, delivery or any service not listed. If nothing fits, choose the closest service and ask a question.
-Return "reason" (one short friendly sentence) and up to 2 short "questions" the shop may need answered (e.g. size, sides, deadline the customer has).`,
-        input: `Customer need: ${data.need}\nQuantity: ${data.quantity || "not given"}\nColour: ${data.colour || "not given"}`,
-        text: { format: { type: "json_schema", name: "advice", strict: true, schema: {
-          type: "object", additionalProperties: false, required: ["service", "options", "reason", "questions"],
-          properties: {
-            service: { type: "string", enum: names },
-            options: { type: "array", items: { type: "string", enum: OPTIONS } },
-            reason: { type: "string" },
-            questions: { type: "array", items: { type: "string" } },
-          },
-        } } },
-      });
-      let text = "";
-      for (const item of (res as { output?: Array<{ type: string; content?: Array<{ type: string; text?: string }> }> }).output ?? []) {
-        if (item.type === "message") for (const c of item.content ?? []) if (c.type === "output_text") text += c.text ?? "";
-      }
-      const parsed = JSON.parse(text) as PrintAdvice;
-      if (!names.includes(parsed.service)) return { advice: null, error: "Couldn't match a service. Please describe your job a little more." };
-      parsed.options = parsed.options.filter((o) => OPTIONS.includes(o)).slice(0, 3);
-      parsed.questions = parsed.questions.filter((q) => !PRICE.test(q)).slice(0, 2);
-      if (PRICE.test(parsed.reason)) parsed.reason = "This service is the best match for what you described.";
-      return { advice: parsed, error: null };
-    } catch (e) {
-      if (e instanceof GatewayError) console.error("print helper gateway error", e.code, e.ids);
-      else console.error("print helper error", e);
-      return { advice: null, error: "The helper is unavailable right now. Please message us on WhatsApp directly." };
+    const text = `${data.need} ${data.quantity ?? ""}`;
+    const rule = RULES.find((r) => r.words.test(text));
+    const advice: PrintAdvice = rule
+      ? { service: rule.service, options: [...rule.options], reason: rule.reason, questions: [...rule.questions] }
+      : { service: "Document Printing", options: ["Standard printing paper"], reason: "Document printing is the closest match for what you described.", questions: ["Could you tell us the size and number of pages?"] };
+    if (data.colour === "Colour" || data.colour === "Black & white") {
+      advice.options = [data.colour, ...advice.options.filter((o) => o !== "Colour" && o !== "Black & white")].slice(0, 3);
     }
+    return { advice, error: null };
   });
