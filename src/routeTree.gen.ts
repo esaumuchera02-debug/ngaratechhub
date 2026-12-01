@@ -23,6 +23,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesBulkPrintingNgaraRouteImport } from './routes/services.bulk-printing-ngara'
 import { Route as ServicesPhotocopyingNgaraRouteImport } from './routes/services.photocopying-ngara'
+import { Route as ShopProductIdRouteImport } from './routes/shop_.$productId'
 import { Route as ServicesPrintingSlugRouteImport } from './routes/services.printing.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -96,6 +97,11 @@ const ServicesPhotocopyingNgaraRoute =
     path: '/photocopying-ngara',
     getParentRoute: () => ServicesRoute,
   } as any)
+const ShopProductIdRoute = ShopProductIdRouteImport.update({
+  id: '/shop_/$productId',
+  path: '/shop/$productId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ServicesPrintingSlugRoute = ServicesPrintingSlugRouteImport.update({
   id: '/printing/$slug',
   path: '/printing/$slug',
@@ -115,6 +121,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
+  '/shop/$productId': typeof ShopProductIdRoute
   '/services/': typeof ServicesIndexRoute
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
 }
@@ -130,6 +137,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
+  '/shop/$productId': typeof ShopProductIdRoute
   '/services': typeof ServicesIndexRoute
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
 }
@@ -148,6 +156,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
+  '/shop_/$productId': typeof ShopProductIdRoute
   '/services/': typeof ServicesIndexRoute
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
 }
@@ -166,6 +175,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/services/bulk-printing-ngara'
     | '/services/photocopying-ngara'
+    | '/shop/$productId'
     | '/services/'
     | '/services/printing/$slug'
   fileRoutesByTo: FileRoutesByTo
@@ -181,6 +191,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/services/bulk-printing-ngara'
     | '/services/photocopying-ngara'
+    | '/shop/$productId'
     | '/services'
     | '/services/printing/$slug'
   id:
@@ -198,6 +209,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/services/bulk-printing-ngara'
     | '/services/photocopying-ngara'
+    | '/shop_/$productId'
     | '/services/'
     | '/services/printing/$slug'
   fileRoutesById: FileRoutesById
@@ -213,6 +225,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   ServicesRoute: typeof ServicesRouteWithChildren
   ShopRoute: typeof ShopRoute
+  ShopProductIdRoute: typeof ShopProductIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -315,6 +328,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesPhotocopyingNgaraRouteImport
       parentRoute: typeof ServicesRoute
     }
+    '/shop_/$productId': {
+      id: '/shop_/$productId'
+      path: '/shop/$productId'
+      fullPath: '/shop/$productId'
+      preLoaderRoute: typeof ShopProductIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/services/printing/$slug': {
       id: '/services/printing/$slug'
       path: '/printing/$slug'
@@ -365,6 +385,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   ServicesRoute: ServicesRouteWithChildren,
   ShopRoute: ShopRoute,
+  ShopProductIdRoute: ShopProductIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

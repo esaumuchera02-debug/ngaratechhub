@@ -81,6 +81,7 @@ function ProductCard({ p }: { p: Product }) {
   const navigate = useNavigate();
   return (
     <article className="group flex flex-col">
+      <Link to="/shop/$productId" params={{ productId: p.id }} className="block rounded-lg focus-visible:outline-2 focus-visible:outline-ring">
       <div className="aspect-square overflow-hidden rounded-lg bg-surface">
         {p.image_url ? (
           <img src={p.image_url} alt={`${p.name} — ${p.category ?? "phone accessory"} at Ngara Tech Hub, Nairobi`} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
@@ -89,7 +90,8 @@ function ProductCard({ p }: { p: Product }) {
         )}
       </div>
       <p className="mt-4 text-xs font-medium text-muted-foreground">{p.category}</p>
-      <h3 className="mt-1 line-clamp-2 font-semibold">{p.name}</h3>
+      <h3 className="mt-1 line-clamp-2 font-semibold group-hover:underline">{p.name}</h3>
+      </Link>
       <p className="mt-1 font-bold">{formatKES(p.price)}</p>
       {!p.in_stock && <p className="text-xs text-destructive">Out of stock</p>}
       <div className="mt-3 flex gap-2">

@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { draftEnquiryReply } from "@/lib/enquiry-reply.functions";
-import { containsPrice, isPrintingEnquiry } from "@/lib/enquiry-reply";
+import { containsPrice, customerWaLink, isPrintingEnquiry } from "@/lib/enquiry-reply";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { PRODUCT_CATEGORIES, formatKES } from "@/lib/business";
@@ -24,6 +24,10 @@ function Admin() {
   const qc = useQueryClient();
   const [tab, setTab] = useState<"products" | "enquiries">("products");
   const [editing, setEditing] = useState<Partial<Product> | null>(null);
+  const [pq, setPq] = useState("");
+  const [pFilter, setPFilter] = useState<"all" | "out" | "hidden">("all");
+  const [eq, setEq] = useState("");
+  const [eFilter, setEFilter] = useState<"all" | "new" | "contacted" | "done">("all");
 
   const role = useQuery({
     queryKey: ["is-admin"],
@@ -108,6 +112,19 @@ function Admin() {
         <h1 className="text-3xl font-extrabold tracking-tight">Dashboard</h1>
         <Button variant="outline" onClick={signOut}>Sign out</Button>
       </div>
+      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+        {[
+          ["Products", products.data?.length ?? 0, () => { setTab("products"); setPFilter("all"); }],
+          ["Out of stock", (products.data ?? []).filter((p) => !p.in_stock).length, () => { setTab("products"); setPFilter("out"); }],
+          ["Hidden from shop", (products.data ?? []).filter((p) => !p.active).length, () => { setTab("products"); setPFilter("hidden"); }],
+          ["New enquiries", (enquiries.data ?? []).filter((q) => q.status === "new").length, () => { setTab("enquiries"); setEFilter("new"); }],
+        ].map(([label, n, go]) => (
+          <button key={label as string} onClick={go as () => void} className="rounded-lg border p-4 text-left transition-colors hover:bg-secondary">
+            <p className="text-2xl font-extrabold">{n as number}</p>
+            <p className="text-xs text-muted-foreground">{label as string}</p>
+          </button>
+        ))}
+      </div>
       <div className="mt-8 flex gap-2 border-b">
         {(["products", "enquiries"] as const).map((t) => (
           <button key={t} onClick={() => setTab(t)} className={`-mb-px border-b-2 px-4 py-2 text-sm font-semibold capitalize ${tab === t ? "border-primary" : "border-transparent text-muted-foreground"}`}>{t}</button>
@@ -138,8 +155,14 @@ function Admin() {
           ) : (
             <Button onClick={() => setEditing({})}>Add product</Button>
           )}
-          <ul className="mt-8 divide-y rounded-lg border">
-            {(products.data ?? []).map((p) => (
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <Input value={pq} onChange={(e) => setPq(e.target.value)} placeholder="Search products" aria-label="Search products" className="sm:max-w-xs" />
+            <select value={pFilter} onChange={(e) => setPFilter(e.target.value as typeof pFilter)} aria-label="Filter products" className="h-10 rounded-md border bg-background px-3 text-sm">
+              <option value="all">All products</option><option value="out">Out of stock</option><option value="hidden">Hidden from shop</option>
+            </select>
+          </div>
+          <ul className="mt-4 divide-y rounded-lg border">
+            {(products.data ?? []).filter((p) => (pFilter === "all" || (pFilter === "out" ? !p.in_stock : !p.active)) && `${p.name} ${p.category} ${p.description ?? ""}`.toLowerCase().includes(pq.trim().toLowerCase())).map((p) => (
               <li key={p.id} className="flex items-center gap-4 p-4">
                 <div className="h-12 w-12 shrink-0 overflow-hidden rounded bg-surface">{p.image_url && <img src={p.image_url} alt="" className="h-full w-full object-cover" />}</div>
                 <div className="min-w-0 flex-1">
@@ -154,8 +177,15 @@ function Admin() {
           </ul>
         </div>
       ) : (
-        <ul className="mt-8 divide-y rounded-lg border">
-          {(enquiries.data ?? []).map((q) => (
+        <>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <Input value={eq} onChange={(e) => setEq(e.target.value)} placeholder="Search name, phone or message" aria-label="Search enquiries" className="sm:max-w-xs" />
+          <select value={eFilter} onChange={(e) => setEFilter(e.target.value as typeof eFilter)} aria-label="Filter enquiries" className="h-10 rounded-md border bg-background px-3 text-sm">
+            <option value="all">All enquiries</option><option value="new">New</option><option value="contacted">Contacted</option><option value="done">Done</option>
+          </select>
+        </div>
+        <ul className="mt-4 divide-y rounded-lg border">
+          {(enquiries.data ?? []).filter((q) => (eFilter === "all" || q.status === eFilter) && `${q.name} ${q.phone} ${q.email ?? ""} ${q.message} ${q.service ?? ""}`.toLowerCase().includes(eq.trim().toLowerCase())).map((q) => (
             <li key={q.id} className="p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-semibold">{q.name} <span className="text-xs font-normal text-muted-foreground">· {q.kind}{q.service ? ` · ${q.service}` : ""}</span></p>
@@ -165,6 +195,9 @@ function Admin() {
               </div>
               <p className="mt-1 text-sm text-muted-foreground">{q.phone}{q.email ? ` · ${q.email}` : ""} · {new Date(q.created_at).toLocaleString()}</p>
               <p className="mt-2 whitespace-pre-wrap text-sm">{q.message}</p>
+              {customerWaLink(q.phone) && (
+                <a href={customerWaLink(q.phone, `Hello ${q.name}, this is Ngara Tech Hub replying to your enquiry.`)!} target="_blank" rel="noreferrer" onClick={() => q.status === "new" && setStatus(q.id, "contacted")} className="mt-3 inline-flex items-center rounded-md bg-whatsapp px-3 py-1.5 text-xs font-semibold text-whatsapp-foreground">Reply on WhatsApp</a>
+              )}
               {isPrintingEnquiry(q.service) && (
                 <ReplyDraft enquiry={q} onSent={() => q.status === "new" && setStatus(q.id, "contacted")} />
               )}
@@ -172,6 +205,7 @@ function Admin() {
           ))}
           {enquiries.data?.length === 0 && <li className="p-6 text-sm text-muted-foreground">No enquiries yet.</li>}
         </ul>
+        </>
       )}
     </section>
   );

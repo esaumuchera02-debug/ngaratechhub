@@ -24,3 +24,18 @@ export const productsQuery = queryOptions({
     return (data ?? []) as Product[];
   },
 });
+
+export const productQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["products", "public", id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("products")
+        .select("id,name,description,category,price,image_url,in_stock,active")
+        .eq("id", id)
+        .eq("active", true)
+        .maybeSingle();
+      if (error) throw error;
+      return (data as Product | null) ?? null;
+    },
+  });

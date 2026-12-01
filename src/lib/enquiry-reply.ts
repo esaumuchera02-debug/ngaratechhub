@@ -9,3 +9,12 @@ export function isPrintingEnquiry(service: string | null | undefined) {
 export function containsPrice(text: string) {
   return /\b(KES|KSh|Kshs?|Sh)\.?\s*\d|\d[\d,]*\s*(\/=|bob\b|shillings?\b|KES\b)/i.test(text);
 }
+
+export function customerWaLink(phone: string, text?: string): string | null {
+  let d = phone.replace(/\D/g, "");
+  if (d.startsWith("0")) d = "254" + d.slice(1);
+  else if (d.length === 9 && /^[17]/.test(d)) d = "254" + d;
+  if (d.length < 10) return null;
+  return `https://wa.me/${d}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+}
+
