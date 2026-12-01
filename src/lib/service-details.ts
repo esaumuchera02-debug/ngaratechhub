@@ -20,6 +20,8 @@ export type ServiceDetail = {
   link?: { to: "/services/bulk-printing-ngara" | "/services/photocopying-ngara" | "/shop"; label: string };
   /** Printing jobs get turnaround, delivery, artwork and design-assistance sections. */
   printJob: boolean;
+  /** Bulk jobs: order by documents (pages per copy × copies) with a 200-page minimum. */
+  documents?: boolean;
   /** Designing fee (KES, per order) when the customer needs design help. undefined = confirmed on WhatsApp. */
   designFee?: number | undefined;
   /** Ask the customer for a custom size (width × height in cm); the price depends on it. */
@@ -405,3 +407,4 @@ export function priceList(names: string[]): PriceRow[] {
   }
   return rows;
 }
+export const BULK_MIN_PAGES = 200;
