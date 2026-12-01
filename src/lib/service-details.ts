@@ -100,6 +100,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     includes: ["Black & white or full-colour runs", "Single or double-sided", "Students, offices, churches and schools"],
     link: { to: "/services/bulk-printing-ngara", label: "More about bulk printing in Ngara" },
     printJob: true,
+    documents: true,
     hideCardPrice: true,
     binding: [{ label: "No binding", fee: 0 }, { label: "Tape binding", fee: TAPE_BINDING_FEE }, { label: "Stapled" }, { label: "Spiral binding" }],
   },
@@ -111,6 +112,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     includes: ["Large runs of notes, handouts and forms", "Single or double-sided", "Students, offices, churches and schools"],
     link: { to: "/services/photocopying-ngara", label: "More about photocopying in Ngara" },
     printJob: true,
+    documents: true,
     hideCardPrice: true,
     binding: [{ label: "No binding", fee: 0 }, { label: "Tape binding", fee: TAPE_BINDING_FEE }, { label: "Stapled" }, { label: "Spiral binding" }],
   },
@@ -294,7 +296,13 @@ export type OrderState = {
   laminate?: boolean | undefined;
   /** Sheets to laminate; defaults to the order quantity. */
   laminatedSheets?: number | undefined;
+  /** Bulk jobs: each document's pages per copy and number of copies. */
+  documents?: BulkDocument[] | undefined;
 };
+
+export type BulkDocument = { pages: number; copies: number };
+/** Total printed pages across every document and copy. */
+export const documentPages = (docs: BulkDocument[]) => docs.reduce((n, x) => n + Math.max(1, x.pages) * Math.max(1, x.copies), 0);
 
 /** Sheets to laminate: the customer's number, else the whole order. */
 export const laminatedSheets = (s: OrderState) => Math.max(1, s.laminatedSheets ?? s.quantity);
@@ -341,6 +349,7 @@ export function quoteOrder(d: ServiceDetail, s: OrderState): Quote {
 /** Human-readable order lines, shared by the WhatsApp message and the cart. */
 export function orderDetails(d: ServiceDetail, s: OrderState): string[] {
   const out = d.options.map((g) => `${g.label}: ${s.selected[g.label]}`);
+  if (d.documents && s.documents?.length) s.documents.forEach((x, i) => out.unshift(`Document ${i + 1}: ${x.pages} ${x.pages === 1 ? "page" : "pages"} × ${x.copies} ${x.copies === 1 ? "copy" : "copies"}`));
   if (d.customSize) out.unshift(`Size: ${s.size?.trim() || "not sure — please advise"}`);
   if (d.binding && s.binding && s.binding !== d.binding[0]?.label) out.push(`Binding: ${s.binding} (${Math.max(1, s.boundCopies ?? 1)} bound ${(s.boundCopies ?? 1) === 1 ? "copy" : "copies"})`);
   if (d.laminate && s.laminate) out.push(`Lamination: ${d.laminate.label} × ${laminatedSheets(s).toLocaleString("en-KE")} ${laminatedSheets(s) === 1 ? "sheet" : "sheets"}`);

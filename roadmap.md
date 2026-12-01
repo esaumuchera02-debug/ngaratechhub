@@ -28,3 +28,4 @@
 - [ ] Help owner find a custom domain (search availability, present options)
 - [x] Clickable shop products with their own pages
 - [x] Admin: photo upload, search/filter, overview numbers, WhatsApp reply to enquiries
+- [ ] Bulk printing/photocopying: per-document pages × copies, 200-page minimum
