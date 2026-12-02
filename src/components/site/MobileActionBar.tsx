@@ -1,8 +1,9 @@
 import { OpenStatus } from "./OpenStatus";
-import { Home, Phone, Printer, ShoppingBag } from "lucide-react";
+import { Home, Printer, ShoppingBag, ShoppingCart } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { BUSINESS, waLink } from "@/lib/business";
 import { WhatsAppIcon } from "./WhatsAppIcon";
+import { useCart } from "@/lib/cart";
 
 const TABS = [
   { to: "/", label: "Home", Icon: Home },
@@ -15,6 +16,7 @@ export const isOrderPage = (path: string) => path.startsWith("/services/printing
 
 export function MobileActionBar() {
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const { count } = useCart();
   // Service order pages have their own sticky total bar; hide the menu there so the order stays visible.
   if (isOrderPage(path)) return null;
   const tab = "glass-tab flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] font-semibold text-muted-foreground";
@@ -29,9 +31,9 @@ export function MobileActionBar() {
             </Link>
           );
         })}
-        <a href={`tel:+${BUSINESS.whatsapp}`} className={tab}>
-          <Phone className="h-5 w-5" /> Call
-        </a>
+        <Link to="/cart" data-active={path === "/cart"} aria-label={`Cart, ${count} items`} aria-current={path === "/cart" ? "page" : undefined} className={tab}>
+          <span className="relative"><ShoppingCart className="h-5 w-5" />{count > 0 && <span className="absolute -right-2 -top-1 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] leading-4 text-primary-foreground">{count > 99 ? "99+" : count}</span>}</span> Cart
+        </Link>
         <a href={waLink("Hello Ngara Tech Hub!")} target="_blank" rel="noreferrer" className="glass-tab flex flex-col items-center justify-center gap-0.5 rounded-full bg-whatsapp py-2 text-[11px] font-semibold text-whatsapp-foreground">
           <WhatsAppIcon /> WhatsApp
         </a>

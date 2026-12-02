@@ -29,3 +29,10 @@
 - [x] Clickable shop products with their own pages
 - [x] Admin: photo upload, search/filter, overview numbers, WhatsApp reply to enquiries
 - [ ] Bulk printing/photocopying: per-document pages × copies, 200-page minimum
+
+- [ ] UI: mobile cart badge, added-to-cart feedback and persistent service totals
+- [ ] UI: finish bulk documents calculator and test the 200-page minimum
+- [ ] UI: printing option explanations and student print shortcuts
+- [ ] UI: product stock/connector labels, category breadcrumbs and related products
+- [ ] UI: real shopfront and interactive location map
+- [ ] UI: M-PESA Till 3393370 tap-to-copy helper

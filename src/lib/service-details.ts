@@ -304,7 +304,9 @@ export type OrderState = {
 
 export type BulkDocument = { pages: number; copies: number };
 /** Total printed pages across every document and copy. */
-export const documentPages = (docs: BulkDocument[]) => docs.reduce((n, x) => n + Math.max(1, x.pages) * Math.max(1, x.copies), 0);
+export const documentPages = (docs: BulkDocument[]) => docs.reduce((n, x) => n + (Number.isInteger(x.pages) && x.pages > 0 && Number.isInteger(x.copies) && x.copies > 0 ? x.pages * x.copies : 0), 0);
+export const bulkOrderValid = (docs: BulkDocument[]) => docs.length > 0 && docs.every((x) => Number.isInteger(x.pages) && x.pages > 0 && Number.isInteger(x.copies) && x.copies > 0) && documentPages(docs) >= BULK_MIN_PAGES;
+export const orderQuantity = (d: ServiceDetail, s: OrderState) => d.documents && s.documents ? documentPages(s.documents) : s.quantity;
 
 /** Sheets to laminate: the customer's number, else the whole order. */
 export const laminatedSheets = (s: OrderState) => Math.max(1, s.laminatedSheets ?? s.quantity);
@@ -321,8 +323,8 @@ const fmt = (n: number) => `KES ${n.toLocaleString("en-KE")}`;
 export function quoteOrder(d: ServiceDetail, s: OrderState): Quote {
   const lines: QuoteLine[] = [];
   const unit = unitPrice(d, s.selected);
-  const q = s.quantity;
-  lines.push({ label: `${q.toLocaleString("en-KE")} ${q === 1 ? d.unit : d.units}${unit !== undefined ? ` × ${fmt(unit)}` : ""}`, amount: unit !== undefined ? unit * q : undefined });
+  const q = orderQuantity(d, s);
+  lines.push({ label: `${q.toLocaleString("en-KE")} ${d.documents ? "pages" : q === 1 ? d.unit : d.units}${unit !== undefined ? ` × ${fmt(unit)}` : ""}`, amount: unit !== undefined ? unit * q : undefined });
 
   if (d.binding && s.binding && s.binding !== d.binding[0]?.label) {
     const b = d.binding.find((x) => x.label === s.binding);
@@ -351,7 +353,7 @@ export function quoteOrder(d: ServiceDetail, s: OrderState): Quote {
 /** Human-readable order lines, shared by the WhatsApp message and the cart. */
 export function orderDetails(d: ServiceDetail, s: OrderState): string[] {
   const out = d.options.map((g) => `${g.label}: ${s.selected[g.label]}`);
-  if (d.documents && s.documents?.length) s.documents.forEach((x, i) => out.unshift(`Document ${i + 1}: ${x.pages} ${x.pages === 1 ? "page" : "pages"} × ${x.copies} ${x.copies === 1 ? "copy" : "copies"}`));
+  if (d.documents && s.documents?.length) out.unshift(...s.documents.map((x, i) => `Document ${i + 1}: ${x.pages} ${x.pages === 1 ? "page" : "pages"} × ${x.copies} ${x.copies === 1 ? "copy" : "copies"}`));
   if (d.customSize) out.unshift(`Size: ${s.size?.trim() || "not sure — please advise"}`);
   if (d.binding && s.binding && s.binding !== d.binding[0]?.label) out.push(`Binding: ${s.binding} (${Math.max(1, s.boundCopies ?? 1)} bound ${(s.boundCopies ?? 1) === 1 ? "copy" : "copies"})`);
   if (d.laminate && s.laminate) out.push(`Lamination: ${d.laminate.label} × ${laminatedSheets(s).toLocaleString("en-KE")} ${laminatedSheets(s) === 1 ? "sheet" : "sheets"}`);
@@ -375,11 +377,11 @@ export function buildOrderMessage(a: { service: string; detail: ServiceDetail; s
     "Order — Ngara Tech Hub",
     "",
     `Service: ${a.service}`,
-    `Quantity: ${s.quantity.toLocaleString("en-KE")} ${s.quantity === 1 ? d.unit : d.units}`,
+    `Quantity: ${orderQuantity(d, s).toLocaleString("en-KE")} ${d.documents ? "pages" : s.quantity === 1 ? d.unit : d.units}`,
     ...orderDetails(d, s),
     s.notes?.trim() ? `Notes: ${s.notes.trim()}` : null,
     priced.length ? "" : null,
-    ...priced.map((l) => `${l.label}: ${fmt(l.amount!)}`),
+    ...priced.map((l) => `${l.label}: ${fmt(l.amount ?? 0)}`),
     priced.length ? `Estimated total: ${fmt(quote.total)}` : null,
     quote.pending.length ? `To confirm: ${quote.pending.join(", ")}` : null,
     "",

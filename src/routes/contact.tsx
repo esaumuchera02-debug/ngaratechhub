@@ -7,6 +7,8 @@ import { PRINTING, ACCESSORIES } from "@/lib/services";
 import { OpenStatus } from "@/components/site/OpenStatus";
 import { TrustBadges } from "@/components/site/TrustBadges";
 import { pageHead } from "@/lib/seo";
+import { MpesaPayment } from "@/components/site/MpesaPayment";
+import shopfront from "@/assets/shopfront.jpg.asset.json";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -41,11 +43,14 @@ function Contact() {
             </ul>
           </Item>
           <div className="overflow-hidden rounded-lg border">
+            <img src={shopfront.url} alt="Ngara Tech Hub shopfront at Highlands Plaza" loading="lazy" className="aspect-[4/3] w-full object-cover" />
+            <p className="border-y px-4 py-3 text-sm font-medium">Our shop · Ground floor, opposite Qwetu Parklands</p>
             <iframe title="Map to Ngara Tech Hub" src={BUSINESS.mapEmbed} className="h-72 w-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
           </div>
           <a href={BUSINESS.directions} target="_blank" rel="noreferrer" className="btn-lift flex w-full items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 sm:inline-flex sm:w-auto text-sm font-semibold text-primary-foreground">
             <MapPin className="h-4 w-4" /> Get Directions
           </a>
+          <MpesaPayment />
         </div>
         <div className="rounded-lg border p-6 md:p-10">
           <h2 className="text-2xl font-bold tracking-tight">Send an enquiry</h2>

@@ -130,7 +130,7 @@ function RootComponent() {
         >
           <WhatsAppIcon className="h-7 w-7" />
         </a>
-        <Toaster />
+        <Toaster position="top-center" closeButton />
         <CookieConsent />
       </CartProvider>
     </QueryClientProvider>

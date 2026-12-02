@@ -1,4 +1,7 @@
-import { MapPin, Navigation } from "lucide-react";
+import { MapPin, Navigation, ChevronDown } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import shopfront from "@/assets/shopfront.jpg.asset.json";
 import { BUSINESS } from "@/lib/business";
 import { OpenStatus } from "@/components/site/OpenStatus";
 import cards from "@/assets/business-cards.png.asset.json";
@@ -7,6 +10,7 @@ import merch from "@/assets/branded-merch.png.asset.json";
 import phones from "@/assets/phone-accessories.jpg.asset.json";
 
 export function FindUsStrip() {
+  const [showMap, setShowMap] = useState(false);
   return (
     <section className="border-y bg-accent/40">
       <div className="container-site flex flex-col gap-4 py-6 sm:flex-row sm:items-center sm:justify-between">
@@ -18,10 +22,11 @@ export function FindUsStrip() {
             <p className="mt-1 text-sm"><OpenStatus className="font-semibold text-foreground" /></p>
           </div>
         </div>
-        <a href={BUSINESS.directions} target="_blank" rel="noreferrer" className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">
+        <div className="flex flex-wrap gap-2"><Button variant="outline" aria-expanded={showMap} aria-controls="shop-location" onClick={() => setShowMap((open) => !open)}><MapPin /> {showMap ? "Hide map & shop" : "View map & shop"}<ChevronDown className={showMap ? "rotate-180" : ""} /></Button><Button asChild><a href={BUSINESS.directions} target="_blank" rel="noreferrer">
           <Navigation className="h-4 w-4" /> Get Directions
-        </a>
+        </a></Button></div>
       </div>
+      {showMap && <div id="shop-location" className="container-site grid gap-5 pb-7 md:grid-cols-2"><figure><img src={shopfront.url} alt="Ngara Tech Hub shopfront at Highlands Plaza" loading="lazy" className="aspect-[4/3] w-full rounded-lg object-cover" /><figcaption className="mt-2 text-sm text-muted-foreground">Our shop entrance · Highlands Plaza ground floor</figcaption></figure><iframe title="Find Ngara Tech Hub at Highlands Plaza" src={BUSINESS.mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="aspect-[4/3] w-full rounded-lg border" /></div>}
     </section>
   );
 }

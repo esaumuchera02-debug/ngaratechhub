@@ -8,19 +8,27 @@ import { useCart } from "@/lib/cart";
 import { Input } from "@/components/ui/input";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { pageHead } from "@/lib/seo";
+import { Button } from "@/components/ui/button";
+import { connectorLabels } from "@/lib/product-discovery";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/shop")({
+  validateSearch: (search: Record<string, unknown>): { category?: string } => ({ ...(typeof search["category"] === "string" && PRODUCT_CATEGORIES.includes(search["category"]) ? { category: search["category"] } : {}) }),
   loader: ({ context }) => context.queryClient.ensureQueryData(productsQuery),
   head: () => ({
     ...pageHead('/shop', 'Buy Phone Accessories in Ngara, Nairobi — Chargers, Earbuds, Oraimo | Ngara Tech Hub', 'Shop phone chargers, earbuds, screen protectors, phone cases, cables and Oraimo accessories in Ngara, Nairobi. Prices in KES, order on WhatsApp.'),
   }),
   component: ShopPage,
+  errorComponent: ({ reset }) => <section className="container-site py-16"><h1 className="text-2xl font-bold">Couldn’t load the shop</h1><Button className="mt-4" onClick={reset}>Try again</Button></section>,
+  notFoundComponent: () => <section className="container-site py-16"><h1 className="text-2xl font-bold">Shop not found</h1><Link to="/shop">Back to shop</Link></section>,
 });
 
 function ShopPage() {
   const { data } = useSuspenseQuery(productsQuery);
   const [q, setQ] = useState("");
-  const [cat, setCat] = useState("All");
+  const { category } = Route.useSearch();
+  const cat = category ?? "All";
+  const navigate = useNavigate();
 
   const filtered = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -47,13 +55,14 @@ function ShopPage() {
         </div>
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
           {["All", ...PRODUCT_CATEGORIES].map((c) => (
-            <button
+            <Button variant="outline"
               key={c}
-              onClick={() => setCat(c)}
+              onClick={() => { void navigate({ to: "/shop", search: c === "All" ? {} : { category: c }, replace: true, resetScroll: false }); }}
+              aria-pressed={cat === c}
               className={`shrink-0 rounded-md border px-3.5 py-2 text-sm font-medium transition-all duration-200 active:scale-95 ${cat === c ? "border-primary bg-primary text-primary-foreground" : "hover:bg-secondary"}`}
             >
               {c}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
@@ -93,18 +102,20 @@ function ProductCard({ p }: { p: Product }) {
       <h3 className="mt-1 line-clamp-2 font-semibold group-hover:underline">{p.name}</h3>
       </Link>
       <p className="mt-1 font-bold">{formatKES(p.price)}</p>
-      {!p.in_stock && <p className="text-xs text-destructive">Out of stock</p>}
+      <div className="mt-2 flex min-h-5 flex-wrap gap-1.5 text-xs"><span className={p.in_stock ? "font-medium text-whatsapp" : "font-medium text-destructive"}>{p.in_stock ? "In stock" : "Out of stock"}</span>{connectorLabels(p).map((label) => <span key={label} className="border-l pl-1.5 text-muted-foreground">{label}</span>)}</div>
       <div className="mt-3 flex gap-2">
-        <button
+        <Button
           disabled={!p.in_stock}
           onClick={() => {
             add({ id: p.id, name: p.name, price: p.price });
+            toast.success(`${p.name} added to cart`, { action: { label: "Continue browsing", onClick: () => { void navigate({ to: "/shop" }); } } });
             void navigate({ to: "/cart" });
           }}
-          className="btn-lift inline-flex flex-1 items-center justify-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:opacity-95 disabled:opacity-40"
+          aria-label={`Add ${p.name} to cart`}
+          className="h-10 flex-1 gap-1.5 px-3 text-sm font-semibold"
         >
           <ShoppingBag className="h-4 w-4" /> Add
-        </button>
+        </Button>
         <a
           href={waLink(`Hello, I'd like to order: ${p.name} (${formatKES(p.price)})`)}
           target="_blank"

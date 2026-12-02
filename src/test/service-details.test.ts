@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   DELIVERY_ZONES, SERVICE_DETAILS, TURNAROUND, buildOrderMessage, cardPrice, quoteOrder, priceList, startingPrice, turnaroundAllowed, unitPrice,
-  type ServiceDetail,
+  type ServiceDetail, BULK_MIN_PAGES, documentPages, bulkOrderValid,
 } from "@/lib/service-details";
 import { cartWhatsAppMessage } from "@/lib/cart";
 import { SHOWCASE } from "@/lib/services";
@@ -12,6 +12,33 @@ function get(name: string): ServiceDetail {
   return x;
 }
 const base = (d: ServiceDetail) => Object.fromEntries(d.options.map((g) => [g.label, g.choices[0]!.label]));
+
+describe("bulk document minimum", () => {
+  it("requires at least 200 total pages for both bulk services", () => {
+    expect(BULK_MIN_PAGES).toBe(200);
+    expect(bulkOrderValid([{ pages: 199, copies: 1 }])).toBe(false);
+    expect(bulkOrderValid([{ pages: 40, copies: 5 }])).toBe(true);
+    expect(bulkOrderValid([{ pages: 20, copies: 5 }, { pages: 25, copies: 4 }])).toBe(true);
+    for (const name of ["Bulk Printing", "Bulk Photocopying"]) expect(get(name).documents).toBe(true);
+  });
+  it("counts pages across documents and copies, not sheets", () => {
+    expect(documentPages([{ pages: 40, copies: 5 }, { pages: 10, copies: 3 }])).toBe(230);
+  });
+  it("does not allow empty, zero, fractional or invalid document counts", () => {
+    for (const docs of [[], [{ pages: 0, copies: 200 }], [{ pages: 200, copies: 0 }], [{ pages: 200.5, copies: 1 }], [{ pages: NaN, copies: 200 }]]) expect(bulkOrderValid(docs)).toBe(false);
+  });
+  it("bulk messages and quotes use document totals without inventing a price", () => {
+    for (const name of ["Bulk Printing", "Bulk Photocopying"]) {
+      const d = get(name);
+      const state = { selected: base(d), quantity: 1, documents: [{ pages: 40, copies: 5 }, { pages: 10, copies: 3 }] };
+      const msg = buildOrderMessage({ service: name, detail: d, state });
+      expect(msg).toContain("Quantity: 230 pages");
+      expect(msg.indexOf("Document 1:")).toBeLessThan(msg.indexOf("Document 2:"));
+      expect(msg).not.toContain("KES");
+      expect(quoteOrder(d, state).lines[0]?.label).toBe("230 pages");
+    }
+  });
+});
 
 describe("owner-supplied printing prices (KES)", () => {
   it("business cards start at 10", () => expect(startingPrice(get("Business Cards"))).toBe(10));

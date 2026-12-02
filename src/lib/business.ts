@@ -12,6 +12,7 @@ export const BUSINESS = {
   openHour: 9,
   closeHour: 19,
   payments: ["M-PESA", "Card", "Cash"],
+  mpesaTill: "3393370",
   directions: "https://maps.app.goo.gl/MT26hwy7cs2oDkgE9",
   mapEmbed: "https://www.google.com/maps?q=Highlands+Plaza,+Ngara,+Nairobi,+Kenya&output=embed",
 };

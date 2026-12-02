@@ -5,9 +5,13 @@ import {
   ShoppingCart, Smartphone, Truck, X, Zap,
 } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { BulkDocumentEditor } from "./BulkDocumentEditor";
+import { PrintOptionHelp } from "./PrintOptionHelp";
 import {
   ARTWORK_MAX_BYTES, ARTWORK_TYPES, DELIVERY_ZONES, SERVICE_DETAILS, TURNAROUND, turnaroundFee, turnaroundRule, itemValue, buildOrderMessage, orderDetails,
-  cardPrice, quoteOrder, turnaroundAllowed, type ArtworkMode, type ServiceDetail, type TurnaroundId,
+  cardPrice, quoteOrder, turnaroundAllowed, documentPages, bulkOrderValid, type BulkDocument, type ArtworkMode, type ServiceDetail, type TurnaroundId,
 } from "@/lib/service-details";
 import type { ShowcaseService } from "@/lib/services";
 import { formatKES, waLink } from "@/lib/business";
@@ -15,11 +19,12 @@ import { useCart } from "@/lib/cart";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
 export function ServiceDetailDialog({ service, onClose }: { service: ShowcaseService | null; onClose: () => void }) {
+  const detail = service ? SERVICE_DETAILS[service.name] : undefined;
   return (
     <Dialog open={!!service} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="flex h-[100dvh] max-h-[100dvh] w-full max-w-none flex-col gap-0 overflow-hidden rounded-none border-0 p-0 sm:h-auto sm:max-h-[92vh] sm:max-w-5xl sm:rounded-xl sm:border [&>button:last-child]:hidden">
-        {service && SERVICE_DETAILS[service.name] && (
-          <DetailBody key={service.name} service={service} d={SERVICE_DETAILS[service.name]!} onClose={onClose} />
+        {service && detail && (
+          <DetailBody key={service.name} service={service} d={detail} onClose={onClose} />
         )}
       </DialogContent>
     </Dialog>
@@ -36,7 +41,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   return (
     <section className="mt-7">
       <div className="mb-2.5 flex items-baseline justify-between gap-3">
-        <h3 className="text-sm font-semibold">{title}</h3>
+        <div className="flex items-center gap-1"><h3 className="text-sm font-semibold">{title}</h3><PrintOptionHelp label={title} /></div>
         {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
       </div>
       {children}
@@ -58,7 +63,10 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
   const [selected, setSelected] = useState<Record<string, string>>(() =>
     Object.fromEntries(d.options.map((g) => [g.label, g.choices[0]?.label ?? ""])),
   );
-  const [qty, setQty] = useState<number>(d.quantities[0] ?? 1);
+  const [quantity, setQty] = useState<number>(d.quantities[0] ?? 1);
+  const [documents, setDocuments] = useState<BulkDocument[]>([{ pages: 1, copies: 1 }]);
+  const qty = d.documents ? documentPages(documents) : quantity;
+  const orderValid = !d.documents || bulkOrderValid(documents);
   const [turnaround, setTurnaround] = useState<TurnaroundId>("standard");
   const [deliveryOpen, setDeliveryOpen] = useState(false);
   const [zone, setZone] = useState<string | undefined>();
@@ -83,20 +91,22 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
   const state = {
     selected, quantity: qty, turnaround, zone, date: zone ? date || undefined : undefined,
     artwork, fileName: artwork === "ready" ? file?.name : undefined, binding, boundCopies, notes,
-    laminate, laminatedSheets: lamSheets,
+    laminate, laminatedSheets: lamSheets, documents: d.documents ? documents : undefined,
     size: d.customSize && sizeW && sizeH ? `${sizeW} × ${sizeH} cm` : undefined,
   };
   const quote = quoteOrder(d, state);
   const value = itemValue(d, state);
   const message = buildOrderMessage({ service: service.name, detail: d, state });
-  const t = TURNAROUND.find((x) => x.id === turnaround)!;
+  const t = TURNAROUND.find((x) => x.id === turnaround) ?? { days: 3, time: "3 days" };
+  const rush = TURNAROUND.find((x) => x.id === "rush");
+  const rushFee = rush ? turnaroundFee(rush, value) : undefined;
+  const rushLabel = rushFee !== undefined ? `+${formatKES(rushFee)}` : rush ? turnaroundRule(rush) : "confirmed on WhatsApp";
   const minDate = useMemo(() => isoDay(t.days), [t.days]);
   const hasPrice = quote.lines.some((l) => l.amount !== undefined && l.amount > 0);
 
   const pickZone = (id: string | undefined) => {
     setZone(id);
-    const rush = TURNAROUND[0]!;
-    if (turnaround === "rush" && !turnaroundAllowed(rush, id)) setTurnaround("express");
+    if (rush && turnaround === "rush" && !turnaroundAllowed(rush, id)) setTurnaround("express");
   };
 
   const onFile = (f: File | undefined) => {
@@ -111,18 +121,19 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
 
   const addToCart = () => {
     // Guard against double taps adding the same order twice.
-    if (addingRef.current) return;
+    if (addingRef.current || !orderValid) return;
     addingRef.current = true;
     setAdding(true);
     cart.add({
       id: `svc-${service.name}-${Date.now()}`,
-      name: `${service.name} — ${qty.toLocaleString("en-KE")} ${qty === 1 ? d.unit : d.units}`,
+      name: `${service.name} — ${qty.toLocaleString("en-KE")} ${d.documents ? "pages" : qty === 1 ? d.unit : d.units}`,
       price: hasPrice ? quote.total : null,
       details: orderDetails(d, state),
       pending: quote.pending.length ? quote.pending : undefined,
       lines: quote.lines,
     });
     onClose();
+    toast.success("Printing order added to cart", { action: { label: "Continue browsing", onClick: () => { void navigate({ to: "/services" }); } } });
     void navigate({ to: "/cart" });
   };
 
@@ -131,7 +142,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
 
   return (
     <>
-      <div className={page ? "relative" : "relative flex-1 overflow-y-auto overscroll-contain"}>
+      <div className={page ? "relative pb-36 md:pb-0" : "relative flex-1 overflow-y-auto overscroll-contain"}>
         <div className="md:grid md:grid-cols-[0.9fr_1.1fr]">
           <div className="relative md:sticky md:top-0 md:self-start md:p-6">
             <img
@@ -204,7 +215,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
               </Section>
             ))}
 
-            <Section title="Quantity" hint={qty === 1 ? d.unit : d.units}>
+            {d.documents ? <Section title="Your documents" hint="200-page minimum"><BulkDocumentEditor documents={documents} onChange={setDocuments} /></Section> : <Section title="Quantity" hint={qty === 1 ? d.unit : d.units}>
               <div className="inline-flex items-center overflow-hidden rounded-lg border bg-card">
                 <button type="button" aria-label="Decrease quantity" onClick={() => setQ(qty - 1)} className="flex h-12 w-12 items-center justify-center transition-colors hover:bg-secondary active:scale-95"><Minus className="h-4 w-4" /></button>
                 <input
@@ -221,7 +232,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
                   </button>
                 ))}
               </div>
-            </Section>
+            </Section>}
 
             {d.binding && (
               <Section title="Binding" hint="Optional add-on">
@@ -408,7 +419,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
               {d.printJob && (
                 <p className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
                   <Truck className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>Ready in <b className="text-foreground">{t.time}</b>{turnaround !== "rush" && <> · Need it faster? <b className="text-foreground">Rush</b>: 24 hrs in Nairobi ({(() => { const f = turnaroundFee(TURNAROUND[0]!, value); return f !== undefined ? `+${formatKES(f)}` : turnaroundRule(TURNAROUND[0]!); })()})</>}</span>
+                  <span>Ready in <b className="text-foreground">{t.time}</b>{turnaround !== "rush" && <> · Need it faster? <b className="text-foreground">Rush</b>: 24 hrs in Nairobi ({rushLabel})</>}</span>
                 </p>
               )}
             </section>
@@ -428,20 +439,21 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
         </div>
       </div>
 
-      <div className={page ? "sticky bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-20 mx-3 rounded-xl border bg-background/95 px-5 py-3 shadow-lg backdrop-blur md:bottom-4 md:mx-0 md:flex md:items-center md:gap-4 md:px-6" : "border-t bg-background/95 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:flex md:items-center md:gap-4 md:px-6"}>
+      <div className={page ? "fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:sticky md:inset-x-auto md:bottom-4 md:mx-0 md:flex md:items-center md:gap-4 md:rounded-lg md:border md:px-6" : "border-t bg-background/95 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur md:flex md:items-center md:gap-4 md:px-6"}>
         <div className="mb-2.5 flex items-baseline justify-between gap-3 md:mb-0 md:block md:min-w-0 md:flex-1">
           <p className="text-xs text-muted-foreground">{quote.pending.length ? "Estimated total" : "Total"}</p>
           <p className="truncate text-lg font-extrabold leading-tight">{hasPrice ? formatKES(quote.total) : "Price on WhatsApp"}</p>
         </div>
         <div className="grid grid-cols-2 gap-2 md:flex md:shrink-0">
-          <button type="button" onClick={addToCart} disabled={adding} aria-busy={adding}
+          <Button type="button" onClick={addToCart} disabled={adding || !orderValid} aria-busy={adding}
             className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-70">
             <ShoppingCart className="h-4 w-4" /> {adding ? "Adding…" : "Add to Cart"}
-          </button>
-          <a href={waLink(message)} target="_blank" rel="noreferrer"
-            className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-whatsapp px-4 py-3 text-sm font-semibold text-whatsapp-foreground">
+          </Button>
+          <Button asChild disabled={!orderValid} className="h-auto whitespace-normal bg-whatsapp px-3 py-3 text-sm font-semibold text-whatsapp-foreground hover:bg-whatsapp/90 hover:text-whatsapp-foreground">
+          <a href={orderValid ? waLink(message) : undefined} aria-disabled={!orderValid} onClick={(e) => { if (!orderValid) e.preventDefault(); }} tabIndex={orderValid ? 0 : -1} target="_blank" rel="noreferrer">
             <WhatsAppIcon className="h-4 w-4" /> Order via WhatsApp
           </a>
+          </Button>
         </div>
       </div>
 
