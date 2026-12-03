@@ -1,5 +1,9 @@
 # Roadmap
 
+- [ ] Recreate the four-step Bulk Printing calculator with configurable KES 3 / double-sided KES 2.50 rates and combined 200-page validation
+- [ ] Add consistent selective Popular badges to services and stocked shop products; preserve card layouts and themes
+- [ ] Test calculator steps, editing, price examples, cart/WhatsApp and mobile/desktop light/dark modes
+
 - [x] Show confirmed starting prices on Bulk Printing and Bulk Photocopying service cards
 
 - [x] Apply confirmed regular rates to bulk calculators and verify estimates through cart and WhatsApp
