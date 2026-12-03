@@ -2,8 +2,9 @@ import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { BULK_MIN_PAGES, documentPages, bulkOrderValid, type BulkDocument } from "@/lib/service-details";
+import { formatKES } from "@/lib/business";
 
-export function BulkDocumentEditor({ documents, onChange }: { documents: BulkDocument[]; onChange: (docs: BulkDocument[]) => void }) {
+export function BulkDocumentEditor({ documents, onChange, unitPrice, subtotal }: { documents: BulkDocument[]; onChange: (docs: BulkDocument[]) => void; unitPrice: number | undefined; subtotal: number | undefined }) {
   const total = documentPages(documents);
   const valid = bulkOrderValid(documents);
   const change = (index: number, field: keyof BulkDocument, value: string) => {
@@ -29,7 +30,8 @@ export function BulkDocumentEditor({ documents, onChange }: { documents: BulkDoc
       <div className="flex items-baseline justify-between border-t pt-4" aria-live="polite">
         <span className="text-sm font-semibold">Total pages</span><strong className="text-2xl text-brand" data-testid="bulk-total">{total.toLocaleString("en-KE")}</strong>
       </div>
-      <p className={valid ? "text-xs text-muted-foreground" : "text-xs text-destructive"} role={valid ? undefined : "status"}>{valid ? "Price confirmed on WhatsApp" : total < BULK_MIN_PAGES ? `Minimum ${BULK_MIN_PAGES} pages · add ${(BULK_MIN_PAGES - total).toLocaleString("en-KE")} more pages` : "Enter at least 1 page and 1 copy for every document"}</p>
+      {subtotal !== undefined && unitPrice !== undefined && <div className="flex flex-wrap items-baseline justify-between gap-2" aria-live="polite"><span className="text-sm text-muted-foreground">Pages subtotal · {formatKES(unitPrice)} / page</span><strong className="text-lg text-brand">{formatKES(subtotal)}</strong></div>}
+      <p className={valid ? "text-xs text-muted-foreground" : "text-xs text-destructive"} role={valid ? undefined : "status"}>{valid ? "Binding, design and delivery fees confirmed on WhatsApp" : total < BULK_MIN_PAGES ? `Minimum ${BULK_MIN_PAGES} pages · add ${(BULK_MIN_PAGES - total).toLocaleString("en-KE")} more pages` : "Enter at least 1 page and 1 copy for every document"}</p>
     </div>
   );
 }

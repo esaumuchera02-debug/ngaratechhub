@@ -215,7 +215,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
               </Section>
             ))}
 
-            {d.documents ? <Section title="Your documents" hint="200-page minimum"><BulkDocumentEditor documents={documents} onChange={setDocuments} /></Section> : <Section title="Quantity" hint={qty === 1 ? d.unit : d.units}>
+            {d.documents ? <Section title="Your documents" hint="200-page minimum"><BulkDocumentEditor documents={documents} onChange={setDocuments} unitPrice={quote.unit} subtotal={quote.lines[0]?.amount} /></Section> : <Section title="Quantity" hint={qty === 1 ? d.unit : d.units}>
               <div className="inline-flex items-center overflow-hidden rounded-lg border bg-card">
                 <button type="button" aria-label="Decrease quantity" onClick={() => setQ(qty - 1)} className="flex h-12 w-12 items-center justify-center transition-colors hover:bg-secondary active:scale-95"><Minus className="h-4 w-4" /></button>
                 <input

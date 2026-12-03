@@ -60,7 +60,7 @@ export const turnaroundRule = (t: Turnaround) => (t.rate === 0 ? "No extra" : `+
 export function itemValue(d: ServiceDetail, s: OrderState): number | undefined {
   const unit = unitPrice(d, s.selected);
   if (unit === undefined) return undefined;
-  let v = unit * s.quantity;
+  let v = unit * orderQuantity(d, s);
   if (d.binding && s.binding && s.binding !== d.binding[0]?.label) {
     const b = d.binding.find((x) => x.label === s.binding);
     if (b) { if (b.fee === undefined) return undefined; v += b.fee * Math.max(1, s.boundCopies ?? 1); }
@@ -97,25 +97,23 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   "Bulk Printing": {
     about: "High-volume printing for notes, assignments, past papers, reports, manuals and office documents — handled in one visit.",
     unit: "page", units: "pages",
-    options: [{ label: "Print colour", choices: [{ label: "Black & white" }, { label: "Colour" }] }, SIDES],
+    options: [{ label: "Print colour", choices: [{ label: "Black & white", price: 10 }, { label: "Colour", price: 20 }] }, SIDES],
     quantities: [50, 100, 250, 500, 1000],
     includes: ["Black & white or full-colour runs", "Single or double-sided", "Students, offices, churches and schools"],
     link: { to: "/services/bulk-printing-ngara", label: "More about bulk printing in Ngara" },
     printJob: true,
     documents: true,
-    hideCardPrice: true,
     binding: [{ label: "No binding", fee: 0 }, { label: "Tape binding", fee: TAPE_BINDING_FEE }, { label: "Stapled" }, { label: "Spiral binding" }],
   },
   "Bulk Photocopying": {
     about: "High-volume photocopying for notes, past papers, handouts, forms and office documents — large runs handled in one visit.",
     unit: "copy", units: "copies",
-    options: [{ label: "Copy colour", choices: [{ label: "Black & white" }, { label: "Colour" }] }, SIDES],
+    options: [{ label: "Copy colour", choices: [{ label: "Black & white", price: 5 }, { label: "Colour", price: 10 }] }, SIDES],
     quantities: [50, 100, 250, 500, 1000],
     includes: ["Large runs of notes, handouts and forms", "Single or double-sided", "Students, offices, churches and schools"],
     link: { to: "/services/photocopying-ngara", label: "More about photocopying in Ngara" },
     printJob: true,
     documents: true,
-    hideCardPrice: true,
     binding: [{ label: "No binding", fee: 0 }, { label: "Tape binding", fee: TAPE_BINDING_FEE }, { label: "Stapled" }, { label: "Spiral binding" }],
   },
   Photocopying: {
