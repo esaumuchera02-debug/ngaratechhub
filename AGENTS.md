@@ -14,6 +14,7 @@
 - Bulk document editors receive the unit price and pages subtotal from `quoteOrder()`, and turnaround uses `orderQuantity()`; why: document totals and pricing remain consistent across the calculator, cart and WhatsApp.
 
 ## Cart
+- Reuse `ProductCard` for homepage accessories and the Shop, loading both through `productsQuery`; why: stock, prices and cart actions stay consistent with the public catalogue.
 - The `/cart` page is the main cart (Add to Cart navigates there; header cart icon links there); rows come from `src/components/site/CartItems.tsx`, shared with the optional `CartDrawer`; why: one cart layout, and the drawer stays exported for the design system.
 
 ## Service pages

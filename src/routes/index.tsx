@@ -1,12 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, BadgeCheck, FileText, GraduationCap, Palette, Wallet, Zap, Smile } from "lucide-react";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { ArrowRight, Clock, MapPin, FileText, GraduationCap, Palette, Wallet, Zap } from "lucide-react";
 import { PHOTOS } from "@/lib/photos";
 import printingAsset from "@/assets/branded-merch.png.asset.json";
 const printing = printingAsset.url;
 import accessoriesAsset from "@/assets/phone-accessories.jpg.asset.json";
 const accessories = accessoriesAsset.url;
 import { Button } from "@/components/ui/button";
-import { waLink } from "@/lib/business";
+import { BUSINESS, waLink } from "@/lib/business";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { pageHead, localBusinessJsonLd, pexelsShare } from "@/lib/seo";
 import { CAMPAIGN } from "@/lib/services";
@@ -18,23 +19,34 @@ import { useFlowReveal } from "@/hooks/use-flow-reveal";
 import { FindUsStrip, RealWorkGallery } from "@/components/site/HomeExtras";
 import { useOnceReveal } from "@/hooks/use-once-reveal";
 import { StudentPrintShortcut } from "@/components/site/StudentPrintShortcut";
+import { HeroPrices, PopularServices, FeaturedProducts } from "@/components/site/HomeHighlights";
+import { productsQuery } from "@/lib/products";
 
 export const Route = createFileRoute("/")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(productsQuery),
   head: () => ({
     ...pageHead('/', 'Bulk Printing, Photocopy & Phone Accessories in Ngara, Nairobi | Ngara Tech Hub', 'Bulk printing and photocopying in Ngara, Nairobi: documents, campaign printing, stickers, bottle labels, business cards, posters and branding — plus phone accessories. Chat on WhatsApp.', pexelsShare(9550363)),
     scripts: [{ type: "application/ld+json", children: JSON.stringify(localBusinessJsonLd) }],
   }),
   component: Index,
+  errorComponent: HomeError,
+  notFoundComponent: () => <section className="container-site py-16"><h1 className="text-2xl font-bold">Page not found</h1><Button asChild className="mt-4"><Link to="/">Back to home</Link></Button></section>,
 });
 
 const TRUST = [
-  { icon: BadgeCheck, title: "Quality Products", text: "Accessories and print materials we stand behind." },
-  { icon: Wallet, title: "Affordable Pricing", text: "Fair prices for students, families and businesses." },
-  { icon: Zap, title: "Fast Service", text: "Most printing jobs ready while you wait." },
-  { icon: Smile, title: "Customer Satisfaction", text: "Friendly help before, during and after every order." },
+  { icon: MapPin, title: "Opposite Qwetu Parklands", text: "Highlands Plaza · Ground Floor, Ngara." },
+  { icon: Clock, title: "Open daily, 9am–7pm", text: "Visit us any day of the week." },
+  { icon: Zap, title: "Small prints, while you wait", text: "Most small walk-in printing jobs ready while you wait." },
+  { icon: Wallet, title: `M-PESA Till ${BUSINESS.mpesaTill}`, text: `${BUSINESS.payments.join(" · ")} accepted.` },
 ];
 
+function HomeError() {
+  const router = useRouter();
+  return <section className="container-site py-16"><h1 className="text-2xl font-bold">We couldn’t load this page</h1><Button className="mt-4" onClick={() => { void router.invalidate(); }}>Try again</Button><Button asChild variant="outline" className="ml-2"><a href={waLink()}>Contact us on WhatsApp</a></Button></section>;
+}
+
 function Index() {
+  const { data: products } = useSuspenseQuery(productsQuery);
   const flowRef = useFlowReveal<HTMLDivElement>();
   const trustRef = useOnceReveal<HTMLDivElement>({
     selector: ".trust-card",
@@ -52,14 +64,14 @@ function Index() {
           <img src={PHOTOS.heroDesktop} alt="Commercial printing press stacking freshly printed sheets" fetchPriority="high" decoding="async" width={2400} height={1142} className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
         </picture>
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-background/90 via-background/80 to-background/70 md:bg-gradient-to-r md:from-background md:via-background/85 md:to-background/10" />
-        <div className="container-site flex min-h-[520px] items-end pb-12 pt-16 sm:items-center sm:py-20 md:min-h-[640px]">
+        <div className="container-site flex items-center py-10 sm:py-12 md:min-h-[580px] md:py-14">
         <div className="fade-up w-full max-w-2xl">
           <p className="eyebrow">Ngara · Nairobi</p>
           <h1 className="display mt-3 text-[2.5rem] leading-[1.05] sm:mt-4 sm:text-5xl md:text-6xl lg:text-7xl">
-            Your Everyday Tech &amp; Printing Partner<span className="text-brand">.</span>
+            Ngara Tech Hub<span className="text-brand">.</span>
           </h1>
           <p className="mt-5 max-w-lg text-base text-muted-foreground sm:mt-6 sm:text-lg">
-            From quality phone accessories to professional printing solutions, we make your everyday needs easier, faster, and more affordable.
+            Professional printing, photocopying and phone accessories in Ngara. For your assignments, your business and your everyday tech.
           </p>
           <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
             <Button asChild size="lg" className="h-12 w-full sm:h-11 sm:w-auto">
@@ -69,6 +81,8 @@ function Index() {
               <Link to="/shop">Shop Accessories</Link>
             </Button>
           </div>
+          <HeroPrices />
+          <Button asChild variant="link" className="mt-3 h-auto justify-start whitespace-normal px-0 text-sm"><a href={waLink("Hello, I'd like to send a file for printing. Please confirm the price and pickup time.")} target="_blank" rel="noreferrer"><WhatsAppIcon className="h-4 w-4 shrink-0" /> Send your file on WhatsApp</a></Button>
         </div>
         </div>
       </section>
@@ -93,11 +107,11 @@ function Index() {
         </div>
       </section>
 
-      <FindUsStrip />
-      <StudentPrintShortcut />
-      <HowItWorks />
+      <PopularServices />
+      <FeaturedProducts products={products} />
+      <RealWorkGallery />
 
-      <section className="flow-reveal container-site py-14 md:py-24">
+      <section className="flow-reveal container-site py-12 md:py-16">
         <div className="max-w-2xl">
           <p className="eyebrow">What we do</p>
           <h2 className="display mt-3 text-[2rem] leading-tight sm:text-4xl md:text-5xl">Two essentials. One trusted shop.</h2>
@@ -118,7 +132,7 @@ function Index() {
             </p>
             <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
               <Button asChild size="lg" className="h-12 w-full sm:h-11 sm:w-auto">
-                <Link to="/services/bulk-printing-ngara">Bulk Printing in Ngara <ArrowRight className="ml-1 h-4 w-4" /></Link>
+                <Link to="/services/printing/$slug" params={{ slug: "bulk-printing" }}>Calculate bulk printing <ArrowRight className="ml-1 h-4 w-4" /></Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="h-12 w-full sm:h-11 sm:w-auto">
                 <a href={waLink("Hello, I'd like a quote for bulk printing.")} target="_blank" rel="noreferrer">Print in Bulk on WhatsApp</a>
@@ -134,8 +148,13 @@ function Index() {
               { text: "Affordable rates for high-volume jobs", icon: Wallet },
             ]}
           />
+          <p className="mt-5 text-sm font-semibold text-brand">200+ printed pages · Combine multiple documents and copies</p>
         </div>
       </section>
+
+      <StudentPrintShortcut />
+      <HowItWorks />
+      <FindUsStrip />
 
       <section className="flow-reveal container-site py-14 md:py-24">
         <div className="max-w-2xl">
@@ -172,7 +191,6 @@ function Index() {
         </div>
       </section>
 
-      <RealWorkGallery />
       <FaqSection />
 
       <section className="flow-reveal container-site">

@@ -1,5 +1,18 @@
 import type { Product } from "./products";
 
+/** Prefer a mix of available categories, filling remaining places with real stock. */
+export function homepageProducts(products: Product[]): Product[] {
+  const available = products.filter((p) => p.active && p.in_stock);
+  const categories = new Set<string>();
+  const mixed = available.filter((p) => {
+    if (categories.has(p.category)) return false;
+    categories.add(p.category);
+    return true;
+  });
+  const ids = new Set(mixed.map((p) => p.id));
+  return [...mixed, ...available.filter((p) => !ids.has(p.id))].slice(0, 4);
+}
+
 /** Connector labels repeat explicit catalogue wording; they do not promise phone compatibility. */
 export function connectorLabels(p: Pick<Product, "name" | "description">): string[] {
   const text = `${p.name} ${p.description ?? ""}`;

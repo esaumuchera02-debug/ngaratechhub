@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Homepage: confirmed-price shortcuts, local trust details, popular service links, four stocked accessories, cleaner section order
+- [x] Homepage: verify shopping, service links, map and mobile/desktop light/dark layouts
+
 - [ ] Recreate the four-step Bulk Printing calculator with configurable KES 3 / double-sided KES 2.50 rates and combined 200-page validation
 - [ ] Add consistent selective Popular badges to services and stocked shop products; preserve card layouts and themes
 - [ ] Test calculator steps, editing, price examples, cart/WhatsApp and mobile/desktop light/dark modes
