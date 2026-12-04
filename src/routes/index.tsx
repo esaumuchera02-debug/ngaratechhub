@@ -1,13 +1,9 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowRight, Clock, MapPin, FileText, GraduationCap, Palette, Wallet, Zap } from "lucide-react";
+import { ArrowRight, FileText, GraduationCap, Palette, Wallet } from "lucide-react";
 import { PHOTOS } from "@/lib/photos";
-import printingAsset from "@/assets/branded-merch.png.asset.json";
-const printing = printingAsset.url;
-import accessoriesAsset from "@/assets/phone-accessories.jpg.asset.json";
-const accessories = accessoriesAsset.url;
 import { Button } from "@/components/ui/button";
-import { BUSINESS, waLink } from "@/lib/business";
+import { waLink } from "@/lib/business";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { pageHead, localBusinessJsonLd, pexelsShare } from "@/lib/seo";
 import { CAMPAIGN } from "@/lib/services";
@@ -17,7 +13,6 @@ import { HowItWorks } from "@/components/site/HowItWorks";
 import { FeatureList } from "@/components/site/FeatureList";
 import { useFlowReveal } from "@/hooks/use-flow-reveal";
 import { FindUsStrip, RealWorkGallery } from "@/components/site/HomeExtras";
-import { useOnceReveal } from "@/hooks/use-once-reveal";
 import { StudentPrintShortcut } from "@/components/site/StudentPrintShortcut";
 import { HeroPrices, PopularServices, FeaturedProducts } from "@/components/site/HomeHighlights";
 import { productsQuery } from "@/lib/products";
@@ -33,13 +28,6 @@ export const Route = createFileRoute("/")({
   notFoundComponent: () => <section className="container-site py-16"><h1 className="text-2xl font-bold">Page not found</h1><Button asChild className="mt-4"><Link to="/">Back to home</Link></Button></section>,
 });
 
-const TRUST = [
-  { icon: MapPin, title: "Opposite Qwetu Parklands", text: "Highlands Plaza · Ground Floor, Ngara." },
-  { icon: Clock, title: "Open daily, 9am–7pm", text: "Visit us any day of the week." },
-  { icon: Zap, title: "Small prints, while you wait", text: "Most small walk-in printing jobs ready while you wait." },
-  { icon: Wallet, title: `M-PESA Till ${BUSINESS.mpesaTill}`, text: `${BUSINESS.payments.join(" · ")} accepted.` },
-];
-
 function HomeError() {
   const router = useRouter();
   return <section className="container-site py-16"><h1 className="text-2xl font-bold">We couldn’t load this page</h1><Button className="mt-4" onClick={() => { void router.invalidate(); }}>Try again</Button><Button asChild variant="outline" className="ml-2"><a href={waLink()}>Contact us on WhatsApp</a></Button></section>;
@@ -48,14 +36,6 @@ function HomeError() {
 function Index() {
   const { data: products } = useSuspenseQuery(productsQuery);
   const flowRef = useFlowReveal<HTMLDivElement>();
-  const trustRef = useOnceReveal<HTMLDivElement>({
-    selector: ".trust-card",
-    containerClass: "trust-on",
-    step: 90,
-    maxSteps: 3,
-    rootMargin: "0px 0px -40px 0px",
-    threshold: 0.15,
-  });
   return (
     <div ref={flowRef}>
       <section className="relative isolate overflow-hidden">
@@ -87,40 +67,9 @@ function Index() {
         </div>
       </section>
 
-      <section className="border-y bg-surface">
-        <h2 className="sr-only">Why choose Ngara Tech Hub</h2>
-        <div ref={trustRef} className="container-site grid grid-cols-1 divide-y py-2 sm:grid-cols-2 sm:divide-x sm:py-0 md:grid-cols-4 md:divide-y-0">
-          {TRUST.map((t) => (
-            <div key={t.title} className="trust-card group grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 px-1 py-5 sm:block sm:p-6 md:p-8">
-              <span className="trust-chip grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-accent text-brand">
-                <t.icon className="h-5 w-5" />
-              </span>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 sm:mt-4">
-                  <h3 className="trust-title font-bold">{t.title}</h3>
-                  <ArrowRight className="trust-arrow ml-auto hidden h-4 w-4 shrink-0 text-brand sm:block" />
-                </div>
-                <p className="mt-1 text-sm text-muted-foreground">{t.text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
       <PopularServices />
       <FeaturedProducts products={products} />
       <RealWorkGallery />
-
-      <section className="flow-reveal container-site py-12 md:py-16">
-        <div className="max-w-2xl">
-          <p className="eyebrow">What we do</p>
-          <h2 className="display mt-3 text-[2rem] leading-tight sm:text-4xl md:text-5xl">Two essentials. One trusted shop.</h2>
-        </div>
-        <div className="mt-8 grid gap-10 sm:mt-12 md:grid-cols-2 md:gap-6">
-          <Feature img={printing} title="Printing & Branding" text="Documents, business cards, posters, stickers, bottle labels and design — done right, done fast." to="/services" cta="See printing services" />
-          <Feature img={accessories} title="Phone Accessories" text="Chargers, earbuds, cases, screen protectors, cables and genuine Oraimo gear." to="/shop" cta="Browse the shop" />
-        </div>
-      </section>
 
       <section className="flow-reveal border-y bg-surface">
         <div className="container-site py-14 md:py-20">
@@ -227,17 +176,3 @@ function CampaignGrid() {
   );
 }
 
-function Feature({ img, title, text, to, cta }: { img: string; title: string; text: string; to: "/services" | "/shop"; cta: string }) {
-  return (
-    <Link to={to} className="group block">
-      <div className="overflow-hidden rounded-lg bg-surface">
-        <img src={img} alt={`${title} at Ngara Tech Hub, Nairobi`} loading="lazy" decoding="async" width={1200} height={912} className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
-      </div>
-      <h3 className="mt-5 text-xl font-bold sm:mt-6 sm:text-2xl tracking-tight">{title}</h3>
-      <p className="mt-2 text-muted-foreground">{text}</p>
-      <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand">
-        {cta} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-      </span>
-    </Link>
-  );
-}

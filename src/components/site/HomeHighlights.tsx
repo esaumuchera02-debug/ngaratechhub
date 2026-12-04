@@ -1,5 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import useEmblaCarousel from "embla-carousel-react";
+import AutoScroll from "embla-carousel-auto-scroll";
+import { ServicePopularBadge } from "@/components/site/ServicePopularBadge";
 import { Button } from "@/components/ui/button";
 import { formatKES } from "@/lib/business";
 import { cardPrice, SERVICE_DETAILS } from "@/lib/service-details";
@@ -9,7 +13,7 @@ import { ProductCard } from "@/components/site/ProductCard";
 import { homepageProducts } from "@/lib/product-discovery";
 
 const QUICK_PRICES = ["Photocopying", "Document Printing", "Lamination"];
-const POPULAR_SERVICES = ["Document Printing", "Business Cards", "Posters & Flyers", "Lamination"];
+const POPULAR_SERVICES = ["Document Printing", "Business Cards", "Bulk Printing", "Bulk Photocopying", "Stickers & Product Labels", "Posters & Flyers", "Lamination"];
 
 export function HeroPrices() {
   return (
@@ -29,29 +33,54 @@ export function HeroPrices() {
 }
 
 export function PopularServices() {
-  return <section className="container-site py-12 md:py-16">
+  const [paused, setPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(true);
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  const plugins = useMemo(() => [AutoScroll({
+    speed: 0.7, startDelay: 800, active: !paused && !reducedMotion,
+    stopOnInteraction: false, stopOnMouseEnter: true, stopOnFocusIn: true,
+  })], [paused, reducedMotion]);
+  const [carouselRef, carousel] = useEmblaCarousel({ loop: true, align: "start" }, plugins);
+  return <section className="container-site py-12 md:py-16" aria-label="Printing services">
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div><p className="eyebrow">Everyday printing</p><h2 className="display mt-2 text-3xl md:text-4xl">Popular printing services</h2></div>
       <Button asChild variant="ghost"><Link to="/services">All services <ArrowRight className="h-4 w-4" /></Link></Button>
     </div>
-    <div className="mt-7 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+    <div ref={carouselRef} className="mt-7 overflow-hidden" aria-roledescription="carousel" aria-label="Everyday printing services">
+    <div className="-ml-4 flex touch-pan-y md:-ml-6">
       {POPULAR_SERVICES.map((name) => {
         const service = SHOWCASE.find((s) => s.name === name);
         const detail = SERVICE_DETAILS[name];
         const slug = SERVICE_SLUGS[name];
         if (!service || !detail || !slug) return null;
-        return <article key={name} className="group flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card">
+        return <div key={name} className="flex min-w-0 shrink-0 grow-0 basis-[78%] pl-4 sm:basis-[44%] md:pl-6 lg:basis-1/4">
+        <article className="group flex w-full min-w-0 flex-col overflow-hidden rounded-lg border bg-card">
           <Link to="/services/printing/$slug" params={{ slug }} className="focus-visible:outline-2 focus-visible:outline-ring">
-            <img src={service.img} alt={service.alt} width={600} height={450} loading="lazy" decoding="async" className="aspect-[4/3] w-full object-cover" />
+            <div className="relative aspect-[4/3] overflow-hidden bg-surface">
+              <img src={service.img} alt={service.alt} width={600} height={450} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:transform-none" />
+              <ServicePopularBadge name={name} />
+            </div>
             <h3 className="px-4 pt-4 font-bold group-hover:text-brand">{name}</h3>
           </Link>
           <div className="flex flex-1 flex-col p-4 pt-2">
-            <p className="font-bold text-brand">From {formatKES(cardPrice(detail))}<span className="block text-xs font-normal text-muted-foreground">/ {detail.unit}</span></p>
+            <p className="font-bold text-brand">{cardPrice(detail) !== undefined ? `From ${formatKES(cardPrice(detail))}` : "Quote on WhatsApp"}<span className="block text-xs font-normal text-muted-foreground">/ {detail.unit}</span></p>
             <p className="mt-2 flex-1 text-xs text-muted-foreground">{name === "Lamination" ? "ID, A4 & A3 · printing charged separately" : service.desc}</p>
             <Button asChild variant="outline" className="mt-4 w-full gap-1 px-2"><Link to="/services/printing/$slug" params={{ slug }}>Order <ArrowRight className="h-4 w-4" /></Link></Button>
           </div>
-        </article>;
+        </article></div>;
       })}
+    </div>
+    </div>
+    <div className="mt-5 flex justify-end gap-2">
+      <Button variant="outline" size="icon" aria-label="Previous services" title="Previous services" onClick={() => carousel?.scrollPrev()}><ChevronLeft /></Button>
+      {!reducedMotion && <Button variant="outline" size="icon" aria-label={paused ? "Play service animation" : "Pause service animation"} title={paused ? "Play service animation" : "Pause service animation"} onClick={() => setPaused((value) => !value)}>{paused ? <Play /> : <Pause />}</Button>}
+      <Button variant="outline" size="icon" aria-label="Next services" title="Next services" onClick={() => carousel?.scrollNext()}><ChevronRight /></Button>
     </div>
   </section>;
 }

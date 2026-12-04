@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Match the recording’s moving service-card row, remove the homepage trust strip and What we do section, add selective Popular service badges, and check mobile/desktop themes
+
 - [x] Homepage: confirmed-price shortcuts, local trust details, popular service links, four stocked accessories, cleaner section order
 - [x] Homepage: verify shopping, service links, map and mobile/desktop light/dark layouts
 

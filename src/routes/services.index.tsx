@@ -6,6 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { ACCESSORIES, SERVICE_SLUGS, SHOWCASE, type Service, type ShowcaseService } from "@/lib/services";
 import { SERVICE_DETAILS, cardPrice, priceList } from "@/lib/service-details";
 import { useReveal } from "@/hooks/use-reveal";
+import { ServicePopularBadge } from "@/components/site/ServicePopularBadge";
 import { PrintHelper } from "@/components/site/PrintHelper";
 import { HowItWorks } from "@/components/site/HowItWorks";
 import { useFlowReveal } from "@/hooks/use-flow-reveal";
@@ -162,11 +163,14 @@ function ShowcaseCards({ items }: { items: ShowcaseService[] }) {
 function ShowcaseCard({ s }: { s: ShowcaseService }) {
         const d = SERVICE_DETAILS[s.name];
         const start = d ? cardPrice(d) : undefined;
+        const slug = SERVICE_SLUGS[s.name];
+        if (!slug) return null;
         return (
-          <Link to="/services/printing/$slug" params={{ slug: SERVICE_SLUGS[s.name]! }} aria-label={`${s.name}${start !== undefined ? ` — from ${formatKES(start)} per ${d?.unit}` : ""} — view options and order`}
+          <Link to="/services/printing/$slug" params={{ slug }} aria-label={`${s.name}${start !== undefined ? ` — from ${formatKES(start)} per ${d?.unit}` : ""} — view options and order`}
             className="svc-card group flex w-full flex-col overflow-hidden rounded-lg border bg-card text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface">
               <img src={s.img} alt={`${s.alt} — ${s.name}`} loading="lazy" decoding="async" width={944} height={704} className="h-full w-full object-cover" />
+              <ServicePopularBadge name={s.name} />
               {start !== undefined && (
                 <span className="absolute left-3 top-3 rounded-full bg-brand px-3 py-1 text-xs font-extrabold text-brand-foreground shadow-md">
                   From {formatKES(start)}
@@ -214,9 +218,12 @@ function PriceList() {
         <h2 className="display mt-2 text-3xl md:text-4xl">What does it cost?</h2>
         <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Our everyday prices in KES. Bulk printing, bulk photocopying and custom jobs are priced for your order on WhatsApp.</p>
         <ul className="mt-6 divide-y">
-          {rows.map((r) => (
+          {rows.map((r) => {
+            const slug = SERVICE_SLUGS[r.service];
+            if (!slug) return null;
+            return (
             <li key={r.service}>
-              <Link to="/services/printing/$slug" params={{ slug: SERVICE_SLUGS[r.service]! }}
+              <Link to="/services/printing/$slug" params={{ slug }}
                 className="group flex flex-col gap-2 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
                 <span className="min-w-0">
                   <span className="font-semibold group-hover:text-brand">{r.service}</span>
@@ -233,7 +240,7 @@ function PriceList() {
                 </span>
               </Link>
             </li>
-          ))}
+          ); })}
         </ul>
         <p className="mt-4 text-xs text-muted-foreground">Rush (24 hrs) and Express (2 days) cost extra; Standard (3 days) is free. Final price is confirmed before we print.</p>
       </div>
