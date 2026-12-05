@@ -34,7 +34,7 @@ describe("bulk document minimum", () => {
       const msg = buildOrderMessage({ service: name, detail: d, state });
       expect(msg).toContain("Quantity: 230 pages");
       expect(msg.indexOf("Document 1:")).toBeLessThan(msg.indexOf("Document 2:"));
-      const rate = name === "Bulk Printing" ? 10 : 5;
+      const rate = name === "Bulk Printing" ? 3 : 5;
       expect(quoteOrder(d, state).total).toBe(230 * rate);
       expect(quoteOrder(d, state).lines[0]?.amount).toBe(230 * rate);
       expect(msg).toContain(`Estimated total: KES ${(230 * rate).toLocaleString("en-KE")}`);
@@ -53,7 +53,7 @@ describe("owner-supplied printing prices (KES)", () => {
     expect(unitPrice(get("Document Printing"), { "Print colour": "Colour" })).toBe(20);
   });
   it.each([
-    ["Bulk Printing", "Print colour", "Black & white", 10, 2000],
+    ["Bulk Printing", "Print colour", "Black & white", 3, 600],
     ["Bulk Printing", "Print colour", "Colour", 20, 4000],
     ["Bulk Photocopying", "Copy colour", "Black & white", 5, 1000],
     ["Bulk Photocopying", "Copy colour", "Colour", 10, 2000],
@@ -71,8 +71,8 @@ describe("owner-supplied printing prices (KES)", () => {
     expect(SHOWCASE.some((s) => s.name === "Colour Printing")).toBe(false);
     expect(SHOWCASE.some((s) => s.name === "Photo Printing")).toBe(true);
   });
-  it("bulk printing card starting price is KES 10", () => {
-    expect(cardPrice(get("Bulk Printing"))).toBe(10);
+  it("bulk printing card starting price is KES 3", () => {
+    expect(cardPrice(get("Bulk Printing"))).toBe(3);
   });
   it("photocopying is 5 per black & white copy and 10 per colour copy", () => {
     expect(unitPrice(get("Photocopying"), { "Copy colour": "Black & white" })).toBe(5);
@@ -126,8 +126,8 @@ describe("turnaround options", () => {
   it("bulk rush uses total document pages rather than the legacy quantity", () => {
     const b = get("Bulk Printing");
     const quote = quoteOrder(b, { selected: base(b), quantity: 1, documents: [{ pages: 40, copies: 5 }, { pages: 10, copies: 3 }], turnaround: "rush" });
-    expect(quote.lines[1]?.amount).toBe(690);
-    expect(quote.total).toBe(2990);
+    expect(quote.lines[1]?.amount).toBe(300);
+    expect(quote.total).toBe(990);
     expect(quote.pending).toEqual([]);
   });
   it("bulk photocopying express keeps the KES 150 minimum", () => {
@@ -165,7 +165,7 @@ describe("fees the owner has not supplied are never guessed", () => {
   it("tape binding is pending and only offered on bulk and document printing", () => {
     const d = get("Bulk Printing");
     const quote = quoteOrder(d, { selected: base(d), quantity: 200, binding: "Tape binding", boundCopies: 4 });
-    expect(quote.total).toBe(2000);
+    expect(quote.total).toBe(600);
     expect(quote.pending).toContain("Tape binding × 4 copies");
     const withTape = Object.entries(SERVICE_DETAILS).filter(([, x]) => x.binding?.some((b) => b.label === "Tape binding")).map(([n]) => n);
     expect(withTape.sort()).toEqual(["Bulk Photocopying", "Bulk Printing", "Document Printing"]);
