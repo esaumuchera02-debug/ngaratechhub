@@ -5,7 +5,7 @@ import { type Product } from "@/lib/products";
 import { formatKES, waLink } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 import { Button } from "@/components/ui/button";
-import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
+
 import { connectorLabels } from "@/lib/product-discovery";
 import { cleanProductName, needsPhoneModel, productBenefit, productBrand, productCompatibility, productCategory } from "@/lib/shop-catalogue";
 import { toast } from "sonner";
