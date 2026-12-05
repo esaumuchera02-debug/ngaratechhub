@@ -52,7 +52,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
               <Button variant="ghost" size="icon" className="shrink-0" aria-label={`More ${key} in document ${index + 1}`} onClick={() => changeDocument(index, key, document[key] + 1)}><Plus className="h-4 w-4" /></Button></span></label>)}</div>
         </div>)}
         <Button variant="outline" onClick={() => setJob(prev => ({ ...prev, documents: [...prev.documents, { pages: rates.minimumPages, copies: 1 }] }))}><Plus className="h-4 w-4" />Add another document</Button>
-        {!result && <p role="alert" className="text-sm text-destructive">{pageCount !== null && pageCount < rates.minimumPages ? `Please increase your order to at least ${rates.minimumPages} total {unitLabel}.` : "Enter a positive whole number of pages and copies for each document."}</p>}
+        {!result && <p role="alert" className="text-sm text-destructive">{pageCount !== null && pageCount < rates.minimumPages ? `Please increase your order to at least ${rates.minimumPages} total ${unitLabel}.` : "Enter a positive whole number of pages and copies for each document."}</p>}
       </div>}
       {step === 1 && <div className="space-y-6"><h3 className="text-lg font-semibold">Paper and colour options</h3>
         <fieldset><legend className="mb-3 text-sm font-semibold">Colour</legend><div className="grid gap-3 sm:grid-cols-2">
