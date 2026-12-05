@@ -52,12 +52,12 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
               <Button variant="ghost" size="icon" className="shrink-0" aria-label={`More ${key} in document ${index + 1}`} onClick={() => changeDocument(index, key, document[key] + 1)}><Plus className="h-4 w-4" /></Button></span></label>)}</div>
         </div>)}
         <Button variant="outline" onClick={() => setJob(prev => ({ ...prev, documents: [...prev.documents, { pages: rates.minimumPages, copies: 1 }] }))}><Plus className="h-4 w-4" />Add another document</Button>
-        {!result && <p role="alert" className="text-sm text-destructive">{pageCount !== null && pageCount < rates.minimumPages ? `Please increase your order to at least ${rates.minimumPages} total printed pages.` : "Enter a positive whole number of pages and copies for each document."}</p>}
+        {!result && <p role="alert" className="text-sm text-destructive">{pageCount !== null && pageCount < rates.minimumPages ? `Please increase your order to at least ${rates.minimumPages} total {unitLabel}.` : "Enter a positive whole number of pages and copies for each document."}</p>}
       </div>}
       {step === 1 && <div className="space-y-6"><h3 className="text-lg font-semibold">Paper and colour options</h3>
         <fieldset><legend className="mb-3 text-sm font-semibold">Colour</legend><div className="grid gap-3 sm:grid-cols-2">
-          <Option title="Black and white" detail="{isPhotocopy ? "KES 5 per copy" : "KES 3 single-sided · KES 2.50 double-sided per page"}" selected={job.colour === "bw"} onClick={() => setJob(prev => ({ ...prev, colour: "bw" }))} />
-          <Option title="Colour" detail="{isPhotocopy ? "KES 10 per colour copy" : "KES 7 single-sided · KES 6 double-sided per page"}" selected={job.colour === "colour"} onClick={() => setJob(prev => ({ ...prev, colour: "colour" }))} />
+          <Option title="Black and white" detail={isPhotocopy ? "KES 5 per page" : "KES 3 single-sided · KES 2.50 double-sided per page"} selected={job.colour === "bw"} onClick={() => setJob(prev => ({ ...prev, colour: "bw" }))} />
+          <Option title="Colour" detail={isPhotocopy ? "KES 10 per page" : "KES 7 single-sided · KES 6 double-sided per page"} selected={job.colour === "colour"} onClick={() => setJob(prev => ({ ...prev, colour: "colour" }))} />
         </div></fieldset>
         <fieldset><legend className="mb-3 text-sm font-semibold">Paper</legend><div className="grid gap-3 sm:grid-cols-2">
           {(Object.keys(rates.papers) as (keyof typeof rates.papers)[]).map(key => <Option key={key} title={rates.papers[key].name} detail={key === "white80" ? "Included" : key === "glossy150" ? "+KES 15 single-sided · +KES 8 double-sided / page" : `+${money(rates.papers[key].extra[0])} / page`} selected={job.paper === key} onClick={() => setJob(prev => ({ ...prev, paper: key }))} />)}
