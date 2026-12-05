@@ -5,11 +5,14 @@ export function bulkPageCount(job: BulkJob): number | null {
   const pages = job.documents.reduce((sum, d) => sum + d.pages * d.copies, 0);
   return Number.isSafeInteger(pages) ? pages : null;
 }
-export function bulkEstimate(job: BulkJob, sides: 1 | 2) {
+export function bulkEstimate(job: BulkJob, sides: 1 | 2, service = "Bulk Printing") {
   const pages = bulkPageCount(job);
   if (pages === null || pages < rates.minimumPages) return null;
   const index = sides - 1;
-  let raw = job.colour === "colour" ? pages * (sides === 1 ? rates.colour.single : rates.colour.double) : pages * (sides === 1 ? rates.blackWhite.single : rates.blackWhite.double);
+  const photocopy = service === "Bulk Photocopying";
+  const colourRates = photocopy ? rates.photocopyColour : rates.colour;
+  const blackWhiteRates = photocopy ? rates.photocopyBlackWhite : rates.blackWhite;
+  let raw = job.colour === "colour" ? pages * (sides === 1 ? colourRates.single : colourRates.double) : pages * (sides === 1 ? blackWhiteRates.single : blackWhiteRates.double);
   raw += pages * (rates.papers[job.paper].extra[index] ?? 0);
   const rounded = Math.ceil(raw - 1e-9);
   const printing = Math.max(rates.minimum, rounded);
@@ -21,7 +24,7 @@ export function bulkEstimate(job: BulkJob, sides: 1 | 2) {
     bindingAllowed: max === null || job.documents.every(d => Math.ceil(d.pages / sides) <= max) };
 }
 export function bulkQuote(job: BulkJob, sides: 1 | 2, service = "Bulk Printing") {
-  const result = bulkEstimate(job, sides);
+  const result = bulkEstimate(job, sides, service);
   if (!result || !result.bindingAllowed) return null;
   return ["Order — Ngara Tech Hub", `Service: ${service}`, ...job.documents.map((d, i) => `Document ${i + 1}: ${d.pages} pages × ${d.copies} copies`),
     `Colour: ${job.colour === "colour" ? "Colour" : "Black and white"}`, `Paper: ${rates.papers[job.paper].name}`, `Sides: ${sides === 1 ? "Single-sided" : "Double-sided"}`,
