@@ -54,17 +54,18 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 export function ServiceOrderPage({ service }: { service: ShowcaseService }) {
   const d = SERVICE_DETAILS[service.name];
   if (!d) return null;
-  if (service.name === "Bulk Printing") return <BulkPrintingCalculatorPage service={service} />;
+  if (service.name === "Bulk Printing" || service.name === "Bulk Photocopying") return <BulkPrintingCalculatorPage service={service} />;
   return <DetailBody key={service.name} service={service} d={d} onClose={() => {}} page />;
 }
 
 function BulkPrintingCalculatorPage({ service }: { service: ShowcaseService }) {
+  const isPhotocopy = service.name === "Bulk Photocopying";
   return <>
     <section className="container-site pb-8 pt-6 md:pt-10">
-      <p className="eyebrow">Printing services · Ngara, Nairobi</p>
+      <p className="eyebrow">{isPhotocopy ? "Photocopying services" : "Printing services"} · Ngara, Nairobi</p>
       <h1 className="display mt-3 max-w-3xl text-3xl md:text-5xl">{service.name} in Ngara, Nairobi</h1>
       <p className="mt-4 max-w-2xl text-muted-foreground">
-        Plan a high-volume print job in a few steps. Add one or more documents, choose your colour, paper and binding, then compare your single-sided and double-sided prices before ordering.
+        {isPhotocopy ? "Plan a high-volume photocopying job in a few steps. Add one or more documents, choose your colour, paper and binding, then see your estimated price before ordering." : "Plan a high-volume print job in a few steps. Add one or more documents, choose your colour, paper and binding, then compare your single-sided and double-sided prices before ordering."}
       </p>
     </section>
     <BulkCalculator service={service.name} />
