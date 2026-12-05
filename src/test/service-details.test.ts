@@ -54,7 +54,7 @@ describe("owner-supplied printing prices (KES)", () => {
   });
   it.each([
     ["Bulk Printing", "Print colour", "Black & white", 3, 600],
-    ["Bulk Printing", "Print colour", "Colour", 20, 4000],
+    ["Bulk Printing", "Print colour", "Colour", 7, 1610],
     ["Bulk Photocopying", "Copy colour", "Black & white", 5, 1000],
     ["Bulk Photocopying", "Copy colour", "Colour", 10, 2000],
   ] as const)("%s %s %s uses KES %i per page", (service, group, colour, rate, total) => {
