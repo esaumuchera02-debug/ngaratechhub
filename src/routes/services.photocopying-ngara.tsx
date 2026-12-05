@@ -9,6 +9,7 @@ const audCorporate = PHOTOS.audCopyCorporate;
 const audPublic = PHOTOS.audCopyPublic;
 import { AudienceGrid } from "@/components/site/AudienceGrid";
 import { FeatureList } from "@/components/site/FeatureList";
+import { BulkCalculator } from "@/components/site/BulkCalculator";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { BUSINESS, waLink } from "@/lib/business";
@@ -80,6 +81,8 @@ function PhotocopyingPage() {
           </Button>
         </div>
       </section>
+
+      <BulkCalculator service="Bulk Photocopying" />
 
       <section className="container-site grid gap-10 pb-16 md:grid-cols-2 md:items-center">
         <div className="overflow-hidden rounded-lg bg-surface">
