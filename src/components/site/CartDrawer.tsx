@@ -29,10 +29,15 @@ export function CartDrawer() {
                 <span className="font-bold">{formatKES(total)}</span>
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <Link to={toShop ? "/shop" : "/services"} {...(toShop ? {} : { hash: "printing" })} onClick={() => setOpen(false)}
-                  className="btn-lift inline-flex items-center justify-center gap-1.5 rounded-md border border-foreground/20 bg-card py-3 text-sm font-semibold">
-                  <ArrowLeft className="h-4 w-4" /> Continue Shopping
-                </Link>
+                {toShop ? (
+                  <Link to="/shop" onClick={() => setOpen(false)} className="btn-lift inline-flex items-center justify-center gap-1.5 rounded-md border border-foreground/20 bg-card py-3 text-sm font-semibold">
+                    <ArrowLeft className="h-4 w-4" /> Continue Shopping
+                  </Link>
+                ) : (
+                  <Link to="/services" hash="printing" onClick={() => setOpen(false)} className="btn-lift inline-flex items-center justify-center gap-1.5 rounded-md border border-foreground/20 bg-card py-3 text-sm font-semibold">
+                    <ArrowLeft className="h-4 w-4" /> Continue Shopping
+                  </Link>
+                )}
                 <a href={waLink(cartWhatsAppMessage(items))} target="_blank" rel="noreferrer"
                   className="btn-lift flex items-center justify-center gap-2 rounded-md bg-whatsapp py-3 text-sm font-semibold text-whatsapp-foreground hover:opacity-95">
                   <WhatsAppIcon /> Order via WhatsApp
