@@ -64,5 +64,5 @@ export function productBenefit(p: Pick<Product, "name" | "description">) {
 }
 
 export function needsPhoneModel(p: Pick<Product, "name" | "category" | "description">) {
-  return productCategory(p as Product) === "Phone Cases" || productCategory(p as Product) === "Screen Protectors";
+  return productCategory(p) === "Phone Cases" || productCategory(p) === "Screen Protectors";
 }
