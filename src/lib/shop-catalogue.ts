@@ -41,13 +41,13 @@ export function productCategory(p: Pick<Product, "name" | "description" | "categ
 export function productBrand(p: Pick<Product, "name" | "description">) {
   const text = `${p.name} ${p.description ?? ""}`;
   const known = ["Oraimo", "Anker", "Baseus", "JBL", "Samsung", "Apple", "Tecno", "Infinix", "itel", "Xiaomi", "Redmi", "Oppo", "Vivo", "Huawei"];
-  return known.find((brand) => new RegExp(`\\\\b${brand}\\\\b`, "i").test(text)) ?? "Other";
+  return known.find((brand) => new RegExp(`\\b${brand}\\b`, "i").test(text)) ?? "Other";
 }
 
 export function productCompatibility(p: Pick<Product, "name" | "description">) {
   const text = `${p.name} ${p.description ?? ""}`;
   const brands = ["iPhone", "Samsung", "Tecno", "Infinix", "itel", "Redmi", "Xiaomi", "Oppo", "Vivo", "Huawei"];
-  return brands.filter((brand) => new RegExp(`\\\\b${brand}\\\\b`, "i").test(text)).slice(0, 3);
+  return brands.filter((brand) => new RegExp(`\\b${brand}\\b`, "i").test(text)).slice(0, 3);
 }
 
 export function productBenefit(p: Pick<Product, "name" | "description">) {
