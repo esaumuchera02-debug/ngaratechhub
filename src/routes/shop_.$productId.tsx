@@ -1,6 +1,7 @@
-import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowLeft, ImageOff, ShoppingBag } from "lucide-react";
+import { useState } from "react";
+import { ImageOff, ShoppingBag, MessageCircle } from "lucide-react";
 import { productQuery, productsQuery } from "@/lib/products";
 import { formatKES, waLink } from "@/lib/business";
 import { useCart } from "@/lib/cart";
@@ -8,6 +9,7 @@ import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { pageHead } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { connectorLabels, relatedProducts } from "@/lib/product-discovery";
+import { cleanProductName, needsPhoneModel, productBenefit, productBrand, productCategory } from "@/lib/shop-catalogue";
 import { toast } from "sonner";
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -18,7 +20,7 @@ export const Route = createFileRoute("/shop_/$productId")({
     const p = await context.queryClient.ensureQueryData(productQuery(params.productId));
     if (!p) throw notFound();
     await context.queryClient.ensureQueryData(productsQuery);
-    return { name: p.name, description: p.description, image: p.image_url };
+    return { name: cleanProductName(p.name), description: p.description, image: p.image_url };
   },
   head: ({ loaderData, params }) => {
     if (!loaderData) return { meta: [{ title: "Product | Ngara Tech Hub" }, { name: "robots", content: "noindex" }] };
@@ -26,18 +28,8 @@ export const Route = createFileRoute("/shop_/$productId")({
     const img = loaderData.image?.startsWith("https://") ? loaderData.image : undefined;
     return pageHead(`/shop/${params.productId}`, `${loaderData.name} | Ngara Tech Hub Shop`, desc, img);
   },
-  notFoundComponent: () => (
-    <section className="container-site py-24 text-center">
-      <h1 className="display text-4xl">Product not found</h1>
-      <Link to="/shop" className="mt-6 inline-block underline">Back to the shop</Link>
-    </section>
-  ),
-  errorComponent: () => (
-    <section className="container-site py-24 text-center">
-      <h1 className="display text-4xl">Couldn't load this product</h1>
-      <Link to="/shop" className="mt-6 inline-block underline">Back to the shop</Link>
-    </section>
-  ),
+  notFoundComponent: () => <section className="container-site py-24 text-center"><h1 className="display text-4xl">Product not found</h1><Link to="/shop" className="mt-6 inline-block underline">Back to the shop</Link></section>,
+  errorComponent: () => <section className="container-site py-24 text-center"><h1 className="display text-4xl">Couldn't load this product</h1><Link to="/shop" className="mt-6 inline-block underline">Back to the shop</Link></section>,
   component: ProductPage,
 });
 
@@ -45,48 +37,53 @@ function ProductPage() {
   const { productId } = Route.useParams();
   const { data: p } = useSuspenseQuery(productQuery(productId));
   const { data: catalogue } = useSuspenseQuery(productsQuery);
-  const { add } = useCart();
-  const navigate = useNavigate();
+  const { add, setOpen } = useCart();
+  const [phoneModel, setPhoneModel] = useState("");
+  const [colour, setColour] = useState("");
   if (!p) return null;
+  const name = cleanProductName(p.name);
+  const needsModel = needsPhoneModel(p);
   const related = relatedProducts(p, catalogue);
+  const details = [phoneModel.trim() ? `Phone model: ${phoneModel.trim()}` : "", colour.trim() ? `Colour: ${colour.trim()}` : ""].filter(Boolean);
+
+  const addToCart = () => {
+    if (needsModel && !phoneModel.trim()) { toast.error("Please enter your phone model so we can confirm the fit."); return; }
+    add({ id: details.length ? `${p.id}-${phoneModel.trim().toLowerCase()}-${colour.trim().toLowerCase()}` : p.id, name, price: p.price, details });
+    toast.success(`${name} added to your cart`);
+    setOpen(true);
+  };
+
   return (
     <section className="container-site pb-16 pt-10 md:pt-16">
-      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><Link to="/shop" className="hover:text-foreground">Shop</Link><span aria-hidden>›</span><Link to="/shop" search={{ category: p.category }} className="hover:text-foreground">{p.category}</Link><span aria-hidden>›</span><span aria-current="page" className="text-foreground">{p.name}</span></nav>
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><Link to="/shop" className="hover:text-foreground">Shop</Link><span aria-hidden>›</span><Link to="/shop" search={{ category: productCategory(p) }} className="hover:text-foreground">{productCategory(p)}</Link><span aria-hidden>›</span><span aria-current="page" className="text-foreground">{name}</span></nav>
       <div className="mt-6 grid gap-8 md:grid-cols-2 md:gap-12">
-        <div className="aspect-square overflow-hidden rounded-lg bg-surface">
-          {p.image_url ? (
-            <img src={p.image_url} alt={`${p.name} at Ngara Tech Hub, Nairobi`} fetchPriority="high" className="h-full w-full object-cover" />
-          ) : (
-            <div className="flex h-full items-center justify-center text-muted-foreground"><ImageOff className="h-10 w-10" /></div>
-          )}
-        </div>
+        <div className="aspect-square overflow-hidden rounded-xl bg-surface">{p.image_url ? <img src={p.image_url} alt={`${name} at Ngara Tech Hub, Nairobi`} fetchPriority="high" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-muted-foreground"><ImageOff className="h-10 w-10" /></div>}</div>
         <div className="min-w-0">
-          <p className="eyebrow">{p.category}</p>
-          <h1 className="display mt-3 text-4xl md:text-5xl">{p.name}</h1>
+          <p className="eyebrow">{productCategory(p)}{productBrand(p) !== "Other" ? ` · ${productBrand(p)}` : ""}</p>
+          <h1 className="display mt-3 text-4xl md:text-5xl">{name}</h1>
+          <p className="mt-3 text-sm text-muted-foreground">{productBenefit(p)}</p>
           <p className="mt-4 text-2xl font-bold">{formatKES(p.price)}</p>
-          <p className={`mt-1 text-sm ${p.in_stock ? "text-muted-foreground" : "text-destructive"}`}>{p.in_stock ? "In stock" : "Out of stock"}</p>
+          <p className={`mt-1 text-sm ${p.in_stock ? "text-whatsapp" : "text-muted-foreground"}`}>{p.in_stock ? "In stock" : "Out of stock"}</p>
           <div className="mt-3 flex flex-wrap gap-2">{connectorLabels(p).map((label) => <span key={label} className="rounded-sm border px-2 py-1 text-xs text-muted-foreground">{label}</span>)}</div>
           {p.description && <p className="mt-6 whitespace-pre-line text-muted-foreground">{p.description}</p>}
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Button
-              disabled={!p.in_stock}
-              onClick={() => { add({ id: p.id, name: p.name, price: p.price }); toast.success(`${p.name} added to cart`, { action: { label: "Continue browsing", onClick: () => { void navigate({ to: "/shop" }); } } }); void navigate({ to: "/cart" }); }}
-              className="btn-lift inline-flex h-12 items-center justify-center gap-2 rounded-md bg-primary px-6 font-semibold text-primary-foreground disabled:opacity-40"
-            >
-              <ShoppingBag className="h-4 w-4" /> Add to Cart
-            </Button>
-            <a
-              href={waLink(`Hello, I'd like to order: ${p.name} (${formatKES(p.price)})`)}
-              target="_blank" rel="noreferrer"
-              className="btn-lift inline-flex h-12 items-center justify-center gap-2 rounded-md bg-whatsapp px-6 font-semibold text-whatsapp-foreground"
-            >
-              <WhatsAppIcon /> Order on WhatsApp
-            </a>
-          </div>
-          <p className="mt-4 text-sm text-muted-foreground">Ask us on WhatsApp about compatibility with your phone.</p>
+          {p.in_stock ? <>
+            {needsModel && <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              <label className="text-sm font-medium">Phone model *
+                <input value={phoneModel} onChange={(e) => setPhoneModel(e.target.value)} placeholder="e.g. Samsung A15" aria-label={`Phone model for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
+              </label>
+              <label className="text-sm font-medium">Colour (optional)
+                <input value={colour} onChange={(e) => setColour(e.target.value)} placeholder="Choose a colour" aria-label={`Colour for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
+              </label>
+            </div>}
+            <Button onClick={addToCart} className="btn-lift mt-7 h-12 w-full gap-2 font-semibold sm:w-auto"><ShoppingBag className="h-4 w-4" /> Add to cart</Button>
+          </> : <div className="mt-7 grid gap-3 sm:max-w-sm">
+            <span className="flex h-11 items-center justify-center rounded-md bg-muted text-sm font-semibold text-muted-foreground">Out of stock</span>
+            <a href={waLink(`Hello Ngara Tech Hub, please notify me when ${name} is available. Is there an alternative in stock?`)} target="_blank" rel="noreferrer" aria-label={`Ask about ${name} availability on WhatsApp`} className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-whatsapp/30 text-sm font-semibold hover:bg-whatsapp/10"><MessageCircle className="h-4 w-4" /> Notify me / Ask on WhatsApp</a>
+          </div>}
+          <p className="mt-4 text-sm text-muted-foreground">We confirm availability and final details with you on WhatsApp.</p>
         </div>
       </div>
-      {related.length > 0 && <section className="mt-14 border-t pt-8"><h2 className="text-2xl font-bold">Complete your setup</h2><p className="mt-2 text-sm text-muted-foreground">Confirm compatibility with your phone before ordering.</p><div className="mt-6 grid grid-cols-2 gap-5 md:grid-cols-3">{related.map((item) => <Link key={item.id} to="/shop/$productId" params={{ productId: item.id }} className="group min-w-0"><div className="aspect-square overflow-hidden rounded-lg bg-surface">{item.image_url ? <img src={item.image_url} alt={item.name} loading="lazy" className="h-full w-full object-contain transition-transform group-hover:scale-105" /> : <div className="grid h-full place-items-center text-muted-foreground"><ImageOff /></div>}</div><h3 className="mt-3 font-semibold group-hover:underline">{item.name}</h3><p className="mt-1 text-sm text-muted-foreground">{formatKES(item.price)}</p></Link>)}</div></section>}
+      {related.length > 0 && <section className="mt-14 border-t pt-8"><h2 className="text-2xl font-bold">Complete your setup</h2><p className="mt-2 text-sm text-muted-foreground">Confirm compatibility with your phone before ordering.</p><div className="mt-6 grid grid-cols-2 gap-5 md:grid-cols-3">{related.map((item) => <Link key={item.id} to="/shop/$productId" params={{ productId: item.id }} className="group min-w-0"><div className="aspect-square overflow-hidden rounded-lg bg-surface">{item.image_url ? <img src={item.image_url} alt={cleanProductName(item.name)} loading="lazy" className="h-full w-full object-contain transition-transform group-hover:scale-105" /> : <div className="grid h-full place-items-center text-muted-foreground"><ImageOff /></div>}</div><h3 className="mt-3 font-semibold group-hover:underline">{cleanProductName(item.name)}</h3><p className="mt-1 text-sm text-muted-foreground">{formatKES(item.price)}</p></Link>)}</div></section>}
     </section>
   );
 }
