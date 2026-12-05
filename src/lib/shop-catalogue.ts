@@ -1,0 +1,68 @@
+import type { Product } from "@/lib/products";
+
+export const SHOP_CATEGORIES = [
+  "Chargers",
+  "Cables",
+  "Earbuds & Earphones",
+  "Screen Protectors",
+  "Phone Cases",
+  "Adapters & Hubs",
+] as const;
+
+export type ShopCategory = (typeof SHOP_CATEGORIES)[number];
+
+export function cleanProductName(name: string) {
+  return name
+    .replace(/^\s*\d+[.)]\s*/, "")
+    .replace(/^fashion\s+case\s*:\s*/i, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\s*[|–—]\s*(?:fast charging|durable|high quality|premium).*$/i, "")
+    .replace(/\s*[,;:]\s*$/, "");
+}
+
+export function productCategory(p: Pick<Product, "name" | "description" | "category">): ShopCategory {
+  const text = `${p.name} ${p.description ?? ""} ${p.category}`.toLowerCase();
+  if (/earbud|earphone|headphone|headset|speaker/.test(text)) return "Earbuds & Earphones";
+  if (/case|cover|back cover|magsafe case/.test(text)) return "Phone Cases";
+  if (/screen protector|tempered glass|privacy glass|hydrogel/.test(text)) return "Screen Protectors";
+  if (/cable|charging cord|usb cord/.test(text)) return "Cables";
+  if (/charger|charging brick|power adapter/.test(text)) return "Chargers";
+  if (/adapter|hub|otg|audio jack|aux|converter|splitter/.test(text)) return "Adapters & Hubs";
+  const raw = p.category.toLowerCase();
+  if (raw === "earbuds & earphones") return "Earbuds & Earphones";
+  if (raw === "screen protectors") return "Screen Protectors";
+  if (raw === "phone cases") return "Phone Cases";
+  if (raw === "cables") return "Cables";
+  if (raw === "chargers") return "Chargers";
+  return "Adapters & Hubs";
+}
+
+export function productBrand(p: Pick<Product, "name" | "description">) {
+  const text = `${p.name} ${p.description ?? ""}`;
+  const known = ["Oraimo", "Anker", "Baseus", "JBL", "Samsung", "Apple", "Tecno", "Infinix", "itel", "Xiaomi", "Redmi", "Oppo", "Vivo", "Huawei"];
+  return known.find((brand) => new RegExp(`\\\\b${brand}\\\\b`, "i").test(text)) ?? "Other";
+}
+
+export function productCompatibility(p: Pick<Product, "name" | "description">) {
+  const text = `${p.name} ${p.description ?? ""}`;
+  const brands = ["iPhone", "Samsung", "Tecno", "Infinix", "itel", "Redmi", "Xiaomi", "Oppo", "Vivo", "Huawei"];
+  return brands.filter((brand) => new RegExp(`\\\\b${brand}\\\\b`, "i").test(text)).slice(0, 3);
+}
+
+export function productBenefit(p: Pick<Product, "name" | "description">) {
+  const first = p.description?.split(/[.!?\n]/).map((s) => s.trim()).find(Boolean);
+  if (first && first.length <= 92) return first;
+  if (first) return `${first.slice(0, 89).trimEnd()}…`;
+  const text = `${p.name}`.toLowerCase();
+  if (/charger/.test(text)) return "Reliable power for your everyday devices.";
+  if (/cable/.test(text)) return "A practical everyday charging connection.";
+  if (/earbud|earphone|headphone/.test(text)) return "Audio for calls, music and everyday listening.";
+  if (/case|cover/.test(text)) return "Everyday protection for your phone.";
+  if (/glass|screen/.test(text)) return "Helps protect your screen from scratches.";
+  return "A useful everyday phone accessory.";
+}
+
+export function needsPhoneModel(p: Pick<Product, "name" | "category" | "description">) {
+  return productCategory(p as Product) === "Phone Cases" || productCategory(p as Product) === "Screen Protectors";
+}
