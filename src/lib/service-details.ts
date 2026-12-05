@@ -97,7 +97,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   "Bulk Printing": {
     about: "High-volume printing for notes, assignments, past papers, reports, manuals and office documents — handled in one visit.",
     unit: "page", units: "pages",
-    options: [{ label: "Print colour", choices: [{ label: "Black & white", price: 3 }, { label: "Colour", price: 20 }] }, SIDES],
+    options: [{ label: "Print colour", choices: [{ label: "Black & white", price: 3 }, { label: "Colour", price: 7 }] }, SIDES],
     quantities: [50, 100, 250, 500, 1000],
     includes: ["Black & white or full-colour runs", "Single or double-sided", "Students, offices, churches and schools"],
     link: { to: "/services/bulk-printing-ngara", label: "More about bulk printing in Ngara" },
