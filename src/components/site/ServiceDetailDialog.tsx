@@ -18,6 +18,7 @@ import { formatKES, waLink } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { BulkCalculator } from "./BulkCalculator";
+import { BulkScanningCalculator } from "./BulkScanningCalculator";
 
 export function ServiceDetailDialog({ service, onClose }: { service: ShowcaseService | null; onClose: () => void }) {
   const detail = service ? SERVICE_DETAILS[service.name] : undefined;
@@ -73,7 +74,20 @@ function BulkPrintingCalculatorPage({ service }: { service: ShowcaseService }) {
   </>;
 }
 
-function BulkScanningPage() {\n  return <>\n    <section className="container-site pb-8 pt-6 md:pt-10">\n      <p className="eyebrow">Scanning services · Ngara, Nairobi</p>\n      <h1 className="display mt-3 max-w-3xl text-3xl md:text-5xl">Bulk Scanning in Ngara, Nairobi</h1>\n      <p className="mt-4 max-w-2xl text-muted-foreground">Scan large volumes of documents, files, photos, registers and records. Choose your output format and scan size, then get an instant estimate at KES 5 per page.</p>\n    </section>\n    <BulkScanningCalculator />\n  </>;\n}\n\nfunction DetailBody({ service, d, onClose, page = false }: { service: ShowcaseService; d: ServiceDetail; onClose: () => void; page?: boolean }) {
+function BulkScanningPage() {
+  return (
+    <>
+      <section className="container-site pb-8 pt-6 md:pt-10">
+        <p className="eyebrow">Scanning services · Ngara, Nairobi</p>
+        <h1 className="display mt-3 max-w-3xl text-3xl md:text-5xl">Bulk Scanning in Ngara, Nairobi</h1>
+        <p className="mt-4 max-w-2xl text-muted-foreground">Scan large volumes of documents, files, photos, registers and records. Choose your output format and scan size, then get an instant estimate at KES 5 per page.</p>
+      </section>
+      <BulkScanningCalculator />
+    </>
+  );
+}
+
+function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseService; d: ServiceDetail; onClose: () => void; page?: boolean }) {
   const Title = page ? "h1" : DialogTitle;
   const Desc = page ? "p" : DialogDescription;
   const cart = useCart();
