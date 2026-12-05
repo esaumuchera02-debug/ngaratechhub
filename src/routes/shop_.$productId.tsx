@@ -20,7 +20,7 @@ export const Route = createFileRoute("/shop_/$productId")({
     const p = await context.queryClient.ensureQueryData(productQuery(params.productId));
     if (!p) throw notFound();
     await context.queryClient.ensureQueryData(productsQuery);
-    return { name: cleanProductName(p.name), description: p.description, image: p.image_url };
+    return { id: p.id, name: cleanProductName(p.name), description: p.description, image: p.image_url, price: p.price, inStock: p.in_stock, category: productCategory(p), brand: productBrand(p) };
   },
   head: ({ loaderData, params }) => {
     if (!loaderData) return { meta: [{ title: "Product | Ngara Tech Hub" }, { name: "robots", content: "noindex" }] };
