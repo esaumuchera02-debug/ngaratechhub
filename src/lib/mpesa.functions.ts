@@ -23,7 +23,7 @@ function requiredEnv(name: string) {
 }
 
 async function getAccessToken(key: string, secret: string) {
-  const auth = Buffer.from(`${key}:${secret}`).toString("base64");
+  const auth = btoa(`${key}:${secret}`);
   const host = process.env.MPESA_ENV === "production"
     ? "https://api.safaricom.co.ke"
     : "https://sandbox.safaricom.co.ke";
@@ -55,7 +55,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       return { product_id: product.id, name: product.name, unit_price_kes: Number(product.price), quantity: item.qty };
     });
     const amount = snapshot.reduce((sum, item) => sum + Math.round(item.unit_price_kes * 100) / 100 * item.quantity, 0);
-    if (!Number.isSafeInteger(Math.round(amount)) || amount < 1 || amount > 250000) {
+    if (!Number.isSafeInteger(amount) || amount < 1 || amount > 250000) {
       throw new Error("The order total is outside the supported M-PESA payment range.");
     }
     const amountKes = Math.round(amount);
@@ -65,7 +65,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     const passkey = requiredEnv("MPESA_PASSKEY");
     const callbackUrl = requiredEnv("MPESA_CALLBACK_URL");
     const timestamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
-    const password = Buffer.from(`${shortcode}${passkey}${timestamp}`).toString("base64");
+    const password = btoa(`${shortcode}${passkey}${timestamp}`);
 
     const { data: order, error: orderError } = await supabaseAdmin.from("orders").insert({
       customer_name: data.customerName,
