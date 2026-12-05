@@ -55,7 +55,7 @@ export function ServiceOrderPage({ service }: { service: ShowcaseService }) {
   const d = SERVICE_DETAILS[service.name];
   if (!d) return null;
   if (service.name === "Bulk Printing" || service.name === "Bulk Photocopying") return <BulkPrintingCalculatorPage service={service} />;
-  if (service.name === "Bulk Scanning") return <BulkScanningPage service={service} />;
+  if (service.name === "Bulk Scanning") return <BulkScanningPage />;
   return <DetailBody key={service.name} service={service} d={d} onClose={() => {}} page />;
 }
 
@@ -73,7 +73,7 @@ function BulkPrintingCalculatorPage({ service }: { service: ShowcaseService }) {
   </>;
 }
 
-function BulkScanningPage({ service }: { service: ShowcaseService }) {\n  return <>\n    <section className="container-site pb-8 pt-6 md:pt-10">\n      <p className="eyebrow">Scanning services · Ngara, Nairobi</p>\n      <h1 className="display mt-3 max-w-3xl text-3xl md:text-5xl">Bulk Scanning in Ngara, Nairobi</h1>\n      <p className="mt-4 max-w-2xl text-muted-foreground">Scan large volumes of documents, files, photos, registers and records. Choose your output format and scan size, then get an instant estimate at KES 5 per page.</p>\n    </section>\n    <BulkScanningCalculator />\n  </>;\n}\n\nfunction DetailBody({ service, d, onClose, page = false }: { service: ShowcaseService; d: ServiceDetail; onClose: () => void; page?: boolean }) {
+function BulkScanningPage() {\n  return <>\n    <section className="container-site pb-8 pt-6 md:pt-10">\n      <p className="eyebrow">Scanning services · Ngara, Nairobi</p>\n      <h1 className="display mt-3 max-w-3xl text-3xl md:text-5xl">Bulk Scanning in Ngara, Nairobi</h1>\n      <p className="mt-4 max-w-2xl text-muted-foreground">Scan large volumes of documents, files, photos, registers and records. Choose your output format and scan size, then get an instant estimate at KES 5 per page.</p>\n    </section>\n    <BulkScanningCalculator />\n  </>;\n}\n\nfunction DetailBody({ service, d, onClose, page = false }: { service: ShowcaseService; d: ServiceDetail; onClose: () => void; page?: boolean }) {
   const Title = page ? "h1" : DialogTitle;
   const Desc = page ? "p" : DialogDescription;
   const cart = useCart();
