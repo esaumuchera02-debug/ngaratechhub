@@ -1,9 +1,9 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Search, X, Zap, Headphones, ShieldCheck, Smartphone, Cable, Package, ArrowUpDown, ArrowRight, MapPin, Clock3, CreditCard, Truck, SlidersHorizontal } from "lucide-react";
+import { Search, X, Zap, Headphones, ShieldCheck, Smartphone, Cable, Package, ArrowUpDown, MapPin, Clock3, CreditCard, Truck, SlidersHorizontal } from "lucide-react";
 import { productsQuery } from "@/lib/products";
-import { BUSINESS, waLink } from "@/lib/business";
+import { waLink } from "@/lib/business";
 import { Input } from "@/components/ui/input";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { pageHead } from "@/lib/seo";
