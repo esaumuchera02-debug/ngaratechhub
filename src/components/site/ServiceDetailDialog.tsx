@@ -85,7 +85,9 @@ function BulkScanningPage() {
       <BulkScanningCalculator />
     </>
   );
-}\n\nfunction DetailBody({ service, d, onClose, page = false }: { service: ShowcaseService; d: ServiceDetail; onClose: () => void; page?: boolean }) {
+}
+
+function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseService; d: ServiceDetail; onClose: () => void; page?: boolean }) {
   const Title = page ? "h1" : DialogTitle;
   const Desc = page ? "p" : DialogDescription;
   const cart = useCart();
