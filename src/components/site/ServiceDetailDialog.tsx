@@ -17,6 +17,7 @@ import type { ShowcaseService } from "@/lib/services";
 import { formatKES, waLink } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 import { WhatsAppIcon } from "./WhatsAppIcon";
+import { BulkCalculator } from "./BulkCalculator";
 
 export function ServiceDetailDialog({ service, onClose }: { service: ShowcaseService | null; onClose: () => void }) {
   const detail = service ? SERVICE_DETAILS[service.name] : undefined;
@@ -53,7 +54,21 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 export function ServiceOrderPage({ service }: { service: ShowcaseService }) {
   const d = SERVICE_DETAILS[service.name];
   if (!d) return null;
+  if (service.name === "Bulk Printing") return <BulkPrintingCalculatorPage service={service} />;
   return <DetailBody key={service.name} service={service} d={d} onClose={() => {}} page />;
+}
+
+function BulkPrintingCalculatorPage({ service }: { service: ShowcaseService }) {
+  return <>
+    <section className="container-site pb-8 pt-6 md:pt-10">
+      <p className="eyebrow">Printing services · Ngara, Nairobi</p>
+      <h1 className="display mt-3 max-w-3xl text-3xl md:text-5xl">{service.name} in Ngara, Nairobi</h1>
+      <p className="mt-4 max-w-2xl text-muted-foreground">
+        Plan a high-volume print job in a few steps. Add one or more documents, choose your colour, paper and binding, then compare your single-sided and double-sided prices before ordering.
+      </p>
+    </section>
+    <BulkCalculator service={service.name} />
+  </>;
 }
 
 function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseService; d: ServiceDetail; onClose: () => void; page?: boolean }) {
