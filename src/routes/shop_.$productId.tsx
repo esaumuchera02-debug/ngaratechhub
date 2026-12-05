@@ -1,12 +1,12 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { ImageOff, ShoppingBag, MessageCircle } from "lucide-react";
-import { productQuery, productsQuery } from "@/lib/products";
+import { productQuery, productsQuery, productSlug } from "@/lib/products";
 import { formatKES, waLink } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 
-import { pageHead } from "@/lib/seo";
+import { pageHead, SITE_URL } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { connectorLabels, relatedProducts } from "@/lib/product-discovery";
 import { cleanProductName, needsPhoneModel, productBenefit, productBrand, productCategory } from "@/lib/shop-catalogue";
@@ -16,31 +16,62 @@ const UUID = /^[0-9a-f-]{36}$/i;
 
 export const Route = createFileRoute("/shop_/$productId")({
   loader: async ({ context, params }) => {
-    if (!UUID.test(params.productId)) throw notFound();
-    const p = await context.queryClient.ensureQueryData(productQuery(params.productId));
-    if (!p) throw notFound();
-    await context.queryClient.ensureQueryData(productsQuery);
-    return { id: p.id, name: cleanProductName(p.name), description: p.description, image: p.image_url, price: p.price, inStock: p.in_stock, category: productCategory(p), brand: productBrand(p) };
+    const catalogue = await context.queryClient.ensureQueryData(productsQuery);
+    const product = UUID.test(params.productId)
+      ? catalogue.find((item) => item.id === params.productId)
+      : catalogue.find((item) =>
+          productSlug(item) === params.productId ||
+          params.productId.endsWith(`-${item.id.slice(0, 8).toLowerCase()}`),
+        );
+
+    if (!product) throw notFound();
+
+    const canonicalSlug = productSlug(product);
+    if (params.productId !== canonicalSlug) {
+      throw redirect({
+        to: "/shop/$productId",
+        params: { productId: canonicalSlug },
+        replace: true,
+        statusCode: 308,
+      });
+    }
+
+    await context.queryClient.ensureQueryData(productQuery(product.id));
+    return {
+      id: product.id,
+      name: cleanProductName(product.name),
+      rawName: product.name,
+      description: product.description,
+      image: product.image_url,
+      price: product.price,
+      inStock: product.in_stock,
+      category: productCategory(product),
+      brand: productBrand(product),
+    };
   },
-  head: ({ loaderData, params }) => {
+  head: ({ loaderData }) => {
     if (!loaderData) return { meta: [{ title: "Product | Ngara Tech Hub" }, { name: "robots", content: "noindex" }] };
+
+    const path = `/shop/${productSlug({ id: loaderData.id, name: loaderData.rawName })}`;
     const desc = loaderData.description?.slice(0, 155) || `${loaderData.name} at Ngara Tech Hub, Ngara, Nairobi. Order on WhatsApp.`;
     const img = loaderData.image?.startsWith("https://") ? loaderData.image : undefined;
-    const url = `https://www.ngaratech.co.ke/shop/${params.productId}`;
+    const canonicalUrl = `${SITE_URL}${path}`;
     const productData = {
       "@context": "https://schema.org",
       "@type": "Product",
+      "@id": `${canonicalUrl}#product`,
       name: loaderData.name,
       description: desc,
       sku: loaderData.id,
       category: loaderData.category,
       ...(loaderData.brand !== "Other" ? { brand: { "@type": "Brand", name: loaderData.brand } } : {}),
       ...(img ? { image: [img] } : {}),
+      url: canonicalUrl,
       ...(loaderData.price !== null && Number.isFinite(loaderData.price) && loaderData.price > 0
         ? {
             offers: {
               "@type": "Offer",
-              url,
+              url: canonicalUrl,
               priceCurrency: "KES",
               price: loaderData.price.toFixed(2),
               availability: `https://schema.org/${loaderData.inStock ? "InStock" : "OutOfStock"}`,
@@ -50,9 +81,22 @@ export const Route = createFileRoute("/shop_/$productId")({
           }
         : {}),
     };
+    const breadcrumbData = {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: "Shop", item: `${SITE_URL}/shop` },
+        { "@type": "ListItem", position: 3, name: loaderData.name, item: canonicalUrl },
+      ],
+    };
+
     return {
-      ...pageHead(`/shop/${params.productId}`, `${loaderData.name} | Ngara Tech Hub Shop`, desc, img),
-      scripts: [{ type: "application/ld+json", children: JSON.stringify(productData).replace(/</g, "\\u003c") }],
+      ...pageHead(path, `${loaderData.name} | Ngara Tech Hub Shop`, desc, img),
+      scripts: [
+        { type: "application/ld+json", children: JSON.stringify(productData).replace(/</g, "\\u003c") },
+        { type: "application/ld+json", children: JSON.stringify(breadcrumbData).replace(/</g, "\\u003c") },
+      ],
     };
   },
   notFoundComponent: () => <section className="container-site py-24 text-center"><h1 className="display text-4xl">Product not found</h1><Link to="/shop" className="mt-6 inline-block underline">Back to the shop</Link></section>,
@@ -61,8 +105,8 @@ export const Route = createFileRoute("/shop_/$productId")({
 });
 
 function ProductPage() {
-  const { productId } = Route.useParams();
-  const { data: p } = useSuspenseQuery(productQuery(productId));
+  const { id } = Route.useLoaderData();
+  const { data: p } = useSuspenseQuery(productQuery(id));
   const { data: catalogue } = useSuspenseQuery(productsQuery);
   const { add, setOpen } = useCart();
   const [phoneModel, setPhoneModel] = useState("");
@@ -110,7 +154,7 @@ function ProductPage() {
           <p className="mt-4 text-sm text-muted-foreground">We confirm availability and final details with you on WhatsApp.</p>
         </div>
       </div>
-      {related.length > 0 && <section className="mt-14 border-t pt-8"><h2 className="text-2xl font-bold">Complete your setup</h2><p className="mt-2 text-sm text-muted-foreground">Confirm compatibility with your phone before ordering.</p><div className="mt-6 grid grid-cols-2 gap-5 md:grid-cols-3">{related.map((item) => <Link key={item.id} to="/shop/$productId" params={{ productId: item.id }} className="group min-w-0"><div className="aspect-square overflow-hidden rounded-lg bg-surface">{item.image_url ? <img src={item.image_url} alt={cleanProductName(item.name)} loading="lazy" className="h-full w-full object-contain transition-transform group-hover:scale-105" /> : <div className="grid h-full place-items-center text-muted-foreground"><ImageOff /></div>}</div><h3 className="mt-3 font-semibold group-hover:underline">{cleanProductName(item.name)}</h3><p className="mt-1 text-sm text-muted-foreground">{formatKES(item.price)}</p></Link>)}</div></section>}
+      {related.length > 0 && <section className="mt-14 border-t pt-8"><h2 className="text-2xl font-bold">Complete your setup</h2><p className="mt-2 text-sm text-muted-foreground">Confirm compatibility with your phone before ordering.</p><div className="mt-6 grid grid-cols-2 gap-5 md:grid-cols-3">{related.map((item) => <Link key={item.id} to="/shop/$productId" params={{ productId: productSlug(item) }} className="group min-w-0"><div className="aspect-square overflow-hidden rounded-lg bg-surface">{item.image_url ? <img src={item.image_url} alt={cleanProductName(item.name)} loading="lazy" className="h-full w-full object-contain transition-transform group-hover:scale-105" /> : <div className="grid h-full place-items-center text-muted-foreground"><ImageOff /></div>}</div><h3 className="mt-3 font-semibold group-hover:underline">{cleanProductName(item.name)}</h3><p className="mt-1 text-sm text-muted-foreground">{formatKES(item.price)}</p></Link>)}</div></section>}
     </section>
   );
 }
