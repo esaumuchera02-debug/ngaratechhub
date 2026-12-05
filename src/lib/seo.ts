@@ -77,6 +77,7 @@ export const localBusinessJsonLd = {
     "Printing services",
     "Bulk printing",
     "Photocopying",
+    "Document scanning",
     "Document printing",
     "Campaign printing",
     "Sticker printing",
@@ -91,6 +92,7 @@ export const localBusinessJsonLd = {
     name: "Services",
     itemListElement: [
       "Bulk printing and photocopying",
+      "Bulk document scanning",
       "Document printing",
       "A3 printing",
       "Lamination",

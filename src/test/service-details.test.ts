@@ -4,7 +4,7 @@ import {
   type ServiceDetail, BULK_MIN_PAGES, documentPages, bulkOrderValid,
 } from "@/lib/service-details";
 import { cartWhatsAppMessage } from "@/lib/cart";
-import { SHOWCASE } from "@/lib/services";
+import { SHOWCASE, SERVICE_SLUGS } from "@/lib/services";
 
 function get(name: string): ServiceDetail {
   const x = SERVICE_DETAILS[name];
@@ -110,6 +110,28 @@ describe("owner-supplied printing prices (KES)", () => {
   });
   it("every service card has detail content", () => {
     for (const s of SHOWCASE) expect(SERVICE_DETAILS[s.name], s.name).toBeDefined();
+  });
+});
+
+describe("bulk scanning", () => {
+  const d = get("Bulk Scanning");
+  it("is on the services page with its own page", () => {
+    expect(SHOWCASE.some((s) => s.name === "Bulk Scanning")).toBe(true);
+    expect(SERVICE_SLUGS["Bulk Scanning"]).toBe("bulk-scanning");
+  });
+  it("has no invented price — the quote is confirmed on WhatsApp", () => {
+    expect(startingPrice(d)).toBeUndefined();
+    expect(cardPrice(d)).toBeUndefined();
+    expect(quoteOrder(d, { selected: base(d), quantity: 500 }).total).toBe(0);
+  });
+  it("sends the scanning choices without a price line", () => {
+    const msg = buildOrderMessage({ service: "Bulk Scanning", detail: d, state: { selected: { ...base(d), "Output file": "Searchable PDF" }, quantity: 500 } });
+    expect(msg).toContain("Quantity: 500 pages");
+    expect(msg).toContain("Output file: Searchable PDF");
+    expect(msg).not.toMatch(/KES/);
+  });
+  it("is not bound by the bulk printing 200-page minimum", () => {
+    expect(d.documents).toBeUndefined();
   });
 });
 

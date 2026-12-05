@@ -116,6 +116,18 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     documents: true,
     binding: [{ label: "No binding", fee: 0 }, { label: "Tape binding", fee: TAPE_BINDING_FEE }, { label: "Stapled" }, { label: "Spiral binding" }],
   },
+  "Bulk Scanning": {
+    about: "High-volume scanning of files, records, registers, photos and ID documents into searchable PDFs or image files — large runs handled in one visit.",
+    unit: "page", units: "pages",
+    options: [
+      { label: "What to scan", choices: [{ label: "Documents & files" }, { label: "Photos & pictures" }, { label: "Books & registers" }, { label: "Records & archives" }] },
+      { label: "Output file", choices: [{ label: "Searchable PDF" }, { label: "PDF" }, { label: "JPEG images" }] },
+      { label: "Scan size", choices: [{ label: "A4" }, { label: "A3" }, { label: "ID & small items" }] },
+    ],
+    quantities: [50, 100, 250, 500, 1000],
+    includes: ["Searchable PDF or image files", "A4, A3, photos, registers and ID documents", "Files sent on WhatsApp, email or a flash disk"],
+    printJob: false,
+  },
   Photocopying: {
     about: "Quick, clean copies of documents, IDs, certificates and notes — single copies or small runs.",
     unit: "copy", units: "copies",

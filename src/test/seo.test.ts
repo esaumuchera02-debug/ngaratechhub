@@ -25,11 +25,11 @@ describe("Search indexing policy", () => {
     }
   });
 
-  it("lists exactly the 26 public content URLs, excluding cart and admin", () => {
+  it("lists exactly the 27 public content URLs, excluding cart and admin", () => {
     const xml = readFileSync("public/sitemap.xml", "utf8");
     const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
     const paths = ["/", "/services", "/services/bulk-printing-ngara", "/services/photocopying-ngara", "/shop", "/about", "/contact", "/privacy", "/cookies", ...Object.values(SERVICE_SLUGS).map((slug) => `/services/printing/${slug}`)];
-    expect(urls).toHaveLength(26);
+    expect(urls).toHaveLength(27);
     expect(new Set(urls)).toEqual(new Set(paths.map((path) => `${SITE_URL}${path}`)));
     expect(urls).not.toContain(`${SITE_URL}/cart`);
     expect(urls).not.toContain(`${SITE_URL}/admin`);

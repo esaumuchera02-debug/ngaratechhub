@@ -64,12 +64,14 @@ const certificatesImg = PHOTOS.certificates;
 const letterheadsImg = PHOTOS.letterheads;
 const a3Img = PHOTOS.a3Printing;
 const laminationImg = PHOTOS.lamination;
+const bulkScanningImg = PHOTOS.bulkScanning;
 
 export type ShowcaseService = { name: string; desc: string; img: string; alt: string; cta: "quote" | "whatsapp" };
 
 export const SHOWCASE: ShowcaseService[] = [
   { name: "Bulk Printing", desc: "High-volume printing for notes, assignments, reports and office documents at affordable rates.", img: bulkImg, alt: "Binders packed with bulk printed documents", cta: "quote" },
   { name: "Bulk Photocopying", desc: "Large photocopy runs of notes, past papers, handouts and forms — affordable and handled in one visit.", img: bulkCopyImg, alt: "Man running a copy job on an office photocopier", cta: "quote" },
+  { name: "Bulk Scanning", desc: "Large scanning runs of files, records, registers, photos and ID documents — searchable PDFs and images ready to email, print or archive.", img: bulkScanningImg, alt: "Hands placing a stack of documents onto a flatbed scanner", cta: "quote" },
   { name: "Photocopying", desc: "Quick, clean copies in single or bulk runs while you wait.", img: photocopyImg, alt: "Document being placed on a photocopier", cta: "quote" },
   { name: "Document Printing", desc: "Crisp black & white and colour prints for school, office and personal documents.", img: documentImg, alt: "Hands holding freshly printed document pages", cta: "quote" },
   { name: "A3 Printing", desc: "Large A3 prints in black & white or colour — charts, drawings, timetables, notices and posters.", img: a3Img, alt: "Large-format production printer in a print room", cta: "quote" },
@@ -91,6 +93,7 @@ export const SHOWCASE: ShowcaseService[] = [
 export const SERVICE_SLUGS: Record<string, string> = {
   "Bulk Printing": "bulk-printing",
   "Bulk Photocopying": "bulk-photocopying",
+  "Bulk Scanning": "bulk-scanning",
   "Photocopying": "photocopying",
   "Document Printing": "documents",
   "A3 Printing": "a3-printing",
