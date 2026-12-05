@@ -20,13 +20,40 @@ export const Route = createFileRoute("/shop_/$productId")({
     const p = await context.queryClient.ensureQueryData(productQuery(params.productId));
     if (!p) throw notFound();
     await context.queryClient.ensureQueryData(productsQuery);
-    return { name: cleanProductName(p.name), description: p.description, image: p.image_url };
+    return { id: p.id, name: cleanProductName(p.name), description: p.description, image: p.image_url, price: p.price, inStock: p.in_stock, category: productCategory(p), brand: productBrand(p) };
   },
   head: ({ loaderData, params }) => {
     if (!loaderData) return { meta: [{ title: "Product | Ngara Tech Hub" }, { name: "robots", content: "noindex" }] };
     const desc = loaderData.description?.slice(0, 155) || `${loaderData.name} at Ngara Tech Hub, Ngara, Nairobi. Order on WhatsApp.`;
     const img = loaderData.image?.startsWith("https://") ? loaderData.image : undefined;
-    return pageHead(`/shop/${params.productId}`, `${loaderData.name} | Ngara Tech Hub Shop`, desc, img);
+    const url = `https://www.ngaratech.co.ke/shop/${params.productId}`;
+    const productData = {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: loaderData.name,
+      description: desc,
+      sku: loaderData.id,
+      category: loaderData.category,
+      ...(loaderData.brand !== "Other" ? { brand: { "@type": "Brand", name: loaderData.brand } } : {}),
+      ...(img ? { image: [img] } : {}),
+      ...(loaderData.price !== null && Number.isFinite(loaderData.price) && loaderData.price > 0
+        ? {
+            offers: {
+              "@type": "Offer",
+              url,
+              priceCurrency: "KES",
+              price: loaderData.price.toFixed(2),
+              availability: `https://schema.org/${loaderData.inStock ? "InStock" : "OutOfStock"}`,
+              itemCondition: "https://schema.org/NewCondition",
+              seller: { "@type": "Organization", name: "Ngara Tech Hub" },
+            },
+          }
+        : {}),
+    };
+    return {
+      ...pageHead(`/shop/${params.productId}`, `${loaderData.name} | Ngara Tech Hub Shop`, desc, img),
+      scripts: [{ type: "application/ld+json", children: JSON.stringify(productData).replace(/</g, "\\u003c") }],
+    };
   },
   notFoundComponent: () => <section className="container-site py-24 text-center"><h1 className="display text-4xl">Product not found</h1><Link to="/shop" className="mt-6 inline-block underline">Back to the shop</Link></section>,
   errorComponent: () => <section className="container-site py-24 text-center"><h1 className="display text-4xl">Couldn't load this product</h1><Link to="/shop" className="mt-6 inline-block underline">Back to the shop</Link></section>,
