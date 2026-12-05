@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ShoppingBag, ImageOff } from "lucide-react";
-import { type Product, productSlug } from "@/lib/products";
+import { type Product } from "@/lib/products";
 import { formatKES, waLink } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,7 @@ export function ProductCard({ p }: { p: Product }) {
   const navigate = useNavigate();
   return (
     <article className="group flex flex-col">
-      <Link to="/shop/$productId" params={{ productId: productSlug(p) }} className="block rounded-lg focus-visible:outline-2 focus-visible:outline-ring">
+      <Link to="/shop/$productId" params={{ productId: p.id }} className="block rounded-lg focus-visible:outline-2 focus-visible:outline-ring">
       <div className="aspect-square overflow-hidden rounded-lg bg-surface">
         {p.image_url ? (
           <img src={p.image_url} alt={`${p.name} — ${p.category ?? "phone accessory"} at Ngara Tech Hub, Nairobi`} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />

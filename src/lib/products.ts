@@ -1,8 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-export { productSlug } from "./product-slug";
-
 export type Product = {
   id: string;
   name: string;
