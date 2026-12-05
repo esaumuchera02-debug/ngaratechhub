@@ -23,21 +23,23 @@ export function cleanProductName(name: string) {
     .replace(/\s*[,;:]\s*$/, "");
 }
 
-export function productCategory(p: Pick<Product, "name" | "description" | "category">): ShopCategory {
-  const text = `${p.name} ${p.description ?? ""} ${p.category}`.toLowerCase();
+function categoryFromText(text: string): ShopCategory | null {
   if (/earbud|earphone|headphone|headset|speaker/.test(text)) return "Earbuds & Earphones";
   if (/case|cover|back cover|magsafe case/.test(text)) return "Phone Cases";
-  if (/screen protector|tempered glass|privacy glass|hydrogel/.test(text)) return "Screen Protectors";
+  if (/screen protector|screen glass|glass protector|screen guard|tempered glass|privacy glass|hydrogel/.test(text)) return "Screen Protectors";
   if (/cable|charging cord|usb cord/.test(text)) return "Cables";
   if (/charger|charging brick|power adapter|power ?bank/.test(text)) return "Chargers";
   if (/adapter|hub|otg|audio jack|aux|converter|splitter/.test(text)) return "Adapters & Hubs";
+  return null;
+}
+
+export function productCategory(p: Pick<Product, "name" | "description" | "category">): ShopCategory {
+  const fromName = categoryFromText(p.name.toLowerCase());
+  if (fromName) return fromName;
   const raw = p.category.toLowerCase();
-  if (raw === "earbuds & earphones") return "Earbuds & Earphones";
-  if (raw === "screen protectors") return "Screen Protectors";
-  if (raw === "phone cases") return "Phone Cases";
-  if (raw === "cables") return "Cables";
-  if (raw === "chargers") return "Chargers";
-  return "Adapters & Hubs";
+  const knownCategory = SHOP_CATEGORIES.find((category) => category.toLowerCase() === raw);
+  if (knownCategory) return knownCategory;
+  return categoryFromText((p.description ?? "").toLowerCase()) ?? "Adapters & Hubs";
 }
 
 export function productBrand(p: Pick<Product, "name" | "description">) {
