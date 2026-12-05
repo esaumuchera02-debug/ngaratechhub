@@ -12,12 +12,30 @@ export type Product = {
   active: boolean;
 };
 
+/**
+ * Builds a readable, stable URL segment from a product name.
+ * The short ID suffix guarantees uniqueness without requiring a database migration.
+ */
+export function productSlug(product: Pick<Product, "id" | "name">): string {
+  const nameSlug = product.name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 72)
+    .replace(/-+$/g, "") || "product";
+
+  return `${nameSlug}-${product.id.slice(0, 8).toLowerCase()}`;
+}
+
 export const productsQuery = queryOptions({
   queryKey: ["products", "public"],
   queryFn: async () => {
     const { data, error } = await supabase
       .from("products")
-      .select("id,name,description,category,price,image_url,in_stock,active")
+      .select("id,name,description,category,price,image_url,in_stock,active,updated_at")
       .eq("active", true)
       .order("created_at", { ascending: false });
     if (error) throw error;
