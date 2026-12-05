@@ -49,9 +49,9 @@ export function CartItemList({ items, highlightId, roomy = false }: { items: Car
 
             <div className="mt-3 flex items-center justify-between gap-3">
               <div className="flex items-center rounded-md border">
-                <button className="rounded-l-md p-2 transition-colors duration-200 hover:bg-secondary active:scale-90" onClick={() => setQty(i.id, i.qty - 1)} aria-label="Decrease"><Minus className="h-3.5 w-3.5" /></button>
-                <span className="w-8 text-center text-sm font-semibold" aria-label="Quantity">{i.qty}</span>
-                <button className="rounded-r-md p-2 transition-colors duration-200 hover:bg-secondary active:scale-90" onClick={() => setQty(i.id, i.qty + 1)} aria-label="Increase"><Plus className="h-3.5 w-3.5" /></button>
+                <button className="rounded-l-md p-2 transition-colors duration-200 hover:bg-secondary active:scale-90" onClick={() => setQty(i.id, i.qty - 1)} aria-label={`Decrease quantity of ${i.name}`}><Minus className="h-3.5 w-3.5" /></button>
+                <span className="w-8 text-center text-sm font-semibold" aria-label={`Quantity of ${i.name}`}>{i.qty}</span>
+                <button className="rounded-r-md p-2 transition-colors duration-200 hover:bg-secondary active:scale-90" onClick={() => setQty(i.id, i.qty + 1)} aria-label={`Increase quantity of ${i.name}`}><Plus className="h-3.5 w-3.5" /></button>
               </div>
               <p className="text-sm font-bold">{i.price == null ? "On WhatsApp" : formatKES(i.price * i.qty)}</p>
             </div>

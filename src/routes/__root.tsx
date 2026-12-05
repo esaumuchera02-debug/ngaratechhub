@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "@/lib/cart";
 import { SiteHeader } from "@/components/site/SiteHeader";
+import { CartDrawer } from "@/components/site/CartDrawer";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { Toaster } from "@/components/ui/sonner";
 import { MobileActionBar, AnnouncementBar } from "@/components/site/MobileActionBar";
@@ -116,6 +117,7 @@ function RootComponent() {
       <CartProvider>
         <AnnouncementBar />
         <SiteHeader />
+        <CartDrawer />
         <main>
           <Outlet />
         </main>
