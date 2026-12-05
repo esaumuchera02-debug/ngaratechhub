@@ -23,7 +23,7 @@ export function SiteHeader() {
     <header className="glass-bar sticky top-0 z-40 border-b">
       <div className="container-site flex h-16 items-center justify-between gap-4">
         <Logo />
-        <nav className="hidden items-center gap-8 md:flex">
+        <nav className="hidden items-center gap-8 md:flex" aria-label="Main navigation">
           {NAV.map((n) => (
             <Link
               key={n.to}
@@ -58,16 +58,19 @@ export function SiteHeader() {
             )}
           </Link>
           <button
+            type="button"
             className="inline-flex h-10 w-10 items-center justify-center rounded-md transition-colors duration-200 hover:bg-secondary active:scale-95 md:hidden"
             onClick={() => setOpen((o) => !o)}
-            aria-label="Toggle menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="mobile-navigation"
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
       {open && (
-        <nav className="border-t md:hidden">
+        <nav id="mobile-navigation" className="border-t md:hidden" aria-label="Mobile navigation">
           <div className="container-site flex flex-col py-3">
             {NAV.map((n) => (
               <Link
@@ -75,11 +78,19 @@ export function SiteHeader() {
                 to={n.to}
                 onClick={() => setOpen(false)}
                 activeOptions={{ exact: n.to === "/" }}
-                className="py-3 text-base font-medium text-muted-foreground data-[status=active]:text-foreground"
+                className="py-3 text-base font-medium text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-foreground"
               >
                 {n.label}
               </Link>
             ))}
+            <a
+              href={waLink("Hello Ngara Tech Hub!")}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-whatsapp px-4 py-3 text-sm font-semibold text-whatsapp-foreground transition-opacity hover:opacity-95"
+            >
+              <WhatsAppIcon /> Order on WhatsApp
+            </a>
           </div>
         </nav>
       )}

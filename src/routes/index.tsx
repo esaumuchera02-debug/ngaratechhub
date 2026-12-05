@@ -43,19 +43,19 @@ function Index() {
           <source media="(max-width: 767px)" srcSet={PHOTOS.heroMobile} width={1080} height={1350} />
           <img src={PHOTOS.heroDesktop} alt="Commercial printing press stacking freshly printed sheets" fetchPriority="high" decoding="async" width={2400} height={1142} className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
         </picture>
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-background/90 via-background/80 to-background/70 md:bg-gradient-to-r md:from-background md:via-background/85 md:to-background/10" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-background/88 via-background/70 to-background/55 md:bg-gradient-to-r md:from-background md:via-background/78 md:to-background/20" />
         <div className="container-site flex items-center py-10 sm:py-12 md:min-h-[580px] md:py-14">
         <div className="fade-up w-full max-w-2xl">
-          <p className="eyebrow">Ngara · Nairobi</p>
-          <h1 className="display mt-3 text-[2.5rem] leading-[1.05] sm:mt-4 sm:text-5xl md:text-6xl lg:text-7xl">
-            Ngara Tech Hub<span className="text-brand">.</span>
+          <p className="eyebrow">Ngara Tech Hub · Ngara, Nairobi</p>
+          <h1 className="display mt-3 max-w-2xl text-[2.5rem] leading-[1.05] sm:mt-4 sm:text-5xl md:text-6xl lg:text-7xl">
+            Printing &amp; photocopying, made easy<span className="text-brand">.</span>
           </h1>
-          <p className="mt-5 max-w-lg text-base text-muted-foreground sm:mt-6 sm:text-lg">
-            Professional printing, photocopying and phone accessories in Ngara. For your assignments, your business and your everyday tech.
+          <p className="mt-5 max-w-xl text-base text-muted-foreground sm:mt-6 sm:text-lg">
+            From everyday document prints to high-volume jobs, stickers and business branding — get quality printing and photocopying in Ngara, Nairobi. Plus phone accessories for your everyday tech.
           </p>
           <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
             <Button asChild size="lg" className="h-12 w-full sm:h-11 sm:w-auto">
-              <Link to="/services">Explore Our Services <ArrowRight className="ml-1 h-4 w-4" /></Link>
+              <Link to="/services">Explore Printing Services <ArrowRight className="ml-1 h-4 w-4" /></Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="h-12 w-full bg-background/70 sm:h-11 sm:w-auto">
               <Link to="/shop">Shop Accessories</Link>
