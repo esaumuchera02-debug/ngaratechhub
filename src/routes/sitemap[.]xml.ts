@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { productSlug } from "@/lib/products";
+import { productSlug } from "@/lib/product-slug";
 import { SITE_URL } from "@/lib/seo";
 
 const STATIC_PATHS = [
