@@ -20,7 +20,9 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
   const [reached, setReached] = useState(0);
   const [copied, setCopied] = useState<number | null>(null);
   const [copyError, setCopyError] = useState("");
-  const result = bulkEstimate(job, 1);
+  const isPhotocopy = service === "Bulk Photocopying";
+  const unitLabel = isPhotocopy ? "copies" : "printed pages";
+  const result = bulkEstimate(job, 1, service);
   const pageCount = bulkPageCount(job);
   const go = (next: number) => { setStep(next); setReached(prev => Math.max(prev, next)); };
   const setJob = (next: BulkJob | ((previous: BulkJob) => BulkJob)) => { setJobState(next); setCopied(null); setCopyError(""); };
@@ -31,15 +33,15 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
     try { await navigator.clipboard.writeText(quote); setCopied(sides); setCopyError(""); }
     catch { setCopyError("Could not copy the quote. You can send it on WhatsApp instead."); }
   };
-  return <section id="pl-calculator" aria-label="Bulk printing price calculator" className="scroll-mt-24 border-y border-border bg-card py-10 text-foreground md:py-14">
+  return <section id="pl-calculator" aria-label={`${service.toLowerCase()} price calculator`} className="scroll-mt-24 border-y border-border bg-card py-10 text-foreground md:py-14">
     <div className="container-site mx-auto max-w-5xl space-y-6">
-      <header><p className="eyebrow">Plan your print job</p><h2 className="display mt-2 text-2xl md:text-3xl">Bulk printing price calculator</h2>
-        <p className="mt-2 text-sm text-muted-foreground">{job.documents.length} {job.documents.length === 1 ? "document" : "documents"} · {pageCount?.toLocaleString("en-KE") ?? "—"} total printed pages</p></header>
+      <header><p className="eyebrow">Plan your bulk order</p><h2 className="display mt-2 text-2xl md:text-3xl">{isPhotocopy ? "Bulk photocopying price calculator" : "Bulk printing price calculator"}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{job.documents.length} {job.documents.length === 1 ? "document" : "documents"} · {pageCount?.toLocaleString("en-KE") ?? "—"} total {unitLabel}</p></header>
       <nav aria-label="Calculator steps" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {steps.map((label, index) => <Button key={label} type="button" variant="ghost" disabled={index > reached} aria-current={step === index ? "step" : undefined} onClick={() => go(index)} className={`h-auto min-h-12 justify-start whitespace-normal rounded-none border-b-2 text-xs ${step === index ? "border-brand text-brand" : "border-border text-muted-foreground"}`}>{index + 1}. {label}</Button>)}
       </nav>
-      {step === 0 && <div className="space-y-5"><h3 className="text-lg font-semibold">How many pages would you like to print?</h3>
-        <p className="text-sm text-muted-foreground">Minimum order: {rates.minimumPages} total printed pages, including all document copies.</p>
+      {step === 0 && <div className="space-y-5"><h3 className="text-lg font-semibold">{isPhotocopy ? "How many pages would you like to photocopy?" : "How many pages would you like to print?"}</h3>
+        <p className="text-sm text-muted-foreground">Minimum order: {rates.minimumPages} total {unitLabel}, including all document copies.</p>
         {job.documents.map((document, index) => <div key={index} className="border-b border-border pb-5">
           <div className="mb-3 flex items-center justify-between"><h4 className="text-sm font-semibold">{job.documents.length === 1 ? "Your document" : `Document ${index + 1}`}</h4>
             {job.documents.length > 1 && <Button variant="ghost" size="icon" title="Remove document" aria-label={`Remove document ${index + 1}`} onClick={() => setJob(prev => ({ ...prev, documents: prev.documents.filter((_, i) => i !== index) }))}><X className="h-4 w-4" /></Button>}</div>
@@ -54,8 +56,8 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
       </div>}
       {step === 1 && <div className="space-y-6"><h3 className="text-lg font-semibold">Paper and colour options</h3>
         <fieldset><legend className="mb-3 text-sm font-semibold">Colour</legend><div className="grid gap-3 sm:grid-cols-2">
-          <Option title="Black and white" detail="KES 3 single-sided · KES 2.50 double-sided per page" selected={job.colour === "bw"} onClick={() => setJob(prev => ({ ...prev, colour: "bw" }))} />
-          <Option title="Colour" detail="KES 7 single-sided · KES 6 double-sided per page" selected={job.colour === "colour"} onClick={() => setJob(prev => ({ ...prev, colour: "colour" }))} />
+          <Option title="Black and white" detail="{isPhotocopy ? "KES 5 per copy" : "KES 3 single-sided · KES 2.50 double-sided per page"}" selected={job.colour === "bw"} onClick={() => setJob(prev => ({ ...prev, colour: "bw" }))} />
+          <Option title="Colour" detail="{isPhotocopy ? "KES 10 per colour copy" : "KES 7 single-sided · KES 6 double-sided per page"}" selected={job.colour === "colour"} onClick={() => setJob(prev => ({ ...prev, colour: "colour" }))} />
         </div></fieldset>
         <fieldset><legend className="mb-3 text-sm font-semibold">Paper</legend><div className="grid gap-3 sm:grid-cols-2">
           {(Object.keys(rates.papers) as (keyof typeof rates.papers)[]).map(key => <Option key={key} title={rates.papers[key].name} detail={key === "white80" ? "Included" : key === "glossy150" ? "+KES 15 single-sided · +KES 8 double-sided / page" : `+${money(rates.papers[key].extra[0])} / page`} selected={job.paper === key} onClick={() => setJob(prev => ({ ...prev, paper: key }))} />)}
@@ -65,21 +67,21 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         {job.binding === "tape" && <p className="text-xs text-muted-foreground">Tape holds up to 200 sheets per document: 200 pages single-sided or 400 double-sided.</p>}</div>}
       {step === 3 && <div className="space-y-5"><h3 className="text-lg font-semibold">Your price</h3>
         <div className="flex flex-wrap gap-x-6 gap-y-2 border-b border-border pb-4 text-sm"><span>{job.colour === "colour" ? "Colour" : "Black and white"}</span><span>{rates.papers[job.paper].name}</span><span>{rates.bindings[job.binding].name}</span></div>
-        <p className="text-xs text-muted-foreground">Double-sided is charged per page (one side of the paper), not per sheet.</p>
+        <p className="text-xs text-muted-foreground">Double-sided is charged per page (one side of the paper), not per sheet. Photocopy rates are the same for single- and double-sided jobs.</p>
         <div className="grid gap-4 sm:grid-cols-2">{([1, 2] as const).map(sides => {
-          const estimate = bulkEstimate(job, sides); if (!estimate) return null;
+          const estimate = bulkEstimate(job, sides, service); if (!estimate) return null;
           const label = sides === 1 ? "Single-sided" : "Double-sided";
           const quote = bulkQuote(job, sides, service);
           return <article key={sides} aria-label={`${label} quote`} className="min-w-0 rounded-lg border border-border bg-background p-5">
             <h4 className="text-sm font-semibold">{label}</h4>{estimate.bindingAllowed ? <>
               <p className="my-4 text-3xl font-semibold text-brand">{money(estimate.total)}</p>
               <dl className="space-y-3 text-sm">{([["Per page", money(estimate.perPage)], ["Printing", money(estimate.printing)], ["Binding", money(estimate.binding)], ["Sheets", estimate.sheets.toLocaleString("en-KE")]] as const).map(([term, value]) => <div key={term} className="flex justify-between gap-3"><dt className="text-muted-foreground">{term}</dt><dd>{value}</dd></div>)}</dl>
-              {sides === 2 && bulkEstimate(job, 1)?.bindingAllowed && bulkEstimate(job, 1)!.total > estimate.total && <p className="mt-4 text-sm font-semibold text-brand">Saves {money(bulkEstimate(job, 1)!.total - estimate.total)}</p>}
+              {sides === 2 && bulkEstimate(job, 1, service)?.bindingAllowed && bulkEstimate(job, 1, service)!.total > estimate.total && <p className="mt-4 text-sm font-semibold text-brand">Saves {money(bulkEstimate(job, 1)!.total - estimate.total)}</p>}
               <div className="mt-5 space-y-2"><Button variant="default" className="h-auto min-h-12 w-full whitespace-normal" asChild><a href={waLink(quote ?? "")} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4 shrink-0" />Order on WhatsApp</a></Button>
                 <Button variant="ghost" className="w-full" onClick={() => copy(sides)}>{copied === sides ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copied === sides ? "Quote copied" : `Copy ${label.toLowerCase()} quote`}</Button></div>
             </> : <p className="mt-4 text-sm text-muted-foreground">Too long for tape binding. Maximum 200 sheets per document. Choose double-sided or another binding.</p>}</article>;
         })}</div>
-        {result?.minimumApplied || bulkEstimate(job, 2)?.minimumApplied ? <p className="text-xs text-muted-foreground">Minimum print charge: KES 200. Binding is added separately.</p> : null}
+        {result?.minimumApplied || bulkEstimate(job, 2, service)?.minimumApplied ? <p className="text-xs text-muted-foreground">Minimum {isPhotocopy ? "photocopy" : "print"} charge: KES 200. Binding is added separately.</p> : null}
         <p className="text-xs text-muted-foreground">These are estimates; final pricing, turnaround and delivery fees are confirmed before printing.</p>
         {copyError && <p role="alert" className="text-sm text-destructive">{copyError}</p>}</div>}
       <div className="flex flex-wrap justify-between gap-3 border-t border-border pt-5">
