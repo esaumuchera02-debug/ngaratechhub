@@ -9,7 +9,7 @@
 - [ ] Add consistent selective Popular badges to services and stocked shop products; preserve card layouts and themes
 - [ ] Test calculator steps, editing, price examples, cart/WhatsApp and mobile/desktop light/dark modes
 
-- [x] Show confirmed starting prices on Bulk Printing and Bulk Photocopying service cards
+- [x] Add a Bulk Scanning service card with its own order page, real scanner photo, sitemap and schema entries (price confirmed on WhatsApp)
 
 - [x] Apply confirmed regular rates to bulk calculators and verify estimates through cart and WhatsApp
 
