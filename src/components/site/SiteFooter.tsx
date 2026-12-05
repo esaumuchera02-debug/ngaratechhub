@@ -41,7 +41,7 @@ export function SiteFooter() {
           <div className="flex flex-wrap gap-x-4 gap-y-1">
             <Link to="/privacy" className="hover:text-foreground">Privacy Policy</Link>
             <Link to="/cookies" className="hover:text-foreground">Cookie Policy</Link>
-            <Link to="/admin" className="hover:text-foreground">Admin</Link>
+
           </div>
         </div>
       </div>
