@@ -43,10 +43,15 @@ export function PopularServices() {
     return () => media.removeEventListener("change", update);
   }, []);
   const plugins = useMemo(() => [AutoScroll({
-    speed: 0.7, startDelay: 800, active: !paused && !reducedMotion,
+    speed: 0.7, startDelay: 800, playOnInit: false,
     stopOnInteraction: false, stopOnMouseEnter: true, stopOnFocusIn: true,
-  })], [paused, reducedMotion]);
+  })], []);
   const [carouselRef, carousel] = useEmblaCarousel({ loop: true, align: "start" }, plugins);
+  useEffect(() => {
+    const auto = carousel?.plugins().autoScroll;
+    if (!auto) return;
+    if (paused || reducedMotion) auto.stop(); else auto.play();
+  }, [carousel, paused, reducedMotion]);
   return <section className="container-site py-12 md:py-16" aria-label="Printing services">
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div><p className="eyebrow">Everyday printing</p><h2 className="display mt-2 text-3xl md:text-4xl">Popular printing services</h2></div>
