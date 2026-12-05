@@ -5,7 +5,7 @@ import { ImageOff, ShoppingBag, MessageCircle } from "lucide-react";
 import { productQuery, productsQuery } from "@/lib/products";
 import { formatKES, waLink } from "@/lib/business";
 import { useCart } from "@/lib/cart";
-import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
+
 import { pageHead } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { connectorLabels, relatedProducts } from "@/lib/product-discovery";
