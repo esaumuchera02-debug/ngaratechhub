@@ -34,8 +34,7 @@ export function BulkScanningCalculator() {
     `Rate: KES ${RATE} per page`,
     `Estimated total: KES ${total.toLocaleString("en-KE")}`,
     "Please confirm the final price, turnaround and file delivery method."
-  ].join("\\n");
-  const selectClass = "mt-2 h-12 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground";
+  ].join("\n");
   const choose = (items: string[], value: string, set: (value: string) => void) => (
     <div className="grid gap-3 sm:grid-cols-2">{items.map(item => <Button key={item} type="button" variant="outline" aria-pressed={value === item} onClick={() => set(item)} className={`h-auto min-h-14 justify-between whitespace-normal text-left ${value === item ? "border-brand bg-brand/10 ring-1 ring-brand" : ""}`}>{item}{value === item && <Check className="h-4 w-4 shrink-0 text-brand" />}</Button>)}</div>
   );
