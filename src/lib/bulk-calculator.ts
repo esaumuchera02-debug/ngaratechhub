@@ -28,7 +28,7 @@ export function bulkQuote(job: BulkJob, sides: 1 | 2, service = "Bulk Printing")
   if (!result || !result.bindingAllowed) return null;
   return ["Order — Ngara Tech Hub", `Service: ${service}`, ...job.documents.map((d, i) => `Document ${i + 1}: ${d.pages} pages × ${d.copies} copies`),
     `Colour: ${job.colour === "colour" ? "Colour" : "Black and white"}`, `Paper: ${rates.papers[job.paper].name}`, `Sides: ${sides === 1 ? "Single-sided" : "Double-sided"}`,
-    `Total printed pages: ${result.pages}`, `Sheets: ${result.sheets}`, `Binding: ${rates.bindings[job.binding].name}`,
-    `Printing: KES ${result.printing}`, `Binding fee: KES ${result.binding}`, `Estimated total: KES ${result.total}`,
-    "Please confirm final pricing, turnaround and any delivery fees before printing."].join("\n");
+    `Total ${service === "Bulk Photocopying" ? "photocopied pages" : "printed pages"}: ${result.pages}`, `Sheets: ${result.sheets}`, `Binding: ${rates.bindings[job.binding].name}`,
+    `${service === "Bulk Photocopying" ? "Photocopying" : "Printing"}: KES ${result.printing}`, `Binding fee: KES ${result.binding}`, `Estimated total: KES ${result.total}`,
+    `Please confirm final pricing, turnaround and any delivery fees before ${service === "Bulk Photocopying" ? "photocopying" : "printing"}.`].join("\n");
 }
