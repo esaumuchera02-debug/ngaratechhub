@@ -1,54 +1,77 @@
-import { Link, useNavigate } from "@tanstack/react-router";
-import { ShoppingBag, ImageOff } from "lucide-react";
+import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { ShoppingBag, ImageOff, MessageCircle } from "lucide-react";
 import { type Product } from "@/lib/products";
 import { formatKES, waLink } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { connectorLabels } from "@/lib/product-discovery";
+import { cleanProductName, needsPhoneModel, productBenefit, productBrand, productCompatibility, productCategory } from "@/lib/shop-catalogue";
 import { toast } from "sonner";
 
 export function ProductCard({ p }: { p: Product }) {
-  const { add } = useCart();
-  const navigate = useNavigate();
+  const { add, setOpen } = useCart();
+  const [phoneModel, setPhoneModel] = useState("");
+  const [colour, setColour] = useState("");
+  const name = cleanProductName(p.name);
+  const needsModel = needsPhoneModel(p);
+  const details = [phoneModel.trim() ? `Phone model: ${phoneModel.trim()}` : "", colour.trim() ? `Colour: ${colour.trim()}` : ""].filter(Boolean);
+  const orderId = details.length ? `${p.id}-${phoneModel.trim().toLowerCase()}-${colour.trim().toLowerCase()}` : p.id;
+
+  const addToCart = () => {
+    if (needsModel && !phoneModel.trim()) {
+      toast.error("Please enter your phone model so we can confirm the fit.");
+      return;
+    }
+    add({ id: orderId, name, price: p.price, details });
+    toast.success(`${name} added to your cart`);
+    setOpen(true);
+  };
+
   return (
-    <article className="group flex flex-col">
+    <article className="group flex min-w-0 flex-col rounded-xl border bg-card p-2.5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg sm:p-3">
       <Link to="/shop/$productId" params={{ productId: p.id }} className="block rounded-lg focus-visible:outline-2 focus-visible:outline-ring">
-      <div className="aspect-square overflow-hidden rounded-lg bg-surface">
-        {p.image_url ? (
-          <img src={p.image_url} alt={`${p.name} — ${p.category ?? "phone accessory"} at Ngara Tech Hub, Nairobi`} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" />
-        ) : (
-          <div className="flex h-full items-center justify-center text-muted-foreground"><ImageOff className="h-8 w-8" /></div>
-        )}
-      </div>
-      <p className="mt-4 text-xs font-medium text-muted-foreground">{p.category}</p>
-      <h3 className="mt-1 line-clamp-2 font-semibold group-hover:underline">{p.name}</h3>
+        <div className="relative aspect-square overflow-hidden rounded-lg bg-surface">
+          {p.image_url ? <img src={p.image_url} alt={`${name} — ${productCategory(p)} at Ngara Tech Hub`} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" /> : <div className="flex h-full items-center justify-center text-muted-foreground"><ImageOff className="h-8 w-8" /></div>}
+          {!p.in_stock && <span className="absolute left-2 top-2 rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">Out of stock</span>}
+        </div>
+        <div className="mt-3 flex items-center justify-between gap-2">
+          <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{productCategory(p)}</span>
+          {productBrand(p) !== "Other" && <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold">{productBrand(p)}</span>}
+        </div>
+        <h3 className="mt-1 line-clamp-2 min-h-10 text-sm font-semibold leading-snug group-hover:underline sm:text-base">{name}</h3>
       </Link>
-      <p className="mt-1 font-bold">{formatKES(p.price)}</p>
-      <div className="mt-2 flex min-h-5 flex-wrap gap-1.5 text-xs"><span className={p.in_stock ? "font-medium text-whatsapp" : "font-medium text-destructive"}>{p.in_stock ? "In stock" : "Out of stock"}</span>{connectorLabels(p).map((label) => <span key={label} className="border-l pl-1.5 text-muted-foreground">{label}</span>)}</div>
-      <div className="mt-3 flex gap-2">
-        <Button
-          disabled={!p.in_stock}
-          onClick={() => {
-            add({ id: p.id, name: p.name, price: p.price });
-            toast.success(`${p.name} added to cart`, { action: { label: "Continue browsing", onClick: () => { void navigate({ to: "/shop" }); } } });
-            void navigate({ to: "/cart" });
-          }}
-          aria-label={`Add ${p.name} to cart`}
-          className="h-10 flex-1 gap-1.5 px-3 text-sm font-semibold"
-        >
-          <ShoppingBag className="h-4 w-4" /> Add
-        </Button>
-        <a
-          href={waLink(`Hello, I'd like to order: ${p.name} (${formatKES(p.price)})`)}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`Order ${p.name} on WhatsApp`}
-          className="btn-lift inline-flex items-center justify-center rounded-md bg-whatsapp px-3 text-whatsapp-foreground hover:opacity-95"
-        >
-          <WhatsAppIcon />
-        </a>
+      <p className="mt-1 line-clamp-2 min-h-8 text-xs leading-relaxed text-muted-foreground">{productBenefit(p)}</p>
+      <div className="mt-2 flex min-h-5 flex-wrap gap-1.5 text-[10px]">
+        <span className={p.in_stock ? "font-semibold text-whatsapp" : "font-semibold text-muted-foreground"}>{p.in_stock ? "In stock" : "Unavailable"}</span>
+        {connectorLabels(p).map((label) => <span key={label} className="rounded border px-1.5 py-0.5 text-muted-foreground">{label}</span>)}
+        {productCompatibility(p).map((label) => <span key={label} className="rounded border border-primary/20 bg-primary/5 px-1.5 py-0.5 text-muted-foreground">{label}</span>)}
       </div>
+      <p className="mt-3 text-base font-extrabold tracking-tight">{formatKES(p.price)}</p>
+
+      {p.in_stock ? (
+        <>
+          {needsModel && <div className="mt-2 grid gap-2">
+            <label className="text-[11px] font-medium text-muted-foreground">Phone model *
+              <input value={phoneModel} onChange={(e) => setPhoneModel(e.target.value)} placeholder="e.g. iPhone 13 / Tecno Spark 10" aria-label={`Phone model for ${name}`} className="mt-1 h-9 w-full rounded-md border bg-background px-2.5 text-xs text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15" />
+            </label>
+            <label className="text-[11px] font-medium text-muted-foreground">Colour (optional)
+              <input value={colour} onChange={(e) => setColour(e.target.value)} placeholder="Choose a colour" aria-label={`Colour for ${name}`} className="mt-1 h-9 w-full rounded-md border bg-background px-2.5 text-xs text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15" />
+            </label>
+          </div>}
+          <Button onClick={addToCart} aria-label={`Add ${name} to cart`} className="mt-3 h-10 w-full gap-2 text-sm font-semibold transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]">
+            <ShoppingBag className="h-4 w-4" /> Add to cart
+          </Button>
+        </>
+      ) : (
+        <div className="mt-3 grid gap-2">
+          <span className="flex h-10 items-center justify-center rounded-md bg-muted text-sm font-semibold text-muted-foreground">Out of stock</span>
+          <a href={waLink(`Hello Ngara Tech Hub, please notify me when ${name} is available. Is there an alternative in stock?`)} target="_blank" rel="noreferrer" aria-label={`Ask on WhatsApp about ${name} availability`} className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-whatsapp/30 text-xs font-semibold text-foreground transition-colors hover:bg-whatsapp/10">
+            <MessageCircle className="h-3.5 w-3.5" /> Notify me / Ask on WhatsApp
+          </a>
+        </div>
+      )}
     </article>
   );
 }
