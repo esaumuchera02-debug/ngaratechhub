@@ -17,7 +17,10 @@ export const Route = createFileRoute("/shop_/$productId")({
     const catalogue = await context.queryClient.ensureQueryData(productsQuery);
     const product = UUID.test(params.productId)
       ? catalogue.find((item) => item.id === params.productId)
-      : catalogue.find((item) => productSlug(item) === params.productId);
+      : catalogue.find((item) =>
+          productSlug(item) === params.productId ||
+          params.productId.endsWith(`-${item.id.slice(0, 8).toLowerCase()}`),
+        );
 
     if (!product) throw notFound();
 
@@ -27,6 +30,7 @@ export const Route = createFileRoute("/shop_/$productId")({
         to: "/shop/$productId",
         params: { productId: canonicalSlug },
         replace: true,
+        statusCode: 308,
       });
     }
 
