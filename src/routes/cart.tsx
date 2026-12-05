@@ -9,6 +9,7 @@ import { CartItemList } from "@/components/site/CartItems";
 import { TrustBadges } from "@/components/site/TrustBadges";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { MpesaPayment } from "@/components/site/MpesaPayment";
+import { MpesaStkCheckout } from "@/components/site/MpesaStkCheckout";
 
 export const Route = createFileRoute("/cart")({
   head: () => {
@@ -75,6 +76,7 @@ function CartPage() {
               </a>
             </div>
             <div className="mt-4"><TrustBadges compact /></div>
+            <MpesaStkCheckout items={items} />
             <div className="mt-4"><MpesaPayment /></div>
             <button onClick={clear} className="mt-3 w-full text-xs text-muted-foreground hover:text-foreground">Clear cart</button>
           </aside>
