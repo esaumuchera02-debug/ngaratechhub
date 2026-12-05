@@ -19,10 +19,10 @@ export function homepageProducts(products: Product[]): Product[] {
 export function connectorLabels(p: Pick<Product, "name" | "description">): string[] {
   const text = `${p.name} ${p.description ?? ""}`;
   return [
-    { pattern: /\\b(?:USB[ -]?C|Type[ -]?C)\\b/i, label: "USB-C" },
-    { pattern: /\\bLightning\\b/i, label: "Lightning" },
-    { pattern: /\\bMicro[ -]?USB\\b/i, label: "Micro-USB" },
-    { pattern: /\\bMagSafe\\b/i, label: "MagSafe" },
+    { pattern: /\b(?:USB[ -]?C|Type[ -]?C)\b/i, label: "USB-C" },
+    { pattern: /\bLightning\b/i, label: "Lightning" },
+    { pattern: /\bMicro[ -]?USB\b/i, label: "Micro-USB" },
+    { pattern: /\bMagSafe\b/i, label: "MagSafe" },
   ].filter((entry) => entry.pattern.test(text)).map((entry) => entry.label);
 }
 
