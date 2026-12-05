@@ -117,6 +117,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     binding: [{ label: "No binding", fee: 0 }, { label: "Tape binding", fee: TAPE_BINDING_FEE }, { label: "Stapled" }, { label: "Spiral binding" }],
   },
   "Bulk Scanning": {
+    price: 5,
     about: "High-volume scanning of files, records, registers, photos and ID documents into searchable PDFs or image files — large runs handled in one visit.",
     unit: "page", units: "pages",
     options: [
