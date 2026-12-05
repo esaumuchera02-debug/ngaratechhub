@@ -9,7 +9,8 @@ import { CartItemList } from "./CartItems";
 
 /** Slide-out cart (the main cart lives on the /cart page). */
 export function CartDrawer() {
-  const { items, open, setOpen, total, clear, lastAddedId } = useCart();\n  const toShop = !!lastAddedId && !lastAddedId.startsWith("svc-");
+  const { items, open, setOpen, total, clear, lastAddedId } = useCart();
+  const toShop = !!lastAddedId && !lastAddedId.startsWith("svc-");
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent className="flex w-full flex-col sm:max-w-md">
