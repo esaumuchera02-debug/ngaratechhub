@@ -34,7 +34,7 @@ describe("bulk document minimum", () => {
       const msg = buildOrderMessage({ service: name, detail: d, state });
       expect(msg).toContain("Quantity: 230 pages");
       expect(msg.indexOf("Document 1:")).toBeLessThan(msg.indexOf("Document 2:"));
-      const rate = name === "Bulk Printing" ? 3 : 5;
+      const rate = 3;
       expect(quoteOrder(d, state).total).toBe(230 * rate);
       expect(quoteOrder(d, state).lines[0]?.amount).toBe(230 * rate);
       expect(msg).toContain(`Estimated total: KES ${(230 * rate).toLocaleString("en-KE")}`);
@@ -54,9 +54,9 @@ describe("owner-supplied printing prices (KES)", () => {
   });
   it.each([
     ["Bulk Printing", "Print colour", "Black & white", 3, 600],
-    ["Bulk Printing", "Print colour", "Colour", 7, 1610],
-    ["Bulk Photocopying", "Copy colour", "Black & white", 5, 1000],
-    ["Bulk Photocopying", "Copy colour", "Colour", 10, 2000],
+    ["Bulk Printing", "Print colour", "Colour", 7, 1400],
+    ["Bulk Photocopying", "Copy colour", "Black & white", 3, 600],
+    ["Bulk Photocopying", "Copy colour", "Colour", 7, 1400],
   ] as const)("%s %s %s uses KES %i per page", (service, group, colour, rate, total) => {
     const d = get(service);
     const state = { selected: { ...base(d), [group]: colour }, quantity: 1, documents: [{ pages: 40, copies: 5 }] };
@@ -83,8 +83,8 @@ describe("owner-supplied printing prices (KES)", () => {
     expect(startingPrice(get("Brochures"))).toBe(70);
     expect(quoteOrder(get("Brochures"), { selected: base(get("Brochures")), quantity: 50 }).total).toBe(3500);
   });
-  it("bulk photocopying card starting price is KES 5", () => {
-    expect(cardPrice(get("Bulk Photocopying"))).toBe(5);
+  it("bulk photocopying card starting price is KES 3, the same as bulk printing", () => {
+    expect(cardPrice(get("Bulk Photocopying"))).toBe(3);
   });
   it("A3 printing: black & white 20, colour 30 per page", () => {
     const d = get("A3 Printing");
@@ -134,7 +134,7 @@ describe("turnaround options", () => {
     const b = get("Bulk Photocopying");
     const quote = quoteOrder(b, { selected: base(b), quantity: 1, documents: [{ pages: 40, copies: 5 }], turnaround: "express" });
     expect(quote.lines[1]?.amount).toBe(150);
-    expect(quote.total).toBe(1150);
+    expect(quote.total).toBe(750);
   });
   it("rush is Nairobi only", () => {
     const rush = TURNAROUND.find((t) => t.id === "rush");
@@ -195,7 +195,7 @@ describe("WhatsApp order message", () => {
   it("bulk photocopying message includes the confirmed price estimate", () => {
     const d = get("Bulk Photocopying");
     const msg = buildOrderMessage({ service: "Bulk Photocopying", detail: d, state: { selected: base(d), quantity: 1000 } });
-    expect(msg).toContain("Estimated total: KES 5,000");
+    expect(msg).toContain("Estimated total: KES 3,000");
   });
   it("adds no price line for unpriced services", () => {
     const d = get("Stickers & Product Labels");

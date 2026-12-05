@@ -56,8 +56,8 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
       </div>}
       {step === 1 && <div className="space-y-6"><h3 className="text-lg font-semibold">Paper and colour options</h3>
         <fieldset><legend className="mb-3 text-sm font-semibold">Colour</legend><div className="grid gap-3 sm:grid-cols-2">
-          <Option title="Black and white" detail={isPhotocopy ? "KES 5 per page" : "KES 3 single-sided · KES 2.50 double-sided per page"} selected={job.colour === "bw"} onClick={() => setJob(prev => ({ ...prev, colour: "bw" }))} />
-          <Option title="Colour" detail={isPhotocopy ? "KES 10 per page" : "KES 7 single-sided · KES 6 double-sided per page"} selected={job.colour === "colour"} onClick={() => setJob(prev => ({ ...prev, colour: "colour" }))} />
+          <Option title="Black and white" detail="KES 3 single-sided · KES 2.50 double-sided per page" selected={job.colour === "bw"} onClick={() => setJob(prev => ({ ...prev, colour: "bw" }))} />
+          <Option title="Colour" detail="KES 7 single-sided · KES 6 double-sided per page" selected={job.colour === "colour"} onClick={() => setJob(prev => ({ ...prev, colour: "colour" }))} />
         </div></fieldset>
         <fieldset><legend className="mb-3 text-sm font-semibold">Paper</legend><div className="grid gap-3 sm:grid-cols-2">
           {(Object.keys(rates.papers) as (keyof typeof rates.papers)[]).map(key => <Option key={key} title={rates.papers[key].name} detail={key === "white80" ? "Included" : key === "glossy150" ? "+KES 15 single-sided · +KES 8 double-sided / page" : `+${money(rates.papers[key].extra[0])} / page`} selected={job.paper === key} onClick={() => setJob(prev => ({ ...prev, paper: key }))} />)}
@@ -67,7 +67,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         {job.binding === "tape" && <p className="text-xs text-muted-foreground">Tape holds up to 200 sheets per document: 200 pages single-sided or 400 double-sided.</p>}</div>}
       {step === 3 && <div className="space-y-5"><h3 className="text-lg font-semibold">Your price</h3>
         <div className="flex flex-wrap gap-x-6 gap-y-2 border-b border-border pb-4 text-sm"><span>{job.colour === "colour" ? "Colour" : "Black and white"}</span><span>{rates.papers[job.paper].name}</span><span>{rates.bindings[job.binding].name}</span></div>
-        <p className="text-xs text-muted-foreground">Double-sided is charged per page (one side of the paper), not per sheet. Photocopy rates are the same for single- and double-sided jobs.</p>
+        <p className="text-xs text-muted-foreground">Double-sided is charged per page (one side of the paper), not per sheet.</p>
         <div className="grid gap-4 sm:grid-cols-2">{([1, 2] as const).map(sides => {
           const estimate = bulkEstimate(job, sides, service); if (!estimate) return null;
           const label = sides === 1 ? "Single-sided" : "Double-sided";

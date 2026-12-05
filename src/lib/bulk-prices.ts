@@ -1,8 +1,7 @@
 export const bulkCalculatorRates = {
+  // Bulk Photocopying uses these same rates — one source of truth for both bulk services.
   colour: { single: 7, double: 6 },
   blackWhite: { single: 3, double: 2.5 },
-  photocopyColour: { single: 10, double: 10 },
-  photocopyBlackWhite: { single: 5, double: 5 },
   minimumPages: 200,
   minimum: 200,
   papers: {

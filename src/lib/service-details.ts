@@ -106,9 +106,9 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     binding: [{ label: "No binding", fee: 0 }, { label: "Tape binding", fee: TAPE_BINDING_FEE }, { label: "Stapled" }, { label: "Spiral binding" }],
   },
   "Bulk Photocopying": {
-    about: "High-volume photocopying for notes, past papers, handouts, forms and office documents — large runs handled in one visit.",
+    about: "High-volume photocopying for notes, past papers, handouts, forms and office documents — large runs handled in one visit. Priced the same as bulk printing.",
     unit: "copy", units: "copies",
-    options: [{ label: "Copy colour", choices: [{ label: "Black & white", price: 5 }, { label: "Colour", price: 10 }] }, SIDES],
+    options: [{ label: "Copy colour", choices: [{ label: "Black & white", price: 3 }, { label: "Colour", price: 7 }] }, SIDES],
     quantities: [50, 100, 250, 500, 1000],
     includes: ["Large runs of notes, handouts and forms", "Single or double-sided", "Students, offices, churches and schools"],
     link: { to: "/services/photocopying-ngara", label: "More about photocopying in Ngara" },
