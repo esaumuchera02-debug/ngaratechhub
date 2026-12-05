@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Loader2, Smartphone, CircleCheck, CircleAlert } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Loader2, Smartphone, CircleCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -27,7 +27,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
 
   if (!eligible) return null;
 
-  const startPayment = async (event: React.FormEvent<HTMLFormElement>) => {
+  const startPayment = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setBusy(true);
     setMessage("");
