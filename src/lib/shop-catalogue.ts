@@ -27,7 +27,7 @@ export function productCategory(p: Pick<Product, "name" | "description" | "categ
   if (/case|cover|back cover|magsafe case/.test(text)) return "Phone Cases";
   if (/screen protector|tempered glass|privacy glass|hydrogel/.test(text)) return "Screen Protectors";
   if (/cable|charging cord|usb cord/.test(text)) return "Cables";
-  if (/charger|charging brick|power adapter/.test(text)) return "Chargers";
+  if (/charger|charging brick|power adapter|power ?bank/.test(text)) return "Chargers";
   if (/adapter|hub|otg|audio jack|aux|converter|splitter/.test(text)) return "Adapters & Hubs";
   const raw = p.category.toLowerCase();
   if (raw === "earbuds & earphones") return "Earbuds & Earphones";
