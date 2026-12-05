@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ShoppingBag, ImageOff, MessageCircle } from "lucide-react";
-import { type Product } from "@/lib/products";
+import { type Product, productSlug } from "@/lib/products";
 import { formatKES, waLink } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 import { Button } from "@/components/ui/button";
@@ -31,7 +31,7 @@ export function ProductCard({ p }: { p: Product }) {
 
   return (
     <article className="group flex min-w-0 flex-col rounded-xl border bg-card p-2.5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg sm:p-3">
-      <Link to="/shop/$productId" params={{ productId: p.id }} className="block rounded-lg focus-visible:outline-2 focus-visible:outline-ring">
+      <Link to="/shop/$productId" params={{ productId: productSlug(p) }} className="block rounded-lg focus-visible:outline-2 focus-visible:outline-ring">
         <div className="relative aspect-square overflow-hidden rounded-lg bg-surface">
           {p.image_url ? <img src={p.image_url} alt={`${name} — ${productCategory(p)} at Ngara Tech Hub`} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" /> : <div className="flex h-full items-center justify-center text-muted-foreground"><ImageOff className="h-8 w-8" /></div>}
           {!p.in_stock && <span className="absolute left-2 top-2 rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">Out of stock</span>}
