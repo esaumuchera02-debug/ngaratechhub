@@ -18,6 +18,8 @@ export function cleanProductName(name: string) {
     .replace(/\s+/g, " ")
     .trim()
     .replace(/\s*[|–—]\s*(?:fast charging|durable|high quality|premium).*$/i, "")
+    .replace(/\s+(?:with|featuring|supports?)\s+(?:fast charging|data transfer|quick charging|durable design|premium sound).*$/i, "")
+    .replace(/\s*[,;]\s*(?:fast charging|data transfer|quick charge|durable design|premium sound).*$/i, "")
     .replace(/\s*[,;:]\s*$/, "");
 }
 
