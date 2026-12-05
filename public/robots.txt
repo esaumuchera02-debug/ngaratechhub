@@ -25,3 +25,4 @@ Disallow: /admin
 Disallow: /auth
 
 Sitemap: https://www.ngaratech.co.ke/sitemap.xml
+Sitemap: https://www.ngaratech.co.ke/product-sitemap.xml
