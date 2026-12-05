@@ -1,4 +1,4 @@
-import type { Product } from "./products";
+import type { Product } from "./products";\nimport { productCategory } from "./shop-catalogue";
 
 /** Prefer a mix of available categories, filling remaining places with real stock. */
 export function homepageProducts(products: Product[]): Product[] {
