@@ -17,13 +17,16 @@ import { Route as CartRouteImport } from './routes/cart'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as ProductSitemapDotxmlRouteImport } from './routes/product-sitemap[.]xml'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as ShopRouteImport } from './routes/shop'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesBulkPrintingNgaraRouteImport } from './routes/services.bulk-printing-ngara'
 import { Route as ServicesPhotocopyingNgaraRouteImport } from './routes/services.photocopying-ngara'
 import { Route as ShopProductIdRouteImport } from './routes/shop_.$productId'
+import { Route as ApiMpesaCallbackRouteImport } from './routes/api.mpesa.callback'
 import { Route as ServicesPrintingSlugRouteImport } from './routes/services.printing.$slug'
 
 const IndexRoute = IndexRouteImport.update({
@@ -65,6 +68,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
   path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProductSitemapDotxmlRoute = ProductSitemapDotxmlRouteImport.update({
+  id: '/product-sitemap.xml',
+  path: '/product-sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ServicesRoute = ServicesRouteImport.update({
   id: '/services',
   path: '/services',
@@ -73,6 +81,11 @@ const ServicesRoute = ServicesRouteImport.update({
 const ShopRoute = ShopRouteImport.update({
   id: '/shop',
   path: '/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -102,6 +115,11 @@ const ShopProductIdRoute = ShopProductIdRouteImport.update({
   path: '/shop/$productId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMpesaCallbackRoute = ApiMpesaCallbackRouteImport.update({
+  id: '/api/mpesa/callback',
+  path: '/api/mpesa/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ServicesPrintingSlugRoute = ServicesPrintingSlugRouteImport.update({
   id: '/printing/$slug',
   path: '/printing/$slug',
@@ -116,13 +134,16 @@ export interface FileRoutesByFullPath {
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/privacy': typeof PrivacyRoute
+  '/product-sitemap.xml': typeof ProductSitemapDotxmlRoute
   '/services': typeof ServicesRouteWithChildren
   '/shop': typeof ShopRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
   '/shop/$productId': typeof ShopProductIdRoute
   '/services/': typeof ServicesIndexRoute
+  '/api/mpesa/callback': typeof ApiMpesaCallbackRoute
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
 }
 export interface FileRoutesByTo {
@@ -133,12 +154,15 @@ export interface FileRoutesByTo {
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/privacy': typeof PrivacyRoute
+  '/product-sitemap.xml': typeof ProductSitemapDotxmlRoute
   '/shop': typeof ShopRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
   '/shop/$productId': typeof ShopProductIdRoute
   '/services': typeof ServicesIndexRoute
+  '/api/mpesa/callback': typeof ApiMpesaCallbackRoute
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
 }
 export interface FileRoutesById {
@@ -151,13 +175,16 @@ export interface FileRoutesById {
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/privacy': typeof PrivacyRoute
+  '/product-sitemap.xml': typeof ProductSitemapDotxmlRoute
   '/services': typeof ServicesRouteWithChildren
   '/shop': typeof ShopRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
   '/shop_/$productId': typeof ShopProductIdRoute
   '/services/': typeof ServicesIndexRoute
+  '/api/mpesa/callback': typeof ApiMpesaCallbackRoute
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
 }
 export interface FileRouteTypes {
@@ -170,13 +197,16 @@ export interface FileRouteTypes {
     | '/contact'
     | '/cookies'
     | '/privacy'
+    | '/product-sitemap.xml'
     | '/services'
     | '/shop'
+    | '/sitemap.xml'
     | '/admin'
     | '/services/bulk-printing-ngara'
     | '/services/photocopying-ngara'
     | '/shop/$productId'
     | '/services/'
+    | '/api/mpesa/callback'
     | '/services/printing/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -187,12 +217,15 @@ export interface FileRouteTypes {
     | '/contact'
     | '/cookies'
     | '/privacy'
+    | '/product-sitemap.xml'
     | '/shop'
+    | '/sitemap.xml'
     | '/admin'
     | '/services/bulk-printing-ngara'
     | '/services/photocopying-ngara'
     | '/shop/$productId'
     | '/services'
+    | '/api/mpesa/callback'
     | '/services/printing/$slug'
   id:
     | '__root__'
@@ -204,13 +237,16 @@ export interface FileRouteTypes {
     | '/contact'
     | '/cookies'
     | '/privacy'
+    | '/product-sitemap.xml'
     | '/services'
     | '/shop'
+    | '/sitemap.xml'
     | '/_authenticated/admin'
     | '/services/bulk-printing-ngara'
     | '/services/photocopying-ngara'
     | '/shop_/$productId'
     | '/services/'
+    | '/api/mpesa/callback'
     | '/services/printing/$slug'
   fileRoutesById: FileRoutesById
 }
@@ -223,9 +259,12 @@ export interface RootRouteChildren {
   ContactRoute: typeof ContactRoute
   CookiesRoute: typeof CookiesRoute
   PrivacyRoute: typeof PrivacyRoute
+  ProductSitemapDotxmlRoute: typeof ProductSitemapDotxmlRoute
   ServicesRoute: typeof ServicesRouteWithChildren
   ShopRoute: typeof ShopRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ShopProductIdRoute: typeof ShopProductIdRoute
+  ApiMpesaCallbackRoute: typeof ApiMpesaCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -286,6 +325,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/product-sitemap.xml': {
+      id: '/product-sitemap.xml'
+      path: '/product-sitemap.xml'
+      fullPath: '/product-sitemap.xml'
+      preLoaderRoute: typeof ProductSitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/services': {
       id: '/services'
       path: '/services'
@@ -298,6 +344,13 @@ declare module '@tanstack/react-router' {
       path: '/shop'
       fullPath: '/shop'
       preLoaderRoute: typeof ShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -333,6 +386,13 @@ declare module '@tanstack/react-router' {
       path: '/shop/$productId'
       fullPath: '/shop/$productId'
       preLoaderRoute: typeof ShopProductIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mpesa/callback': {
+      id: '/api/mpesa/callback'
+      path: '/api/mpesa/callback'
+      fullPath: '/api/mpesa/callback'
+      preLoaderRoute: typeof ApiMpesaCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/services/printing/$slug': {
@@ -383,9 +443,12 @@ const rootRouteChildren: RootRouteChildren = {
   ContactRoute: ContactRoute,
   CookiesRoute: CookiesRoute,
   PrivacyRoute: PrivacyRoute,
+  ProductSitemapDotxmlRoute: ProductSitemapDotxmlRoute,
   ServicesRoute: ServicesRouteWithChildren,
   ShopRoute: ShopRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   ShopProductIdRoute: ShopProductIdRoute,
+  ApiMpesaCallbackRoute: ApiMpesaCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
