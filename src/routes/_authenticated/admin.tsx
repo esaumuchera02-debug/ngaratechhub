@@ -22,7 +22,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 function Admin() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const [tab, setTab] = useState<"products" | "enquiries">("products");
+  const [tab, setTab] = useState<"products" | "orders" | "enquiries">("products");
   const [editing, setEditing] = useState<Partial<Product> | null>(null);
   const [pq, setPq] = useState("");
   const [pFilter, setPFilter] = useState<"all" | "out" | "hidden">("all");
@@ -46,6 +46,11 @@ function Admin() {
     queryKey: ["admin-enquiries"],
     enabled: role.data === true,
     queryFn: async () => (await supabase.from("enquiries").select("*").order("created_at", { ascending: false })).data ?? [],
+  });
+  const orders = useQuery({
+    queryKey: ["admin-orders"],
+    enabled: role.data === true,
+    queryFn: async () => (await supabase.from("orders").select("*").order("created_at", { ascending: false })).data ?? [],
   });
 
   async function signOut() {
@@ -112,11 +117,12 @@ function Admin() {
         <h1 className="text-3xl font-extrabold tracking-tight">Dashboard</h1>
         <Button variant="outline" onClick={signOut}>Sign out</Button>
       </div>
-      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         {[
           ["Products", products.data?.length ?? 0, () => { setTab("products"); setPFilter("all"); }],
           ["Out of stock", (products.data ?? []).filter((p) => !p.in_stock).length, () => { setTab("products"); setPFilter("out"); }],
-          ["Hidden from shop", (products.data ?? []).filter((p) => !p.active).length, () => { setTab("products"); setPFilter("hidden"); }],
+          ["Shop orders", orders.data?.length ?? 0, () => setTab("orders")],
+          ["Awaiting payment", (orders.data ?? []).filter((o) => o.status === "pending_payment").length, () => setTab("orders")],
           ["New enquiries", (enquiries.data ?? []).filter((q) => q.status === "new").length, () => { setTab("enquiries"); setEFilter("new"); }],
         ].map(([label, n, go]) => (
           <button key={label as string} onClick={go as () => void} className="rounded-lg border p-4 text-left transition-colors hover:bg-secondary">
@@ -126,12 +132,41 @@ function Admin() {
         ))}
       </div>
       <div className="mt-8 flex gap-2 border-b">
-        {(["products", "enquiries"] as const).map((t) => (
+        {(["products", "orders", "enquiries"] as const).map((t) => (
           <button key={t} onClick={() => setTab(t)} className={`-mb-px border-b-2 px-4 py-2 text-sm font-semibold capitalize ${tab === t ? "border-primary" : "border-transparent text-muted-foreground"}`}>{t}</button>
         ))}
       </div>
 
-      {tab === "products" ? (
+      {tab === "orders" ? (
+        <div className="mt-8">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div><h2 className="text-xl font-bold">Shop orders</h2><p className="text-sm text-muted-foreground">Customer details, payment and fulfilment progress.</p></div>
+            <Button variant="outline" onClick={() => qc.invalidateQueries({ queryKey: ["admin-orders"] })}>Refresh orders</Button>
+          </div>
+          <ul className="divide-y rounded-lg border">
+            {(orders.data ?? []).map((o) => {
+              const paid = ["paid", "processing", "ready_for_dispatch", "shipped", "delivered"].includes(o.status);
+              const items = Array.isArray(o.items) ? o.items : [];
+              const phone = String(o.customer_phone ?? "").replace(/\D/g, "").replace(/^0/, "254");
+              return <li key={o.id} className="p-4 sm:p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3"><div>
+                  <p className="font-semibold">{o.customer_name || "Customer"} <span className="text-xs font-normal text-muted-foreground">· {String(o.id).slice(0, 8).toUpperCase()}</span></p>
+                  <p className="mt-1 text-xs text-muted-foreground">{o.customer_phone || "No phone"}{o.customer_email ? " · " + o.customer_email : ""} · {o.created_at ? new Date(o.created_at).toLocaleString() : "Date unavailable"}</p>
+                </div><div className="text-right"><p className="font-bold">{formatKES(o.amount_kes)}</p><span className="mt-1 inline-flex rounded-full bg-secondary px-2 py-1 text-xs font-semibold">{String(o.status ?? "unknown").replaceAll("_", " ")}</span></div></div>
+                <div className="mt-3 text-sm"><p className="font-medium">Items</p><ul className="mt-1 list-inside list-disc text-muted-foreground">{items.map((item: any, index: number) => <li key={item.product_id ?? index}>{item.name ?? "Product"} × {item.quantity ?? 1} — {formatKES(item.unit_price_kes)}</li>)}</ul>
+                <p className="mt-2 text-xs text-muted-foreground">Fulfilment: {o.fulfilment_method === "delivery" ? "Delivery · " + (o.delivery_address ?? "Address not supplied") : "Store pickup"}{o.delivery_fee_kes ? " · Delivery " + formatKES(o.delivery_fee_kes) : ""}</p></div>
+                {paid ? <div className="mt-4 flex flex-wrap items-center gap-2"><Label className="text-xs">Fulfilment status</Label>
+                  <select value={o.status} onChange={async (e) => { const { error } = await supabase.from("orders").update({ status: e.target.value }).eq("id", o.id); if (error) toast.error("Could not update order status: " + error.message); else { toast.success("Order status updated"); qc.invalidateQueries({ queryKey: ["admin-orders"] }); } }} className="h-9 rounded-md border bg-background px-3 text-sm">
+                    {["paid", "processing", "ready_for_dispatch", "shipped", "delivered", "cancelled"].map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}
+                  </select>
+                  {phone && <a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + (o.customer_name || "there") + ", this is Ngara Tech Hub regarding your order " + String(o.id).slice(0, 8).toUpperCase() + ".")} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-whatsapp px-3 py-2 text-xs font-semibold text-whatsapp-foreground">Contact on WhatsApp</a>}
+                </div> : <p className="mt-3 text-xs text-muted-foreground">Payment is not confirmed. Fulfilment controls stay disabled until payment is confirmed.</p>}
+              </li>;
+            })}
+            {orders.data?.length === 0 && <li className="p-6 text-sm text-muted-foreground">No shop orders yet.</li>}
+          </ul>
+        </div>
+      ) : tab === "products" ? (
         <div className="mt-8">
           {editing ? (
             <form onSubmit={save} className="grid max-w-xl gap-4 rounded-lg border p-6">
