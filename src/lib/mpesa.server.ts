@@ -54,7 +54,7 @@ export async function readDarajaJson<T>(response: Response, operation: string): 
   } catch (error) {
     if (error instanceof SyntaxError) {
       // Never log request headers, credentials, tokens, passkeys or passwords.
-      const bodyPreview = raw.replace(/<[^>]*>/g, " ").replace(/\\s+/g, " ").trim().slice(0, 240);
+      const bodyPreview = raw.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 240);
       console.error(`[M-PESA] ${operation} returned a non-JSON response`, {
         environment: process.env["MPESA_ENV"] ?? "unset",
         status: response.status,
