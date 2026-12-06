@@ -131,9 +131,19 @@ function Admin() {
           </button>
         ))}
       </div>
-      <div className="mt-8 flex gap-2 border-b">
+      <div role="tablist" aria-label="Admin sections" className="mt-8 flex flex-wrap items-center border-b" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px", paddingBottom: "8px" }}>
         {(["products", "orders", "enquiries"] as const).map((t) => (
-          <button key={t} onClick={() => setTab(t)} className={`-mb-px border-b-2 px-4 py-2 text-sm font-semibold capitalize ${tab === t ? "border-primary" : "border-transparent text-muted-foreground"}`}>{t}</button>
+          <button
+            key={t}
+            type="button"
+            role="tab"
+            aria-selected={tab === t}
+            onClick={() => setTab(t)}
+            className={`rounded-md border px-4 py-2 text-sm font-semibold capitalize transition-colors ${tab === t ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-foreground hover:bg-secondary"}`}
+            style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "40px", padding: "9px 16px", marginRight: "2px", cursor: "pointer" }}
+          >
+            {t === "products" ? "Products" : t === "orders" ? "Orders" : "Enquiries"}
+          </button>
         ))}
       </div>
 
