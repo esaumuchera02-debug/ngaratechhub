@@ -7,7 +7,7 @@ const fulfilmentSchema = z.enum(["pickup", "delivery"]);
 const deliveryInput = z.object({ address: z.string().trim().min(5).max(300) });
 const checkoutInput = z.object({
   customerName: z.string().trim().min(1).max(100),
-  customerEmail: z.string().trim().email().max(255).optional().or(z.literal("")),
+  customerEmail: z.string().trim().email().max(255),
   phone: z.string().trim().min(10).max(16),
   items: itemSchema,
   fulfilmentMethod: fulfilmentSchema.default("pickup"),
