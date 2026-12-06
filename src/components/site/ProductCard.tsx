@@ -56,7 +56,7 @@ export function ProductCard({ p }: { p: Product }) {
         </>}
       </div>
 
-      {p.in_stock ? (
+      {p.in_stock && p.price != null ? (
         <>
           {needsModel && <div className="mt-2 grid gap-2">
             <label className="text-[11px] font-medium text-muted-foreground">Phone model *
@@ -73,8 +73,8 @@ export function ProductCard({ p }: { p: Product }) {
       ) : (
         <div className="mt-3 grid gap-2">
            
-          <a href={waLink(`Hello Ngara Tech Hub, please notify me when ${name} is available. Is there an alternative in stock?`)} target="_blank" rel="noreferrer" aria-label={`Ask on WhatsApp about ${name} availability`} className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-whatsapp/30 text-xs font-semibold text-foreground transition-colors hover:bg-whatsapp/10">
-            <MessageCircle className="h-3.5 w-3.5" /> Notify me on WhatsApp
+          <a href={waLink(p.in_stock ? `Hello Ngara Tech Hub, please confirm the price of ${name}.` : `Hello Ngara Tech Hub, please notify me when ${name} is available. Is there an alternative in stock?`)} target="_blank" rel="noreferrer" aria-label={`Ask on WhatsApp about ${name} availability`} className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-whatsapp/30 text-xs font-semibold text-foreground transition-colors hover:bg-whatsapp/10">
+            <MessageCircle className="h-3.5 w-3.5" /> {p.in_stock ? "Ask price on WhatsApp" : "Notify me on WhatsApp"}
           </a>
         </div>
       )}
