@@ -91,6 +91,11 @@ function ShopPage() {
         </div>
       </div>
 
+      <Link to="/cart" className="group mt-4 flex flex-col gap-3 rounded-2xl border-2 border-primary/30 bg-primary/5 p-5 transition hover:border-primary/60 sm:flex-row sm:items-center sm:justify-between md:px-7">
+        <div><p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">ONLINE EXCLUSIVE · SAVE MORE</p><h2 className="mt-1 text-2xl font-black tracking-tight md:text-3xl">GET 5% OFF YOUR ORDER</h2><p className="mt-1 text-sm text-muted-foreground">Checkout online and pay securely with M-PESA. Your 5% discount is applied automatically.</p></div>
+        <span className="inline-flex shrink-0 items-center justify-center rounded-md bg-primary px-6 py-3 text-sm font-extrabold text-primary-foreground shadow-md transition group-hover:brightness-110">SHOP &amp; SAVE 5% <span aria-hidden="true" className="ml-2">→</span></span>
+      </Link>
+
       <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border bg-card p-4 text-xs sm:grid-cols-4 md:text-sm">
         <div className="flex items-start gap-2"><CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><div><p className="font-semibold">M-PESA · Card · Cash</p><p className="mt-0.5 text-muted-foreground">Payment methods</p></div></div>
         <div className="flex items-start gap-2"><Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><div><p className="font-semibold">9am – 7pm daily</p><p className="mt-0.5 text-muted-foreground">Opening hours</p></div></div>
