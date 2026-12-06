@@ -125,14 +125,15 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     }
 
     let requestAccepted = false;
+    const { timestamp, password } = createDarajaPassword(config);
     try {
       const response = await fetch(`${darajaSandboxHost}/mpesa/stkpush/v1/processrequest`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           BusinessShortCode: config.shortcode,
-          Password: createDarajaPassword(config).password,
-          Timestamp: createDarajaPassword(config).timestamp,
+          Password: password,
+          Timestamp: timestamp,
           TransactionType: "CustomerPayBillOnline",
           Amount: amountKes,
           PartyA: phone,
