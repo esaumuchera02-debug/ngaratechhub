@@ -10,7 +10,7 @@ type DarajaSandboxConfig = {
   callbackUrl: string;
 };
 
-async function readDarajaJson<T>(response: Response, operation: string): Promise<T> {
+export async function readDarajaJson<T>(response: Response, operation: string): Promise<T> {
   const raw = await response.text();
   try {
     return JSON.parse(raw) as T;
