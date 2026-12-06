@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft, RotateCcw, ShoppingBag } from "lucide-react";
+import { ArrowLeft, RotateCcw, ShoppingBag, CreditCard } from "lucide-react";
 import { cartWhatsAppMessage, readOrderHistory, reorderItems, saveOrderToHistory, useCart, type PastOrder } from "@/lib/cart";
 import { readConsent } from "@/lib/consent";
 import { formatKES, waLink } from "@/lib/business";
@@ -70,16 +70,19 @@ function CartPage() {
 
             <div className="mt-4">
               <p className="mb-2 text-sm font-semibold">Choose how you would like to order</p>
-              <div className="grid gap-2 sm:grid-cols-2">
-              <ContinueShopping toShop={toShop} />
-              <a href={waLink(cartWhatsAppMessage(items))} target="_blank" rel="noreferrer" onClick={() => saveOrderToHistory(items, readConsent() === "declined")}
-                className="btn-lift order-first inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md bg-whatsapp px-3 py-3 text-sm font-semibold text-whatsapp-foreground hover:opacity-95 sm:order-none">
-                <WhatsAppIcon className="h-4 w-4" /> Order on WhatsApp
-              </a>
+              <div className="grid gap-2">
+                <ContinueShopping toShop={toShop} />
+                <a href="#online-checkout" className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-4 text-base font-bold text-primary-foreground shadow-md ring-2 ring-primary/20 hover:brightness-105">
+                  <CreditCard className="h-5 w-5" /> Order Online
+                </a>
+                <a href={waLink(cartWhatsAppMessage(items))} target="_blank" rel="noreferrer" onClick={() => saveOrderToHistory(items, readConsent() === "declined")}
+                  className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-whatsapp px-4 py-4 text-base font-bold text-whatsapp-foreground hover:opacity-95">
+                  <WhatsAppIcon className="h-5 w-5" /> Order via WhatsApp
+                </a>
               </div>
             </div>
             <div className="mt-4"><TrustBadges compact /></div>
-            <MpesaStkCheckout items={items} />
+            <div id="online-checkout" className="scroll-mt-24"><MpesaStkCheckout items={items} /></div>
             <div className="mt-4"><MpesaPayment /></div>
             <button onClick={clear} className="mt-3 w-full text-xs text-muted-foreground hover:text-foreground">Clear cart</button>
           </aside>
