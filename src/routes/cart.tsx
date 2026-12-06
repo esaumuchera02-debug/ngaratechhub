@@ -53,6 +53,7 @@ function CartPage() {
           <CartItemList items={items} highlightId={lastAddedId} roomy />
 
           <aside className="rounded-xl border bg-card p-5 lg:sticky lg:top-24" aria-label="Cart summary">
+            <div className="mb-4 rounded-xl border border-primary/30 bg-primary/5 p-4"><p className="text-xs font-extrabold uppercase tracking-wider text-primary">ONLINE CHECKOUT OFFER</p><p className="mt-1 text-2xl font-black">GET 5% OFF</p><p className="mt-1 text-xs text-muted-foreground">Pay online with M-PESA and save 5% on your products. Discount applied automatically at checkout.</p></div>
             <h2 className="text-sm font-semibold">Summary</h2>
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between gap-3">
