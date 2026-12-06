@@ -82,7 +82,12 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const eligible = items.length > 0 && items.every((item) =>
     cartProductId(item) !== null && item.price != null && !item.pending?.length
   );
-  if (!eligible) return null;
+  if (!eligible) return (
+    <section className="mt-4 rounded-xl border bg-card p-4" aria-label="Online checkout availability">
+      <h3 className="font-semibold">Online checkout</h3>
+      <p className="mt-1 text-sm text-muted-foreground">One or more items in this cart need a price confirmation or are not eligible for M-PESA product checkout. You can still send the whole cart to us on WhatsApp and we’ll confirm the order.</p>
+    </section>
+  );
 
   const calculateQuote = async () => {
     setQuoting(true);
