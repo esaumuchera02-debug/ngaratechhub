@@ -2,12 +2,60 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { normalizeKenyanPhone } from "./mpesa";
 
+const itemSchema = z.array(z.object({ id: z.string().uuid(), qty: z.number().int().min(1).max(50) })).min(1).max(30);
+const fulfilmentSchema = z.enum(["pickup", "delivery"]);
+const deliveryInput = z.object({ address: z.string().trim().min(5).max(300) });
 const checkoutInput = z.object({
   customerName: z.string().trim().min(1).max(100),
   customerEmail: z.string().trim().email().max(255).optional().or(z.literal("")),
   phone: z.string().trim().min(10).max(16),
-  items: z.array(z.object({ id: z.string().uuid(), qty: z.number().int().min(1).max(50) })).min(1).max(30),
+  items: itemSchema,
+  fulfilmentMethod: fulfilmentSchema.default("pickup"),
+  deliveryAddress: z.string().trim().max(300).optional().default(""),
 });
+
+const DELIVERY_ORIGIN = "Highlands Plaza, Ground Floor, Opposite Qwetu Parklands, Ngara, Nairobi, Kenya";
+const MIN_DELIVERY_FEE_KES = 150;
+
+async function calculateRoadDelivery(address: string) {
+  const apiKey = process.env["GOOGLE_MAPS_API_KEY"];
+  if (!apiKey) throw new Error("Online delivery pricing is not yet activated. Please contact Ngara Tech Hub on WhatsApp.");
+  const params = new URLSearchParams({
+    origins: DELIVERY_ORIGIN,
+    destinations: address,
+    mode: "driving",
+    units: "metric",
+    key: apiKey,
+  });
+  const response = await fetch(`https://maps.googleapis.com/maps/api/distancematrix/json?${params}`, { redirect: "manual" });
+  if (!response.ok) throw new Error("We couldn't calculate the road distance. Please check the location or contact us on WhatsApp.");
+  const result = await response.json() as {
+    status?: string;
+    rows?: Array<{ elements?: Array<{ status?: string; distance?: { value?: number } }> }>;
+  };
+  const element = result.rows?.[0]?.elements?.[0];
+  if (result.status !== "OK" || element?.status !== "OK" || typeof element.distance?.value !== "number") {
+    throw new Error("We couldn't find that delivery location. Enter a more specific estate, building or road in Nairobi.");
+  }
+  const distanceKm = Math.round((element.distance.value / 1000) * 10) / 10;
+  const baseFee = Number(process.env["DELIVERY_BASE_FEE_KES"] ?? MIN_DELIVERY_FEE_KES);
+  const perKmRate = Number(process.env["DELIVERY_PER_KM_KES"] ?? 30);
+  if (!Number.isFinite(baseFee) || !Number.isFinite(perKmRate) || baseFee < MIN_DELIVERY_FEE_KES || perKmRate < 0) {
+    throw new Error("Delivery pricing is not configured correctly. Please contact Ngara Tech Hub.");
+  }
+  const deliveryFeeKes = Math.ceil(baseFee + Math.ceil(distanceKm) * perKmRate);
+  if (!Number.isSafeInteger(deliveryFeeKes) || deliveryFeeKes > 20000) {
+    throw new Error("That delivery location is outside the current online delivery range. Please contact us on WhatsApp.");
+  }
+  return { distanceKm, deliveryFeeKes };
+}
+
+export const getDeliveryQuote = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => deliveryInput.parse(input))
+  .handler(async ({ data }) => {
+    const { distanceKm, deliveryFeeKes } = await calculateRoadDelivery(data.address);
+    return { distanceKm, deliveryFeeKes };
+  });
 
 export const initiateMpesaCheckout = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => checkoutInput.parse(input))
@@ -19,7 +67,6 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     ]);
     const config = getDarajaSandboxConfig();
     const token = await getDarajaAccessToken(config);
-    const { timestamp, password } = createDarajaPassword(config);
 
     const ids = data.items.map((item) => item.id);
     const { data: products, error: productsError } = await supabaseAdmin
@@ -35,11 +82,25 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       if (!product) throw new Error("A cart item could not be verified.");
       return { product_id: product.id, name: product.name, unit_price_kes: Number(product.price), quantity: item.qty };
     });
-    const amount = snapshot.reduce((sum, item) => sum + Math.round(item.unit_price_kes * 100) / 100 * item.quantity, 0);
-    if (!Number.isSafeInteger(amount) || amount < 1 || amount > 250000) {
+    const subtotal = snapshot.reduce((sum, item) => sum + Math.round(item.unit_price_kes * 100) / 100 * item.quantity, 0);
+    if (!Number.isSafeInteger(Math.round(subtotal)) || subtotal < 1 || subtotal > 250000) {
       throw new Error("The order total is outside the supported M-PESA payment range.");
     }
-    const amountKes = Math.round(amount);
+
+    let deliveryFeeKes = 0;
+    let distanceKm: number | null = null;
+    let normalizedAddress: string | null = null;
+    if (data.fulfilmentMethod === "delivery") {
+      normalizedAddress = data.deliveryAddress.trim();
+      if (normalizedAddress.length < 5) throw new Error("Enter a complete delivery location.");
+      const quote = await calculateRoadDelivery(normalizedAddress);
+      deliveryFeeKes = quote.deliveryFeeKes;
+      distanceKm = quote.distanceKm;
+    }
+    const amountKes = Math.round(subtotal) + deliveryFeeKes;
+    if (!Number.isSafeInteger(amountKes) || amountKes < 1 || amountKes > 250000) {
+      throw new Error("The order total is outside the supported M-PESA payment range.");
+    }
 
     const { data: order, error: orderError } = await supabaseAdmin.from("orders").insert({
       customer_name: data.customerName,
@@ -48,6 +109,10 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       items: snapshot,
       amount_kes: amountKes,
       status: "pending_payment",
+      fulfilment_method: data.fulfilmentMethod,
+      delivery_address: normalizedAddress,
+      delivery_distance_km: distanceKm,
+      delivery_fee_kes: deliveryFeeKes,
     }).select("id").single();
     if (orderError || !order) throw new Error("We couldn't create your order. Please try again.");
 
@@ -66,8 +131,8 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           BusinessShortCode: config.shortcode,
-          Password: password,
-          Timestamp: timestamp,
+          Password: createDarajaPassword(config).password,
+          Timestamp: createDarajaPassword(config).timestamp,
           TransactionType: "CustomerPayBillOnline",
           Amount: amountKes,
           PartyA: phone,
@@ -98,7 +163,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         updated_at: new Date().toISOString(),
       }).eq("id", payment.id);
       if (trackingError) throw new Error("The accepted payment request could not be tracked.");
-      return { orderId: order.id, checkoutRequestId: result.CheckoutRequestID, amountKes };
+      return { orderId: order.id, checkoutRequestId: result.CheckoutRequestID, amountKes, deliveryFeeKes, distanceKm };
     } catch (error) {
       console.error("M-PESA sandbox checkout failed", error instanceof Error ? error.message : "Unknown error");
       if (!requestAccepted) {
@@ -122,15 +187,9 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: payment, error: paymentError } = await supabaseAdmin
-      .from("mpesa_payments")
-      .select("order_id")
-      .eq("order_id", data.orderId)
-      .eq("checkout_request_id", data.checkoutRequestId)
-      .maybeSingle();
+      .from("mpesa_payments").select("order_id").eq("order_id", data.orderId).eq("checkout_request_id", data.checkoutRequestId).maybeSingle();
     if (paymentError || !payment) throw new Error("Payment request not found.");
-
-    const { data: order, error } = await supabaseAdmin
-      .from("orders").select("status,amount_kes").eq("id", data.orderId).maybeSingle();
+    const { data: order, error } = await supabaseAdmin.from("orders").select("status,amount_kes").eq("id", data.orderId).maybeSingle();
     if (error || !order) throw new Error("Order not found.");
     return { status: order.status, amountKes: order.amount_kes };
   });
