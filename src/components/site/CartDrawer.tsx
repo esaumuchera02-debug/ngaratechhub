@@ -39,7 +39,7 @@ export function CartDrawer() {
                     <ArrowLeft className="h-4 w-4" /> Continue Shopping
                   </Link>
                 )}
-                <Link to="/cart" onClick={() => setOpen(false)} className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-primary py-3 text-sm font-semibold text-primary-foreground"><ShoppingBag className="h-4 w-4" /> View cart & checkout</Link>
+                <Link to="/cart" onClick={() => setOpen(false)} className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-primary py-3 text-sm font-semibold text-primary-foreground"><ShoppingBag className="h-4 w-4" /> Order Online</Link>
                 <a href={waLink(cartWhatsAppMessage(items))} target="_blank" rel="noreferrer"
                   className="btn-lift flex items-center justify-center gap-2 rounded-md bg-whatsapp py-3 text-sm font-semibold text-whatsapp-foreground hover:opacity-95">
                   <WhatsAppIcon /> Order via WhatsApp
