@@ -61,10 +61,10 @@ export async function getDarajaAccessToken(config: Pick<DarajaSandboxConfig, "co
 }
 
 /**
- * Confirm a successful callback with Daraja before any order is marked paid.
- * A failed query throws, causing Safaricom to retry the callback later.
+ * Ask Daraja for the current result of one specific STK checkout request.
+ * The CheckoutRequestID is checked again by callers before changing an order.
  */
-export async function verifySuccessfulStkPayment(checkoutRequestId: string) {
+export async function queryDarajaStkPayment(checkoutRequestId: string) {
   const config = getDarajaSandboxConfig();
   const token = await getDarajaAccessToken(config);
   const { timestamp, password } = createDarajaPassword(config);
@@ -81,13 +81,25 @@ export async function verifySuccessfulStkPayment(checkoutRequestId: string) {
   });
   const result = await readDarajaJson<{
     ResponseCode?: string;
-    ResultCode?: string;
+    ResultCode?: string | number;
     CheckoutRequestID?: string;
     ResponseDescription?: string;
     ResultDesc?: string;
     errorMessage?: string;
-  }>(response, "M-PESA payment verification");
-  if (!response.ok || result.ResponseCode !== "0" || result.ResultCode !== "0" || result.CheckoutRequestID !== checkoutRequestId) {
+  }>(response, "M-PESA payment status query");
+  if (!response.ok) {
+    throw new Error(result.errorMessage || result.ResponseDescription || "Safaricom could not check this payment yet.");
+  }
+  return result;
+}
+
+/**
+ * Confirm a successful callback with Daraja before any order is marked paid.
+ * A failed query throws, causing Safaricom to retry the callback later.
+ */
+export async function verifySuccessfulStkPayment(checkoutRequestId: string) {
+  const result = await queryDarajaStkPayment(checkoutRequestId);
+  if (result.ResponseCode !== "0" || String(result.ResultCode) !== "0" || result.CheckoutRequestID !== checkoutRequestId) {
     throw new Error(result.errorMessage || result.ResultDesc || result.ResponseDescription || "Daraja did not verify the successful payment.");
   }
 }
