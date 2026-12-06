@@ -4,6 +4,8 @@ export type CartLine = { label: string; amount?: number | undefined };
 
 export type CartItem = {
   id: string;
+  /** Stable database product ID used for online checkout, even when a configured variant has a custom cart-line ID. */
+  productId?: string | undefined;
   name: string;
   price: number | null;
   qty: number;
