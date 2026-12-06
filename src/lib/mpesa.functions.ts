@@ -20,21 +20,29 @@ const MIN_DELIVERY_FEE_KES = 150;
 async function calculateRoadDelivery(address: string) {
   const apiKey = process.env["GOOGLE_MAPS_API_KEY"];
   if (!apiKey) throw new Error("Online delivery pricing is not yet activated. Please contact Ngara Tech Hub on WhatsApp.");
-  const params = new URLSearchParams({
-    origins: DELIVERY_ORIGIN,
-    destinations: address,
-    mode: "driving",
-    units: "metric",
-    key: apiKey,
+  const response = await fetch("https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Goog-Api-Key": apiKey,
+      "X-Goog-FieldMask": "originIndex,destinationIndex,status,condition,distanceMeters",
+    },
+    body: JSON.stringify({
+      origins: [{ waypoint: { address: DELIVERY_ORIGIN } }],
+      destinations: [{ waypoint: { address } }],
+      travelMode: "DRIVE",
+      routingPreference: "TRAFFIC_UNAWARE",
+    }),
+    redirect: "manual",
   });
-  const response = await fetch(`https://maps.googleapis.com/maps/api/distancematrix/json?${params}`, { redirect: "manual" });
   if (!response.ok) throw new Error("We couldn't calculate the road distance. Please check the location or contact us on WhatsApp.");
-  const result = await response.json() as {
-    status?: string;
-    rows?: Array<{ elements?: Array<{ status?: string; distance?: { value?: number } }> }>;
-  };
-  const element = result.rows?.[0]?.elements?.[0];
-  if (result.status !== "OK" || element?.status !== "OK" || typeof element.distance?.value !== "number") {
+  const result = await response.json() as Array<{
+    status?: { code?: number };
+    condition?: string;
+    distanceMeters?: number;
+  }>;
+  const route = Array.isArray(result) ? result[0] : undefined;
+  if (!route || (route.status?.code !== undefined && route.status.code !== 0) || route.condition !== "ROUTE_EXISTS" || typeof route.distanceMeters !== "number") {
     throw new Error("We couldn't find that delivery location. Enter a more specific estate, building or road in Nairobi.");
   }
   const distanceKm = Math.round((element.distance.value / 1000) * 10) / 10;
