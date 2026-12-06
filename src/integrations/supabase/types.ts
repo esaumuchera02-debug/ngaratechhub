@@ -51,6 +51,103 @@ export type Database = {
         }
         Relationships: []
       }
+      mpesa_payments: {
+        Row: {
+          amount_kes: number
+          callback_payload: Json | null
+          checkout_request_id: string | null
+          created_at: string
+          id: string
+          merchant_request_id: string | null
+          mpesa_receipt_number: string | null
+          order_id: string
+          phone_number: string
+          result_code: number | null
+          result_description: string | null
+          status: string
+          transaction_date: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_kes: number
+          callback_payload?: Json | null
+          checkout_request_id?: string | null
+          created_at?: string
+          id?: string
+          merchant_request_id?: string | null
+          mpesa_receipt_number?: string | null
+          order_id: string
+          phone_number: string
+          result_code?: number | null
+          result_description?: string | null
+          status?: string
+          transaction_date?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount_kes?: number
+          callback_payload?: Json | null
+          checkout_request_id?: string | null
+          created_at?: string
+          id?: string
+          merchant_request_id?: string | null
+          mpesa_receipt_number?: string | null
+          order_id?: string
+          phone_number?: string
+          result_code?: number | null
+          result_description?: string | null
+          status?: string
+          transaction_date?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mpesa_payments_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      orders: {
+        Row: {
+          amount_kes: number
+          created_at: string
+          customer_email: string | null
+          customer_name: string
+          customer_phone: string
+          id: string
+          items: NonNullable<Json>
+          paid_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_kes: number
+          created_at?: string
+          customer_email?: string | null
+          customer_name: string
+          customer_phone: string
+          id?: string
+          items: NonNullable<Json>
+          paid_at?: string | null
+          status?: string
+        }
+        Update: {
+          amount_kes?: number
+          created_at?: string
+          customer_email?: string | null
+          customer_name?: string
+          customer_phone?: string
+          id?: string
+          items?: NonNullable<Json>
+          paid_at?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
       products: {
         Row: {
           active: boolean
