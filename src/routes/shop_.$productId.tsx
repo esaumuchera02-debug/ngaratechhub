@@ -133,11 +133,11 @@ function ProductPage() {
           <p className="eyebrow">{productCategory(p)}{productBrand(p) !== "Other" ? ` · ${productBrand(p)}` : ""}</p>
           <h1 className="display mt-3 text-4xl md:text-5xl">{name}</h1>
           <p className="mt-3 text-sm text-muted-foreground">{productBenefit(p)}</p>
-          <p className="mt-4 text-2xl font-bold">{formatKES(p.price)}</p>
+          <p className="mt-4 text-2xl font-bold">{p.price != null ? formatKES(p.price) : "Price on request"}</p>
           <p className={`mt-1 text-sm ${p.in_stock ? "text-whatsapp" : "text-muted-foreground"}`}>{p.in_stock ? "In stock" : "Out of stock"}</p>
           <div className="mt-3 flex flex-wrap gap-2">{connectorLabels(p).map((label) => <span key={label} className="rounded-sm border px-2 py-1 text-xs text-muted-foreground">{label}</span>)}</div>
           {p.description && <p className="mt-6 whitespace-pre-line text-muted-foreground">{p.description}</p>}
-          {p.in_stock ? <>
+          {p.in_stock && p.price != null ? <>
             {needsModel && <div className="mt-6 grid gap-3 sm:grid-cols-2">
               <label className="text-sm font-medium">Phone model *
                 <input value={phoneModel} onChange={(e) => setPhoneModel(e.target.value)} placeholder="e.g. Samsung A15" aria-label={`Phone model for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
@@ -148,8 +148,8 @@ function ProductPage() {
             </div>}
             <Button onClick={addToCart} className="btn-lift mt-7 h-12 w-full gap-2 font-semibold sm:w-auto"><ShoppingBag className="h-4 w-4" /> Add to cart</Button>
           </> : <div className="mt-7 grid gap-3 sm:max-w-sm">
-            <span className="flex h-11 items-center justify-center rounded-md bg-muted text-sm font-semibold text-muted-foreground">Out of stock</span>
-            <a href={waLink(`Hello Ngara Tech Hub, please notify me when ${name} is available. Is there an alternative in stock?`)} target="_blank" rel="noreferrer" aria-label={`Ask about ${name} availability on WhatsApp`} className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-whatsapp/30 text-sm font-semibold hover:bg-whatsapp/10"><MessageCircle className="h-4 w-4" /> Notify me / Ask on WhatsApp</a>
+            <span className="flex h-11 items-center justify-center rounded-md bg-muted text-sm font-semibold text-muted-foreground">{p.in_stock ? "Price on request" : "Out of stock"}</span>
+            <a href={waLink(p.in_stock ? `Hello Ngara Tech Hub, please confirm the price of ${name}.` : `Hello Ngara Tech Hub, please notify me when ${name} is available. Is there an alternative in stock?`)} target="_blank" rel="noreferrer" aria-label={`Ask about ${name} availability on WhatsApp`} className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-whatsapp/30 text-sm font-semibold hover:bg-whatsapp/10"><MessageCircle className="h-4 w-4" /> {p.in_stock ? "Ask price on WhatsApp" : "Notify me / Ask on WhatsApp"}</a>
           </div>}
           <p className="mt-4 text-sm text-muted-foreground">We confirm availability and final details with you on WhatsApp.</p>
         </div>
