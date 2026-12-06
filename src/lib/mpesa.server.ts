@@ -13,9 +13,32 @@ type DarajaSandboxConfig = {
 export async function readDarajaJson<T>(response: Response, operation: string): Promise<T> {
   const raw = await response.text();
   try {
-    return JSON.parse(raw) as T;
+    const parsed = JSON.parse(raw) as T;
+    if (!response.ok) {
+      const details = parsed as Record<string, unknown>;
+      console.error(`[M-PESA] ${operation} rejected by Safaricom`, {
+        status: response.status,
+        contentType: response.headers.get("content-type"),
+        requestId: response.headers.get("x-request-id") || response.headers.get("x-correlation-id"),
+        error: details.error || details.errorCode || details.errorMessage || details.error_description || details.message || null,
+      });
+    }
+    return parsed;
   } catch {
-    console.error(`[M-PESA] ${operation} returned a non-JSON response`, { status: response.status, bodyLength: raw.length });
+    // Do not log request headers, credentials, tokens, or the complete provider response.
+    const bodyPreview = raw
+      .replace(/<[^>]*>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 240);
+    console.error(`[M-PESA] ${operation} returned a non-JSON response`, {
+      status: response.status,
+      contentType: response.headers.get("content-type"),
+      server: response.headers.get("server"),
+      requestId: response.headers.get("x-request-id") || response.headers.get("x-correlation-id"),
+      bodyPreview,
+      bodyLength: raw.length,
+    });
     throw new Error(`${operation} returned an invalid response from Safaricom (HTTP ${response.status}). Please try again later.`);
   }
 }
