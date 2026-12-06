@@ -1,15 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Search, X, Zap, Headphones, ShieldCheck, Smartphone, Cable, Package, ArrowUpDown, MapPin, Clock3, CreditCard, Truck, SlidersHorizontal } from "lucide-react";
+import { Search, X, Zap, Headphones, ShieldCheck, Smartphone, Cable, Package, ArrowUpDown, MapPin, Clock3, CreditCard, Truck, SlidersHorizontal, ShoppingBag } from "lucide-react";
 import { productsQuery } from "@/lib/products";
-import { waLink } from "@/lib/business";
+import { waLink, formatKES } from "@/lib/business";
 import { Input } from "@/components/ui/input";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { pageHead } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/site/ProductCard";
 import { SHOP_CATEGORIES, productCategory, productBrand, productCompatibility } from "@/lib/shop-catalogue";
+import { useCart } from "@/lib/cart";
 
 const categoryIcons = {
   Chargers: Zap,
@@ -37,6 +38,7 @@ export const Route = createFileRoute("/shop")({
 
 function ShopPage() {
   const { data } = useSuspenseQuery(productsQuery);
+  const { items, total } = useCart();\n  const cartCount = items.reduce((sum, item) => sum + item.qty, 0);
   const [q, setQ] = useState("");
   const [sort, setSort] = useState("newest");
   const [phoneFilter, setPhoneFilter] = useState<(typeof PHONE_FILTERS)[number]>("All phones");
@@ -80,7 +82,12 @@ function ShopPage() {
             <h1 className="display mt-2 text-3xl leading-tight md:text-5xl">Phone accessories.<br /><span className="text-primary">Sorted.</span></h1>
             <p className="mt-3 max-w-xl text-sm text-muted-foreground md:text-base">Chargers, cables, audio, cases and screen protection — browse in KES and order with confidence.</p>
           </div>
-          <a href={waLink("Hello Ngara Tech Hub, I'd like to ask about available phone accessories.")} target="_blank" rel="noreferrer" className="btn-lift inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-foreground/20 px-4 py-3 text-sm font-semibold hover:bg-secondary"><WhatsAppIcon /> Ask about stock</a>
+          <div className="flex shrink-0 flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <Link to="/cart" className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-bold text-primary-foreground shadow-md hover:brightness-105">
+              <ShoppingBag className="h-4 w-4" /> View Cart{cartCount > 0 ? ` (${cartCount}) · ${formatKES(total)}` : ""}
+            </Link>
+            <a href={waLink("Hello Ngara Tech Hub, I'd like to ask about available phone accessories.")} target="_blank" rel="noreferrer" className="btn-lift inline-flex items-center justify-center gap-2 rounded-md border border-foreground/20 px-4 py-3 text-sm font-semibold hover:bg-secondary"><WhatsAppIcon /> Ask about stock</a>
+          </div>
         </div>
       </div>
 
