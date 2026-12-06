@@ -36,6 +36,20 @@
       "when": 1796544168724,
       "tag": "0004_mpesa_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796545000000,
+      "tag": "0005_order_fulfilment_delivery",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796546000000,
+      "tag": "0006_online_checkout_discount",
+      "breakpoints": true
     }
   ]
 }
