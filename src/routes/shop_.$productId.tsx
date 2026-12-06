@@ -119,7 +119,7 @@ function ProductPage() {
 
   const addToCart = () => {
     if (needsModel && !phoneModel.trim()) { toast.error("Please enter your phone model so we can confirm the fit."); return; }
-    add({ id: details.length ? `${p.id}-${phoneModel.trim().toLowerCase()}-${colour.trim().toLowerCase()}` : p.id, name, price: p.price, details });
+    add({ id: details.length ? `${p.id}-${phoneModel.trim().toLowerCase()}-${colour.trim().toLowerCase()}` : p.id, productId: p.id, name, price: p.price, details });
     toast.success(`${name} added to your cart`);
     setOpen(true);
   };
