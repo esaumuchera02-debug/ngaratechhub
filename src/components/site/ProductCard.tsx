@@ -48,7 +48,13 @@ export function ProductCard({ p }: { p: Product }) {
         {connectorLabels(p).map((label) => <span key={label} className="rounded border px-1.5 py-0.5 text-muted-foreground">{label}</span>)}
         {productCompatibility(p).map((label) => <span key={label} className="rounded border border-primary/20 bg-primary/5 px-1.5 py-0.5 text-muted-foreground">{label}</span>)}
       </div>
-      <p className="mt-3 text-base font-extrabold tracking-tight">{formatKES(p.price)}</p>
+      <div className="mt-3">
+        {p.price == null ? <p className="text-base font-extrabold tracking-tight">Price on request</p> : <>
+          <p className="text-xs text-muted-foreground line-through">{formatKES(p.price)}</p>
+          <p className="text-base font-extrabold tracking-tight">{formatKES(Math.round(p.price) - Math.round(Math.round(p.price) * 0.05))}</p>
+          <p className="text-[10px] font-semibold text-primary">Online checkout price · 5% off</p>
+        </>}
+      </div>
 
       {p.in_stock ? (
         <>
@@ -66,9 +72,9 @@ export function ProductCard({ p }: { p: Product }) {
         </>
       ) : (
         <div className="mt-3 grid gap-2">
-          <span className="flex h-10 items-center justify-center rounded-md bg-muted text-sm font-semibold text-muted-foreground">Out of stock</span>
+           
           <a href={waLink(`Hello Ngara Tech Hub, please notify me when ${name} is available. Is there an alternative in stock?`)} target="_blank" rel="noreferrer" aria-label={`Ask on WhatsApp about ${name} availability`} className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-whatsapp/30 text-xs font-semibold text-foreground transition-colors hover:bg-whatsapp/10">
-            <MessageCircle className="h-3.5 w-3.5" /> Notify me / Ask on WhatsApp
+            <MessageCircle className="h-3.5 w-3.5" /> Notify me on WhatsApp
           </a>
         </div>
       )}
