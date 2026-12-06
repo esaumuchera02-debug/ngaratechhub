@@ -198,7 +198,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             <p className="text-[10px] text-muted-foreground">Powered by Google, ©2026 Google</p>
           </div>}
           <div className="space-y-1.5"><Label htmlFor="mpesa-customer-name">Your name</Label><Input id="mpesa-customer-name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required /></div>
-          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-email">Email (optional)</Label><Input id="mpesa-customer-email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={255} /></div>
+          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-email">Email address (for your order invoice and receipt)</Label><Input id="mpesa-customer-email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={255} required /></div>
           <div className="space-y-1.5"><Label htmlFor="mpesa-customer-phone">M-PESA phone number</Label><Input id="mpesa-customer-phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="07XX XXX XXX" value={phone} onChange={(event) => setPhone(event.target.value)} required /></div>
           {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
           <Button type="submit" disabled={busy || (fulfilment === "delivery" && !quote)} className="w-full">
