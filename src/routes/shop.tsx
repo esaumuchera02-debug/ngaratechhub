@@ -37,7 +37,8 @@ export const Route = createFileRoute("/shop")({
 });
 
 function ShopPage() {
-  const { data } = useSuspenseQuery(productsQuery);\n  const { items, total } = useCart();\n  const cartCount = items.reduce((sum, item) => sum + item.qty, 0);
+  const { data } = useSuspenseQuery(productsQuery);
+  const { items, total } = useCart();\n  const cartCount = items.reduce((sum, item) => sum + item.qty, 0);
   const [q, setQ] = useState("");
   const [sort, setSort] = useState("newest");
   const [phoneFilter, setPhoneFilter] = useState<(typeof PHONE_FILTERS)[number]>("All phones");
