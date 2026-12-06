@@ -206,11 +206,52 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
     checkoutRequestId: z.string().min(1).max(150),
   }).parse(input))
   .handler(async ({ data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const [{ supabaseAdmin }, { queryDarajaStkPayment }] = await Promise.all([
+      import("@/integrations/supabase/client.server"),
+      import("./mpesa.server"),
+    ]);
     const { data: payment, error: paymentError } = await supabaseAdmin
-      .from("mpesa_payments").select("order_id").eq("order_id", data.orderId).eq("checkout_request_id", data.checkoutRequestId).maybeSingle();
+      .from("mpesa_payments")
+      .select("id,order_id,status")
+      .eq("order_id", data.orderId)
+      .eq("checkout_request_id", data.checkoutRequestId)
+      .maybeSingle();
     if (paymentError || !payment) throw new Error("Payment request not found.");
-    const { data: order, error } = await supabaseAdmin.from("orders").select("status,amount_kes").eq("id", data.orderId).maybeSingle();
+
+    const { data: order, error } = await supabaseAdmin
+      .from("orders").select("status,amount_kes").eq("id", data.orderId).maybeSingle();
     if (error || !order) throw new Error("Order not found.");
-    return { status: order.status, amountKes: order.amount_kes };
+
+    // Only query Safaricom while the matching local payment is still pending.
+    // A provider-confirmed success for this exact CheckoutRequestID safely repairs a missed callback.
+    if (order.status === "pending_payment" && payment.status === "pending") {
+      try {
+        const result = await queryDarajaStkPayment(data.checkoutRequestId);
+        if (
+          result.ResponseCode === "0" &&
+          String(result.ResultCode) === "0" &&
+          result.CheckoutRequestID === data.checkoutRequestId
+        ) {
+          const now = new Date().toISOString();
+          const { error: paymentUpdateError } = await supabaseAdmin.from("mpesa_payments").update({
+            status: "success",
+            result_code: 0,
+            result_description: result.ResultDesc ?? "Safaricom STK Query confirmed payment",
+            updated_at: now,
+          }).eq("id", payment.id).eq("checkout_request_id", data.checkoutRequestId).eq("status", "pending");
+          if (paymentUpdateError) throw new Error("Could not record the Safaricom-confirmed payment.");
+          const { error: orderUpdateError } = await supabaseAdmin.from("orders")
+            .update({ status: "paid", paid_at: now }).eq("id", data.orderId).eq("status", "pending_payment");
+          if (orderUpdateError) throw new Error("Could not update the confirmed order.");
+        }
+      } catch (error) {
+        // A query timeout or a still-processing response must never be treated as a failed payment.
+        console.warn("[M-PESA] STK status query did not confirm payment", error instanceof Error ? error.message : "Unknown error");
+      }
+    }
+
+    const { data: latestOrder, error: latestOrderError } = await supabaseAdmin
+      .from("orders").select("status,amount_kes").eq("id", data.orderId).maybeSingle();
+    if (latestOrderError || !latestOrder) throw new Error("Order not found.");
+    return { status: latestOrder.status, amountKes: latestOrder.amount_kes };
   });
