@@ -11,7 +11,7 @@ import { useCart } from "@/lib/cart";
 type CheckoutState = { orderId: string; checkoutRequestId: string; amountKes: number; deliveryFeeKes: number; distanceKm: number | null } | null;
 type PaymentState = "idle" | "pending" | "paid" | "failed" | "cancelled";
 type Fulfilment = "pickup" | "delivery";
-type DeliveryQuote = { distanceKm: number; deliveryFeeKes: number; totalKes: number };
+type DeliveryQuote = { distanceKm: number; deliveryFeeKes: number };
 
 const POLL_INTERVAL_MS = 3000;
 const MAX_POLLS = 20;
@@ -181,7 +181,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             {quote && <div className="rounded-md bg-secondary/60 p-3 text-sm">
               <div className="flex justify-between"><span>Road distance</span><strong>{quote.distanceKm.toFixed(1)} km</strong></div>
               <div className="mt-1 flex justify-between"><span>Delivery fee</span><strong>{formatKES(quote.deliveryFeeKes)}</strong></div>
-              <div className="mt-2 flex justify-between border-t pt-2 font-semibold"><span>Estimated total</span><span>{formatKES(quote.totalKes)}</span></div>
+              <div className="mt-2 flex justify-between border-t pt-2 font-semibold"><span>Estimated total</span><span>{formatKES(items.reduce((sum, item) => sum + (item.price ?? 0) * item.qty, 0) + quote.deliveryFeeKes)}</span></div>
             </div>}
             <p className="text-xs text-muted-foreground">Delivery is calculated using driving distance from Ngara Tech Hub. Minimum delivery fee: KSh 150.</p>
           </div>}
