@@ -24,7 +24,7 @@ export function ProductCard({ p }: { p: Product }) {
       toast.error("Please enter your phone model so we can confirm the fit.");
       return;
     }
-    add({ id: orderId, name, price: p.price, details });
+    add({ id: orderId, productId: p.id, name, price: p.price, details });
     toast.success(`${name} added to your cart`);
     setOpen(true);
   };
