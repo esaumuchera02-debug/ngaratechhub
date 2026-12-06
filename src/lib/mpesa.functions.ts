@@ -170,6 +170,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         CheckoutRequestID?: string;
         ResponseCode?: string;
         ResponseDescription?: string;
+        errorCode?: string;
         errorMessage?: string;
       }>(response, "M-PESA STK Push");
       if (!response.ok || result.ResponseCode !== "0" || !result.CheckoutRequestID) {
