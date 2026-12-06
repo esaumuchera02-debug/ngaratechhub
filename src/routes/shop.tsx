@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Search, X, Zap, Headphones, ShieldCheck, Smartphone, Cable, Package, ArrowUpDown, MapPin, Clock3, CreditCard, Truck, SlidersHorizontal, ShoppingBag } from "lucide-react";
+import { Search, X, Zap, Headphones, ShieldCheck, Smartphone, Cable, Package, ArrowUpDown, MapPin, Clock3, CreditCard, Truck, SlidersHorizontal } from "lucide-react";
 import { productsQuery } from "@/lib/products";
 import { waLink, formatKES } from "@/lib/business";
 import { Input } from "@/components/ui/input";
@@ -10,7 +10,6 @@ import { pageHead } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/site/ProductCard";
 import { SHOP_CATEGORIES, productCategory, productBrand, productCompatibility } from "@/lib/shop-catalogue";
-import { useCart } from "@/lib/cart";
 
 const categoryIcons = {
   Chargers: Zap,
@@ -38,8 +37,6 @@ export const Route = createFileRoute("/shop")({
 
 function ShopPage() {
   const { data } = useSuspenseQuery(productsQuery);
-  const { items, total } = useCart();
-  const cartCount = items.reduce((sum, item) => sum + item.qty, 0);
   const availablePhoneFilters = PHONE_FILTERS.filter((filter) => filter === "All phones" || data.some((p) => filter === "Oraimo" ? productBrand(p) === "Oraimo" : filter === "Other" ? productBrand(p) === "Other" : productCompatibility(p).some((x) => x.toLowerCase() === filter.toLowerCase()) || p.name.toLowerCase().includes(filter.toLowerCase()) || (p.description ?? "").toLowerCase().includes(filter.toLowerCase())));
   const [q, setQ] = useState("");
   const [sort, setSort] = useState("newest");
@@ -84,7 +81,6 @@ function ShopPage() {
             <h1 className="display mt-1 text-2xl leading-tight md:text-3xl">Phone accessories, sorted.</h1>
             <p className="mt-1 max-w-xl text-sm text-muted-foreground">Chargers, cables, audio, cases and screen protection — browse in KES and order online.</p>
           </div>
-          <div className="flex shrink-0 items-center gap-2 text-sm text-muted-foreground"><ShoppingBag className="h-4 w-4" /><span>{cartCount > 0 ? `${cartCount} items · ${formatKES(total)}` : "Browse the catalogue below"}</span></div>
         </div>
       </div>
 
