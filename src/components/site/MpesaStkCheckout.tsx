@@ -15,6 +15,8 @@ type DeliveryQuote = { distanceKm: number; deliveryFeeKes: number };
 
 const POLL_INTERVAL_MS = 3000;
 const MAX_POLLS = 20;
+const PRODUCT_UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/i;
+const cartProductId = (item: CartItem) => item.productId ?? item.id.match(PRODUCT_UUID)?.[0] ?? null;
 
 export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const { clear } = useCart();
@@ -78,8 +80,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const merchandiseSubtotal = items.reduce((sum, item) => sum + (item.price ?? 0) * item.qty, 0);
   const onlineDiscountKes = Math.round(merchandiseSubtotal * 0.05);
   const eligible = items.length > 0 && items.every((item) =>
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.id)
-    && item.price != null && !item.pending?.length
+    cartProductId(item) !== null && item.price != null && !item.pending?.length
   );
   if (!eligible) return null;
 
@@ -109,7 +110,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           customerName: name,
           customerEmail: email,
           phone,
-          items: items.map(({ id, qty }) => ({ id, qty })),
+          items: items.map((item) => ({ id: cartProductId(item)!, qty: item.qty })),
           fulfilmentMethod: fulfilment,
           deliveryAddress: fulfilment === "delivery" ? deliveryAddress.trim() : "",
         },
