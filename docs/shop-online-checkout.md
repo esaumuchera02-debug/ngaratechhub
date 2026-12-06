@@ -15,7 +15,7 @@ The server calculates the fee and repeats the calculation immediately before ini
 
 Server-side Lovable Cloud secrets required for delivery pricing:
 
-- `GOOGLE_MAPS_API_KEY` — Google Maps Distance Matrix API key with billing and the Distance Matrix API enabled.
+- `GOOGLE_MAPS_API_KEY` — Google Maps Routes API key with billing and the Routes API enabled.
 - `DELIVERY_BASE_FEE_KES` — base delivery fee; defaults to `150` and cannot be set below KSh 150.
 - `DELIVERY_PER_KM_KES` — additional rate per kilometre; defaults to `30`. The distance is rounded up to the next whole kilometre for pricing.
 
