@@ -118,6 +118,10 @@ export type Database = {
           customer_email: string | null
           customer_name: string
           customer_phone: string
+          delivery_address: string | null
+          delivery_distance_km: number | null
+          delivery_fee_kes: number
+          fulfilment_method: string
           id: string
           items: NonNullable<Json>
           paid_at: string | null
@@ -130,6 +134,10 @@ export type Database = {
           customer_email?: string | null
           customer_name: string
           customer_phone: string
+          delivery_address?: string | null
+          delivery_distance_km?: number | null
+          delivery_fee_kes?: number
+          fulfilment_method?: string
           id?: string
           items: NonNullable<Json>
           paid_at?: string | null
@@ -141,6 +149,10 @@ export type Database = {
           customer_email?: string | null
           customer_name?: string
           customer_phone?: string
+          delivery_address?: string | null
+          delivery_distance_km?: number | null
+          delivery_fee_kes?: number
+          fulfilment_method?: string
           id?: string
           items?: NonNullable<Json>
           paid_at?: string | null

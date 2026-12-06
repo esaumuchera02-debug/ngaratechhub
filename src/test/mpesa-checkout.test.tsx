@@ -3,10 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MpesaStkCheckout } from "@/components/site/MpesaStkCheckout";
 import { CartProvider, type CartItem } from "@/lib/cart";
 
-const mocks = vi.hoisted(() => ({ initiate: vi.fn(), status: vi.fn() }));
+const mocks = vi.hoisted(() => ({ initiate: vi.fn(), status: vi.fn(), quote: vi.fn() }));
 vi.mock("@/lib/mpesa.functions", () => ({
   initiateMpesaCheckout: mocks.initiate,
   getMpesaOrderStatus: mocks.status,
+  getDeliveryQuote: mocks.quote,
 }));
 
 const items: CartItem[] = [{
@@ -20,6 +21,8 @@ const checkoutResult = {
   orderId: "123e4567-e89b-42d3-a456-426614174001",
   checkoutRequestId: "ws_CO_TEST_123",
   amountKes: 600,
+  deliveryFeeKes: 0,
+  distanceKm: null,
 };
 
 async function startPayment() {
@@ -27,7 +30,7 @@ async function startPayment() {
   fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Test Customer" } });
   fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Request sandbox payment" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to M-PESA" }));
     await Promise.resolve();
   });
   expect(mocks.initiate).toHaveBeenCalledWith({
@@ -36,6 +39,8 @@ async function startPayment() {
       customerEmail: "",
       phone: "0712345678",
       items: [{ id: items[0]!.id, qty: 1 }],
+      fulfilmentMethod: "pickup",
+      deliveryAddress: "",
     },
   });
 }
@@ -44,6 +49,7 @@ beforeEach(() => {
   window.localStorage.clear();
   mocks.initiate.mockReset().mockResolvedValue(checkoutResult);
   mocks.status.mockReset();
+  mocks.quote.mockReset();
   vi.useFakeTimers();
 });
 

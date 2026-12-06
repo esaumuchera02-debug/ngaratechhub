@@ -68,12 +68,15 @@ function CartPage() {
               <p className="whitespace-nowrap text-2xl font-extrabold tracking-tight">{formatKES(total)}</p>
             </div>
 
-            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            <div className="mt-4">
+              <p className="mb-2 text-sm font-semibold">Choose how you would like to order</p>
+              <div className="grid gap-2 sm:grid-cols-2">
               <ContinueShopping toShop={toShop} />
               <a href={waLink(cartWhatsAppMessage(items))} target="_blank" rel="noreferrer" onClick={() => saveOrderToHistory(items, readConsent() === "declined")}
                 className="btn-lift order-first inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md bg-whatsapp px-3 py-3 text-sm font-semibold text-whatsapp-foreground hover:opacity-95 sm:order-none">
-                <WhatsAppIcon className="h-4 w-4" /> Order via WhatsApp
+                <WhatsAppIcon className="h-4 w-4" /> Order on WhatsApp
               </a>
+              </div>
             </div>
             <div className="mt-4"><TrustBadges compact /></div>
             <MpesaStkCheckout items={items} />
