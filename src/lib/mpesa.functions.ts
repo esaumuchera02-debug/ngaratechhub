@@ -174,6 +174,11 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         errorMessage?: string;
       }>(response, "M-PESA STK Push");
       if (!response.ok || result.ResponseCode !== "0" || !result.CheckoutRequestID) {
+        console.error("[M-PESA] STK request rejected by Daraja", {
+          environment: config.environment,
+          errorCode: result.errorCode ?? null,
+          errorMessage: result.errorMessage ?? result.ResponseDescription ?? null,
+        });
         throw new Error(`DARAJA_PROVIDER:${result.errorCode ?? "unknown"}:${result.errorMessage ?? result.ResponseDescription ?? "Unknown provider response"}`);
       }
       requestAccepted = true;
