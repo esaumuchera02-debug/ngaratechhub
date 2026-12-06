@@ -70,7 +70,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => checkoutInput.parse(input))
   .handler(async ({ data }) => {
     const phone = normalizeKenyanPhone(data.phone);
-    const [{ supabaseAdmin }, { createDarajaPassword, darajaSandboxHost, getDarajaAccessToken, getDarajaSandboxConfig }] = await Promise.all([
+    const [{ supabaseAdmin }, { createDarajaPassword, darajaSandboxHost, getDarajaAccessToken, getDarajaSandboxConfig, readDarajaJson }] = await Promise.all([
       import("@/integrations/supabase/client.server"),
       import("./mpesa.server"),
     ]);
@@ -165,13 +165,13 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         }),
         redirect: "manual",
       });
-      const result = await response.json() as {
+      const result = await readDarajaJson<{
         MerchantRequestID?: string;
         CheckoutRequestID?: string;
         ResponseCode?: string;
         ResponseDescription?: string;
         errorMessage?: string;
-      };
+      }>(response, "M-PESA STK Push");
       if (!response.ok || result.ResponseCode !== "0" || !result.CheckoutRequestID) {
         console.error("Daraja sandbox rejected the STK request", result.errorMessage || result.ResponseDescription || "Unknown provider response");
         throw new Error("Safaricom could not start the payment request.");
