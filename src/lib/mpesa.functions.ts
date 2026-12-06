@@ -86,12 +86,22 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => checkoutInput.parse(input))
   .handler(async ({ data }) => {
     const phone = normalizeKenyanPhone(data.phone);
-    const [{ supabaseAdmin }, { createDarajaPassword, getDarajaAccessToken, getDarajaConfig, readDarajaJson }] = await Promise.all([
+    const [{ supabaseAdmin }, { createDarajaPassword, getDarajaAccessToken, getDarajaConfig, postDarajaJson }] = await Promise.all([
       import("@/integrations/supabase/client.server"),
       import("./mpesa.server"),
     ]);
     const config = getDarajaConfig();
-    const token = await getDarajaAccessToken(config);
+    let token: string;
+    try {
+      token = await getDarajaAccessToken(config);
+    } catch (error) {
+      // Keep provider diagnostics in server logs; customers only see a plain message.
+      console.error("[M-PESA] Could not get a Daraja access token", {
+        environment: config.environment,
+        message: error instanceof Error ? error.message : "Unknown error",
+      });
+      throw new Error("We couldn't start the M-PESA payment. Please try again or use the Till details.");
+    }
 
     const ids = data.items.map((item) => item.id);
     const { data: products, error: productsError } = await supabaseAdmin
@@ -163,10 +173,18 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     let requestAccepted = false;
     const { timestamp, password } = createDarajaPassword(config);
     try {
-      const response = await fetch(`${config.host}/mpesa/stkpush/v1/processrequest`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
+      const { response, result } = await postDarajaJson<{
+        MerchantRequestID?: string;
+        CheckoutRequestID?: string;
+        ResponseCode?: string;
+        ResponseDescription?: string;
+        errorCode?: string;
+        errorMessage?: string;
+      }>(
+        config,
+        token,
+        "/mpesa/stkpush/v1/processrequest",
+        {
           BusinessShortCode: config.shortcode,
           Password: password,
           Timestamp: timestamp,
@@ -178,17 +196,9 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
           CallBackURL: config.callbackUrl,
           AccountReference: `NTH-${order.id.slice(0, 8)}`,
           TransactionDesc: "Ngara Tech Hub shop order",
-        }),
-        redirect: "manual",
-      });
-      const result = await readDarajaJson<{
-        MerchantRequestID?: string;
-        CheckoutRequestID?: string;
-        ResponseCode?: string;
-        ResponseDescription?: string;
-        errorCode?: string;
-        errorMessage?: string;
-      }>(response, "M-PESA STK Push");
+        },
+        "M-PESA STK Push",
+      );
       if (!response.ok || result.ResponseCode !== "0" || !result.CheckoutRequestID) {
         console.error("[M-PESA] STK request rejected by Daraja", {
           environment: config.environment,

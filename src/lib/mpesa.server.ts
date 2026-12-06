@@ -26,7 +26,35 @@ export class DarajaPaymentPendingError extends Error {
   }
 }
 
-export async function readDarajaJson<T>(response: Response, operation: string): Promise<T> {
+/** An HTTP-level Daraja failure that keeps the status so callers can decide whether a retry is safe. */
+export class DarajaHttpError extends Error {
+  readonly status: number;
+  readonly nonJson: boolean;
+  constructor(message: string, status: number, nonJson: boolean) {
+    super(message);
+    this.name = "DarajaHttpError";
+    this.status = status;
+    this.nonJson = nonJson;
+  }
+}
+
+const DARAJA_HEADERS = { "User-Agent": "NgaraTechHub/1.0", Accept: "application/json" } as const;
+const RETRYABLE_TOKEN_STATUSES = new Set([403, 429, 502, 503, 504]);
+const TOKEN_RETRY_DELAYS_MS = [400, 1200];
+const NON_JSON_403_RETRY_DELAY_MS = 600;
+const tokenCache = new Map<string, { token: string; expiresAt: number }>();
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+function tokenCacheKey(config: Pick<DarajaConfig, "environment" | "consumerKey">) {
+  return `${config.environment}:${config.consumerKey}`;
+}
+
+export function clearDarajaTokenCache(config: Pick<DarajaConfig, "environment" | "consumerKey">) {
+  tokenCache.delete(tokenCacheKey(config));
+}
+
+export async function readDarajaJson<T>(response: Response, operation: string, attempt = 1): Promise<T> {
   const raw = await response.text();
   try {
     const parsed = JSON.parse(raw) as T;
@@ -57,6 +85,7 @@ export async function readDarajaJson<T>(response: Response, operation: string): 
       const bodyPreview = raw.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 240);
       console.error(`[M-PESA] ${operation} returned a non-JSON response`, {
         environment: process.env["MPESA_ENV"] ?? "unset",
+        attempt,
         status: response.status,
         contentType: response.headers.get("content-type"),
         server: response.headers.get("server"),
@@ -64,7 +93,11 @@ export async function readDarajaJson<T>(response: Response, operation: string): 
         bodyPreview,
         bodyLength: raw.length,
       });
-      throw new Error(`${operation} returned an invalid response from Daraja (HTTP ${response.status}). Please try again later.`);
+      throw new DarajaHttpError(
+        `${operation} returned an invalid response from Daraja (HTTP ${response.status}). Please try again later.`,
+        response.status,
+        true,
+      );
     }
     throw error;
   }
@@ -137,16 +170,74 @@ export function createDarajaPassword(config: Pick<DarajaConfig, "shortcode" | "p
 }
 
 export async function getDarajaAccessToken(config: Pick<DarajaConfig, "environment" | "host" | "consumerKey" | "consumerSecret">) {
+  const key = tokenCacheKey(config);
+  const cached = tokenCache.get(key);
+  if (cached && cached.expiresAt > Date.now()) return cached.token;
+
   const auth = btoa(`${config.consumerKey}:${config.consumerSecret}`);
-  const response = await fetch(`${config.host}/oauth/v1/generate?grant_type=client_credentials`, {
-    headers: { Authorization: `Basic ${auth}` },
-    redirect: "manual",
-  });
-  const body = await readDarajaJson<{ access_token?: string; errorMessage?: string }>(response, "M-PESA authentication");
-  if (!response.ok || !body.access_token) {
-    throw new Error(body.errorMessage || `Could not authenticate with the M-PESA ${config.environment} environment.`);
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(`${config.host}/oauth/v1/generate?grant_type=client_credentials`, {
+        headers: { ...DARAJA_HEADERS, Authorization: `Basic ${auth}` },
+        redirect: "manual",
+      });
+      const body = await readDarajaJson<{ access_token?: string; expires_in?: string | number; errorMessage?: string }>(
+        response,
+        "M-PESA authentication",
+        attempt,
+      );
+      if (response.ok && body.access_token) {
+        const expiresIn = Number(body.expires_in);
+        const ttlSeconds = Number.isFinite(expiresIn) && expiresIn > 180 ? expiresIn - 120 : 3000;
+        tokenCache.set(key, { token: body.access_token, expiresAt: Date.now() + ttlSeconds * 1000 });
+        return body.access_token;
+      }
+      throw new DarajaHttpError(
+        body.errorMessage || `Could not authenticate with the M-PESA ${config.environment} environment.`,
+        response.status,
+        false,
+      );
+    } catch (error) {
+      // Bad credentials (400/401) are never retried; gateway-style blocks and transient errors are.
+      const retryable = error instanceof DarajaHttpError && (error.nonJson || RETRYABLE_TOKEN_STATUSES.has(error.status));
+      if (!retryable || attempt > TOKEN_RETRY_DELAYS_MS.length) throw error;
+      await sleep(TOKEN_RETRY_DELAYS_MS[attempt - 1]!);
+    }
   }
-  return body.access_token;
+}
+
+/**
+ * POST JSON to Daraja. A non-JSON HTTP 403 means the gateway blocked the request before it reached
+ * the M-PESA API, so it is retried once. Every other response is returned or thrown as-is, so an
+ * STK push is never repeated after Safaricom actually processed it (no duplicate customer prompts).
+ */
+export async function postDarajaJson<T>(
+  config: Pick<DarajaConfig, "environment" | "host" | "consumerKey">,
+  token: string,
+  path: string,
+  payload: unknown,
+  operation: string,
+): Promise<{ response: Response; result: T }> {
+  for (let attempt = 1; ; attempt++) {
+    const response = await fetch(`${config.host}${path}`, {
+      method: "POST",
+      headers: { ...DARAJA_HEADERS, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      redirect: "manual",
+    });
+    try {
+      const result = await readDarajaJson<T>(response, operation, attempt);
+      if (response.status === 401) clearDarajaTokenCache(config);
+      return { response, result };
+    } catch (error) {
+      if (error instanceof DarajaHttpError && error.status === 401) clearDarajaTokenCache(config);
+      if (error instanceof DarajaHttpError && error.nonJson && error.status === 403 && attempt === 1) {
+        await sleep(NON_JSON_403_RETRY_DELAY_MS);
+        continue;
+      }
+      throw error;
+    }
+  }
 }
 
 /** Ask Daraja for the current result of one specific STK checkout request. */
@@ -154,18 +245,7 @@ export async function queryDarajaStkPayment(checkoutRequestId: string) {
   const config = getDarajaConfig();
   const token = await getDarajaAccessToken(config);
   const { timestamp, password } = createDarajaPassword(config);
-  const response = await fetch(`${config.host}/mpesa/stkpushquery/v1/query`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      BusinessShortCode: config.shortcode,
-      Password: password,
-      Timestamp: timestamp,
-      CheckoutRequestID: checkoutRequestId,
-    }),
-    redirect: "manual",
-  });
-  const result = await readDarajaJson<{
+  const { response, result } = await postDarajaJson<{
     ResponseCode?: string;
     ResultCode?: string | number;
     CheckoutRequestID?: string;
@@ -174,7 +254,18 @@ export async function queryDarajaStkPayment(checkoutRequestId: string) {
     errorCode?: string;
     errorMessage?: string;
     pending?: boolean;
-  }>(response, "M-PESA payment status query");
+  }>(
+    config,
+    token,
+    "/mpesa/stkpushquery/v1/query",
+    {
+      BusinessShortCode: config.shortcode,
+      Password: password,
+      Timestamp: timestamp,
+      CheckoutRequestID: checkoutRequestId,
+    },
+    "M-PESA payment status query",
+  );
   if (!response.ok && String(result.errorCode) === PENDING_QUERY_CODE) {
     return { ...result, pending: true };
   }
