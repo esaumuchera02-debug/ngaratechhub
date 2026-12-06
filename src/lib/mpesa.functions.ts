@@ -36,14 +36,30 @@ async function calculateRoadDelivery(address: string) {
     }),
     redirect: "manual",
   });
-  if (!response.ok) throw new Error("We couldn't calculate the road distance. Please check the location or contact us on WhatsApp.");
+  if (!response.ok) {
+    const body = await response.text();
+    // Log provider diagnostics only; never log the API key or request headers.
+    console.error("[DELIVERY] Google Routes API request failed", {
+      status: response.status,
+      statusText: response.statusText,
+      contentType: response.headers.get("content-type"),
+      bodyPreview: body.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 500),
+    });
+    throw new Error("We couldn't calculate the road distance. Please check the location or contact us on WhatsApp.");
+  }
   const result = await response.json() as Array<{
-    status?: { code?: number };
+    status?: { code?: number; message?: string };
     condition?: string;
     distanceMeters?: number;
   }>;
   const route = Array.isArray(result) ? result[0] : undefined;
   if (!route || (route.status?.code !== undefined && route.status.code !== 0) || route.condition !== "ROUTE_EXISTS" || typeof route.distanceMeters !== "number") {
+    console.error("[DELIVERY] Google Routes API returned no usable route", {
+      condition: route?.condition ?? null,
+      statusCode: route?.status?.code ?? null,
+      statusMessage: route?.status?.message ?? null,
+      hasDistance: typeof route?.distanceMeters === "number",
+    });
     throw new Error("We couldn't find that delivery location. Enter a more specific estate, building or road in Nairobi.");
   }
   const distanceKm = Math.round((route.distanceMeters / 1000) * 10) / 10;
