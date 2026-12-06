@@ -10,6 +10,16 @@ type DarajaSandboxConfig = {
   callbackUrl: string;
 };
 
+async function readDarajaJson<T>(response: Response, operation: string): Promise<T> {
+  const raw = await response.text();
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    console.error(`[M-PESA] ${operation} returned a non-JSON response`, { status: response.status, bodyLength: raw.length });
+    throw new Error(`${operation} returned an invalid response from Safaricom (HTTP ${response.status}). Please try again later.`);
+  }
+}
+
 function requiredEnv(name: string) {
   const value = process.env[name];
   if (!value) throw new Error(`Payment setup is incomplete: missing ${name}.`);
@@ -43,7 +53,7 @@ export async function getDarajaAccessToken(config: Pick<DarajaSandboxConfig, "co
     headers: { Authorization: `Basic ${auth}` },
     redirect: "manual",
   });
-  const body = await response.json() as { access_token?: string; errorMessage?: string };
+  const body = await readDarajaJson<{ access_token?: string; errorMessage?: string }>(response, "M-PESA authentication");
   if (!response.ok || !body.access_token) {
     throw new Error(body.errorMessage || "Could not authenticate with the M-PESA sandbox.");
   }
@@ -69,14 +79,14 @@ export async function verifySuccessfulStkPayment(checkoutRequestId: string) {
     }),
     redirect: "manual",
   });
-  const result = await response.json() as {
+  const result = await readDarajaJson<{
     ResponseCode?: string;
     ResultCode?: string;
     CheckoutRequestID?: string;
     ResponseDescription?: string;
     ResultDesc?: string;
     errorMessage?: string;
-  };
+  }>(response, "M-PESA payment verification");
   if (!response.ok || result.ResponseCode !== "0" || result.ResultCode !== "0" || result.CheckoutRequestID !== checkoutRequestId) {
     throw new Error(result.errorMessage || result.ResultDesc || result.ResponseDescription || "Daraja did not verify the successful payment.");
   }
