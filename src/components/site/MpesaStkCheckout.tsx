@@ -184,6 +184,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               <div className="mt-2 flex justify-between border-t pt-2 font-semibold"><span>Estimated total</span><span>{formatKES(items.reduce((sum, item) => sum + (item.price ?? 0) * item.qty, 0) + quote.deliveryFeeKes)}</span></div>
             </div>}
             <p className="text-xs text-muted-foreground">Delivery is calculated using driving distance from Ngara Tech Hub. Minimum delivery fee: KSh 150.</p>
+            <p className="text-[10px] text-muted-foreground">Powered by Google, ©2026 Google</p>
           </div>}
           <div className="space-y-1.5"><Label htmlFor="mpesa-customer-name">Your name</Label><Input id="mpesa-customer-name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required /></div>
           <div className="space-y-1.5"><Label htmlFor="mpesa-customer-email">Email (optional)</Label><Input id="mpesa-customer-email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={255} /></div>
