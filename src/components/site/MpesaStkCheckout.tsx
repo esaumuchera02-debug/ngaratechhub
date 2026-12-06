@@ -8,7 +8,7 @@ import type { CartItem } from "@/lib/cart";
 import { formatKES } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 
-type CheckoutState = { orderId: string; checkoutRequestId: string; amountKes: number; deliveryFeeKes: number; distanceKm: number | null } | null;
+type CheckoutState = { orderId: string; checkoutRequestId: string; amountKes: number; deliveryFeeKes: number; discountKes: number; distanceKm: number | null } | null;
 type PaymentState = "idle" | "pending" | "paid" | "failed" | "cancelled";
 type Fulfilment = "pickup" | "delivery";
 type DeliveryQuote = { distanceKm: number; deliveryFeeKes: number };
@@ -75,6 +75,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     return () => { active = false; if (timer) clearTimeout(timer); };
   }, [applyOrderStatus, order, paymentState]);
 
+  const merchandiseSubtotal = items.reduce((sum, item) => sum + (item.price ?? 0) * item.qty, 0);
+  const onlineDiscountKes = Math.round(merchandiseSubtotal * 0.05);
   const eligible = items.length > 0 && items.every((item) =>
     /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.id)
     && item.price != null && !item.pending?.length
@@ -112,7 +114,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           deliveryAddress: fulfilment === "delivery" ? deliveryAddress.trim() : "",
         },
       });
-      setOrder({ orderId: result.orderId, checkoutRequestId: result.checkoutRequestId, amountKes: result.amountKes, deliveryFeeKes: result.deliveryFeeKes, distanceKm: result.distanceKm });
+      setOrder({ orderId: result.orderId, checkoutRequestId: result.checkoutRequestId, amountKes: result.amountKes, deliveryFeeKes: result.deliveryFeeKes, discountKes: result.discountKes, distanceKm: result.distanceKm });
       setPaymentState("pending");
       setMessage("STK Push sent. Check your phone and enter your M-PESA PIN to approve the payment.");
     } catch (error) {
@@ -139,10 +141,11 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
         <Smartphone className="h-5 w-5 text-primary" />
         <h3 className="font-semibold">Order online · Pay with M-PESA</h3>
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">Secure checkout with an M-PESA STK Push. Payment is confirmed by Safaricom before your order is marked paid.</p>
+      <p className="mt-1 text-xs text-muted-foreground">Secure checkout with an M-PESA STK Push. Get 5% off your products when you pay online. Payment is confirmed by Safaricom before your order is marked paid.</p>
       {order ? (
         <div className="mt-3 space-y-3">
           <div className="rounded-lg bg-secondary/50 p-3 text-sm">
+            <div className="flex justify-between"><span>Online discount (5%)</span><strong className="text-primary">−{formatKES(order.discountKes)}</strong></div>
             <div className="flex justify-between"><span>Delivery</span><strong>{formatKES(order.deliveryFeeKes)}</strong></div>
             {order.distanceKm != null && <p className="mt-1 text-xs text-muted-foreground">Road distance: {order.distanceKm.toFixed(1)} km</p>}
             <div className="mt-2 flex justify-between border-t pt-2"><span className="font-semibold">Total charged</span><strong>{formatKES(order.amountKes)}</strong></div>
@@ -180,8 +183,10 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             </Button>
             {quote && <div className="rounded-md bg-secondary/60 p-3 text-sm">
               <div className="flex justify-between"><span>Road distance</span><strong>{quote.distanceKm.toFixed(1)} km</strong></div>
+              <div className="mt-1 flex justify-between"><span>Products subtotal</span><strong>{formatKES(merchandiseSubtotal)}</strong></div>
+              <div className="mt-1 flex justify-between"><span className="text-primary">Online discount (5%)</span><strong className="text-primary">−{formatKES(onlineDiscountKes)}</strong></div>
               <div className="mt-1 flex justify-between"><span>Delivery fee</span><strong>{formatKES(quote.deliveryFeeKes)}</strong></div>
-              <div className="mt-2 flex justify-between border-t pt-2 font-semibold"><span>Estimated total</span><span>{formatKES(items.reduce((sum, item) => sum + (item.price ?? 0) * item.qty, 0) + quote.deliveryFeeKes)}</span></div>
+              <div className="mt-2 flex justify-between border-t pt-2 font-semibold"><span>Estimated total</span><span>{formatKES(merchandiseSubtotal - onlineDiscountKes + quote.deliveryFeeKes)}</span></div>
             </div>}
             <p className="text-xs text-muted-foreground">Delivery is calculated using driving distance from Ngara Tech Hub. Minimum delivery fee: KSh 150.</p>
             <p className="text-[10px] text-muted-foreground">Powered by Google, ©2026 Google</p>
