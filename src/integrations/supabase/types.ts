@@ -114,6 +114,7 @@ export type Database = {
       orders: {
         Row: {
           amount_kes: number
+          discount_kes: number
           created_at: string
           customer_email: string | null
           customer_name: string
@@ -130,6 +131,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount_kes: number
+          discount_kes: number
           created_at?: string
           customer_email?: string | null
           customer_name: string
@@ -145,6 +147,7 @@ export type Database = {
         }
         Update: {
           amount_kes?: number
+          discount_kes?: number
           created_at?: string
           customer_email?: string | null
           customer_name?: string
