@@ -73,17 +73,6 @@ function ShopPage() {
 
   return (
     <section className="container-site pb-16 pt-8 md:pt-10">
-      <div className="relative isolate overflow-hidden rounded-2xl border bg-card px-5 py-7 md:px-8 md:py-9">
-        <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
-        <div className="relative flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-2xl">
-            <p className="eyebrow">NGARA TECH HUB · SHOP</p>
-            <h1 className="display mt-1 text-2xl leading-tight md:text-3xl">Phone accessories, sorted.</h1>
-            <p className="mt-1 max-w-xl text-sm text-muted-foreground">Chargers, cables, audio, cases and screen protection — browse in KES and order online.</p>
-          </div>
-        </div>
-      </div>
-
       <a href="#catalogue" className="group mt-3 flex flex-col gap-2 rounded-xl border border-primary/30 bg-primary/5 p-3 transition hover:border-primary/60 sm:flex-row sm:items-center sm:justify-between md:px-5">
         <div><p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">ONLINE EXCLUSIVE · SAVE MORE</p><h2 className="mt-0.5 text-lg font-black tracking-tight md:text-xl">GET 5% OFF YOUR ORDER</h2><p className="mt-0.5 text-xs text-muted-foreground">Pay online with M-PESA — discount applied automatically at checkout.</p></div>
         <span className="inline-flex shrink-0 items-center justify-center rounded-md bg-primary px-4 py-2.5 text-sm font-extrabold text-primary-foreground shadow-md transition group-hover:brightness-110">SHOP &amp; SAVE 5% <span aria-hidden="true" className="ml-2">→</span></span>
