@@ -30,7 +30,7 @@ async function startPayment() {
   fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Test Customer" } });
   fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Request sandbox payment" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to M-PESA" }));
     await Promise.resolve();
   });
   expect(mocks.initiate).toHaveBeenCalledWith({
