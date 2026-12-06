@@ -26,8 +26,8 @@ import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesBulkPrintingNgaraRouteImport } from './routes/services.bulk-printing-ngara'
 import { Route as ServicesPhotocopyingNgaraRouteImport } from './routes/services.photocopying-ngara'
 import { Route as ShopProductIdRouteImport } from './routes/shop_.$productId'
-import { Route as ApiMpesaCallbackRouteImport } from './routes/api.mpesa.callback'
 import { Route as ServicesPrintingSlugRouteImport } from './routes/services.printing.$slug'
+import { Route as ApiPublicMpesaCallbackRouteImport } from './routes/api.public.mpesa.callback'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -115,15 +115,15 @@ const ShopProductIdRoute = ShopProductIdRouteImport.update({
   path: '/shop/$productId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiMpesaCallbackRoute = ApiMpesaCallbackRouteImport.update({
-  id: '/api/mpesa/callback',
-  path: '/api/mpesa/callback',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ServicesPrintingSlugRoute = ServicesPrintingSlugRouteImport.update({
   id: '/printing/$slug',
   path: '/printing/$slug',
   getParentRoute: () => ServicesRoute,
+} as any)
+const ApiPublicMpesaCallbackRoute = ApiPublicMpesaCallbackRouteImport.update({
+  id: '/api/public/mpesa/callback',
+  path: '/api/public/mpesa/callback',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -143,8 +143,8 @@ export interface FileRoutesByFullPath {
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
   '/shop/$productId': typeof ShopProductIdRoute
   '/services/': typeof ServicesIndexRoute
-  '/api/mpesa/callback': typeof ApiMpesaCallbackRoute
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
+  '/api/public/mpesa/callback': typeof ApiPublicMpesaCallbackRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -162,8 +162,8 @@ export interface FileRoutesByTo {
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
   '/shop/$productId': typeof ShopProductIdRoute
   '/services': typeof ServicesIndexRoute
-  '/api/mpesa/callback': typeof ApiMpesaCallbackRoute
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
+  '/api/public/mpesa/callback': typeof ApiPublicMpesaCallbackRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -184,8 +184,8 @@ export interface FileRoutesById {
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
   '/shop_/$productId': typeof ShopProductIdRoute
   '/services/': typeof ServicesIndexRoute
-  '/api/mpesa/callback': typeof ApiMpesaCallbackRoute
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
+  '/api/public/mpesa/callback': typeof ApiPublicMpesaCallbackRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -206,8 +206,8 @@ export interface FileRouteTypes {
     | '/services/photocopying-ngara'
     | '/shop/$productId'
     | '/services/'
-    | '/api/mpesa/callback'
     | '/services/printing/$slug'
+    | '/api/public/mpesa/callback'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -225,8 +225,8 @@ export interface FileRouteTypes {
     | '/services/photocopying-ngara'
     | '/shop/$productId'
     | '/services'
-    | '/api/mpesa/callback'
     | '/services/printing/$slug'
+    | '/api/public/mpesa/callback'
   id:
     | '__root__'
     | '/'
@@ -246,8 +246,8 @@ export interface FileRouteTypes {
     | '/services/photocopying-ngara'
     | '/shop_/$productId'
     | '/services/'
-    | '/api/mpesa/callback'
     | '/services/printing/$slug'
+    | '/api/public/mpesa/callback'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -264,7 +264,7 @@ export interface RootRouteChildren {
   ShopRoute: typeof ShopRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ShopProductIdRoute: typeof ShopProductIdRoute
-  ApiMpesaCallbackRoute: typeof ApiMpesaCallbackRoute
+  ApiPublicMpesaCallbackRoute: typeof ApiPublicMpesaCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -388,19 +388,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopProductIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/mpesa/callback': {
-      id: '/api/mpesa/callback'
-      path: '/api/mpesa/callback'
-      fullPath: '/api/mpesa/callback'
-      preLoaderRoute: typeof ApiMpesaCallbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/services/printing/$slug': {
       id: '/services/printing/$slug'
       path: '/printing/$slug'
       fullPath: '/services/printing/$slug'
       preLoaderRoute: typeof ServicesPrintingSlugRouteImport
       parentRoute: typeof ServicesRoute
+    }
+    '/api/public/mpesa/callback': {
+      id: '/api/public/mpesa/callback'
+      path: '/api/public/mpesa/callback'
+      fullPath: '/api/public/mpesa/callback'
+      preLoaderRoute: typeof ApiPublicMpesaCallbackRouteImport
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -448,7 +448,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShopRoute: ShopRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ShopProductIdRoute: ShopProductIdRoute,
-  ApiMpesaCallbackRoute: ApiMpesaCallbackRoute,
+  ApiPublicMpesaCallbackRoute: ApiPublicMpesaCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

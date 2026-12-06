@@ -1,0 +1,100 @@
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MpesaStkCheckout } from "@/components/site/MpesaStkCheckout";
+import { CartProvider, type CartItem } from "@/lib/cart";
+
+const mocks = vi.hoisted(() => ({ initiate: vi.fn(), status: vi.fn() }));
+vi.mock("@/lib/mpesa.functions", () => ({
+  initiateMpesaCheckout: mocks.initiate,
+  getMpesaOrderStatus: mocks.status,
+}));
+
+const items: CartItem[] = [{
+  id: "123e4567-e89b-42d3-a456-426614174000",
+  name: "USB-C cable",
+  price: 600,
+  qty: 1,
+}];
+
+const checkoutResult = {
+  orderId: "123e4567-e89b-42d3-a456-426614174001",
+  checkoutRequestId: "ws_CO_TEST_123",
+  amountKes: 600,
+};
+
+async function startPayment() {
+  render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
+  fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Test Customer" } });
+  fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Request sandbox payment" }));
+    await Promise.resolve();
+  });
+  expect(mocks.initiate).toHaveBeenCalledWith({
+    data: {
+      customerName: "Test Customer",
+      customerEmail: "",
+      phone: "0712345678",
+      items: [{ id: items[0]!.id, qty: 1 }],
+    },
+  });
+}
+
+beforeEach(() => {
+  window.localStorage.clear();
+  mocks.initiate.mockReset().mockResolvedValue(checkoutResult);
+  mocks.status.mockReset();
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe("M-PESA checkout status feedback", () => {
+  it("automatically checks the matching CheckoutRequestID and shows a verified payment", async () => {
+    mocks.status.mockResolvedValue({ status: "paid", amountKes: 600 });
+    await startPayment();
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+
+    expect(mocks.status).toHaveBeenCalledWith({
+      data: { orderId: checkoutResult.orderId, checkoutRequestId: checkoutResult.checkoutRequestId },
+    });
+    expect(screen.getByText("Payment confirmed by Safaricom. Thank you — your order is paid.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Clear paid cart" })).toBeInTheDocument();
+  });
+
+  it("shows cancellation feedback and stops automatic checks", async () => {
+    mocks.status.mockResolvedValue({ status: "cancelled", amountKes: 600 });
+    await startPayment();
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(9000); });
+
+    expect(mocks.status).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("You cancelled the M-PESA request. No payment was confirmed; you can start again.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start a new payment" })).toBeInTheDocument();
+  });
+
+  it("shows failed payment feedback without claiming payment", async () => {
+    mocks.status.mockResolvedValue({ status: "payment_failed", amountKes: 600 });
+    await startPayment();
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+
+    expect(screen.getByText("The payment was not completed. You can try again or contact us on WhatsApp.")).toBeInTheDocument();
+    expect(screen.queryByText(/Payment confirmed/)).not.toBeInTheDocument();
+  });
+
+  it("stops automatic polling after 60 seconds while leaving a manual check available", async () => {
+    mocks.status.mockResolvedValue({ status: "pending_payment", amountKes: 600 });
+    await startPayment();
+
+    await act(async () => { await vi.advanceTimersByTimeAsync(60000); });
+
+    expect(mocks.status).toHaveBeenCalledTimes(20);
+    expect(screen.getByText(/Safaricom has not confirmed the payment yet/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Check payment status" })).toBeEnabled();
+  });
+});

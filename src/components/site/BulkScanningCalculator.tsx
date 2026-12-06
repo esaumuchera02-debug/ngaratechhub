@@ -14,9 +14,9 @@ const sizes = ["A4", "A3", "ID & small items"];
 export function BulkScanningCalculator() {
   const [pages, setPages] = useState(200);
   const [copies, setCopies] = useState(1);
-  const [scanType, setScanType] = useState(scanTypes[0]);
-  const [format, setFormat] = useState(formats[0]);
-  const [size, setSize] = useState(sizes[0]);
+  const [scanType, setScanType] = useState(scanTypes[0]!);
+  const [format, setFormat] = useState(formats[0]!);
+  const [size, setSize] = useState(sizes[0]!);
   const [step, setStep] = useState(0);
   const [reached, setReached] = useState(0);
   const [copied, setCopied] = useState(false);
@@ -52,7 +52,7 @@ export function BulkScanningCalculator() {
       {step === 3 && <div className="space-y-5"><h3 className="text-lg font-semibold">Your scanning estimate</h3><div className="rounded-xl border border-border bg-background p-5"><dl className="space-y-3 text-sm"><div className="flex justify-between gap-3"><dt className="text-muted-foreground">Total pages</dt><dd className="font-medium">{totalPages.toLocaleString("en-KE")}</dd></div><div className="flex justify-between gap-3"><dt className="text-muted-foreground">Rate per page</dt><dd>{money(RATE)}</dd></div><div className="flex justify-between gap-3"><dt className="text-muted-foreground">Material</dt><dd>{scanType}</dd></div><div className="flex justify-between gap-3"><dt className="text-muted-foreground">Output</dt><dd>{format}</dd></div><div className="flex justify-between gap-3"><dt className="text-muted-foreground">Scan size</dt><dd>{size}</dd></div></dl><div className="mt-5 border-t border-border pt-5"><p className="text-sm text-muted-foreground">Estimated total</p><p className="mt-1 text-3xl font-bold text-brand">{money(total)}</p><p className="mt-1 text-xs text-muted-foreground">{totalPages.toLocaleString("en-KE")} pages × KES {RATE}</p></div></div>
         <div className="grid gap-2 sm:grid-cols-2"><Button asChild className="h-auto min-h-12 whitespace-normal"><a href={waLink(message)} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4"/>Request this scan order on WhatsApp</a></Button><Button type="button" variant="outline" onClick={async()=>{try{await navigator.clipboard.writeText(message);setCopied(true);}catch{setCopied(false);}}}><Copy className="h-4 w-4"/>{copied ? "Quote copied" : "Copy quote"}</Button></div><p className="text-xs text-muted-foreground">Estimate excludes any special handling or delivery charges. Final price and turnaround are confirmed before scanning.</p>
       </div>}
-      <div className="flex flex-wrap justify-between gap-3 border-t border-border pt-5">{step > 0 ? <Button type="button" variant="outline" onClick={()=>go(step-1)}><ArrowLeft className="h-4 w-4"/>Back</Button> : <span/>}<Button type="button" disabled={step===0 && !valid} onClick={()=>step===3 ? (setPages(200),setCopies(1),setScanType(scanTypes[0]),setFormat(formats[0]),setSize(sizes[0]),setStep(0),setReached(0),setCopied(false)) : go(step+1)}>{step===3 ? <RotateCcw className="h-4 w-4"/> : null}{["Choose what to scan","Choose file format","See my price","Start over"][step]}{step<3 && <ArrowRight className="h-4 w-4"/>}</Button></div>
+      <div className="flex flex-wrap justify-between gap-3 border-t border-border pt-5">{step > 0 ? <Button type="button" variant="outline" onClick={()=>go(step-1)}><ArrowLeft className="h-4 w-4"/>Back</Button> : <span/>}<Button type="button" disabled={step===0 && !valid} onClick={()=>step===3 ? (setPages(200),setCopies(1),setScanType(scanTypes[0]!),setFormat(formats[0]!),setSize(sizes[0]!),setStep(0),setReached(0),setCopied(false)) : go(step+1)}>{step===3 ? <RotateCcw className="h-4 w-4"/> : null}{["Choose what to scan","Choose file format","See my price","Start over"][step]}{step<3 && <ArrowRight className="h-4 w-4"/>}</Button></div>
     </div>
   </section>;
 }
