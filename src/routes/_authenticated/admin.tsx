@@ -117,7 +117,9 @@ function Admin() {
         <h1 className="text-3xl font-extrabold tracking-tight">Dashboard</h1>
         <Button variant="outline" onClick={signOut}>Sign out</Button>
       </div>
-      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <div className="mt-6">
+        <h2 className="mb-3 text-lg font-bold">Overview</h2>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         {[
           ["Products", products.data?.length ?? 0, () => { setTab("products"); setPFilter("all"); }],
           ["Out of stock", (products.data ?? []).filter((p) => !p.in_stock).length, () => { setTab("products"); setPFilter("out"); }],
@@ -130,6 +132,7 @@ function Admin() {
             <p className="text-xs text-muted-foreground">{label as string}</p>
           </button>
         ))}
+        </div>
       </div>
       <div role="tablist" aria-label="Admin sections" className="mt-8 flex flex-wrap items-center border-b" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px", paddingBottom: "8px" }}>
         {(["products", "orders", "enquiries"] as const).map((t) => (
@@ -153,6 +156,10 @@ function Admin() {
             <div><h2 className="text-xl font-bold">Shop orders</h2><p className="text-sm text-muted-foreground">Customer details, payment and fulfilment progress.</p></div>
             <Button variant="outline" onClick={() => qc.invalidateQueries({ queryKey: ["admin-orders"] })}>Refresh orders</Button>
           </div>
+          <div className="mb-5 grid gap-3 rounded-lg border bg-secondary/30 p-4 sm:grid-cols-2">
+            <div><p className="font-semibold">Order fulfilment</p><p className="mt-1 text-sm text-muted-foreground">Once payment is confirmed, update the order through Processing → Ready for dispatch → Shipped → Delivered.</p></div>
+            <div><p className="font-semibold">WhatsApp contact</p><p className="mt-1 text-sm text-muted-foreground">Use the WhatsApp button on an order to contact the customer directly. You can contact customers even while payment is pending.</p></div>
+          </div>
           <ul className="divide-y rounded-lg border">
             {(orders.data ?? []).map((o) => {
               const paid = ["paid", "processing", "ready_for_dispatch", "shipped", "delivered"].includes(o.status);
@@ -165,12 +172,13 @@ function Admin() {
                 </div><div className="text-right"><p className="font-bold">{formatKES(o.amount_kes)}</p><span className="mt-1 inline-flex rounded-full bg-secondary px-2 py-1 text-xs font-semibold">{String(o.status ?? "unknown").replaceAll("_", " ")}</span></div></div>
                 <div className="mt-3 text-sm"><p className="font-medium">Items</p><ul className="mt-1 list-inside list-disc text-muted-foreground">{items.map((item: any, index: number) => <li key={item.product_id ?? index}>{item.name ?? "Product"} × {item.quantity ?? 1} — {formatKES(item.unit_price_kes)}</li>)}</ul>
                 <p className="mt-2 text-xs text-muted-foreground">Fulfilment: {o.fulfilment_method === "delivery" ? "Delivery · " + (o.delivery_address ?? "Address not supplied") : "Store pickup"}{o.delivery_fee_kes ? " · Delivery " + formatKES(o.delivery_fee_kes) : ""}</p></div>
-                {paid ? <div className="mt-4 flex flex-wrap items-center gap-2"><Label className="text-xs">Fulfilment status</Label>
-                  <select value={o.status} onChange={async (e) => { const { error } = await supabase.from("orders").update({ status: e.target.value }).eq("id", o.id); if (error) toast.error("Could not update order status: " + error.message); else { toast.success("Order status updated"); qc.invalidateQueries({ queryKey: ["admin-orders"] }); } }} className="h-9 rounded-md border bg-background px-3 text-sm">
-                    {["paid", "processing", "ready_for_dispatch", "shipped", "delivered", "cancelled"].map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}
-                  </select>
+                <div className="mt-4 flex flex-wrap items-center gap-2">
+                  {paid ? <><Label className="text-xs">Fulfilment status</Label>
+                    <select value={o.status} onChange={async (e) => { const { error } = await supabase.from("orders").update({ status: e.target.value }).eq("id", o.id); if (error) toast.error("Could not update order status: " + error.message); else { toast.success("Order status updated"); qc.invalidateQueries({ queryKey: ["admin-orders"] }); } }} className="h-9 rounded-md border bg-background px-3 text-sm">
+                      {["paid", "processing", "ready_for_dispatch", "shipped", "delivered", "cancelled"].map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}
+                    </select></> : <p className="text-xs text-muted-foreground">Payment is not confirmed. Fulfilment status updates are available after payment confirmation.</p>}
                   {phone && <a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + (o.customer_name || "there") + ", this is Ngara Tech Hub regarding your order " + String(o.id).slice(0, 8).toUpperCase() + ".")} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-whatsapp px-3 py-2 text-xs font-semibold text-whatsapp-foreground">Contact on WhatsApp</a>}
-                </div> : <p className="mt-3 text-xs text-muted-foreground">Payment is not confirmed. Fulfilment controls stay disabled until payment is confirmed.</p>}
+                </div>
               </li>;
             })}
             {orders.data?.length === 0 && <li className="p-6 text-sm text-muted-foreground">No shop orders yet.</li>}
