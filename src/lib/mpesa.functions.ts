@@ -70,11 +70,11 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => checkoutInput.parse(input))
   .handler(async ({ data }) => {
     const phone = normalizeKenyanPhone(data.phone);
-    const [{ supabaseAdmin }, { createDarajaPassword, darajaSandboxHost, getDarajaAccessToken, getDarajaSandboxConfig, readDarajaJson }] = await Promise.all([
+    const [{ supabaseAdmin }, { createDarajaPassword, getDarajaAccessToken, getDarajaConfig, readDarajaJson }] = await Promise.all([
       import("@/integrations/supabase/client.server"),
       import("./mpesa.server"),
     ]);
-    const config = getDarajaSandboxConfig();
+    const config = getDarajaConfig();
     const token = await getDarajaAccessToken(config);
 
     const ids = data.items.map((item) => item.id);
@@ -147,17 +147,17 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     let requestAccepted = false;
     const { timestamp, password } = createDarajaPassword(config);
     try {
-      const response = await fetch(`${darajaSandboxHost}/mpesa/stkpush/v1/processrequest`, {
+      const response = await fetch(`${config.host}/mpesa/stkpush/v1/processrequest`, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
         body: JSON.stringify({
           BusinessShortCode: config.shortcode,
           Password: password,
           Timestamp: timestamp,
-          TransactionType: "CustomerPayBillOnline",
+          TransactionType: config.transactionType,
           Amount: amountKes,
           PartyA: phone,
-          PartyB: config.shortcode,
+          PartyB: config.partyB,
           PhoneNumber: phone,
           CallBackURL: config.callbackUrl,
           AccountReference: `NTH-${order.id.slice(0, 8)}`,
@@ -173,8 +173,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         errorMessage?: string;
       }>(response, "M-PESA STK Push");
       if (!response.ok || result.ResponseCode !== "0" || !result.CheckoutRequestID) {
-        console.error("Daraja sandbox rejected the STK request", result.errorMessage || result.ResponseDescription || "Unknown provider response");
-        throw new Error("Safaricom could not start the payment request.");
+        throw new Error(`DARAJA_PROVIDER:${result.errorCode ?? "unknown"}:${result.errorMessage ?? result.ResponseDescription ?? "Unknown provider response"}`);
       }
       requestAccepted = true;
       const { error: trackingError } = await supabaseAdmin.from("mpesa_payments").update({
@@ -186,7 +185,12 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       if (trackingError) throw new Error("The accepted payment request could not be tracked.");
       return { orderId: order.id, checkoutRequestId: result.CheckoutRequestID, amountKes, deliveryFeeKes, discountKes, distanceKm };
     } catch (error) {
-      console.error("M-PESA sandbox checkout failed", error instanceof Error ? error.message : "Unknown error");
+      const providerMessage = error instanceof Error ? error.message : "Unknown error";
+      console.error("[M-PESA] STK checkout failed", {
+        environment: config.environment,
+        providerError: providerMessage.startsWith("DARAJA_PROVIDER:") ? providerMessage.slice("DARAJA_PROVIDER:".length) : null,
+        message: providerMessage.startsWith("DARAJA_PROVIDER:") ? "Daraja rejected the STK request." : providerMessage,
+      });
       if (!requestAccepted) {
         await supabaseAdmin.from("orders").update({ status: "payment_failed" }).eq("id", order.id);
         await supabaseAdmin.from("mpesa_payments").update({
@@ -194,6 +198,9 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
           result_description: "The STK request was not accepted.",
           updated_at: new Date().toISOString(),
         }).eq("id", payment.id);
+        if (/Unable to lock subscriber|already in process/i.test(providerMessage)) {
+          throw new Error("You already have an M-PESA prompt waiting on your phone. Complete or cancel it, wait about a minute, then try again.");
+        }
         throw new Error("We couldn't start the M-PESA payment. Please try again or use the Till details.");
       }
       throw new Error("The M-PESA request was sent, but status tracking is unavailable. Do not pay again; contact us on WhatsApp for help.");
