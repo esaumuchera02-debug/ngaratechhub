@@ -25,7 +25,7 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
         const now = new Date().toISOString();
 
         try {
-          const [{ supabaseAdmin }, { verifySuccessfulStkPayment }] = await Promise.all([
+          const [{ supabaseAdmin }, { DarajaPaymentPendingError, verifySuccessfulStkPayment }] = await Promise.all([
             import("@/integrations/supabase/client.server"),
             import("@/lib/mpesa.server"),
           ]);
@@ -100,7 +100,14 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
           return callbackResponse(0, "Accepted");
         } catch (error) {
           // A 500 asks Safaricom to retry; no raw provider details or customer data are returned.
-          console.error("M-PESA callback processing failed", error instanceof Error ? error.message : "Unknown error");
+          if (error instanceof DarajaPaymentPendingError) {
+            console.warn("[M-PESA] Successful callback is awaiting Daraja confirmation; requesting callback retry.");
+          } else {
+            console.error("[M-PESA] Callback processing failed", {
+              environment: process.env["MPESA_ENV"] ?? "unset",
+              message: error instanceof Error ? error.message : "Unknown error",
+            });
+          }
           return callbackResponse(1, "Callback processing error", 500);
         }
       },
