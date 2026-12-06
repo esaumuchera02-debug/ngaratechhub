@@ -16,6 +16,7 @@ const checkoutInput = z.object({
 
 const DELIVERY_ORIGIN = "Highlands Plaza, Ground Floor, Opposite Qwetu Parklands, Ngara, Nairobi, Kenya";
 const MIN_DELIVERY_FEE_KES = 150;
+const ONLINE_DISCOUNT_RATE = 0.05;
 
 async function calculateRoadDelivery(address: string) {
   const apiKey = process.env["GOOGLE_MAPS_API_KEY"];
@@ -105,7 +106,8 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       deliveryFeeKes = quote.deliveryFeeKes;
       distanceKm = quote.distanceKm;
     }
-    const amountKes = Math.round(subtotal) + deliveryFeeKes;
+    const discountKes = Math.round(Math.round(subtotal) * ONLINE_DISCOUNT_RATE);
+    const amountKes = Math.round(subtotal) - discountKes + deliveryFeeKes;
     if (!Number.isSafeInteger(amountKes) || amountKes < 1 || amountKes > 250000) {
       throw new Error("The order total is outside the supported M-PESA payment range.");
     }
@@ -116,6 +118,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       customer_phone: phone,
       items: snapshot,
       amount_kes: amountKes,
+      discount_kes: discountKes,
       status: "pending_payment",
       fulfilment_method: data.fulfilmentMethod,
       delivery_address: normalizedAddress,
@@ -172,7 +175,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         updated_at: new Date().toISOString(),
       }).eq("id", payment.id);
       if (trackingError) throw new Error("The accepted payment request could not be tracked.");
-      return { orderId: order.id, checkoutRequestId: result.CheckoutRequestID, amountKes, deliveryFeeKes, distanceKm };
+      return { orderId: order.id, checkoutRequestId: result.CheckoutRequestID, amountKes, deliveryFeeKes, discountKes, distanceKm };
     } catch (error) {
       console.error("M-PESA sandbox checkout failed", error instanceof Error ? error.message : "Unknown error");
       if (!requestAccepted) {
