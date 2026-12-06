@@ -125,7 +125,16 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       delivery_distance_km: distanceKm,
       delivery_fee_kes: deliveryFeeKes,
     }).select("id").single();
-    if (orderError || !order) throw new Error("We couldn't create your order. Please try again.");
+    if (orderError || !order) {
+      // Keep database diagnostics in server logs; never expose schema details to customers.
+      console.error("[M-PESA] Order insert failed", {
+        code: orderError?.code ?? null,
+        message: orderError?.message ?? "No order row returned",
+        details: orderError?.details ?? null,
+        hint: orderError?.hint ?? null,
+      });
+      throw new Error("We couldn't create your order. Please try again.");
+    }
 
     const { data: payment, error: paymentError } = await supabaseAdmin.from("mpesa_payments").insert({
       order_id: order.id, phone_number: phone, amount_kes: amountKes, status: "initiated",
