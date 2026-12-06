@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ShoppingBag } from "lucide-react";
 import { TrustBadges } from "./TrustBadges";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { cartWhatsAppMessage, useCart } from "@/lib/cart";
@@ -29,7 +29,7 @@ export function CartDrawer() {
                 <span className="text-muted-foreground">Estimated total</span>
                 <span className="font-bold">{formatKES(total)}</span>
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid gap-2">
                 {toShop ? (
                   <Link to="/shop" onClick={() => setOpen(false)} className="btn-lift inline-flex items-center justify-center gap-1.5 rounded-md border border-foreground/20 bg-card py-3 text-sm font-semibold">
                     <ArrowLeft className="h-4 w-4" /> Continue Shopping
@@ -39,6 +39,7 @@ export function CartDrawer() {
                     <ArrowLeft className="h-4 w-4" /> Continue Shopping
                   </Link>
                 )}
+                <Link to="/cart" onClick={() => setOpen(false)} className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-primary py-3 text-sm font-semibold text-primary-foreground"><ShoppingBag className="h-4 w-4" /> View cart & checkout</Link>
                 <a href={waLink(cartWhatsAppMessage(items))} target="_blank" rel="noreferrer"
                   className="btn-lift flex items-center justify-center gap-2 rounded-md bg-whatsapp py-3 text-sm font-semibold text-whatsapp-foreground hover:opacity-95">
                   <WhatsAppIcon /> Order via WhatsApp
