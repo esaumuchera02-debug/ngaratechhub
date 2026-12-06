@@ -51,10 +51,18 @@ function requiredEnv(name: string) {
 
 export function getDarajaSandboxConfig(): DarajaSandboxConfig {
   assertSandboxEnvironment(process.env["MPESA_ENV"]);
-  const callbackUrl = requiredEnv("MPESA_CALLBACK_URL");
+  // Use the production site callback by default so sandbox STK requests always
+  // point back to this shop even when MPESA_CALLBACK_URL is not configured.
+  const callbackUrl = process.env["MPESA_CALLBACK_URL"] || "https://www.ngaratech.co.ke/api/public/mpesa/callback";
   const parsedCallback = new URL(callbackUrl);
-  if (parsedCallback.protocol !== "https:" || parsedCallback.pathname !== "/api/public/mpesa/callback") {
-    throw new Error("MPESA_CALLBACK_URL must be the public HTTPS M-PESA callback address.");
+  if (
+    parsedCallback.protocol !== "https:" ||
+    parsedCallback.hostname !== "www.ngaratech.co.ke" ||
+    parsedCallback.pathname !== "/api/public/mpesa/callback" ||
+    parsedCallback.search ||
+    parsedCallback.hash
+  ) {
+    throw new Error("MPESA_CALLBACK_URL must be https://www.ngaratech.co.ke/api/public/mpesa/callback.");
   }
   return {
     consumerKey: requiredEnv("MPESA_CONSUMER_KEY"),
