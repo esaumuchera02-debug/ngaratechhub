@@ -29,11 +29,11 @@ export function normalizeKenyanPhone(value: string) {
   throw new Error("Enter a valid Kenyan M-PESA number, e.g. 07XXXXXXXX.");
 }
 
-/** Live Daraja payments stay disabled until the owner explicitly requests them. */
-export function assertSandboxEnvironment(environment: string | undefined) {
-  if (environment !== "sandbox") {
-    throw new Error("M-PESA online checkout is restricted to the Daraja sandbox.");
-  }
+export type MpesaEnvironment = "sandbox" | "production";
+
+export function getMpesaEnvironment(environment: string | undefined): MpesaEnvironment {
+  if (environment === "sandbox" || environment === "production") return environment;
+  throw new Error('Payment setup is incomplete: MPESA_ENV must be set to "sandbox" or "production".');
 }
 
 export function callbackOutcome(resultCode: number): MpesaPaymentOutcome {
