@@ -45,7 +45,7 @@ async function calculateRoadDelivery(address: string) {
   if (!route || (route.status?.code !== undefined && route.status.code !== 0) || route.condition !== "ROUTE_EXISTS" || typeof route.distanceMeters !== "number") {
     throw new Error("We couldn't find that delivery location. Enter a more specific estate, building or road in Nairobi.");
   }
-  const distanceKm = Math.round((element.distance.value / 1000) * 10) / 10;
+  const distanceKm = Math.round((route.distanceMeters / 1000) * 10) / 10;
   const baseFee = Number(process.env["DELIVERY_BASE_FEE_KES"] ?? MIN_DELIVERY_FEE_KES);
   const perKmRate = Number(process.env["DELIVERY_PER_KM_KES"] ?? 30);
   if (!Number.isFinite(baseFee) || !Number.isFinite(perKmRate) || baseFee < MIN_DELIVERY_FEE_KES || perKmRate < 0) {
