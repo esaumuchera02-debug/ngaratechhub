@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { EnquiryReceivedEmail, OrderConfirmationEmail, OrderStatusUpdateEmail, PaymentReceiptEmail } from './transactional'
+import { AdminEnquiryNotificationEmail, EnquiryReceivedEmail, OrderConfirmationEmail, OrderStatusUpdateEmail, PaymentReceiptEmail } from './transactional'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -15,6 +15,11 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
     component: EnquiryReceivedEmail,
     subject: 'We received your message — Ngara Tech Hub',
     displayName: 'Enquiry received',
+  },
+  admin_enquiry_notification: {
+    component: AdminEnquiryNotificationEmail,
+    subject: (data) => `New ${data.kind === 'quote' ? 'quote request' : 'website enquiry'} — ${String(data.customerName || 'Customer')}`,
+    displayName: 'Admin enquiry notification',
   },
   order_confirmation: {
     component: OrderConfirmationEmail,
