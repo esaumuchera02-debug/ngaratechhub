@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { draftEnquiryReply } from "@/lib/enquiry-reply.functions";
 import { updateShopOrderStatus } from "@/lib/order-status.functions";
+import { getAdminShopOrders } from "@/lib/admin-orders.functions";
 import { containsPrice, customerWaLink, isPrintingEnquiry } from "@/lib/enquiry-reply";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -31,6 +32,7 @@ function Admin() {
   const [eFilter, setEFilter] = useState<"all" | "new" | "contacted" | "done">("all");
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const updateOrderStatus = useServerFn(updateShopOrderStatus);
+  const fetchAdminOrders = useServerFn(getAdminShopOrders);
 
   const role = useQuery({
     queryKey: ["is-admin"],
@@ -55,11 +57,7 @@ function Admin() {
     queryKey: ["admin-orders"],
     enabled: role.data === true,
     refetchInterval: 30_000,
-    queryFn: async () => {
-      const { data, error } = await supabase.from("orders").select("*").order("created_at", { ascending: false });
-      if (error) throw error;
-      return data ?? [];
-    },
+    queryFn: () => fetchAdminOrders(),
   });
 
   const newOrderCount = (orders.data ?? []).filter((o) => ["pending_payment", "paid"].includes(o.status)).length;
