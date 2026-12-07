@@ -79,5 +79,13 @@
       "tag": "0010_paid_order_cancellation_refunds",
       "breakpoints": true
     }
+    ,
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796653000000,
+      "tag": "0011_order_completion",
+      "breakpoints": true
+    }
   ]
 }
