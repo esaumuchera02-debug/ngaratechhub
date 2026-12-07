@@ -128,7 +128,7 @@ function Admin() {
 
   async function applyOrderStatus(id: string, status: string, cancellation?: { reason: string; refundStatus: string; refundReference?: string }) {
     try {
-      const result = await updateOrderStatus({ data: { orderId: id, status: status as "paid" | "processing" | "ready_for_collection" | "ready_for_dispatch" | "shipped" | "delivered" | "cancelled", ...(cancellation ? { cancellation } : {}) } });
+      const result = await updateOrderStatus({ data: { orderId: id, status: status as "paid" | "processing" | "ready_for_collection" | "ready_for_dispatch" | "shipped" | "delivered" | "completed" | "cancelled", ...(cancellation ? { cancellation } : {}) } });
       toast.success(result.emailSent ? "Order updated and customer emailed" : result.updated ? "Order updated; no customer email was sent" : "No change");
       await qc.invalidateQueries({ queryKey: ["admin-orders"] });
     } catch (error) {
@@ -200,6 +200,9 @@ function Admin() {
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         {[
           ["New orders", newOrderCount, () => setTab("orders")],
+          ["Completed", (orders.data ?? []).filter((o) => o.status === "completed").length, () => setTab("orders")],
+          ["Cancelled", (orders.data ?? []).filter((o) => o.status === "cancelled").length, () => setTab("orders")],
+          ["Refunds pending", (orders.data ?? []).filter((o) => o.status === "cancelled" && o.refund_status === "pending").length, () => setTab("orders")],
           ["New enquiries", newEnquiryCount, () => { setTab("enquiries"); setEFilter("new"); }],
           ["Processing", (orders.data ?? []).filter((o) => o.status === "processing").length, () => setTab("orders")],
           ["Ready for collection", (orders.data ?? []).filter((o) => o.status === "ready_for_collection").length, () => setTab("orders")],
@@ -243,7 +246,7 @@ function Admin() {
           </div>
           <ul className="divide-y rounded-lg border">
             {(orders.data ?? []).map((o) => {
-              const paid = ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered"].includes(o.status);
+              const paid = ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"].includes(o.status);
               const items = Array.isArray(o.items) ? o.items : [];
               const phone = String(o.customer_phone ?? "").replace(/\D/g, "").replace(/^0/, "254");
               return <li key={o.id} className={`p-4 transition-colors sm:p-5 ${["pending_payment", "paid"].includes(o.status) ? "bg-primary/[0.035]" : ""}`}>
@@ -253,13 +256,13 @@ function Admin() {
                 </div><div className="text-right"><p className="font-bold">{formatKES(o.amount_kes)}</p><span className="mt-1 inline-flex rounded-full bg-secondary px-2 py-1 text-xs font-semibold">{String(o.status ?? "unknown").replaceAll("_", " ")}</span></div></div>
                 <div className="mt-3 text-sm"><p className="font-medium">Items</p><ul className="mt-1 list-inside list-disc text-muted-foreground">{items.map((item: any, index: number) => <li key={item.product_id ?? index}>{item.name ?? "Product"} × {item.quantity ?? 1} — {formatKES(item.unit_price_kes)}</li>)}</ul>
                 <p className="mt-2 text-xs text-muted-foreground">Fulfilment: {o.fulfilment_method === "delivery" ? "Delivery · " + (o.delivery_address ?? "Address not supplied") : "Store pickup"}{o.delivery_fee_kes ? " · Delivery " + formatKES(o.delivery_fee_kes) : ""}</p>
-                {o.status === "cancelled" && <div className="mt-2 rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-xs"><p className="font-semibold text-destructive">Cancelled order · Payment remains recorded separately</p><p className="mt-1">Refund: {String(o.refund_status ?? "Not recorded").replaceAll("_", " ")}</p>{o.cancellation_reason && <p>Reason: {String(o.cancellation_reason).replaceAll("_", " ")}</p>}{o.refund_reference && <p>Refund reference: {o.refund_reference}</p>}{o.refunded_at && <p>Refund recorded: {new Date(o.refunded_at).toLocaleString()}</p>}</div>}</div>
+                {o.status === "cancelled" && <div className="mt-2 rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-xs"><p className="font-semibold text-destructive">Cancelled order · Payment remains recorded separately</p><p className="mt-1">Refund: {String(o.refund_status ?? "Not recorded").replaceAll("_", " ")}</p>{o.cancellation_reason && <p>Reason: {String(o.cancellation_reason).replaceAll("_", " ")}</p>}{o.refund_reference && <p>Refund reference: {o.refund_reference}</p>}{o.refunded_at && <p>Refund recorded: {new Date(o.refunded_at).toLocaleString()}</p>}</div>}{o.status === "completed" && <div className="mt-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-xs"><p className="font-semibold text-emerald-700">Order completed</p>{o.completed_at && <p className="mt-1">Completed: {new Date(o.completed_at).toLocaleString()}</p>}</div>}</div>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
-                  {paid ? <><Label className="text-xs">Fulfilment status</Label>
+                  {paid && o.status !== "completed" ? <><Label className="text-xs">Fulfilment status</Label>
                     <select value={o.status} onChange={(e) => { const nextStatus = e.target.value; if (nextStatus === "cancelled") { setCancellationTarget(o); setRefundChoice(paid ? "pending" : "not_required"); } else { void applyOrderStatus(o.id, nextStatus); } }} className="h-9 rounded-md border bg-background px-3 text-sm">
-                      {(o.fulfilment_method === "delivery" ? ["paid", "processing", "ready_for_dispatch", "shipped", "delivered", "cancelled"] : ["paid", "processing", "ready_for_collection", "delivered", "cancelled"]).map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}
+                      {(o.fulfilment_method === "delivery" ? ["paid", "processing", "ready_for_dispatch", "shipped", "delivered", ...(o.status === "delivered" ? ["completed"] : []), "cancelled"] : ["paid", "processing", "ready_for_collection", "delivered", ...(o.status === "delivered" ? ["completed"] : []), "cancelled"]).map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}
                     </select></> : <p className="text-xs text-muted-foreground">Payment is not confirmed. Fulfilment status updates are available after payment confirmation.</p>}
-                  {phone && <a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + (o.customer_name || "there") + ", this is Ngara Tech Hub regarding your order " + String(o.id).slice(0, 8).toUpperCase() + ".")} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-whatsapp px-3 py-2 text-xs font-semibold text-whatsapp-foreground">Contact on WhatsApp</a>}
+                  {o.status === "completed" && <p className="text-xs font-medium text-emerald-700">Fulfilment complete — this order is now archived from the active workflow.</p>}{phone && <a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + (o.customer_name || "there") + ", this is Ngara Tech Hub regarding your order " + String(o.id).slice(0, 8).toUpperCase() + ".")} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-whatsapp px-3 py-2 text-xs font-semibold text-whatsapp-foreground">Contact on WhatsApp</a>}
                 </div>
               </li>;
             })}
