@@ -245,7 +245,7 @@ function ConstructionQuoteForm() {
         deadline ? `Deadline: ${deadline}` : "",
         notes ? `Additional details: ${notes}` : "",
         uploaded.length ? `Attached files: ${uploaded.map((file) => file.name).join(", ")}` : "",
-      ].filter(Boolean).join("\\n");
+      ].filter(Boolean).join("\n");
 
       const { data: enquiry, error } = await (supabase.from("enquiries") as any).insert({
         kind: "quote",
