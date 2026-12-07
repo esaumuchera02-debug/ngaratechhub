@@ -2,8 +2,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EnquiryForm } from "@/components/site/EnquiryForm";
 
-const submitEnquiry = vi.fn();
-vi.mock("@/lib/enquiries.functions", () => ({ submitEnquiry: (...args: unknown[]) => submitEnquiry(...args) }));
+const { submitEnquiry } = vi.hoisted(() => ({ submitEnquiry: vi.fn() }));
+vi.mock("@/lib/enquiries.functions", () => ({ submitEnquiry }));
 
 afterEach(() => {
   cleanup();
