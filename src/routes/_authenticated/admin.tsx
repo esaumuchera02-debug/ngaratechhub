@@ -250,7 +250,7 @@ function Admin() {
               </div>
               <p className="mt-1 text-sm text-muted-foreground">{q.phone}{q.email ? ` · ${q.email}` : ""} · {new Date(q.created_at).toLocaleString()}</p>
               <p className="mt-2 whitespace-pre-wrap text-sm">{q.message}</p>
-              {Array.isArray((q as any).attachments) && q.attachments.length > 0 && <div className="mt-3 flex flex-wrap gap-2">
+              {Array.isArray((q as any).attachments) && (q as any).attachments.length > 0 && <div className="mt-3 flex flex-wrap gap-2">
                 {((q as any).attachments as { path: string; name: string }[]).map((file, index: number) => <Button key={file.path ?? index} size="sm" variant="outline" onClick={async () => { const { data, error } = await supabase.storage.from("construction-enquiry-files").createSignedUrl(file.path, 300); if (error || !data?.signedUrl) { toast.error("Could not open attachment"); return; } window.open(data.signedUrl, "_blank", "noopener,noreferrer"); }}>{file.name || "Project attachment"}</Button>)}
               </div>}
               {customerWaLink(q.phone) && (
