@@ -25,6 +25,7 @@ function Admin() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [tab, setTab] = useState<"products" | "orders" | "enquiries">("products");
+  const [orderOverviewFilter, setOrderOverviewFilter] = useState<"all" | "new" | "completed" | "cancelled" | "refunds" | "processing" | "collection" | "dispatch">("all");
   const [editing, setEditing] = useState<Partial<Product> | null>(null);
   const [pq, setPq] = useState("");
   const [pFilter, setPFilter] = useState<"all" | "out" | "hidden">("all");
@@ -199,14 +200,14 @@ function Admin() {
         <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold">Business overview</h2><p className="text-xs text-muted-foreground">Auto-refreshes every 30 seconds</p></div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         {[
-          ["New orders", newOrderCount, () => setTab("orders")],
-          ["Completed", (orders.data ?? []).filter((o) => o.status === "completed").length, () => setTab("orders")],
-          ["Cancelled", (orders.data ?? []).filter((o) => o.status === "cancelled").length, () => setTab("orders")],
-          ["Refunds pending", (orders.data ?? []).filter((o) => o.status === "cancelled" && o.refund_status === "pending").length, () => setTab("orders")],
+          ["New orders", newOrderCount, () => { setOrderOverviewFilter("new"); setTab("orders"); }],
+          ["Completed", (orders.data ?? []).filter((o) => o.status === "completed").length, () => { setOrderOverviewFilter("completed"); setTab("orders"); }],
+          ["Cancelled", (orders.data ?? []).filter((o) => o.status === "cancelled").length, () => { setOrderOverviewFilter("cancelled"); setTab("orders"); }],
+          ["Refunds pending", (orders.data ?? []).filter((o) => o.status === "cancelled" && o.refund_status === "pending").length, () => { setOrderOverviewFilter("refunds"); setTab("orders"); }],
           ["New enquiries", newEnquiryCount, () => { setTab("enquiries"); setEFilter("new"); }],
-          ["Processing", (orders.data ?? []).filter((o) => o.status === "processing").length, () => setTab("orders")],
-          ["Ready for collection", (orders.data ?? []).filter((o) => o.status === "ready_for_collection").length, () => setTab("orders")],
-          ["Ready for dispatch", (orders.data ?? []).filter((o) => o.status === "ready_for_dispatch").length, () => setTab("orders")],
+          ["Processing", (orders.data ?? []).filter((o) => o.status === "processing").length, () => { setOrderOverviewFilter("processing"); setTab("orders"); }],
+          ["Ready for collection", (orders.data ?? []).filter((o) => o.status === "ready_for_collection").length, () => { setOrderOverviewFilter("collection"); setTab("orders"); }],
+          ["Ready for dispatch", (orders.data ?? []).filter((o) => o.status === "ready_for_dispatch").length, () => { setOrderOverviewFilter("dispatch"); setTab("orders"); }],
           ["Out of stock", (products.data ?? []).filter((p) => !p.in_stock).length, () => { setTab("products"); setPFilter("out"); }],
         ].map(([label, n, go]) => (
           <button key={label as string} onClick={go as () => void} className="rounded-xl border p-4 text-left transition-all hover:-translate-y-0.5 hover:bg-secondary">
@@ -238,14 +239,15 @@ function Admin() {
         <div className="mt-8">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div><h2 className="text-xl font-bold">Shop orders</h2><p className="text-sm text-muted-foreground">Customer details, payment and fulfilment progress.</p></div>
-            <Button variant="outline" onClick={() => qc.invalidateQueries({ queryKey: ["admin-orders"] })}>Refresh orders</Button>
+            <div className="flex flex-wrap items-center gap-2"><Button size="sm" variant={orderOverviewFilter === "all" ? "default" : "outline"} onClick={() => setOrderOverviewFilter("all")}>All orders</Button><Button variant="outline" onClick={() => qc.invalidateQueries({ queryKey: ["admin-orders"] })}>Refresh orders</Button></div>
           </div>
           <div className="mb-5 grid gap-3 rounded-lg border bg-secondary/30 p-4 sm:grid-cols-2">
             <div><p className="font-semibold">Order fulfilment</p><p className="mt-1 text-sm text-muted-foreground">Once payment is confirmed, update pickup orders through Processing → Ready for collection. For deliveries, use Processing → Ready for dispatch → Shipped → Delivered.</p></div>
             <div><p className="font-semibold">WhatsApp contact</p><p className="mt-1 text-sm text-muted-foreground">Use the WhatsApp button on an order to contact the customer directly. You can contact customers even while payment is pending.</p></div>
           </div>
+          {orderOverviewFilter !== "all" && <div className="mb-3 flex items-center justify-between rounded-lg border bg-primary/5 px-3 py-2 text-sm"><span>Showing: <strong>{({ new: "New orders", completed: "Completed", cancelled: "Cancelled", refunds: "Refunds pending", processing: "Processing", collection: "Ready for collection", dispatch: "Ready for dispatch" } as const)[orderOverviewFilter]}</strong></span><button type="button" className="text-primary underline underline-offset-2" onClick={() => setOrderOverviewFilter("all")}>Clear filter</button></div>}
           <ul className="divide-y rounded-lg border">
-            {(orders.data ?? []).map((o) => {
+            {(orders.data ?? []).filter((o) => orderOverviewFilter === "all" || (orderOverviewFilter === "new" && ["pending_payment", "paid"].includes(o.status)) || (orderOverviewFilter === "completed" && o.status === "completed") || (orderOverviewFilter === "cancelled" && o.status === "cancelled") || (orderOverviewFilter === "refunds" && o.status === "cancelled" && o.refund_status === "pending") || (orderOverviewFilter === "processing" && o.status === "processing") || (orderOverviewFilter === "collection" && o.status === "ready_for_collection") || (orderOverviewFilter === "dispatch" && o.status === "ready_for_dispatch")).map((o) => {
               const paid = ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"].includes(o.status);
               const items = Array.isArray(o.items) ? o.items : [];
               const phone = String(o.customer_phone ?? "").replace(/\D/g, "").replace(/^0/, "254");
@@ -281,6 +283,7 @@ function Admin() {
             </li>}
             {orders.isError && <li className="p-6 text-sm text-destructive">Could not load shop orders: {orders.error instanceof Error ? orders.error.message : "Please refresh and try again."}</li>}
             {orders.data?.length === 0 && !orders.isError && <li className="p-6 text-sm text-muted-foreground">No shop orders yet.</li>}
+            {orders.data && orders.data.length > 0 && !orders.data.some((o) => orderOverviewFilter === "all" || (orderOverviewFilter === "new" && ["pending_payment", "paid"].includes(o.status)) || (orderOverviewFilter === "completed" && o.status === "completed") || (orderOverviewFilter === "cancelled" && o.status === "cancelled") || (orderOverviewFilter === "refunds" && o.status === "cancelled" && o.refund_status === "pending") || (orderOverviewFilter === "processing" && o.status === "processing") || (orderOverviewFilter === "collection" && o.status === "ready_for_collection") || (orderOverviewFilter === "dispatch" && o.status === "ready_for_dispatch")) && <li className="p-6 text-sm text-muted-foreground">No orders match this overview filter.</li>}
           </ul>
         </div>
       ) : tab === "products" ? (
