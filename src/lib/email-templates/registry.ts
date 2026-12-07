@@ -21,7 +21,12 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
     subject: (data) => `Order confirmation & invoice — ${String(data.orderId || '').slice(0, 8).toUpperCase()} — Ngara Tech Hub`,
     displayName: 'Order confirmation & invoice',
   },
-  order_status_update: {\n    component: OrderStatusUpdateEmail,\n    subject: (data) => `${String(data.statusTitle || 'Order update')} — ${String(data.orderId || '').slice(0, 8).toUpperCase()} — Ngara Tech Hub`,\n    displayName: 'Order status update',\n  },\n  payment_receipt: {
+  order_status_update: {
+    component: OrderStatusUpdateEmail,
+    subject: (data) => `${String(data.statusTitle || 'Order update')} — ${String(data.orderId || '').slice(0, 8).toUpperCase()} — Ngara Tech Hub`,
+    displayName: 'Order status update',
+  },
+  payment_receipt: {
     component: PaymentReceiptEmail,
     subject: (data) => `Payment receipt — ${String(data.receiptNumber || '')} — Ngara Tech Hub`,
     displayName: 'M-PESA payment receipt',
