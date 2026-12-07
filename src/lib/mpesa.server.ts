@@ -60,9 +60,9 @@ export async function readDarajaJson<T>(response: Response, operation: string, a
     const parsed = JSON.parse(raw) as T;
     if (!response.ok) {
       const details = parsed as Record<string, unknown>;
-      const errorCode = details.errorCode ?? details.error_code ?? null;
-      const errorMessage = details.errorMessage ?? details.error_description ?? details.message ?? null;
-      const requestId = details.requestId ?? details.requestID ?? details.RequestId ??
+      const errorCode = details["errorCode"] ?? details["error_code"] ?? null;
+      const errorMessage = details["errorMessage"] ?? details["error_description"] ?? details["message"] ?? null;
+      const requestId = details["requestId"] ?? details["requestID"] ?? details["RequestId"] ??
         response.headers.get("x-request-id") ?? response.headers.get("x-correlation-id");
       const logDetails = {
         environment: process.env["MPESA_ENV"] ?? "unset",
@@ -165,7 +165,7 @@ export function createDarajaPassword(config: Pick<DarajaConfig, "shortcode" | "p
     hourCycle: "h23",
   }).formatToParts(now);
   const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  const timestamp = `${values.year}${values.month}${values.day}${values.hour}${values.minute}${values.second}`;
+  const timestamp = `${values["year"]}${values["month"]}${values["day"]}${values["hour"]}${values["minute"]}${values["second"]}`;
   return { timestamp, password: btoa(`${config.shortcode}${config.passkey}${timestamp}`) };
 }
 

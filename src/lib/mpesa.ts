@@ -36,6 +36,12 @@ export function getMpesaEnvironment(environment: string | undefined): MpesaEnvir
   throw new Error('Payment setup is incomplete: MPESA_ENV must be set to "sandbox" or "production".');
 }
 
+export function assertSandboxEnvironment(environment: string | undefined) {
+  if (environment !== "sandbox") {
+    throw new Error("M-PESA checkout is restricted to the Daraja sandbox.");
+  }
+}
+
 export function callbackOutcome(resultCode: number): MpesaPaymentOutcome {
   if (resultCode === 0) return "success";
   // Safaricom result 1032: the customer cancelled the STK request.
