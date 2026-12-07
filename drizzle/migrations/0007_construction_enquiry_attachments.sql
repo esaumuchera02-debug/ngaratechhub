@@ -14,8 +14,6 @@ values (
     'image/png',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    'application/acad',
-    'application/octet-stream'
   ]
 )
 on conflict (id) do update set
