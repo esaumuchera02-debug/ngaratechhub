@@ -114,7 +114,6 @@ export type Database = {
       orders: {
         Row: {
           amount_kes: number
-          discount_kes: number
           created_at: string
           customer_email: string | null
           customer_name: string
@@ -122,6 +121,7 @@ export type Database = {
           delivery_address: string | null
           delivery_distance_km: number | null
           delivery_fee_kes: number
+          discount_kes: number
           fulfilment_method: string
           id: string
           items: NonNullable<Json>
@@ -131,7 +131,6 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount_kes: number
-          discount_kes: number
           created_at?: string
           customer_email?: string | null
           customer_name: string
@@ -139,6 +138,7 @@ export type Database = {
           delivery_address?: string | null
           delivery_distance_km?: number | null
           delivery_fee_kes?: number
+          discount_kes?: number
           fulfilment_method?: string
           id?: string
           items: NonNullable<Json>
@@ -147,7 +147,6 @@ export type Database = {
         }
         Update: {
           amount_kes?: number
-          discount_kes?: number
           created_at?: string
           customer_email?: string | null
           customer_name?: string
@@ -155,6 +154,7 @@ export type Database = {
           delivery_address?: string | null
           delivery_distance_km?: number | null
           delivery_fee_kes?: number
+          discount_kes?: number
           fulfilment_method?: string
           id?: string
           items?: NonNullable<Json>
