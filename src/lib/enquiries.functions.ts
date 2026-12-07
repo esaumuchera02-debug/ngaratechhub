@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { BUSINESS } from "@/lib/business";
 
 const enquiryInput = z.object({
   name: z.string().trim().min(1).max(100),
@@ -40,7 +41,7 @@ export const submitEnquiry = createServerFn({ method: "POST" })
       }
     }
 
-    const adminEmail = process.env["ADMIN_NOTIFICATION_EMAIL"];
+    const adminEmail = process.env["ADMIN_NOTIFICATION_EMAIL"] || BUSINESS.email;
     if (adminEmail) {
       try {
         const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
