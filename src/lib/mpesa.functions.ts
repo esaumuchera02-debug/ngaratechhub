@@ -262,14 +262,18 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         const { BUSINESS } = await import("@/lib/business");
         const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
         const adminEmail = process.env["ADMIN_NOTIFICATION_EMAIL"] || BUSINESS.email;
-        await sendTemplateEmail("order_confirmation", adminEmail, {
+        await sendTemplateEmail("admin_new_order", adminEmail, {
           templateData: {
-            name: "Ngara Tech Hub team",
+            customerName: data.customerName,
+            customerEmail: data.customerEmail,
+            phone,
             orderId: order.id,
             amountKes,
             items: snapshot,
             fulfilmentMethod: data.fulfilmentMethod,
             deliveryAddress: normalizedAddress,
+            discountKes,
+            deliveryFeeKes,
           },
           idempotencyKey: `admin-order:${order.id}`,
         });
