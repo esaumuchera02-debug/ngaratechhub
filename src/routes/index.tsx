@@ -133,6 +133,7 @@ function Index() {
             </Link>
           </div>
           <p className="mt-5 text-sm text-muted-foreground">Need several sets for a project? Open the service options to request a bulk quotation. Printing and lamination are priced separately.</p>
+          <div className="mt-6"><Button asChild variant="outline"><Link to="/construction-printing-nairobi">Explore construction printing solutions <ArrowRight className="ml-1 h-4 w-4" /></Link></Button></div>
         </div>
       </section>
 
