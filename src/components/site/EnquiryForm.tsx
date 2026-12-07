@@ -10,7 +10,7 @@ import { WhatsAppIcon } from "./WhatsAppIcon";
 
 const schema = z.object({
   name: z.string().trim().min(1, "Please enter your name").max(100),
-  phone: z.string().trim().min(7, "Enter a valid phone number").max(20).regex(/^[+\\d\\s()-]+$/, "Enter a valid phone number"),
+  phone: z.string().trim().min(7, "Enter a valid phone number").max(20).regex(/^[+\d\s()-]+$/, "Enter a valid phone number"),
   email: z.string().trim().email("Invalid email").max(255).optional().or(z.literal("")),
   service: z.string().trim().max(100).optional(),
   message: z.string().trim().min(1, "Please add a message").max(2000),
