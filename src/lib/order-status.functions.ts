@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const statusSchema = z.enum(["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "cancelled"]);
+const paidOrderStatuses = new Set(["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered"]);
 
 const STATUS_COPY: Record<string, { subject: string; title: string; message: string }> = {
   processing: { subject: "Your order is being prepared", title: "We're preparing your order", message: "Your payment is confirmed and our team is now preparing your items." },
@@ -10,7 +11,7 @@ const STATUS_COPY: Record<string, { subject: string; title: string; message: str
   ready_for_dispatch: { subject: "Your order is ready for dispatch", title: "Your order is ready for dispatch", message: "Your order is ready for dispatch. Our team will coordinate the delivery arrangements." },
   shipped: { subject: "Your order is on its way", title: "Your order is on its way", message: "Your order has been dispatched for delivery. Please keep your phone available in case our team needs to reach you." },
   delivered: { subject: "Your order is complete — how did we do?", title: "Your order is marked complete", message: "Thank you for choosing Ngara Tech Hub. We hope everything arrived safely and met your expectations." },
-  cancelled: { subject: "An update about your order", title: "Your order was cancelled", message: "Your order status has been updated to cancelled. Please contact our team if you need help." },
+  cancelled: { subject: "An update about your order", title: "Your order was cancelled", message: "Your order has been cancelled. If a refund is due, our team will contact you with the refund update." },
 };
 
 export const updateShopOrderStatus = createServerFn({ method: "POST" })
@@ -18,6 +19,11 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({
     orderId: z.string().uuid(),
     status: statusSchema,
+    cancellation: z.object({
+      reason: z.enum(["customer_request", "item_unavailable", "payment_or_order_issue", "other"]),
+      refundStatus: z.enum(["pending", "completed", "not_required"]),
+      refundReference: z.string().trim().max(120).optional().nullable(),
+    }).optional(),
   }).parse(input))
   .handler(async ({ data, context }) => {
     const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
@@ -36,9 +42,22 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
       throw new Error("Only paid orders can be moved through fulfilment.");
     }
     if (order.status === data.status) return { updated: false, emailSent: false };
+    if (data.status === "cancelled" && !data.cancellation) {
+      throw new Error("Cancellation details are required.");
+    }
+    if (data.status !== "cancelled" && data.cancellation) {
+      throw new Error("Cancellation details can only be saved when cancelling an order.");
+    }
 
+    const updatePayload: Record<string, unknown> = { status: data.status };
+    if (data.status === "cancelled" && data.cancellation) {
+      updatePayload.cancellation_reason = data.cancellation.reason;
+      updatePayload.refund_status = paidOrderStatuses.has(order.status) ? data.cancellation.refundStatus : "not_required";
+      updatePayload.refund_reference = data.cancellation.refundReference?.trim() || null;
+      updatePayload.refunded_at = data.cancellation.refundStatus === "completed" ? new Date().toISOString() : null;
+    }
     const { error: updateError } = await supabaseAdmin.from("orders")
-      .update({ status: data.status }).eq("id", data.orderId);
+      .update(updatePayload).eq("id", data.orderId);
     if (updateError) {
       // Report only the Supabase project host (never keys or credentials) so a
       // mismatch between the browser, migration and server projects is visible.
@@ -75,7 +94,13 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
             orderId: order.id,
             status: data.status,
             statusTitle: update.title,
-            message: update.message,
+            message: data.status === "cancelled" && data.cancellation
+              ? (data.cancellation.refundStatus === "completed"
+                ? "Your order has been cancelled. Your refund has been processed. Please allow the normal M-Pesa or bank processing time for it to reflect."
+                : data.cancellation.refundStatus === "pending"
+                  ? "Your order has been cancelled. Your refund is pending and our team will update you once it has been processed."
+                  : "Your order has been cancelled. No refund will be issued for this order.")
+              : update.message,
             fulfilmentMethod: order.fulfilment_method,
             deliveryAddress: order.delivery_address,
           },
