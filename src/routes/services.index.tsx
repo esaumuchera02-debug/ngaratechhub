@@ -30,6 +30,7 @@ function ServicesPage() {
         <h1 className="display mt-3 max-w-3xl text-5xl md:text-6xl">Printing, photocopy &amp; phone accessories in Ngara.</h1>
         <p className="mt-4 max-w-2xl text-muted-foreground">Tap any service to see its options and starting price, then order on WhatsApp.</p>
         <a href="#prices" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">See the full price list <ArrowRight className="h-4 w-4" /></a>
+        <div className="mt-3"><Link to="/construction-printing-nairobi" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">Construction printing &amp; document protection <ArrowRight className="h-4 w-4" /></Link></div>
       </section>
 
       <section id="printing" className="flow-reveal container-site pb-12">
