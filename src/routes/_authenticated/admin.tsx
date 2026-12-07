@@ -52,7 +52,11 @@ function Admin() {
   const orders = useQuery({
     queryKey: ["admin-orders"],
     enabled: role.data === true,
-    queryFn: async () => (await supabase.from("orders").select("*").order("created_at", { ascending: false })).data ?? [],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("orders").select("*").order("created_at", { ascending: false });
+      if (error) throw error;
+      return data ?? [];
+    },
   });
 
   async function signOut() {
@@ -183,7 +187,8 @@ function Admin() {
                 </div>
               </li>;
             })}
-            {orders.data?.length === 0 && <li className="p-6 text-sm text-muted-foreground">No shop orders yet.</li>}
+            {orders.isError && <li className="p-6 text-sm text-destructive">Could not load shop orders: {orders.error instanceof Error ? orders.error.message : "Please refresh and try again."}</li>}
+            {orders.data?.length === 0 && !orders.isError && <li className="p-6 text-sm text-muted-foreground">No shop orders yet.</li>}
           </ul>
         </div>
       ) : tab === "products" ? (
