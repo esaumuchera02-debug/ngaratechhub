@@ -5,6 +5,7 @@ import { SITE_URL } from "@/lib/seo";
 const STATIC_PATHS = [
   ["/", "1.0"],
   ["/services", "0.9"],
+  ["/construction-printing-nairobi", "0.9"],
   ["/services/bulk-printing-ngara", "0.9"],
   ["/services/photocopying-ngara", "0.9"],
   ["/services/printing/bulk-printing", "0.8"],
@@ -25,7 +26,6 @@ const STATIC_PATHS = [
   ["/services/printing/campaign-printing", "0.8"],
   ["/services/printing/corporate-branding", "0.8"],
   ["/services/printing/phone-accessories", "0.8"],
-  ["/construction-printing-nairobi", "0.9"],
   ["/shop", "0.9"],
   ["/about", "0.6"],
   ["/contact", "0.8"],
