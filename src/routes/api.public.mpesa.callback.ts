@@ -6,6 +6,34 @@ function callbackResponse(resultCode: number, resultDesc: string, status = 200) 
   return Response.json({ ResultCode: resultCode, ResultDesc: resultDesc }, { status });
 }
 
+async function sendConfirmedPaymentReceipt(supabaseAdmin: any, payment: {
+  id: string; order_id: string; amount_kes: number; mpesa_receipt_number?: string | null; transaction_date?: string | null
+}) {
+  try {
+    const { data: order, error } = await supabaseAdmin.from("orders")
+      .select("id,customer_name,customer_email,amount_kes").eq("id", payment.order_id).maybeSingle();
+    if (error) throw new Error("Could not load order details for receipt.");
+    if (!order?.customer_email || !payment.mpesa_receipt_number) return;
+    const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
+    await sendTemplateEmail("payment_receipt", order.customer_email, {
+      templateData: {
+        name: order.customer_name,
+        orderId: order.id,
+        amountKes: payment.amount_kes,
+        receiptNumber: payment.mpesa_receipt_number,
+        transactionDate: payment.transaction_date,
+      },
+      idempotencyKey: `payment-receipt:${payment.id}`,
+    });
+  } catch (error) {
+    // Do not fail an already-confirmed payment callback because email delivery is temporarily unavailable.
+    console.error("[EMAIL] Payment receipt failed", {
+      paymentId: payment.id,
+      message: error instanceof Error ? error.message : "Unknown error",
+    });
+  }
+}
+
 export const Route = createFileRoute("/api/public/mpesa/callback")({
   server: {
     handlers: {
@@ -30,7 +58,7 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
             import("@/lib/mpesa.server"),
           ]);
           const { data: payment, error } = await supabaseAdmin.from("mpesa_payments")
-            .select("id,order_id,amount_kes,phone_number,status,merchant_request_id")
+            .select("id,order_id,amount_kes,phone_number,status,merchant_request_id,mpesa_receipt_number,transaction_date")
             .eq("checkout_request_id", callback.CheckoutRequestID).maybeSingle();
           if (error) throw new Error("Could not read the M-PESA payment record.");
           // Unknown callbacks are acknowledged so Safaricom does not retry them forever.
@@ -41,6 +69,7 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
             const { error: orderError } = await supabaseAdmin.from("orders")
               .update({ status: "paid", paid_at: now }).eq("id", payment.order_id);
             if (orderError) throw new Error("Could not restore the paid order status.");
+            await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
             return callbackResponse(0, "Accepted");
           }
 
@@ -83,6 +112,11 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
             const { error: orderError } = await supabaseAdmin.from("orders")
               .update({ status: "paid", paid_at: now }).eq("id", payment.order_id);
             if (orderError) throw new Error("Could not mark the verified order as paid.");
+            await sendConfirmedPaymentReceipt(supabaseAdmin, {
+              ...payment,
+              mpesa_receipt_number: details.receipt,
+              transaction_date: details.transactionDate,
+            });
           } else {
             const { error: paymentError } = await supabaseAdmin.from("mpesa_payments").update({
               status: "failed",
