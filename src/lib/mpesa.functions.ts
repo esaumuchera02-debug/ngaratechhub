@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { normalizeKenyanPhone } from "./mpesa";
-import { createDocumentUrl } from "./documents/order-pdf.server";
 
 const itemSchema = z.array(z.object({ id: z.string().uuid(), qty: z.number().int().min(1).max(50) })).min(1).max(30);
 const fulfilmentSchema = z.enum(["pickup", "delivery"]);
@@ -98,9 +97,10 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => checkoutInput.parse(input))
   .handler(async ({ data }) => {
     const phone = normalizeKenyanPhone(data.phone);
-    const [{ supabaseAdmin }, { createDarajaPassword, getDarajaAccessToken, getDarajaConfig, postDarajaJson }] = await Promise.all([
+    const [{ supabaseAdmin }, { createDarajaPassword, getDarajaAccessToken, getDarajaConfig, postDarajaJson }, { createDocumentUrl }] = await Promise.all([
       import("@/integrations/supabase/client.server"),
       import("./mpesa.server"),
+      import("./documents/order-pdf.server"),
     ]);
     const config = getDarajaConfig();
     let token: string;
