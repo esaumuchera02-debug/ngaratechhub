@@ -97,7 +97,7 @@ function AccessoryGrid({ children }: { children: React.ReactNode }) {
 
 const FILTERS: Record<string, string[] | null> = {
   All: null,
-  "Bulk & Documents": ["Bulk Printing", "Bulk Photocopying", "Bulk Scanning", "Photocopying", "Document Printing", "A3 Printing", "Photo Printing", "Lamination"],
+  "Bulk & Documents": ["Bulk Printing", "Bulk Photocopying", "Bulk Scanning", "Photocopying", "Document Printing", "A3 Printing", "Construction Printing & Document Protection", "Photo Printing", "Lamination"],
   Stationery: ["Business Cards", "Envelopes", "Certificates", "Letterheads"],
   "Marketing & Branding": ["Posters & Flyers", "Brochures", "Election & Campaign Printing", "Corporate Printing & Branding"],
   "Stickers & Labels": ["Stickers & Product Labels"],
@@ -166,9 +166,10 @@ function ShowcaseCard({ s }: { s: ShowcaseService }) {
         const d = SERVICE_DETAILS[s.name];
         const start = d ? cardPrice(d) : undefined;
         const slug = SERVICE_SLUGS[s.name];
-        if (!slug) return null;
+        const isConstruction = s.name === "Construction Printing & Document Protection";
+        if (!slug && !isConstruction) return null;
         return (
-          <Link to="/services/printing/$slug" params={{ slug }} aria-label={`${s.name}${start !== undefined ? ` — from ${formatKES(start)} per ${d?.unit}` : ""} — view options and order`}
+          <Link to={isConstruction ? "/construction-printing-nairobi" : "/services/printing/$slug"} params={isConstruction ? undefined : { slug }} aria-label={`${s.name}${start !== undefined ? ` — from ${formatKES(start)} per ${d?.unit}` : ""} — view options and order`}
             className="svc-card group flex w-full flex-col overflow-hidden rounded-lg border bg-card text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface">
               <img src={s.img} alt={`${s.alt} — ${s.name}`} loading="lazy" decoding="async" width={944} height={704} className="h-full w-full object-cover" />
