@@ -166,11 +166,11 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     printJob: true,
   },
   Lamination: {
-    about: "Clear, durable lamination that protects certificates, IDs, documents, charts and photos. Prices are for lamination only — printing is charged separately.",
+    about: "Professional A3, A4 and ID-size lamination for construction companies, contractors, architects, quantity surveyors, engineers and project managers. Protect architectural drawings, construction and site plans, safety notices, work schedules, inspection checklists, permits, project charts, certificates and photos from moisture, dust, stains and everyday handling. Prices are for lamination only — printing is charged separately.",
     unit: "sheet", units: "sheets",
     options: [{ label: "Size", choices: [{ label: "ID size", price: LAMINATION_FEES.id }, { label: "A4", price: LAMINATION_FEES.a4 }, { label: "A3", price: LAMINATION_FEES.a3 }] }],
-    quantities: [1, 2, 5, 10, 20],
-    includes: ["ID size, A4 and A3", "Lamination only — printing charged separately", "Bring your document or we print it first"],
+    quantities: [1, 2, 5, 10, 20, 50, 100],
+    includes: ["A3, A4 and ID-size lamination", "Ideal for drawings, site plans, safety notices and project documents", "Bulk quantities welcome — request a contractor or project quote", "Lamination only — printing charged separately", "Bring ready-printed documents or request a separate printing quote"],
     printJob: false,
   },
   "Business Cards": {
