@@ -31,6 +31,11 @@ function Admin() {
   const [eq, setEq] = useState("");
   const [eFilter, setEFilter] = useState<"all" | "new" | "contacted" | "done">("all");
   const [notificationsOpen, setNotificationsOpen] = useState(false);
+  const [cancellationTarget, setCancellationTarget] = useState<any | null>(null);
+  const [cancellationReason, setCancellationReason] = useState("customer_request");
+  const [refundChoice, setRefundChoice] = useState("pending");
+  const [refundReference, setRefundReference] = useState("");
+  const [cancellationSaving, setCancellationSaving] = useState(false);
   const updateOrderStatus = useServerFn(updateShopOrderStatus);
   const fetchAdminOrders = useServerFn(getAdminShopOrders);
 
@@ -119,6 +124,31 @@ function Admin() {
     if (!confirm("Delete this product?")) return;
     await supabase.from("products").delete().eq("id", id);
     qc.invalidateQueries();
+  }
+
+  async function applyOrderStatus(id: string, status: string, cancellation?: { reason: string; refundStatus: string; refundReference?: string }) {
+    try {
+      const result = await updateOrderStatus({ data: { orderId: id, status: status as "paid" | "processing" | "ready_for_collection" | "ready_for_dispatch" | "shipped" | "delivered" | "cancelled", ...(cancellation ? { cancellation } : {}) } });
+      toast.success(result.emailSent ? "Order updated and customer emailed" : result.updated ? "Order updated; no customer email was sent" : "No change");
+      await qc.invalidateQueries({ queryKey: ["admin-orders"] });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not update order status");
+    }
+  }
+
+  async function confirmCancellation() {
+    if (!cancellationTarget) return;
+    setCancellationSaving(true);
+    await applyOrderStatus(cancellationTarget.id, "cancelled", {
+      reason: cancellationReason,
+      refundStatus: refundChoice,
+      refundReference: refundReference.trim() || undefined,
+    });
+    setCancellationSaving(false);
+    setCancellationTarget(null);
+    setRefundReference("");
+    setCancellationReason("customer_request");
+    setRefundChoice("pending");
   }
 
   async function setStatus(id: string, status: string) {
@@ -222,16 +252,30 @@ function Admin() {
                   <p className="mt-1 text-xs text-muted-foreground">{o.customer_phone || "No phone"}{o.customer_email ? " · " + o.customer_email : ""} · {o.created_at ? new Date(o.created_at).toLocaleString() : "Date unavailable"}</p>
                 </div><div className="text-right"><p className="font-bold">{formatKES(o.amount_kes)}</p><span className="mt-1 inline-flex rounded-full bg-secondary px-2 py-1 text-xs font-semibold">{String(o.status ?? "unknown").replaceAll("_", " ")}</span></div></div>
                 <div className="mt-3 text-sm"><p className="font-medium">Items</p><ul className="mt-1 list-inside list-disc text-muted-foreground">{items.map((item: any, index: number) => <li key={item.product_id ?? index}>{item.name ?? "Product"} × {item.quantity ?? 1} — {formatKES(item.unit_price_kes)}</li>)}</ul>
-                <p className="mt-2 text-xs text-muted-foreground">Fulfilment: {o.fulfilment_method === "delivery" ? "Delivery · " + (o.delivery_address ?? "Address not supplied") : "Store pickup"}{o.delivery_fee_kes ? " · Delivery " + formatKES(o.delivery_fee_kes) : ""}</p></div>
+                <p className="mt-2 text-xs text-muted-foreground">Fulfilment: {o.fulfilment_method === "delivery" ? "Delivery · " + (o.delivery_address ?? "Address not supplied") : "Store pickup"}{o.delivery_fee_kes ? " · Delivery " + formatKES(o.delivery_fee_kes) : ""}</p>
+                {o.status === "cancelled" && <div className="mt-2 rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-xs"><p className="font-semibold text-destructive">Cancelled order · Payment remains recorded separately</p><p className="mt-1">Refund: {String(o.refund_status ?? "Not recorded").replaceAll("_", " ")}</p>{o.cancellation_reason && <p>Reason: {String(o.cancellation_reason).replaceAll("_", " ")}</p>}{o.refund_reference && <p>Refund reference: {o.refund_reference}</p>}{o.refunded_at && <p>Refund recorded: {new Date(o.refunded_at).toLocaleString()}</p>}</div>}</div>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   {paid ? <><Label className="text-xs">Fulfilment status</Label>
-                    <select value={o.status} onChange={async (e) => { const nextStatus = e.target.value; try { const result = await updateOrderStatus({ data: { orderId: o.id, status: nextStatus as "paid" | "processing" | "ready_for_collection" | "ready_for_dispatch" | "shipped" | "delivered" | "cancelled" } }); toast.success(result.emailSent ? "Order updated and customer emailed" : result.updated ? "Order updated; no customer email was sent" : "No change"); qc.invalidateQueries({ queryKey: ["admin-orders"] }); } catch (error) { toast.error(error instanceof Error ? error.message : "Could not update order status"); } }} className="h-9 rounded-md border bg-background px-3 text-sm">
+                    <select value={o.status} onChange={(e) => { const nextStatus = e.target.value; if (nextStatus === "cancelled") { setCancellationTarget(o); setRefundChoice(paid ? "pending" : "not_required"); } else { void applyOrderStatus(o.id, nextStatus); } }} className="h-9 rounded-md border bg-background px-3 text-sm">
                       {(o.fulfilment_method === "delivery" ? ["paid", "processing", "ready_for_dispatch", "shipped", "delivered", "cancelled"] : ["paid", "processing", "ready_for_collection", "delivered", "cancelled"]).map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}
                     </select></> : <p className="text-xs text-muted-foreground">Payment is not confirmed. Fulfilment status updates are available after payment confirmation.</p>}
                   {phone && <a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + (o.customer_name || "there") + ", this is Ngara Tech Hub regarding your order " + String(o.id).slice(0, 8).toUpperCase() + ".")} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-whatsapp px-3 py-2 text-xs font-semibold text-whatsapp-foreground">Contact on WhatsApp</a>}
                 </div>
               </li>;
             })}
+            {cancellationTarget && <li className="list-none border-t bg-background p-4 sm:p-5">
+              <div className="mx-auto max-w-xl rounded-xl border border-destructive/30 bg-card p-5 shadow-sm">
+                <div className="flex items-start justify-between gap-3"><div><p className="text-lg font-bold">Confirm order cancellation</p><p className="mt-1 text-sm text-muted-foreground">Order {String(cancellationTarget.id).slice(0, 8).toUpperCase()} · {formatKES(cancellationTarget.amount_kes)}</p></div><span className="rounded-full bg-destructive/10 px-2 py-1 text-xs font-semibold text-destructive">Cannot be undone here</span></div>
+                <p className="mt-3 rounded-lg bg-secondary/60 p-3 text-sm">Cancelling stops fulfilment. It does <strong>not</strong> reverse the M-Pesa payment or automatically send money back to the customer.</p>
+                <div className="mt-4 grid gap-3">
+                  <div className="grid gap-1.5"><Label>Reason for cancellation</Label><select value={cancellationReason} onChange={(e) => setCancellationReason(e.target.value)} className="h-10 rounded-md border bg-background px-3 text-sm"><option value="customer_request">Customer requested cancellation</option><option value="item_unavailable">Product unavailable</option><option value="payment_or_order_issue">Payment or order issue</option><option value="other">Other</option></select></div>
+                  <div className="grid gap-1.5"><Label>Refund handling</Label><select value={refundChoice} onChange={(e) => setRefundChoice(e.target.value)} className="h-10 rounded-md border bg-background px-3 text-sm"><option value="pending">Refund pending — money still owed</option><option value="completed">Refund completed — money already returned</option><option value="not_required">No refund agreed / required</option></select></div>
+                  {refundChoice === "completed" && <div className="grid gap-1.5"><Label>Refund transaction reference (optional)</Label><Input value={refundReference} onChange={(e) => setRefundReference(e.target.value)} placeholder="Enter M-Pesa refund reference" maxLength={120} /></div>}
+                  <p className="text-xs text-muted-foreground">Only select “Refund completed” after you have actually sent and verified the refund.</p>
+                  <div className="flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" disabled={cancellationSaving} onClick={() => setCancellationTarget(null)}>Go back</Button><Button type="button" variant="destructive" disabled={cancellationSaving} onClick={() => void confirmCancellation()}>{cancellationSaving ? "Cancelling…" : "Confirm cancellation"}</Button></div>
+                </div>
+              </div>
+            </li>}
             {orders.isError && <li className="p-6 text-sm text-destructive">Could not load shop orders: {orders.error instanceof Error ? orders.error.message : "Please refresh and try again."}</li>}
             {orders.data?.length === 0 && !orders.isError && <li className="p-6 text-sm text-muted-foreground">No shop orders yet.</li>}
           </ul>
