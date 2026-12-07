@@ -1,19 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, RotateCcw, ShoppingBag, CreditCard } from "lucide-react";
-import { cartWhatsAppMessage, readOrderHistory, reorderItems, saveOrderToHistory, useCart, type PastOrder } from "@/lib/cart";
-import { readConsent } from "@/lib/consent";
-import { formatKES, waLink } from "@/lib/business";
+import { readOrderHistory, reorderItems, useCart, type PastOrder } from "@/lib/cart";
+import { formatKES } from "@/lib/business";
 import { pageHead } from "@/lib/seo";
 import { CartItemList } from "@/components/site/CartItems";
 import { TrustBadges } from "@/components/site/TrustBadges";
-import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { MpesaPayment } from "@/components/site/MpesaPayment";
 import { MpesaStkCheckout } from "@/components/site/MpesaStkCheckout";
 
 export const Route = createFileRoute("/cart")({
   head: () => {
-    const h = pageHead("/cart", "Your Cart | Ngara Tech Hub", "Review your printing orders and phone accessories, then send your order to Ngara Tech Hub on WhatsApp.");
+    const h = pageHead("/cart", "Your Cart | Ngara Tech Hub", "Review your printing orders and phone accessories, then check out securely online.");
     return { ...h, meta: h.meta.map((m) => ("name" in m && m.name === "robots" ? { name: "robots", content: "noindex, follow" } : m)) };
   },
   component: CartPage,
@@ -64,21 +62,17 @@ function CartPage() {
             <div className="mt-3 flex items-end justify-between gap-3 rounded-lg bg-surface px-4 py-3">
               <div>
                 <p className="font-semibold">{pending ? "Estimated total" : "Total"}</p>
-                <p className="text-xs text-muted-foreground">{pending ? "Some prices confirmed on WhatsApp" : "Final price confirmed before we print"}</p>
+                <p className="text-xs text-muted-foreground">{pending ? "Some prices need confirmation from our team" : "Final price confirmed before payment"}</p>
               </div>
               <p className="whitespace-nowrap text-2xl font-extrabold tracking-tight">{formatKES(total)}</p>
             </div>
 
             <div className="mt-4">
-              <p className="mb-2 text-sm font-semibold">Choose how you would like to order</p>
+              <p className="mb-2 text-sm font-semibold">Secure online checkout</p>
               <div className="grid gap-2">
                 <ContinueShopping toShop={toShop} />
                 <a href="#online-checkout" className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-4 text-base font-bold text-primary-foreground shadow-md ring-2 ring-primary/20 hover:brightness-105">
                   <CreditCard className="h-5 w-5" /> Order Online
-                </a>
-                <a href={waLink(cartWhatsAppMessage(items))} target="_blank" rel="noreferrer" onClick={() => saveOrderToHistory(items, readConsent() === "declined")}
-                  className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-whatsapp px-4 py-4 text-base font-bold text-whatsapp-foreground hover:opacity-95">
-                  <WhatsAppIcon className="h-5 w-5" /> Order via WhatsApp
                 </a>
               </div>
             </div>
