@@ -198,11 +198,6 @@ export function PaymentReceiptEmail({ name, orderId, amountKes, receiptNumber, t
     {items.length ? <ItemsTable items={items} /> : null}
     {items.length ? <Totals subtotal={subtotal} discountKes={discountKes} deliveryFeeKes={deliveryFeeKes} total={amountKes} paid /> : <Totals total={amountKes} paid />}
     <PdfDownloadLink href={receiptPdfUrl} label="DOWNLOAD PAYMENT RECEIPT PDF" />
-    <Section style={{ backgroundColor: PALE_BLUE, borderRadius: '9px', padding: '18px', marginTop: '20px' }}>
-      <Text style={{ color: BLACK, fontSize: '15px', fontWeight: 700, margin: '0 0 7px' }}>How was your experience?</Text>
-      <Text style={copy}>We value your feedback. If you have a moment, please tell others about your experience with Ngara Tech Hub on Google. Your honest review helps our local business improve and grow.</Text>
-      <a href="https://g.page/r/CUq6XrqORz5SEBM/review" style={{ display: 'block', backgroundColor: BLUE, borderRadius: '7px', color: BLACK, fontSize: '13px', fontWeight: 700, padding: '13px 18px', textAlign: 'center', textDecoration: 'none' }}>LEAVE AN HONEST GOOGLE REVIEW</a>
-    </Section>
   </Layout>
 }
 
