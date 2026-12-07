@@ -243,6 +243,10 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
             items: snapshot,
             fulfilmentMethod: data.fulfilmentMethod,
             deliveryAddress: normalizedAddress,
+            phone,
+            email: data.customerEmail,
+            discountKes,
+            deliveryFeeKes,
           },
           idempotencyKey: `order-confirmation:${order.id}`,
         });
