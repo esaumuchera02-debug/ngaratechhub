@@ -26,11 +26,12 @@ async function sendConfirmedPaymentReceipt(supabaseAdmin: any, payment: {
       idempotencyKey: `payment-receipt:${payment.id}`,
     });
   } catch (error) {
-    // Do not fail an already-confirmed payment callback because email delivery is temporarily unavailable.
     console.error("[EMAIL] Payment receipt failed", {
       paymentId: payment.id,
       message: error instanceof Error ? error.message : "Unknown error",
     });
+    // Ask Safaricom to retry the callback; the payment update is idempotent and the receipt uses a stable send key.
+    throw error;
   }
 }
 
