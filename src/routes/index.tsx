@@ -110,6 +110,9 @@ function Index() {
               Get A3 construction drawings and project documents printed, then protect frequently handled plans and notices with A3, A4 or ID lamination. Useful for contractors, architects, quantity surveyors, engineers and project managers in Nairobi.
             </p>
           </div>
+          <div className="mt-6">
+            <Button asChild variant="outline"><Link to="/construction-printing-nairobi">Explore construction printing services <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+          </div>
           <div className="mt-8 grid gap-5 md:grid-cols-2">
             <Link to="/services/printing/$slug" params={{ slug: "a3-printing" }} className="svc-card group overflow-hidden rounded-lg border bg-card">
               <div className="aspect-[16/9] overflow-hidden bg-background">
@@ -133,7 +136,6 @@ function Index() {
             </Link>
           </div>
           <p className="mt-5 text-sm text-muted-foreground">Need several sets for a project? Open the service options to request a bulk quotation. Printing and lamination are priced separately.</p>
-          <div className="mt-6"><Button asChild variant="outline"><Link to="/construction-printing-nairobi">Explore construction printing solutions <ArrowRight className="ml-1 h-4 w-4" /></Link></Button></div>
         </div>
       </section>
 
