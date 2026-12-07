@@ -1,32 +1,26 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { EnquiryForm } from "@/components/site/EnquiryForm";
 
-// jsdom blocks real navigation, so the popup call is what we assert on.
-const open = vi.fn();
-
-beforeEach(() => {
-  open.mockReset();
-  vi.spyOn(window, "open").mockImplementation(open);
-});
+const submitEnquiry = vi.fn();
+vi.mock("@/lib/enquiries.functions", () => ({ submitEnquiry: (...args: unknown[]) => submitEnquiry(...args) }));
 
 afterEach(() => {
   cleanup();
-  vi.restoreAllMocks();
+  submitEnquiry.mockReset();
 });
 
 function fill(values: Record<string, string>) {
   for (const [name, value] of Object.entries(values)) {
-    const el = document.querySelector(`[name="${name}"]`) as HTMLInputElement | HTMLSelectElement;
+    const el = document.querySelector(`[name="${name}"]`) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
     fireEvent.change(el, { target: { value } });
   }
 }
 
-describe("Enquiry form → WhatsApp", () => {
-  it("opens the configured WhatsApp number with the typed details pre-filled", () => {
+describe("website enquiry form", () => {
+  it("submits the enquiry to the website and shows confirmation", async () => {
+    submitEnquiry.mockResolvedValue({ success: true, enquiryId: "enquiry-123" });
     render(<EnquiryForm services={["Stickers & Labels"]} />);
-
     fill({
       name: "Jane Wanjiru",
       phone: "0712 345 678",
@@ -34,55 +28,46 @@ describe("Enquiry form → WhatsApp", () => {
       service: "Stickers & Labels",
       message: "I need 500 roll stickers",
     });
-
-    fireEvent.click(screen.getByRole("button", { name: /send enquiry via whatsapp/i }));
-
-    expect(open).toHaveBeenCalledTimes(1);
-    const url = open.mock.calls[0]![0]! as string;
-    expect(url.startsWith("https://wa.me/254769705399?text=")).toBe(true);
-
-    const text = decodeURIComponent(url.split("?text=")[1]!);
-    expect(text).toContain("Name: Jane Wanjiru");
-    expect(text).toContain("Phone: 0712 345 678");
-    expect(text).toContain("Email: jane@example.com");
-    expect(text).toContain("Service: Stickers & Labels");
-    expect(text).toContain("Message: I need 500 roll stickers");
+    fireEvent.click(screen.getByRole("button", { name: /submit enquiry/i }));
+    await waitFor(() => expect(submitEnquiry).toHaveBeenCalledTimes(1));
+    expect(submitEnquiry).toHaveBeenCalledWith({
+      data: {
+        name: "Jane Wanjiru",
+        phone: "0712 345 678",
+        email: "jane@example.com",
+        service: "Stickers & Labels",
+        message: "I need 500 roll stickers",
+        kind: "enquiry",
+      },
+    });
+    expect(await screen.findByText(/we've received your enquiry/i)).toBeInTheDocument();
   });
 
-  it("omits the email line when no email is given", () => {
+  it("allows an enquiry without an email address", async () => {
+    submitEnquiry.mockResolvedValue({ success: true, enquiryId: "enquiry-456" });
     render(<EnquiryForm />);
-
     fill({ name: "Jane Wanjiru", phone: "0712 345 678", message: "Do you have chargers?" });
-
-    fireEvent.click(screen.getByRole("button", { name: /send enquiry via whatsapp/i }));
-
-    const text = decodeURIComponent((open.mock.calls[0]![0]! as string).split("?text=")[1]!);
-    expect(text).not.toContain("Email:");
-    expect(text).toContain("Message: Do you have chargers?");
+    fireEvent.click(screen.getByRole("button", { name: /submit enquiry/i }));
+    await waitFor(() => expect(submitEnquiry).toHaveBeenCalledTimes(1));
+    expect(submitEnquiry.mock.calls[0]?.[0].data.email).toBe("");
   });
 
-  it("keeps the visitor on the page when a required field is missing", () => {
+  it("keeps the visitor on the form when required fields are missing", () => {
     render(<EnquiryForm />);
-
     fill({ name: "", phone: "abc", message: "" });
-
-    fireEvent.click(screen.getByRole("button", { name: /send enquiry via whatsapp/i }));
-
-    expect(open).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /submit enquiry/i }));
+    expect(submitEnquiry).not.toHaveBeenCalled();
     expect(screen.getByText("Please enter your name")).toBeInTheDocument();
     expect(screen.getByText("Enter a valid phone number")).toBeInTheDocument();
     expect(screen.getByText("Please add a message")).toBeInTheDocument();
   });
 
-  it("labels a quote request differently and still sends it to WhatsApp", () => {
-    render(<EnquiryForm kind="quote" services={["Stickers & Labels"]} defaultService="Stickers & Labels" />);
-
+  it("submits quote requests with quote kind", async () => {
+    submitEnquiry.mockResolvedValue({ success: true, enquiryId: "quote-123" });
+    render(<EnquiryForm kind="quote" defaultService="Stickers & Labels" services={["Stickers & Labels"]} />);
     fill({ name: "Jane Wanjiru", phone: "0712 345 678", message: "500 A5 stickers, Friday" });
-
-    fireEvent.click(screen.getByRole("button", { name: /send quote request via whatsapp/i }));
-
-    const url = open.mock.calls[0]![0]! as string;
-    expect(url.startsWith("https://wa.me/254769705399?text=")).toBe(true);
-    expect(decodeURIComponent(url.split("?text=")[1]!)).toContain("Quote request — Ngara Tech Hub");
+    fireEvent.click(screen.getByRole("button", { name: /submit quote request/i }));
+    await waitFor(() => expect(submitEnquiry).toHaveBeenCalledTimes(1));
+    expect(submitEnquiry.mock.calls[0]?.[0].data.kind).toBe("quote");
   });
 });
