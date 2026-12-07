@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { normalizeKenyanPhone } from "./mpesa";
+import { createDocumentUrl } from "./documents/order-pdf.server";
 
 const itemSchema = z.array(z.object({ id: z.string().uuid(), qty: z.number().int().min(1).max(50) })).min(1).max(30);
 const fulfilmentSchema = z.enum(["pickup", "delivery"]);
@@ -245,6 +246,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
             deliveryAddress: normalizedAddress,
             phone,
             email: data.customerEmail,
+            invoicePdfUrl: createDocumentUrl({ type: "invoice", orderId: order.id }),
             discountKes,
             deliveryFeeKes,
           },
