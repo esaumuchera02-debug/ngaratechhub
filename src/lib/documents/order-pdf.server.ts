@@ -47,8 +47,11 @@ const BLUE = "0.22 0.71 1";
 const BLACK = "0 0 0";
 const GREY = "0.38 0.42 0.46";
 const money = (v: number) => `KES ${Math.round(Number(v || 0)).toLocaleString("en-KE")}`;
-const clean = (s: unknown) => String(s ?? "").normalize("NFKD").replace(/[^\\x20-\\x7E]/g, "").replace(/\\s+/g, " ").trim();
-const esc = (s: string) => clean(s).replace(/\\\\/g, "\\\\\\").replace(/\\(/g, "\\\\(").replace(/\\)/g, "\\\\)");
+const clean = (s: unknown) => Array.from(String(s ?? "").normalize("NFKD")).map((ch) => {
+  const code = ch.charCodeAt(0);
+  return code >= 32 && code <= 126 ? ch : " ";
+}).join("").split(/\s+/).join(" ").trim();
+const esc = (s: string) => clean(s).split("\\").join("\\\\").split("(").join("\\(").split(")").join("\\)");
 function wrap(s: string, max = 82) {
   const words = clean(s).split(" ");
   const lines: string[] = [];
@@ -133,17 +136,17 @@ export function createOrderPdf(order: PdfOrder, kind: "invoice" | "receipt", pay
     "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>",
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>",
-    `<< /Length ${Buffer.byteLength(stream, "ascii")} >>\\nstream\\n${stream}endstream`,
+    `<< /Length ${Buffer.byteLength(stream, "ascii")} >>\nstream\n${stream}endstream`,
   ];
-  let pdf = "%PDF-1.4\\n% NTH PDF\\n";
+  let pdf = "%PDF-1.4\n% NTH PDF\n";
   const offsets = [0];
   objects.forEach((obj, i) => {
     offsets.push(Buffer.byteLength(pdf, "ascii"));
-    pdf += `${i + 1} 0 obj\\n${obj}\\nendobj\\n`;
+    pdf += `${i + 1} 0 obj\n${obj}\nendobj\n`;
   });
   const xref = Buffer.byteLength(pdf, "ascii");
-  pdf += `xref\\n0 ${objects.length + 1}\\n0000000000 65535 f \\n`;
-  for (let i = 1; i < offsets.length; i++) pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \\n`;
-  pdf += `trailer\\n<< /Size ${objects.length + 1} /Root 1 0 R >>\\nstartxref\\n${xref}\\n%%EOF`;
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  for (let i = 1; i < offsets.length; i++) pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \n`;
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
   return new Uint8Array(Buffer.from(pdf, "ascii"));
 }
