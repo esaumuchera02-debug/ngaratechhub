@@ -18,6 +18,21 @@ const DELIVERY_ORIGIN = "Highlands Plaza, Ground Floor, Opposite Qwetu Parklands
 const MIN_DELIVERY_FEE_KES = 150;
 const ONLINE_DISCOUNT_RATE = 0.05;
 
+async function hasPreviousPaidOrder(supabaseAdmin: any, email: string, phone: string) {
+  const [byEmail, byPhone] = await Promise.all([
+    supabaseAdmin.from("orders").select("id").eq("status", "paid").ilike("customer_email", email).limit(1),
+    supabaseAdmin.from("orders").select("id").eq("status", "paid").eq("customer_phone", phone).limit(1),
+  ]);
+  if (byEmail.error || byPhone.error) {
+    console.error("[CHECKOUT] Could not verify first-order discount eligibility", {
+      emailQueryError: byEmail.error?.message ?? null,
+      phoneQueryError: byPhone.error?.message ?? null,
+    });
+    throw new Error("We couldn't verify first-order discount eligibility. Please try again.");
+  }
+  return (byEmail.data?.length ?? 0) > 0 || (byPhone.data?.length ?? 0) > 0;
+}
+
 async function calculateRoadDelivery(address: string) {
   const apiKey = process.env["GOOGLE_MAPS_API_KEY"];
   if (!apiKey) throw new Error("Online delivery pricing is not yet activated. Please contact Ngara Tech Hub on WhatsApp.");
@@ -128,7 +143,14 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       deliveryFeeKes = quote.deliveryFeeKes;
       distanceKm = quote.distanceKm;
     }
-    const discountKes = Math.round(Math.round(subtotal) * ONLINE_DISCOUNT_RATE);
+    // Apply the 5% promotion only to a customer's first successfully paid order.
+    // Match by either email or M-PESA phone so changing one contact detail does not repeat it.
+    const returningCustomer = await hasPreviousPaidOrder(
+      supabaseAdmin,
+      data.customerEmail.trim().toLowerCase(),
+      phone,
+    );
+    const discountKes = returningCustomer ? 0 : Math.round(Math.round(subtotal) * ONLINE_DISCOUNT_RATE);
     const amountKes = Math.round(subtotal) - discountKes + deliveryFeeKes;
     if (!Number.isSafeInteger(amountKes) || amountKes < 1 || amountKes > 250000) {
       throw new Error("The order total is outside the supported M-PESA payment range.");
