@@ -39,7 +39,11 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
 
     const { error: updateError } = await supabaseAdmin.from("orders")
       .update({ status: data.status }).eq("id", data.orderId);
-    if (updateError) throw new Error("We couldn't update the order status.");
+    if (updateError) {
+      console.error("[ADMIN] Order status update failed", { orderId: data.orderId, status: data.status, code: updateError.code, message: updateError.message, details: updateError.details, hint: updateError.hint });
+      const code = updateError.code ? " (code: " + updateError.code + ")" : "";
+      throw new Error("Order status update failed: " + updateError.message + code);
+    }
 
     const update = STATUS_COPY[data.status];
     let emailSent = false;
