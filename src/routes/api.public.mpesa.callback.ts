@@ -11,7 +11,7 @@ async function sendConfirmedPaymentReceipt(supabaseAdmin: any, payment: {
 }) {
   try {
     const { data: order, error } = await supabaseAdmin.from("orders")
-      .select("id,customer_name,customer_email,amount_kes").eq("id", payment.order_id).maybeSingle();
+      .select("id,customer_name,customer_email,customer_phone,amount_kes,items,fulfilment_method,delivery_address,delivery_fee_kes,discount_kes").eq("id", payment.order_id).maybeSingle();
     if (error) throw new Error("Could not load order details for receipt.");
     if (!order?.customer_email || !payment.mpesa_receipt_number) return;
     const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
@@ -22,6 +22,13 @@ async function sendConfirmedPaymentReceipt(supabaseAdmin: any, payment: {
         amountKes: payment.amount_kes,
         receiptNumber: payment.mpesa_receipt_number,
         transactionDate: payment.transaction_date,
+        phone: order.customer_phone,
+        email: order.customer_email,
+        items: Array.isArray(order.items) ? order.items : [],
+        fulfilmentMethod: order.fulfilment_method,
+        deliveryAddress: order.delivery_address,
+        deliveryFeeKes: Number(order.delivery_fee_kes ?? 0),
+        discountKes: Number(order.discount_kes ?? 0),
       },
       idempotencyKey: `payment-receipt:${payment.id}`,
     });
