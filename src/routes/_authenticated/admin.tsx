@@ -172,6 +172,7 @@ function Admin() {
           ["New orders", newOrderCount, () => setTab("orders")],
           ["New enquiries", newEnquiryCount, () => { setTab("enquiries"); setEFilter("new"); }],
           ["Processing", (orders.data ?? []).filter((o) => o.status === "processing").length, () => setTab("orders")],
+          ["Ready for collection", (orders.data ?? []).filter((o) => o.status === "ready_for_collection").length, () => setTab("orders")],
           ["Ready for dispatch", (orders.data ?? []).filter((o) => o.status === "ready_for_dispatch").length, () => setTab("orders")],
           ["Out of stock", (products.data ?? []).filter((p) => !p.in_stock).length, () => { setTab("products"); setPFilter("out"); }],
         ].map(([label, n, go]) => (
@@ -207,12 +208,12 @@ function Admin() {
             <Button variant="outline" onClick={() => qc.invalidateQueries({ queryKey: ["admin-orders"] })}>Refresh orders</Button>
           </div>
           <div className="mb-5 grid gap-3 rounded-lg border bg-secondary/30 p-4 sm:grid-cols-2">
-            <div><p className="font-semibold">Order fulfilment</p><p className="mt-1 text-sm text-muted-foreground">Once payment is confirmed, update the order through Processing → Ready for dispatch → Shipped → Delivered.</p></div>
+            <div><p className="font-semibold">Order fulfilment</p><p className="mt-1 text-sm text-muted-foreground">Once payment is confirmed, update pickup orders through Processing → Ready for collection. For deliveries, use Processing → Ready for dispatch → Shipped → Delivered.</p></div>
             <div><p className="font-semibold">WhatsApp contact</p><p className="mt-1 text-sm text-muted-foreground">Use the WhatsApp button on an order to contact the customer directly. You can contact customers even while payment is pending.</p></div>
           </div>
           <ul className="divide-y rounded-lg border">
             {(orders.data ?? []).map((o) => {
-              const paid = ["paid", "processing", "ready_for_dispatch", "shipped", "delivered"].includes(o.status);
+              const paid = ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered"].includes(o.status);
               const items = Array.isArray(o.items) ? o.items : [];
               const phone = String(o.customer_phone ?? "").replace(/\D/g, "").replace(/^0/, "254");
               return <li key={o.id} className={`p-4 transition-colors sm:p-5 ${["pending_payment", "paid"].includes(o.status) ? "bg-primary/[0.035]" : ""}`}>
@@ -225,7 +226,7 @@ function Admin() {
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   {paid ? <><Label className="text-xs">Fulfilment status</Label>
                     <select value={o.status} onChange={async (e) => { const nextStatus = e.target.value; try { const result = await updateOrderStatus({ data: { orderId: o.id, status: nextStatus as "paid" | "processing" | "ready_for_dispatch" | "shipped" | "delivered" | "cancelled" } }); toast.success(result.emailSent ? "Order updated and customer emailed" : result.updated ? "Order updated; no customer email was sent" : "No change"); qc.invalidateQueries({ queryKey: ["admin-orders"] }); } catch (error) { toast.error(error instanceof Error ? error.message : "Could not update order status"); } }} className="h-9 rounded-md border bg-background px-3 text-sm">
-                      {["paid", "processing", "ready_for_dispatch", "shipped", "delivered", "cancelled"].map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}
+                      {(o.fulfilment_method === "delivery" ? ["paid", "processing", "ready_for_dispatch", "shipped", "delivered", "cancelled"] : ["paid", "processing", "ready_for_collection", "delivered", "cancelled"]).map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}
                     </select></> : <p className="text-xs text-muted-foreground">Payment is not confirmed. Fulfilment status updates are available after payment confirmation.</p>}
                   {phone && <a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + (o.customer_name || "there") + ", this is Ngara Tech Hub regarding your order " + String(o.id).slice(0, 8).toUpperCase() + ".")} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-whatsapp px-3 py-2 text-xs font-semibold text-whatsapp-foreground">Contact on WhatsApp</a>}
                 </div>
