@@ -125,6 +125,15 @@ function Totals({ subtotal, discountKes = 0, deliveryFeeKes = 0, total, paid }: 
   </Section>
 }
 
+function PdfDownloadLink({ href, label }: { href?: string | null; label: string }) {
+  if (!href) return null;
+  return <Section style={{ marginTop: '18px' }}>
+    <a href={href} style={{ display: 'block', backgroundColor: BLUE, borderRadius: '7px', color: BLACK, fontSize: '13px', fontWeight: 700, padding: '13px 18px', textAlign: 'center', textDecoration: 'none' }}>
+      {label}
+    </a>
+    <Text style={{ ...muted, textAlign: 'center', marginTop: '7px' }}>PDF document · Download, save or print</Text>
+  </Section>
+}
 export function EnquiryReceivedEmail({ name, enquiryId, kind, service, message }: {
   name: string; enquiryId: string; kind: string; service?: string | null; message: string
 }) {
@@ -137,10 +146,10 @@ export function EnquiryReceivedEmail({ name, enquiryId, kind, service, message }
   </Layout>
 }
 
-export function OrderConfirmationEmail({ name, orderId, amountKes, items, fulfilmentMethod, deliveryAddress, phone, email, discountKes = 0, deliveryFeeKes = 0 }: {
+export function OrderConfirmationEmail({ name, orderId, amountKes, items, fulfilmentMethod, deliveryAddress, phone, email, discountKes = 0, deliveryFeeKes = 0, invoicePdfUrl }: {
   name: string; orderId: string; amountKes: number; items: Item[];
   fulfilmentMethod: string; deliveryAddress?: string | null; phone?: string | null; email?: string | null;
-  discountKes?: number; deliveryFeeKes?: number
+  discountKes?: number; deliveryFeeKes?: number; invoicePdfUrl?: string | null
 }) {
   const subtotal = items.reduce((sum, item) => sum + item.quantity * item.unit_price_kes, 0)
   return <Layout preview="Your Ngara Tech Hub order confirmation and invoice." eyebrow="Order confirmation · Invoice" title={`Thank you, ${name}!`}>
@@ -157,13 +166,14 @@ export function OrderConfirmationEmail({ name, orderId, amountKes, items, fulfil
     </Section>
     <ItemsTable items={items} />
     <Totals subtotal={subtotal} discountKes={discountKes} deliveryFeeKes={deliveryFeeKes} total={amountKes} />
+    <PdfDownloadLink href={invoicePdfUrl} label="DOWNLOAD INVOICE PDF" />
   </Layout>
 }
 
-export function PaymentReceiptEmail({ name, orderId, amountKes, receiptNumber, transactionDate, phone, email, items = [], fulfilmentMethod = 'pickup', deliveryAddress, discountKes = 0, deliveryFeeKes = 0 }: {
+export function PaymentReceiptEmail({ name, orderId, amountKes, receiptNumber, transactionDate, phone, email, items = [], fulfilmentMethod = 'pickup', deliveryAddress, discountKes = 0, deliveryFeeKes = 0, receiptPdfUrl }: {
   name: string; orderId: string; amountKes: number; receiptNumber: string; transactionDate?: string | null;
   phone?: string | null; email?: string | null; items?: Item[]; fulfilmentMethod?: string;
-  deliveryAddress?: string | null; discountKes?: number; deliveryFeeKes?: number
+  deliveryAddress?: string | null; discountKes?: number; deliveryFeeKes?: number; receiptPdfUrl?: string | null
 }) {
   const subtotal = items.reduce((sum, item) => sum + item.quantity * item.unit_price_kes, 0)
   return <Layout preview="Your Ngara Tech Hub M-PESA payment receipt." eyebrow="Official payment receipt" title={`Payment received, ${name}`}>
@@ -187,5 +197,6 @@ export function PaymentReceiptEmail({ name, orderId, amountKes, receiptNumber, t
     </Section>
     {items.length ? <ItemsTable items={items} /> : null}
     {items.length ? <Totals subtotal={subtotal} discountKes={discountKes} deliveryFeeKes={deliveryFeeKes} total={amountKes} paid /> : <Totals total={amountKes} paid />}
+    <PdfDownloadLink href={receiptPdfUrl} label="DOWNLOAD PAYMENT RECEIPT PDF" />
   </Layout>
 }

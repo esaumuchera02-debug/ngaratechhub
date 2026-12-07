@@ -97,9 +97,10 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => checkoutInput.parse(input))
   .handler(async ({ data }) => {
     const phone = normalizeKenyanPhone(data.phone);
-    const [{ supabaseAdmin }, { createDarajaPassword, getDarajaAccessToken, getDarajaConfig, postDarajaJson }] = await Promise.all([
+    const [{ supabaseAdmin }, { createDarajaPassword, getDarajaAccessToken, getDarajaConfig, postDarajaJson }, { createDocumentUrl }] = await Promise.all([
       import("@/integrations/supabase/client.server"),
       import("./mpesa.server"),
+      import("./documents/order-pdf.server"),
     ]);
     const config = getDarajaConfig();
     let token: string;
@@ -245,6 +246,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
             deliveryAddress: normalizedAddress,
             phone,
             email: data.customerEmail,
+            invoicePdfUrl: createDocumentUrl({ type: "invoice", orderId: order.id }),
             discountKes,
             deliveryFeeKes,
           },
