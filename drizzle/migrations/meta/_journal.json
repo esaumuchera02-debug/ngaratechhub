@@ -71,6 +71,13 @@
       "when": 1796651000000,
       "tag": "0009_pickup_ready_for_collection",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796652000000,
+      "tag": "0010_paid_order_cancellation_refunds",
+      "breakpoints": true
     }
   ]
 }
