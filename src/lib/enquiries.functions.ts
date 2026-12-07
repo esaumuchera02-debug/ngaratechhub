@@ -3,7 +3,7 @@ import { z } from "zod";
 
 const enquiryInput = z.object({
   name: z.string().trim().min(1).max(100),
-  phone: z.string().trim().min(7).max(20).regex(/^[+\\d\\s()-]+$/),
+  phone: z.string().trim().min(7).max(20).regex(/^[+\d\s()-]+$/),
   email: z.string().trim().email().max(255).optional().or(z.literal("")),
   service: z.string().trim().max(100).optional(),
   message: z.string().trim().min(1).max(2000),
