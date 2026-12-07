@@ -14,13 +14,17 @@ async function sendConfirmedPaymentReceipt(supabaseAdmin: any, payment: {
       .select("id,customer_name,customer_email,customer_phone,amount_kes,items,fulfilment_method,delivery_address,delivery_fee_kes,discount_kes").eq("id", payment.order_id).maybeSingle();
     if (error) throw new Error("Could not load order details for receipt.");
     if (!order?.customer_email || !payment.mpesa_receipt_number) return;
-    const [{ sendTemplateEmail }, { createDocumentUrl }] = await Promise.all([\n      import("@/lib/email-templates/send-email"),\n      import("@/lib/documents/order-pdf.server"),\n    ]);
+    const [{ sendTemplateEmail }, { createDocumentUrl }] = await Promise.all([
+      import("@/lib/email-templates/send-email"),
+      import("@/lib/documents/order-pdf.server"),
+    ]);
     await sendTemplateEmail("payment_receipt", order.customer_email, {
       templateData: {
         name: order.customer_name,
         orderId: order.id,
         amountKes: payment.amount_kes,
-        receiptNumber: payment.mpesa_receipt_number,\n        receiptPdfUrl: createDocumentUrl({ type: "receipt", orderId: order.id, paymentId: payment.id }),
+        receiptNumber: payment.mpesa_receipt_number,
+        receiptPdfUrl: createDocumentUrl({ type: "receipt", orderId: order.id, paymentId: payment.id }),
         transactionDate: payment.transaction_date,
         phone: order.customer_phone,
         email: order.customer_email,
