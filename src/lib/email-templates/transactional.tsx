@@ -273,3 +273,31 @@ export function OrderStatusUpdateEmail({ name, orderId, status, statusTitle, mes
     </Section> : null}
   </Layout>;
 }
+
+
+export function AdminNewOrderNotificationEmail({ customerName, customerEmail, phone, orderId, amountKes, items, fulfilmentMethod, deliveryAddress, discountKes = 0, deliveryFeeKes = 0 }: {
+  customerName: string; customerEmail: string; phone: string; orderId: string; amountKes: number;
+  items: Item[]; fulfilmentMethod: string; deliveryAddress?: string | null;
+  discountKes?: number; deliveryFeeKes?: number;
+}) {
+  const subtotal = items.reduce((sum, item) => sum + item.quantity * item.unit_price_kes, 0);
+  return <Layout
+    preview={`New shop order ${orderId.slice(0, 8).toUpperCase()} from ${customerName}`}
+    eyebrow="Admin order alert"
+    title="New shop order received"
+  >
+    <Text style={copy}>A customer has placed an order on the Ngara Tech Hub website. An M-PESA payment prompt has been accepted by Safaricom; payment is not yet confirmed.</Text>
+    <Section style={{ backgroundColor: BLACK, borderRadius: '8px', padding: '13px 15px', marginTop: '16px' }}>
+      <Text style={{ color: '#AAB5BF', fontSize: '10px', letterSpacing: '1px', margin: 0 }}>ORDER REFERENCE</Text>
+      <Text style={{ color: BLUE, fontSize: '17px', fontWeight: 700, margin: '5px 0 0' }}>{orderId.slice(0, 8).toUpperCase()}</Text>
+      <Text style={{ color: '#FFD166', fontSize: '11px', fontWeight: 700, margin: '8px 0 0' }}>PAYMENT PENDING</Text>
+    </Section>
+    <AddressBlock title="Customer details" name={customerName} phone={phone} email={customerEmail} />
+    {fulfilmentMethod === 'delivery'
+      ? <AddressBlock title="Delivery address" name={customerName} address={deliveryAddress} />
+      : <AddressBlock title="Fulfilment" name="Shop pickup" address="Ngara Tech Hub — Highlands Plaza, Ngara" />}
+    <ItemsTable items={items} />
+    <Totals subtotal={subtotal} discountKes={discountKes} deliveryFeeKes={deliveryFeeKes} total={amountKes} />
+    <Text style={muted}>Action required: monitor payment status in the admin dashboard, then process the order after payment is confirmed.</Text>
+  </Layout>;
+}
