@@ -21,16 +21,16 @@ const ONLINE_DISCOUNT_RATE = 0.05;
 async function calculateRoadDelivery(address: string) {
   const apiKey = process.env["GOOGLE_MAPS_API_KEY"];
   if (!apiKey) throw new Error("Online delivery pricing is not yet activated. Please contact Ngara Tech Hub on WhatsApp.");
-  const response = await fetch("https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix", {
+  const response = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
       "X-Goog-Api-Key": apiKey,
-      "X-Goog-FieldMask": "originIndex,destinationIndex,status,condition,distanceMeters",
+      "X-Goog-FieldMask": "routes.distanceMeters",
     },
     body: JSON.stringify({
-      origins: [{ waypoint: { address: DELIVERY_ORIGIN } }],
-      destinations: [{ waypoint: { address } }],
+      origin: { address: DELIVERY_ORIGIN },
+      destination: { address },
       travelMode: "DRIVE",
       routingPreference: "TRAFFIC_UNAWARE",
     }),
@@ -47,17 +47,13 @@ async function calculateRoadDelivery(address: string) {
     });
     throw new Error("We couldn't calculate the road distance. Please check the location or contact us on WhatsApp.");
   }
-  const result = await response.json() as Array<{
-    status?: { code?: number; message?: string };
-    condition?: string;
-    distanceMeters?: number;
-  }>;
-  const route = Array.isArray(result) ? result[0] : undefined;
-  if (!route || (route.status?.code !== undefined && route.status.code !== 0) || route.condition !== "ROUTE_EXISTS" || typeof route.distanceMeters !== "number") {
+  const result = await response.json() as {
+    routes?: Array<{ distanceMeters?: number }>;
+  };
+  const route = result.routes?.[0];
+  if (!route || typeof route.distanceMeters !== "number" || !Number.isFinite(route.distanceMeters) || route.distanceMeters <= 0) {
     console.error("[DELIVERY] Google Routes API returned no usable route", {
-      condition: route?.condition ?? null,
-      statusCode: route?.status?.code ?? null,
-      statusMessage: route?.status?.message ?? null,
+      routeCount: result.routes?.length ?? 0,
       hasDistance: typeof route?.distanceMeters === "number",
     });
     throw new Error("We couldn't find that delivery location. Enter a more specific estate, building or road in Nairobi.");
