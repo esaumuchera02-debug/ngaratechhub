@@ -48,6 +48,7 @@ function ServicesPage() {
             <Link to="/services/printing/$slug" params={{ slug: "lamination" }} className="inline-flex items-center gap-2 rounded-md border bg-card px-5 py-3 text-sm font-semibold hover:bg-secondary">A3, A4 &amp; ID lamination <ArrowRight className="h-4 w-4" /></Link>
           </div>
           <p className="mt-4 text-sm text-muted-foreground">Bulk project quantities welcome. Printing and lamination are separate services and are charged separately.</p>
+          <Link to="/construction-printing-nairobi" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline">Explore construction printing for project teams <ArrowRight className="h-4 w-4" /></Link>
         </div>
       </section>
 
