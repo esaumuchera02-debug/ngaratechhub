@@ -252,6 +252,27 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
           message: emailError instanceof Error ? emailError.message : "Unknown error",
         });
       }
+      try {
+        const { BUSINESS } = await import("@/lib/business");
+        const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
+        const adminEmail = process.env["ADMIN_NOTIFICATION_EMAIL"] || BUSINESS.email;
+        await sendTemplateEmail("order_confirmation", adminEmail, {
+          templateData: {
+            name: "Ngara Tech Hub team",
+            orderId: order.id,
+            amountKes,
+            items: snapshot,
+            fulfilmentMethod: data.fulfilmentMethod,
+            deliveryAddress: normalizedAddress,
+          },
+          idempotencyKey: `admin-order:${order.id}`,
+        });
+      } catch (emailError) {
+        console.error("[EMAIL] Admin order notification failed", {
+          orderId: order.id,
+          message: emailError instanceof Error ? emailError.message : "Unknown error",
+        });
+      }
       return { orderId: order.id, checkoutRequestId: result.CheckoutRequestID, amountKes, deliveryFeeKes, discountKes, distanceKm };
     } catch (error) {
       const providerMessage = error instanceof Error ? error.message : "Unknown error";
