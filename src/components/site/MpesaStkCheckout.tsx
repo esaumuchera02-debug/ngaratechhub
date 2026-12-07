@@ -167,7 +167,6 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             <div className="rounded-lg border border-primary/30 bg-primary/5 p-4">
               <div className="flex items-center gap-2 font-semibold"><CircleCheck className="h-5 w-5 text-primary" /> Payment confirmed</div>
               <p className="mt-2 text-sm text-muted-foreground">Your order is paid. We've sent your order confirmation and invoice to the email address you provided. Your M-PESA receipt will follow after confirmation.</p>
-              <a href="https://g.page/r/CUq6XrqORz5SEBM/review" target="_blank" rel="noreferrer" className="mt-3 inline-flex text-sm font-semibold text-primary underline underline-offset-4">Share your experience on Google</a>
             </div>
             <Button type="button" onClick={clear} className="w-full">Clear paid cart</Button>
           </>}
