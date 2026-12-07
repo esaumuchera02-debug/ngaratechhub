@@ -45,8 +45,8 @@ export const submitEnquiry = createServerFn({ method: "POST" })
     if (adminEmail) {
       try {
         const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
-        await sendTemplateEmail("enquiry_received", adminEmail, {
-          templateData: { name: "Ngara Tech Hub team", enquiryId: enquiry.id, kind: data.kind, service: data.service, message: `${data.name} · ${data.phone} · ${data.email || "No email"}\n\n${data.message}` },
+        await sendTemplateEmail("admin_enquiry_notification", adminEmail, {
+          templateData: { customerName: data.name, phone: data.phone, customerEmail: data.email || null, enquiryId: enquiry.id, kind: data.kind, service: data.service || null, message: data.message },
           idempotencyKey: `admin-enquiry:${enquiry.id}`,
         });
       } catch (error) {

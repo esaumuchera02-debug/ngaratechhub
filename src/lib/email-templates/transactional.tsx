@@ -60,8 +60,8 @@ function Layout({ preview, eyebrow, title, children }: {
         <Section style={bodyPad}>
           {children}
           <Hr style={{ borderColor: BORDER, margin: '26px 0 16px' }} />
-          <Text style={{ color: BLACK, fontSize: '12px', fontWeight: 700, margin: '0 0 5px' }}>Need a hand with your order?</Text>
-          <Text style={muted}>Contact Ngara Tech Hub for customer support. WhatsApp support: +254 769 705 399</Text>
+          <Text style={{ color: BLACK, fontSize: '12px', fontWeight: 700, margin: '0 0 5px' }}>NGARA TECH HUB</Text>
+          <Text style={muted}>This is an automated email from Ngara Tech Hub. For assistance, contact +254 769 705 399.</Text>
         </Section>
         <Section style={{ backgroundColor: BLACK, padding: '18px 30px' }}>
           <Text style={{ color: BLUE, fontSize: '12px', fontWeight: 700, margin: '0 0 5px' }}>NGARA TECH HUB</Text>
@@ -134,6 +134,34 @@ function PdfDownloadLink({ href, label }: { href?: string | null; label: string 
     <Text style={{ ...muted, textAlign: 'center', marginTop: '7px' }}>PDF document · Download, save or print</Text>
   </Section>
 }
+
+export function AdminEnquiryNotificationEmail({ customerName, phone, customerEmail, enquiryId, kind, service, message }: {
+  customerName: string; phone: string; customerEmail?: string | null;
+  enquiryId: string; kind: string; service?: string | null; message: string;
+}) {
+  return <Layout
+    preview={`New ${kind === 'quote' ? 'quote request' : 'website enquiry'} from ${customerName}`}
+    eyebrow="Admin notification"
+    title={kind === 'quote' ? 'New quote request' : 'New website enquiry'}
+  >
+    <Text style={copy}>A customer has submitted a new message through the Ngara Tech Hub website. Please review and follow up.</Text>
+    <Section style={{ border: `1px solid ${BORDER}`, borderRadius: '8px', padding: '14px', marginTop: '14px' }}>
+      <Text style={label}>CUSTOMER DETAILS</Text>
+      <Text style={value}><strong>Name:</strong> {customerName}</Text>
+      <Text style={value}><strong>Phone:</strong> {phone}</Text>
+      <Text style={value}><strong>Email:</strong> {customerEmail || 'Not provided'}</Text>
+      <Text style={value}><strong>Service:</strong> {service || 'Not specified'}</Text>
+      <Text style={value}><strong>Reference:</strong> {enquiryId.slice(0, 8).toUpperCase()}</Text>
+      <Text style={value}><strong>Type:</strong> {kind === 'quote' ? 'Quote request' : 'General enquiry'}</Text>
+    </Section>
+    <Section style={{ backgroundColor: PALE_BLUE, borderRadius: '8px', padding: '14px', marginTop: '14px' }}>
+      <Text style={label}>CUSTOMER MESSAGE</Text>
+      <Text style={{ ...copy, whiteSpace: 'pre-wrap' }}>{message}</Text>
+    </Section>
+    <Text style={muted}>Action required: open the Ngara Tech Hub admin dashboard and respond to this customer.</Text>
+  </Layout>
+}
+
 export function EnquiryReceivedEmail({ name, enquiryId, kind, service, message }: {
   name: string; enquiryId: string; kind: string; service?: string | null; message: string
 }) {
