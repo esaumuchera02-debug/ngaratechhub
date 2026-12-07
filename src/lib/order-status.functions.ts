@@ -40,9 +40,28 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
     const { error: updateError } = await supabaseAdmin.from("orders")
       .update({ status: data.status }).eq("id", data.orderId);
     if (updateError) {
-      console.error("[ADMIN] Order status update failed", { orderId: data.orderId, status: data.status, code: updateError.code, message: updateError.message, details: updateError.details, hint: updateError.hint });
+      // Report only the Supabase project host (never keys or credentials) so a
+      // mismatch between the browser, migration and server projects is visible.
+      const serverSupabaseHost = (() => {
+        try { return new URL(process.env["SUPABASE_URL"] ?? "").host || "unavailable"; }
+        catch { return "unavailable"; }
+      })();
+      console.error("[ADMIN] Order status update failed", {
+        orderId: data.orderId,
+        requestedStatus: data.status,
+        serverSupabaseHost,
+        code: updateError.code,
+        message: updateError.message,
+        details: updateError.details,
+        hint: updateError.hint,
+      });
       const code = updateError.code ? " (code: " + updateError.code + ")" : "";
-      throw new Error("Order status update failed: " + updateError.message + code);
+      const details = updateError.details ? " Details: " + updateError.details : "";
+      const hint = updateError.hint ? " Hint: " + updateError.hint : "";
+      throw new Error(
+        "Order status update failed: " + updateError.message + code +
+        details + hint + " [Server Supabase host: " + serverSupabaseHost + "]"
+      );
     }
 
     const update = STATUS_COPY[data.status];
