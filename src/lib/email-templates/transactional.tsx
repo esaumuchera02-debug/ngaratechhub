@@ -219,7 +219,8 @@ export function OrderStatusUpdateEmail({ name, orderId, status, statusTitle, mes
   name: string; orderId: string; status: string; statusTitle: string; message: string;
   fulfilmentMethod?: string | null; deliveryAddress?: string | null;
 }) {
-  const currentIndex = ORDER_STEPS.findIndex((step) => step.key === status);
+  const steps = status === 'cancelled' ? [...ORDER_STEPS, { key: 'cancelled', label: 'Cancelled' }] : ORDER_STEPS;
+  const currentIndex = steps.findIndex((step) => step.key === status);
   return <Layout preview={statusTitle + ' — Ngara Tech Hub order update'} eyebrow="Order progress update" title={`Hello, ${name}`}>
     <Text style={copy}>{message}</Text>
     <Section style={{ backgroundColor: BLACK, borderRadius: '8px', padding: '13px 15px', marginTop: '16px' }}>
@@ -228,7 +229,7 @@ export function OrderStatusUpdateEmail({ name, orderId, status, statusTitle, mes
     </Section>
     <Section style={{ marginTop: '18px', border: `1px solid ${BORDER}`, borderRadius: '9px', padding: '15px' }}>
       <Text style={{ ...label, marginBottom: '12px' }}>Your order timeline</Text>
-      {ORDER_STEPS.map((step, index) => {
+      {steps.map((step, index) => {
         const active = index <= currentIndex;
         const current = index === currentIndex;
         return <Row key={step.key}>
