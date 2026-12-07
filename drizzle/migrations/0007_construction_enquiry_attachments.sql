@@ -13,7 +13,7 @@ values (
     'image/jpeg',
     'image/png',
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
   ]
 )
 on conflict (id) do update set
