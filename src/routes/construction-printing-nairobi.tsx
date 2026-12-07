@@ -247,7 +247,7 @@ function ConstructionQuoteForm() {
         uploaded.length ? `Attached files: ${uploaded.map((file) => file.name).join(", ")}` : "",
       ].filter(Boolean).join("\\n");
 
-      const { data: enquiry, error } = await supabase.from("enquiries").insert({
+      const { data: enquiry, error } = await (supabase.from("enquiries") as any).insert({
         kind: "quote",
         name,
         phone,
@@ -292,7 +292,7 @@ function ConstructionQuoteForm() {
       </div>
       <label className="grid gap-1.5 text-sm font-medium">Required service *<select name="services" required defaultValue="" className="h-10 rounded-md border bg-background px-3 font-normal"><option value="" disabled>Select service</option><option>A3 printing</option><option>Lamination</option><option>Printing and lamination</option><option>Not sure — please advise</option></select></label>
       <label className="grid gap-1.5 text-sm font-medium">Required by / deadline<input name="deadline" maxLength={120} className="h-10 rounded-md border bg-background px-3 font-normal" placeholder="Your preferred completion date"/></label>
-      <label className="grid gap-1.5 text-sm font-medium">Attach project files <input name="projectFiles" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx,application/pdf,image/jpeg,image/png" onChange={(event) => setFileNames(Array.from(event.target.files ?? []).map((file) => file.name))} className="block w-full rounded-md border bg-background p-2 text-sm font-normal" /><span className="text-xs font-normal text-muted-foreground">Up to 5 files · 15 MB each · PDF, JPG, PNG, DOCX or XLSX</span></label>
+      <label className="grid gap-1.5 text-sm font-medium">Attach project files <input name="projectFiles" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx,application/pdf,image/jpeg,image/png" onChange={(event) => setFileNames(Array.from(event.target.files ?? []).map((file) => file.name))} className="block w-full rounded-md border bg-background p-2 text-sm font-normal" /><span className="text-xs font-normal text-muted-foreground">Up to 5 files · 15 MB each · PDF, JPG, PNG, DOCX or XLSX</span>{fileNames.length > 0 && <span className="text-xs font-normal text-brand">Selected: {fileNames.join(", ")}</span>}</label>
       <label className="grid gap-1.5 text-sm font-medium">Additional details<textarea name="notes" rows={3} maxLength={1500} className="rounded-md border bg-background px-3 py-2 font-normal" placeholder="Colour or black & white, finishing, delivery or collection details…"/></label>
       <button type="submit" disabled={submitting} className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60">{submitting ? "Sending project details…" : "Send project quotation request"} <ArrowRight className="h-4 w-4"/></button>
       <p className="text-xs text-muted-foreground">Your files are stored privately for our team to review. We'll confirm pricing before production. Printing and lamination are charged separately.</p>
