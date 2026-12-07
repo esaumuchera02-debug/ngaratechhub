@@ -1,112 +1,34 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Loader2, Smartphone, CircleCheck, CircleX, Store, Truck, MapPin } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { Loader2, Smartphone, CircleCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { initiateMpesaCheckout, getMpesaOrderStatus, getDeliveryQuote } from "@/lib/mpesa.functions";
+import { initiateMpesaCheckout, getMpesaOrderStatus } from "@/lib/mpesa.functions";
 import type { CartItem } from "@/lib/cart";
 import { formatKES } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 
-type CheckoutState = { orderId: string; checkoutRequestId: string; amountKes: number; deliveryFeeKes: number; discountKes: number; distanceKm: number | null } | null;
-type PaymentState = "idle" | "pending" | "paid" | "failed" | "cancelled";
-type Fulfilment = "pickup" | "delivery";
-type DeliveryQuote = { distanceKm: number; deliveryFeeKes: number };
-
-const POLL_INTERVAL_MS = 3000;
-const MAX_POLLS = 20;
-const PRODUCT_UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/i;
-const cartProductId = (item: CartItem) => item.productId ?? item.id.match(PRODUCT_UUID)?.[0] ?? null;
+type CheckoutState = { orderId: string; amountKes: number } | null;
 
 export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const { clear } = useCart();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [fulfilment, setFulfilment] = useState<Fulfilment>("pickup");
-  const [deliveryAddress, setDeliveryAddress] = useState("");
-  const [quote, setQuote] = useState<DeliveryQuote | null>(null);
-  const [quoting, setQuoting] = useState(false);
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
   const [order, setOrder] = useState<CheckoutState>(null);
-  const [paymentState, setPaymentState] = useState<PaymentState>("idle");
   const [message, setMessage] = useState("");
 
-  const applyOrderStatus = useCallback((status: string) => {
-    if (status === "paid") {
-      setPaymentState("paid");
-      setMessage("Payment confirmed by Safaricom. Thank you — your order is paid.");
-    } else if (status === "cancelled") {
-      setPaymentState("cancelled");
-      setMessage("You cancelled the M-PESA request. No payment was confirmed; you can start again.");
-    } else if (status === "payment_failed") {
-      setPaymentState("failed");
-      setMessage("The payment was not completed. You can try again or contact us on WhatsApp.");
-    } else {
-      setMessage("We haven't received payment confirmation yet. Keep this page open while we check automatically.");
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!order || paymentState !== "pending") return;
-    let active = true;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let polls = 0;
-    const poll = async () => {
-      if (!active) return;
-      setChecking(true);
-      try {
-        const result = await getMpesaOrderStatus({ data: { orderId: order.orderId, checkoutRequestId: order.checkoutRequestId } });
-        if (!active) return;
-        if (result.status !== "pending_payment") { applyOrderStatus(result.status); return; }
-        polls += 1;
-        if (polls >= MAX_POLLS) {
-          setMessage("Safaricom has not confirmed the payment yet. Do not pay again; use Check payment status later or contact us on WhatsApp.");
-          return;
-        }
-        timer = setTimeout(() => void poll(), POLL_INTERVAL_MS);
-      } catch {
-        if (!active) return;
-        polls += 1;
-        if (polls >= MAX_POLLS) setMessage("Automatic status checks have stopped. Use Check payment status or contact us on WhatsApp before trying another payment.");
-        else timer = setTimeout(() => void poll(), POLL_INTERVAL_MS);
-      } finally { if (active) setChecking(false); }
-    };
-    timer = setTimeout(() => void poll(), POLL_INTERVAL_MS);
-    return () => { active = false; if (timer) clearTimeout(timer); };
-  }, [applyOrderStatus, order, paymentState]);
-
-  const merchandiseSubtotal = items.reduce((sum, item) => sum + (item.price ?? 0) * item.qty, 0);
-  const onlineDiscountKes = Math.round(merchandiseSubtotal * 0.05);
   const eligible = items.length > 0 && items.every((item) =>
-    cartProductId(item) !== null && item.price != null && !item.pending?.length
-  );
-  if (!eligible) return (
-    <section className="mt-4 rounded-xl border bg-card p-4" aria-label="Online checkout availability">
-      <h3 className="font-semibold">Online checkout</h3>
-      <p className="mt-1 text-sm text-muted-foreground">One or more items in this cart need a price confirmation or are not eligible for M-PESA product checkout. You can still send the whole cart to us on WhatsApp and we’ll confirm the order.</p>
-    </section>
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(item.id)
+    && item.price != null && !item.pending?.length
   );
 
-  const calculateQuote = async () => {
-    setQuoting(true);
-    setMessage("");
-    try {
-      const result = await getDeliveryQuote({ data: { address: deliveryAddress } });
-      setQuote(result);
-    } catch (error) {
-      setQuote(null);
-      setMessage(error instanceof Error ? error.message : "We couldn't calculate delivery. Please check the address.");
-    } finally { setQuoting(false); }
-  };
+  if (!eligible) return null;
 
   const startPayment = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (fulfilment === "delivery" && !quote) {
-      setMessage("Calculate the delivery fee before continuing to payment.");
-      return;
-    }
     setBusy(true);
     setMessage("");
     try {
@@ -115,97 +37,76 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           customerName: name,
           customerEmail: email,
           phone,
-          items: items.map((item) => ({ id: cartProductId(item)!, qty: item.qty })),
-          fulfilmentMethod: fulfilment,
-          deliveryAddress: fulfilment === "delivery" ? deliveryAddress.trim() : "",
+          items: items.map(({ id, qty }) => ({ id, qty })),
         },
       });
-      setOrder({ orderId: result.orderId, checkoutRequestId: result.checkoutRequestId, amountKes: result.amountKes, deliveryFeeKes: result.deliveryFeeKes, discountKes: result.discountKes, distanceKm: result.distanceKm });
-      setPaymentState("pending");
+      setOrder({ orderId: result.orderId, amountKes: result.amountKes });
       setMessage("STK Push sent. Check your phone and enter your M-PESA PIN to approve the payment.");
     } catch (error) {
-      setPaymentState("idle");
       setMessage(error instanceof Error ? error.message : "We couldn't start the payment. Please try again.");
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   };
 
   const checkStatus = async () => {
     if (!order) return;
     setChecking(true);
+    setMessage("");
     try {
-      const result = await getMpesaOrderStatus({ data: { orderId: order.orderId, checkoutRequestId: order.checkoutRequestId } });
-      applyOrderStatus(result.status);
-    } catch { setMessage("Unable to check payment status right now. Please try again shortly; do not start another payment yet."); }
-    finally { setChecking(false); }
+      const result = await getMpesaOrderStatus({ data: { orderId: order.orderId } });
+      if (result.status === "paid") {
+        setMessage("Payment confirmed. Thank you! Your order is paid.");
+        clear();
+      } else if (result.status === "payment_failed") {
+        setMessage("The payment was not completed. You can try again or contact us on WhatsApp.");
+        setOrder(null);
+      } else {
+        setMessage("We haven't received payment confirmation yet. Approve the STK prompt, then check again.");
+      }
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Unable to check payment status.");
+    } finally {
+      setChecking(false);
+    }
   };
 
-  const resetPayment = () => { setOrder(null); setPaymentState("idle"); setMessage(""); };
-
   return (
-    <section className="mt-4 rounded-xl border bg-card p-4" aria-label="Online checkout with M-PESA">
+    <section className="mt-4 rounded-xl border bg-card p-4" aria-label="Pay with M-PESA STK Push">
       <div className="flex items-center gap-2">
         <Smartphone className="h-5 w-5 text-primary" />
-        <h3 className="font-semibold">Order online · Pay with M-PESA</h3>
+        <h3 className="font-semibold">Pay by M-PESA STK Push</h3>
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">Secure checkout with an M-PESA STK Push. Get 5% off your products when you pay online. Payment is confirmed by Safaricom before your order is marked paid.</p>
       {order ? (
         <div className="mt-3 space-y-3">
-          <div className="rounded-lg bg-secondary/50 p-3 text-sm">
-            <div className="flex justify-between"><span>Online discount (5%)</span><strong className="text-primary">−{formatKES(order.discountKes)}</strong></div>
-            <div className="flex justify-between"><span>Delivery</span><strong>{formatKES(order.deliveryFeeKes)}</strong></div>
-            {order.distanceKm != null && <p className="mt-1 text-xs text-muted-foreground">Road distance: {order.distanceKm.toFixed(1)} km</p>}
-            <div className="mt-2 flex justify-between border-t pt-2"><span className="font-semibold">Total charged</span><strong>{formatKES(order.amountKes)}</strong></div>
-          </div>
+          <p className="text-sm text-muted-foreground">Order amount: <strong className="text-foreground">{formatKES(order.amountKes)}</strong></p>
           <p className="text-sm" aria-live="polite">{message}</p>
-          {paymentState === "pending" && <>
-            <Button type="button" onClick={() => void checkStatus()} disabled={checking} className="w-full">
-              {checking ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CircleCheck className="mr-2 h-4 w-4" />}
-              {checking ? "Checking payment…" : "Check payment status"}
-            </Button>
-            <p className="text-xs text-muted-foreground">Checking automatically every few seconds for up to 60 seconds. Do not pay again while this request is pending.</p>
-          </>}
-          {paymentState === "paid" && <Button type="button" onClick={clear} className="w-full"><CircleCheck className="mr-2 h-4 w-4" /> Clear paid cart</Button>}
-          {(paymentState === "failed" || paymentState === "cancelled") && <Button type="button" variant="outline" onClick={resetPayment} className="w-full"><CircleX className="mr-2 h-4 w-4" /> Start a new payment</Button>}
+          <Button type="button" onClick={() => void checkStatus()} disabled={checking} className="w-full">
+            {checking ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CircleCheck className="mr-2 h-4 w-4" />}
+            Check payment status
+          </Button>
+          <p className="text-xs text-muted-foreground">Do not pay again while this request is pending.</p>
         </div>
       ) : (
-        <form onSubmit={startPayment} className="mt-4 space-y-3">
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-semibold">How would you like to receive your order?</legend>
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => { setFulfilment("pickup"); setQuote(null); setMessage(""); }} aria-pressed={fulfilment === "pickup"} className={`rounded-lg border p-3 text-left transition-colors ${fulfilment === "pickup" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
-                <Store className="mb-2 h-5 w-5 text-primary" /><span className="block text-sm font-semibold">Shop pickup</span><span className="mt-1 block text-xs text-muted-foreground">Free</span>
-              </button>
-              <button type="button" onClick={() => { setFulfilment("delivery"); setQuote(null); setMessage(""); }} aria-pressed={fulfilment === "delivery"} className={`rounded-lg border p-3 text-left transition-colors ${fulfilment === "delivery" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
-                <Truck className="mb-2 h-5 w-5 text-primary" /><span className="block text-sm font-semibold">Delivery</span><span className="mt-1 block text-xs text-muted-foreground">Fee by road distance</span>
-              </button>
-            </div>
-          </fieldset>
-          {fulfilment === "delivery" && <div className="space-y-2 rounded-lg border p-3">
-            <Label htmlFor="delivery-address"><MapPin className="mr-1 inline h-4 w-4" /> Delivery location</Label>
-            <Input id="delivery-address" autoComplete="street-address" placeholder="Estate, building, road and area (e.g. Westlands, Nairobi)" value={deliveryAddress} onChange={(event) => { setDeliveryAddress(event.target.value); setQuote(null); }} maxLength={300} required />
-            <Button type="button" variant="outline" onClick={() => void calculateQuote()} disabled={quoting || deliveryAddress.trim().length < 5} className="w-full">
-              {quoting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <MapPin className="mr-2 h-4 w-4" />}
-              {quoting ? "Calculating road distance…" : "Calculate delivery fee"}
-            </Button>
-            {quote && <div className="rounded-md bg-secondary/60 p-3 text-sm">
-              <div className="flex justify-between"><span>Road distance</span><strong>{quote.distanceKm.toFixed(1)} km</strong></div>
-              <div className="mt-1 flex justify-between"><span>Products subtotal</span><strong>{formatKES(merchandiseSubtotal)}</strong></div>
-              <div className="mt-1 flex justify-between"><span className="text-primary">Online discount (5%)</span><strong className="text-primary">−{formatKES(onlineDiscountKes)}</strong></div>
-              <div className="mt-1 flex justify-between"><span>Delivery fee</span><strong>{formatKES(quote.deliveryFeeKes)}</strong></div>
-              <div className="mt-2 flex justify-between border-t pt-2 font-semibold"><span>Estimated total</span><span>{formatKES(merchandiseSubtotal - onlineDiscountKes + quote.deliveryFeeKes)}</span></div>
-            </div>}
-            <p className="text-xs text-muted-foreground">Delivery is calculated using driving distance from Ngara Tech Hub. Minimum delivery fee: KSh 150.</p>
-            <p className="text-[10px] text-muted-foreground">Powered by Google, ©2026 Google</p>
-          </div>}
-          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-name">Your name</Label><Input id="mpesa-customer-name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required /></div>
-          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-email">Email address (for your order invoice and receipt)</Label><Input id="mpesa-customer-email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={255} required /></div>
-          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-phone">M-PESA phone number</Label><Input id="mpesa-customer-phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="07XX XXX XXX" value={phone} onChange={(event) => setPhone(event.target.value)} required /></div>
+        <form onSubmit={startPayment} className="mt-3 space-y-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="mpesa-customer-name">Your name</Label>
+            <Input id="mpesa-customer-name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} required />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="mpesa-customer-email">Email (optional)</Label>
+            <Input id="mpesa-customer-email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="mpesa-customer-phone">M-PESA phone number</Label>
+            <Input id="mpesa-customer-phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="07XX XXX XXX" value={phone} onChange={(e) => setPhone(e.target.value)} required />
+          </div>
           {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
-          <Button type="submit" disabled={busy || (fulfilment === "delivery" && !quote)} className="w-full">
+          <Button type="submit" disabled={busy} className="w-full">
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Smartphone className="mr-2 h-4 w-4" />}
-            {busy ? "Sending STK Push…" : "Continue to M-PESA"}
+            {busy ? "Sending STK Push…" : "Request M-PESA payment"}
           </Button>
-          <p className="text-xs text-muted-foreground">The server rechecks product prices, stock and delivery distance before requesting payment. Sandbox payments only until live Daraja credentials are configured.</p>
+          <p className="text-xs text-muted-foreground">Your payment is confirmed only after Safaricom sends a successful callback. Product prices are rechecked before payment.</p>
         </form>
       )}
     </section>

@@ -3,7 +3,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { Search, X, Zap, Headphones, ShieldCheck, Smartphone, Cable, Package, ArrowUpDown, MapPin, Clock3, CreditCard, Truck, SlidersHorizontal } from "lucide-react";
 import { productsQuery } from "@/lib/products";
-import { waLink, formatKES } from "@/lib/business";
+import { waLink } from "@/lib/business";
 import { Input } from "@/components/ui/input";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { pageHead } from "@/lib/seo";
@@ -37,7 +37,6 @@ export const Route = createFileRoute("/shop")({
 
 function ShopPage() {
   const { data } = useSuspenseQuery(productsQuery);
-  const availablePhoneFilters = PHONE_FILTERS.filter((filter) => filter === "All phones" || data.some((p) => filter === "Oraimo" ? productBrand(p) === "Oraimo" : filter === "Other" ? productBrand(p) === "Other" : productCompatibility(p).some((x) => x.toLowerCase() === filter.toLowerCase()) || p.name.toLowerCase().includes(filter.toLowerCase()) || (p.description ?? "").toLowerCase().includes(filter.toLowerCase())));
   const [q, setQ] = useState("");
   const [sort, setSort] = useState("newest");
   const [phoneFilter, setPhoneFilter] = useState<(typeof PHONE_FILTERS)[number]>("All phones");
@@ -73,12 +72,19 @@ function ShopPage() {
 
   return (
     <section className="container-site pb-16 pt-8 md:pt-10">
-      <a href="#catalogue" className="group mt-3 flex flex-col gap-2 rounded-xl border border-primary/30 bg-primary/5 p-3 transition hover:border-primary/60 sm:flex-row sm:items-center sm:justify-between md:px-5">
-        <div><p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">ONLINE EXCLUSIVE · SAVE MORE</p><h2 className="mt-0.5 text-lg font-black tracking-tight md:text-xl">GET 5% OFF YOUR ORDER</h2><p className="mt-0.5 text-xs text-muted-foreground">Pay online with M-PESA — discount applied automatically at checkout.</p></div>
-        <span className="inline-flex shrink-0 items-center justify-center rounded-md bg-primary px-4 py-2.5 text-sm font-extrabold text-primary-foreground shadow-md transition group-hover:brightness-110">SHOP &amp; SAVE 5% <span aria-hidden="true" className="ml-2">→</span></span>
-      </a>
+      <div className="relative isolate overflow-hidden rounded-2xl border bg-card px-5 py-7 md:px-8 md:py-9">
+        <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-primary/10 blur-3xl" />
+        <div className="relative flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <div className="max-w-2xl">
+            <p className="eyebrow">NGARA TECH HUB · SHOP</p>
+            <h1 className="display mt-2 text-3xl leading-tight md:text-5xl">Phone accessories.<br /><span className="text-primary">Sorted.</span></h1>
+            <p className="mt-3 max-w-xl text-sm text-muted-foreground md:text-base">Chargers, cables, audio, cases and screen protection — browse in KES and order with confidence.</p>
+          </div>
+          <a href={waLink("Hello Ngara Tech Hub, I'd like to ask about available phone accessories.")} target="_blank" rel="noreferrer" className="btn-lift inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-foreground/20 px-4 py-3 text-sm font-semibold hover:bg-secondary"><WhatsAppIcon /> Ask about stock</a>
+        </div>
+      </div>
 
-      <div className="mt-2 grid grid-cols-2 gap-2 rounded-lg border bg-card p-3 text-[11px] sm:grid-cols-4 md:text-xs">
+      <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl border bg-card p-4 text-xs sm:grid-cols-4 md:text-sm">
         <div className="flex items-start gap-2"><CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><div><p className="font-semibold">M-PESA · Card · Cash</p><p className="mt-0.5 text-muted-foreground">Payment methods</p></div></div>
         <div className="flex items-start gap-2"><Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><div><p className="font-semibold">9am – 7pm daily</p><p className="mt-0.5 text-muted-foreground">Opening hours</p></div></div>
         <div className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><div><p className="font-semibold">Highlands Plaza, Ground Floor</p><p className="mt-0.5 text-muted-foreground">Opposite Qwetu Parklands</p></div></div>
@@ -120,7 +126,7 @@ function ShopPage() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <label className="flex items-center gap-2 text-sm"><span className="whitespace-nowrap text-muted-foreground">Phone / brand</span>
               <select value={phoneFilter} onChange={(e) => setPhoneFilter(e.target.value as (typeof PHONE_FILTERS)[number])} aria-label="Filter by phone model or brand" className="h-10 min-w-0 rounded-md border bg-background px-2 text-sm font-medium">
-                {availablePhoneFilters.map((v) => <option key={v} value={v}>{v}</option>)} 
+                {PHONE_FILTERS.map((v) => <option key={v} value={v}>{v}</option>)}
               </select>
             </label>
             <label className="inline-flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={inStockOnly} onChange={(e) => setInStockOnly(e.target.checked)} className="h-4 w-4 accent-primary" /> In stock only</label>

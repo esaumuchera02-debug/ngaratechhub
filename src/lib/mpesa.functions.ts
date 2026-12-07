@@ -1,142 +1,71 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { normalizeKenyanPhone } from "./mpesa";
 
-const itemSchema = z.array(z.object({ id: z.string().uuid(), qty: z.number().int().min(1).max(50) })).min(1).max(30);
-const fulfilmentSchema = z.enum(["pickup", "delivery"]);
-const deliveryInput = z.object({ address: z.string().trim().min(5).max(300) });
 const checkoutInput = z.object({
   customerName: z.string().trim().min(1).max(100),
-  customerEmail: z.string().trim().email().max(255),
+  customerEmail: z.string().trim().email().max(255).optional().or(z.literal("")),
   phone: z.string().trim().min(10).max(16),
-  items: itemSchema,
-  fulfilmentMethod: fulfilmentSchema.default("pickup"),
-  deliveryAddress: z.string().trim().max(300).optional().default(""),
+  items: z.array(z.object({ id: z.string().uuid(), qty: z.number().int().min(1).max(50) })).min(1).max(30),
 });
 
-const DELIVERY_ORIGIN = "Highlands Plaza, Ground Floor, Opposite Qwetu Parklands, Ngara, Nairobi, Kenya";
-const MIN_DELIVERY_FEE_KES = 150;
-const ONLINE_DISCOUNT_RATE = 0.05;
-
-async function calculateRoadDelivery(address: string) {
-  const apiKey = process.env["GOOGLE_MAPS_API_KEY"];
-  if (!apiKey) throw new Error("Online delivery pricing is not yet activated. Please contact Ngara Tech Hub on WhatsApp.");
-  const response = await fetch("https://routes.googleapis.com/distanceMatrix/v2:computeRouteMatrix", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Goog-Api-Key": apiKey,
-      "X-Goog-FieldMask": "originIndex,destinationIndex,status,condition,distanceMeters",
-    },
-    body: JSON.stringify({
-      origins: [{ waypoint: { address: DELIVERY_ORIGIN } }],
-      destinations: [{ waypoint: { address } }],
-      travelMode: "DRIVE",
-      routingPreference: "TRAFFIC_UNAWARE",
-    }),
-    redirect: "manual",
-  });
-  if (!response.ok) {
-    const body = await response.text();
-    // Log provider diagnostics only; never log the API key or request headers.
-    console.error("[DELIVERY] Google Routes API request failed", {
-      status: response.status,
-      statusText: response.statusText,
-      contentType: response.headers.get("content-type"),
-      bodyPreview: body.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 500),
-    });
-    throw new Error("We couldn't calculate the road distance. Please check the location or contact us on WhatsApp.");
-  }
-  const result = await response.json() as Array<{
-    status?: { code?: number; message?: string };
-    condition?: string;
-    distanceMeters?: number;
-  }>;
-  const route = Array.isArray(result) ? result[0] : undefined;
-  if (!route || (route.status?.code !== undefined && route.status.code !== 0) || route.condition !== "ROUTE_EXISTS" || typeof route.distanceMeters !== "number") {
-    console.error("[DELIVERY] Google Routes API returned no usable route", {
-      condition: route?.condition ?? null,
-      statusCode: route?.status?.code ?? null,
-      statusMessage: route?.status?.message ?? null,
-      hasDistance: typeof route?.distanceMeters === "number",
-    });
-    throw new Error("We couldn't find that delivery location. Enter a more specific estate, building or road in Nairobi.");
-  }
-  const distanceKm = Math.round((route.distanceMeters / 1000) * 10) / 10;
-  const baseFee = Number(process.env["DELIVERY_BASE_FEE_KES"] ?? MIN_DELIVERY_FEE_KES);
-  const perKmRate = Number(process.env["DELIVERY_PER_KM_KES"] ?? 30);
-  if (!Number.isFinite(baseFee) || !Number.isFinite(perKmRate) || baseFee < MIN_DELIVERY_FEE_KES || perKmRate < 0) {
-    throw new Error("Delivery pricing is not configured correctly. Please contact Ngara Tech Hub.");
-  }
-  const deliveryFeeKes = Math.ceil(baseFee + Math.ceil(distanceKm) * perKmRate);
-  if (!Number.isSafeInteger(deliveryFeeKes) || deliveryFeeKes > 20000) {
-    throw new Error("That delivery location is outside the current online delivery range. Please contact us on WhatsApp.");
-  }
-  return { distanceKm, deliveryFeeKes };
+function normalizeKenyanPhone(value: string) {
+  const digits = value.replace(/\D/g, "");
+  if (/^0[17]\d{8}$/.test(digits)) return `254${digits.slice(1)}`;
+  if (/^254[17]\d{8}$/.test(digits)) return digits;
+  if (/^[17]\d{8}$/.test(digits)) return `254${digits}`;
+  throw new Error("Enter a valid Kenyan M-PESA number, e.g. 07XXXXXXXX.");
 }
 
-export const getDeliveryQuote = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => deliveryInput.parse(input))
-  .handler(async ({ data }) => {
-    const { distanceKm, deliveryFeeKes } = await calculateRoadDelivery(data.address);
-    return { distanceKm, deliveryFeeKes };
+function requiredEnv(name: string) {
+  const value = process.env[name];
+  if (!value) throw new Error(`Payment setup is incomplete: missing ${name}.`);
+  return value;
+}
+
+async function getAccessToken(key: string, secret: string) {
+  const auth = btoa(`${key}:${secret}`);
+  const host = process.env.MPESA_ENV === "production"
+    ? "https://api.safaricom.co.ke"
+    : "https://sandbox.safaricom.co.ke";
+  const response = await fetch(`${host}/oauth/v1/generate?grant_type=client_credentials`, {
+    headers: { Authorization: `Basic ${auth}` },
   });
+  const body = await response.json() as { access_token?: string; errorMessage?: string };
+  if (!response.ok || !body.access_token) throw new Error(body.errorMessage || "Could not authenticate with M-PESA.");
+  return { token: body.access_token, host };
+}
 
 export const initiateMpesaCheckout = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => checkoutInput.parse(input))
   .handler(async ({ data }) => {
     const phone = normalizeKenyanPhone(data.phone);
-    const [{ supabaseAdmin }, { createDarajaPassword, getDarajaAccessToken, getDarajaConfig, postDarajaJson }] = await Promise.all([
-      import("@/integrations/supabase/client.server"),
-      import("./mpesa.server"),
-    ]);
-    const config = getDarajaConfig();
-    let token: string;
-    try {
-      token = await getDarajaAccessToken(config);
-    } catch (error) {
-      // Keep provider diagnostics in server logs; customers only see a plain message.
-      console.error("[M-PESA] Could not get a Daraja access token", {
-        environment: config.environment,
-        message: error instanceof Error ? error.message : "Unknown error",
-      });
-      throw new Error("We couldn't start the M-PESA payment. Please try again or use the Till details.");
-    }
-
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const ids = data.items.map((item) => item.id);
     const { data: products, error: productsError } = await supabaseAdmin
       .from("products").select("id,name,price,in_stock,active").in("id", ids);
     if (productsError) throw new Error("We couldn't verify the cart. Please try again.");
-    if (!products || products.length !== ids.length || products.some((product) => !product.active || !product.in_stock || product.price == null || Number(product.price) <= 0)) {
+    if (!products || products.length !== ids.length || products.some((p) => !p.active || !p.in_stock || p.price == null || Number(p.price) <= 0)) {
       throw new Error("One or more products are unavailable or need a confirmed price. Please refresh your cart.");
     }
 
-    const byId = new Map(products.map((product) => [product.id, product]));
+    const byId = new Map(products.map((p) => [p.id, p]));
     const snapshot = data.items.map((item) => {
       const product = byId.get(item.id);
       if (!product) throw new Error("A cart item could not be verified.");
       return { product_id: product.id, name: product.name, unit_price_kes: Number(product.price), quantity: item.qty };
     });
-    const subtotal = snapshot.reduce((sum, item) => sum + Math.round(item.unit_price_kes * 100) / 100 * item.quantity, 0);
-    if (!Number.isSafeInteger(Math.round(subtotal)) || subtotal < 1 || subtotal > 250000) {
+    const amount = snapshot.reduce((sum, item) => sum + Math.round(item.unit_price_kes * 100) / 100 * item.quantity, 0);
+    if (!Number.isSafeInteger(amount) || amount < 1 || amount > 250000) {
       throw new Error("The order total is outside the supported M-PESA payment range.");
     }
+    const amountKes = Math.round(amount);
 
-    let deliveryFeeKes = 0;
-    let distanceKm: number | null = null;
-    let normalizedAddress: string | null = null;
-    if (data.fulfilmentMethod === "delivery") {
-      normalizedAddress = data.deliveryAddress.trim();
-      if (normalizedAddress.length < 5) throw new Error("Enter a complete delivery location.");
-      const quote = await calculateRoadDelivery(normalizedAddress);
-      deliveryFeeKes = quote.deliveryFeeKes;
-      distanceKm = quote.distanceKm;
-    }
-    const discountKes = Math.round(Math.round(subtotal) * ONLINE_DISCOUNT_RATE);
-    const amountKes = Math.round(subtotal) - discountKes + deliveryFeeKes;
-    if (!Number.isSafeInteger(amountKes) || amountKes < 1 || amountKes > 250000) {
-      throw new Error("The order total is outside the supported M-PESA payment range.");
-    }
+    const { token, host } = await getAccessToken(requiredEnv("MPESA_CONSUMER_KEY"), requiredEnv("MPESA_CONSUMER_SECRET"));
+    const shortcode = requiredEnv("MPESA_SHORTCODE");
+    const passkey = requiredEnv("MPESA_PASSKEY");
+    const callbackUrl = requiredEnv("MPESA_CALLBACK_URL");
+    const timestamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(0, 14);
+    const password = btoa(`${shortcode}${passkey}${timestamp}`);
 
     const { data: order, error: orderError } = await supabaseAdmin.from("orders").insert({
       customer_name: data.customerName,
@@ -144,23 +73,9 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       customer_phone: phone,
       items: snapshot,
       amount_kes: amountKes,
-      discount_kes: discountKes,
       status: "pending_payment",
-      fulfilment_method: data.fulfilmentMethod,
-      delivery_address: normalizedAddress,
-      delivery_distance_km: distanceKm,
-      delivery_fee_kes: deliveryFeeKes,
     }).select("id").single();
-    if (orderError || !order) {
-      // Keep database diagnostics in server logs; never expose schema details to customers.
-      console.error("[M-PESA] Order insert failed", {
-        code: orderError?.code ?? null,
-        message: orderError?.message ?? "No order row returned",
-        details: orderError?.details ?? null,
-        hint: orderError?.hint ?? null,
-      });
-      throw new Error("We couldn't create your order. Please try again.");
-    }
+    if (orderError || !order) throw new Error("We couldn't create your order. Please try again.");
 
     const { data: payment, error: paymentError } = await supabaseAdmin.from("mpesa_payments").insert({
       order_id: order.id, phone_number: phone, amount_kes: amountKes, status: "initiated",
@@ -170,127 +85,48 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       throw new Error("We couldn't prepare the payment. Please try again.");
     }
 
-    let requestAccepted = false;
-    const { timestamp, password } = createDarajaPassword(config);
     try {
-      const { response, result } = await postDarajaJson<{
-        MerchantRequestID?: string;
-        CheckoutRequestID?: string;
-        ResponseCode?: string;
-        ResponseDescription?: string;
-        errorCode?: string;
-        errorMessage?: string;
-      }>(
-        config,
-        token,
-        "/mpesa/stkpush/v1/processrequest",
-        {
-          BusinessShortCode: config.shortcode,
+      const response = await fetch(`${host}/mpesa/stkpush/v1/processrequest`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          BusinessShortCode: shortcode,
           Password: password,
           Timestamp: timestamp,
-          TransactionType: config.transactionType,
+          TransactionType: "CustomerPayBillOnline",
           Amount: amountKes,
           PartyA: phone,
-          PartyB: config.partyB,
+          PartyB: shortcode,
           PhoneNumber: phone,
-          CallBackURL: config.callbackUrl,
+          CallBackURL: callbackUrl,
           AccountReference: `NTH-${order.id.slice(0, 8)}`,
           TransactionDesc: "Ngara Tech Hub shop order",
-        },
-        "M-PESA STK Push",
-      );
+        }),
+      });
+      const result = await response.json() as {
+        MerchantRequestID?: string; CheckoutRequestID?: string; ResponseCode?: string; ResponseDescription?: string; errorMessage?: string;
+      };
       if (!response.ok || result.ResponseCode !== "0" || !result.CheckoutRequestID) {
-        console.error("[M-PESA] STK request rejected by Daraja", {
-          environment: config.environment,
-          errorCode: result.errorCode ?? null,
-          errorMessage: result.errorMessage ?? result.ResponseDescription ?? null,
-        });
-        throw new Error(`DARAJA_PROVIDER:${result.errorCode ?? "unknown"}:${result.errorMessage ?? result.ResponseDescription ?? "Unknown provider response"}`);
+        throw new Error(result.errorMessage || result.ResponseDescription || "Safaricom could not start the payment request.");
       }
-      requestAccepted = true;
-      const { error: trackingError } = await supabaseAdmin.from("mpesa_payments").update({
+      await supabaseAdmin.from("mpesa_payments").update({
         merchant_request_id: result.MerchantRequestID ?? null,
         checkout_request_id: result.CheckoutRequestID,
         status: "pending",
-        updated_at: new Date().toISOString(),
       }).eq("id", payment.id);
-      if (trackingError) throw new Error("The accepted payment request could not be tracked.");
-      return { orderId: order.id, checkoutRequestId: result.CheckoutRequestID, amountKes, deliveryFeeKes, discountKes, distanceKm };
+      return { orderId: order.id, checkoutRequestId: result.CheckoutRequestID, amountKes };
     } catch (error) {
-      const providerMessage = error instanceof Error ? error.message : "Unknown error";
-      console.error("[M-PESA] STK checkout failed", {
-        environment: config.environment,
-        providerError: providerMessage.startsWith("DARAJA_PROVIDER:") ? providerMessage.slice("DARAJA_PROVIDER:".length) : null,
-        message: providerMessage.startsWith("DARAJA_PROVIDER:") ? "Daraja rejected the STK request." : providerMessage,
-      });
-      if (!requestAccepted) {
-        await supabaseAdmin.from("orders").update({ status: "payment_failed" }).eq("id", order.id);
-        await supabaseAdmin.from("mpesa_payments").update({
-          status: "failed",
-          result_description: "The STK request was not accepted.",
-          updated_at: new Date().toISOString(),
-        }).eq("id", payment.id);
-        if (/Unable to lock subscriber|already in process/i.test(providerMessage)) {
-          throw new Error("You already have an M-PESA prompt waiting on your phone. Complete or cancel it, wait about a minute, then try again.");
-        }
-        throw new Error("We couldn't start the M-PESA payment. Please try again or use the Till details.");
-      }
-      throw new Error("The M-PESA request was sent, but status tracking is unavailable. Do not pay again; contact us on WhatsApp for help.");
+      await supabaseAdmin.from("orders").update({ status: "payment_failed" }).eq("id", order.id);
+      await supabaseAdmin.from("mpesa_payments").update({ status: "failed", result_description: error instanceof Error ? error.message : "STK request failed" }).eq("id", payment.id);
+      throw error;
     }
   });
 
 export const getMpesaOrderStatus = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => z.object({
-    orderId: z.string().uuid(),
-    checkoutRequestId: z.string().min(1).max(150),
-  }).parse(input))
+  .inputValidator((input: unknown) => z.object({ orderId: z.string().uuid() }).parse(input))
   .handler(async ({ data }) => {
-    const [{ supabaseAdmin }, { queryDarajaStkPayment }] = await Promise.all([
-      import("@/integrations/supabase/client.server"),
-      import("./mpesa.server"),
-    ]);
-    const { data: payment, error: paymentError } = await supabaseAdmin
-      .from("mpesa_payments")
-      .select("id,order_id,status")
-      .eq("order_id", data.orderId)
-      .eq("checkout_request_id", data.checkoutRequestId)
-      .maybeSingle();
-    if (paymentError || !payment) throw new Error("Payment request not found.");
-
-    const { data: order, error } = await supabaseAdmin
-      .from("orders").select("status,amount_kes").eq("id", data.orderId).maybeSingle();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: order, error } = await supabaseAdmin.from("orders").select("status,amount_kes").eq("id", data.orderId).maybeSingle();
     if (error || !order) throw new Error("Order not found.");
-
-    // Only query Safaricom while the matching local payment is still pending.
-    // A provider-confirmed success for this exact CheckoutRequestID safely repairs a missed callback.
-    if (order.status === "pending_payment" && payment.status === "pending") {
-      try {
-        const result = await queryDarajaStkPayment(data.checkoutRequestId);
-        if (
-          result.ResponseCode === "0" &&
-          String(result.ResultCode) === "0" &&
-          result.CheckoutRequestID === data.checkoutRequestId
-        ) {
-          const now = new Date().toISOString();
-          const { error: paymentUpdateError } = await supabaseAdmin.from("mpesa_payments").update({
-            status: "success",
-            result_code: 0,
-            result_description: result.ResultDesc ?? "Safaricom STK Query confirmed payment",
-            updated_at: now,
-          }).eq("id", payment.id).eq("checkout_request_id", data.checkoutRequestId).eq("status", "pending");
-          if (paymentUpdateError) throw new Error("Could not record the Safaricom-confirmed payment.");
-          const { error: orderUpdateError } = await supabaseAdmin.from("orders")
-            .update({ status: "paid", paid_at: now }).eq("id", data.orderId).eq("status", "pending_payment");
-          if (orderUpdateError) throw new Error("Could not update the confirmed order.");
-        }
-      } catch (error) {
-        // A query timeout or a still-processing response must never be treated as a failed payment.
-        console.warn("[M-PESA] STK status query did not confirm payment", error instanceof Error ? error.message : "Unknown error");
-      }
-    }
-
-    const { data: latestOrder, error: latestOrderError } = await supabaseAdmin
-      .from("orders").select("status,amount_kes").eq("id", data.orderId).maybeSingle();
-    if (latestOrderError || !latestOrder) throw new Error("Order not found.");
-    return { status: latestOrder.status, amountKes: latestOrder.amount_kes };
+    return { status: order.status, amountKes: order.amount_kes };
   });
