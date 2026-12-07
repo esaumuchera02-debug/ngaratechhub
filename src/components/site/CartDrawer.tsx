@@ -2,9 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ShoppingBag } from "lucide-react";
 import { TrustBadges } from "./TrustBadges";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { cartWhatsAppMessage, useCart } from "@/lib/cart";
-import { formatKES, waLink } from "@/lib/business";
-import { WhatsAppIcon } from "./WhatsAppIcon";
+import { useCart } from "@/lib/cart";
+import { formatKES } from "@/lib/business";
 import { CartItemList } from "./CartItems";
 
 /** Slide-out cart (the main cart lives on the /cart page). */
@@ -40,10 +39,6 @@ export function CartDrawer() {
                   </Link>
                 )}
                 <Link to="/cart" onClick={() => setOpen(false)} className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-primary py-3 text-sm font-semibold text-primary-foreground"><ShoppingBag className="h-4 w-4" /> Order Online</Link>
-                <a href={waLink(cartWhatsAppMessage(items))} target="_blank" rel="noreferrer"
-                  className="btn-lift flex items-center justify-center gap-2 rounded-md bg-whatsapp py-3 text-sm font-semibold text-whatsapp-foreground hover:opacity-95">
-                  <WhatsAppIcon /> Order via WhatsApp
-                </a>
               </div>
               <TrustBadges compact />
               <button onClick={clear} className="w-full text-xs text-muted-foreground hover:text-foreground">Clear cart</button>
