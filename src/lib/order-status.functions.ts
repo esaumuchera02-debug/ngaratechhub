@@ -2,15 +2,16 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const statusSchema = z.enum(["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "cancelled"]);
-const paidOrderStatuses = new Set(["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered"]);
+const statusSchema = z.enum(["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed", "cancelled"]);
+const paidOrderStatuses = new Set(["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"]);
 
 const STATUS_COPY: Record<string, { subject: string; title: string; message: string }> = {
   processing: { subject: "Your order is being prepared", title: "We're preparing your order", message: "Your payment is confirmed and our team is now preparing your items." },
   ready_for_collection: { subject: "Your order is ready for collection", title: "Your order is ready for collection", message: "Your order is ready for collection at Ngara Tech Hub. Please visit the shop and provide your order reference when collecting it." },
   ready_for_dispatch: { subject: "Your order is ready for dispatch", title: "Your order is ready for dispatch", message: "Your order is ready for dispatch. Our team will coordinate the delivery arrangements." },
   shipped: { subject: "Your order is on its way", title: "Your order is on its way", message: "Your order has been dispatched for delivery. Please keep your phone available in case our team needs to reach you." },
-  delivered: { subject: "Your order is complete — how did we do?", title: "Your order is marked complete", message: "Thank you for choosing Ngara Tech Hub. We hope everything arrived safely and met your expectations." },
+  delivered: { subject: "Your order delivery is confirmed", title: "Your order has been delivered", message: "Your order has been marked as delivered. Thank you for choosing Ngara Tech Hub." },
+  completed: { subject: "Your Ngara Tech Hub order is complete", title: "Your order is complete", message: "Thank you for shopping with Ngara Tech Hub. We appreciate your business and welcome your feedback." },
   cancelled: { subject: "An update about your order", title: "Your order was cancelled", message: "Your order has been cancelled. If a refund is due, our team will contact you with the refund update." },
 };
 
@@ -42,6 +43,12 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
       throw new Error("Only paid orders can be moved through fulfilment.");
     }
     if (order.status === data.status) return { updated: false, emailSent: false };
+    if (data.status === "completed" && order.status !== "delivered") {
+      throw new Error("An order can only be completed after it has been marked delivered or collected.");
+    }
+    if (order.status === "completed") {
+      throw new Error("This order is already completed and cannot be changed.");
+    }
     if (data.status === "cancelled" && !data.cancellation) {
       throw new Error("Cancellation details are required.");
     }
@@ -50,6 +57,7 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
     }
 
     const updatePayload: Record<string, unknown> = { status: data.status };
+    if (data.status === "completed") updatePayload.completed_at = new Date().toISOString();
     if (data.status === "cancelled" && data.cancellation) {
       updatePayload.cancellation_reason = data.cancellation.reason;
       updatePayload.refund_status = paidOrderStatuses.has(order.status) ? data.cancellation.refundStatus : "not_required";
