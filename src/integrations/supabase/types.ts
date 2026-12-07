@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       enquiries: {
         Row: {
+          attachments: Json
           created_at: string
           email: string | null
           id: string
@@ -28,6 +29,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          attachments?: Json
           created_at?: string
           email?: string | null
           id?: string
@@ -39,6 +41,7 @@ export type Database = {
           status?: string
         }
         Update: {
+          attachments?: Json
           created_at?: string
           email?: string | null
           id?: string

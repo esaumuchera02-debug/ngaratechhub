@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { EnquiryReceivedEmail, OrderConfirmationEmail, PaymentReceiptEmail } from './transactional'
+import { EnquiryReceivedEmail, OrderConfirmationEmail, OrderStatusUpdateEmail, PaymentReceiptEmail } from './transactional'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -20,6 +20,11 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
     component: OrderConfirmationEmail,
     subject: (data) => `Order confirmation & invoice — ${String(data.orderId || '').slice(0, 8).toUpperCase()} — Ngara Tech Hub`,
     displayName: 'Order confirmation & invoice',
+  },
+  order_status_update: {
+    component: OrderStatusUpdateEmail,
+    subject: (data) => `${String(data.statusTitle || 'Order update')} — ${String(data.orderId || '').slice(0, 8).toUpperCase()} — Ngara Tech Hub`,
+    displayName: 'Order status update',
   },
   payment_receipt: {
     component: PaymentReceiptEmail,

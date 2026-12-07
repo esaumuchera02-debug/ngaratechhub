@@ -198,10 +198,50 @@ export function PaymentReceiptEmail({ name, orderId, amountKes, receiptNumber, t
     {items.length ? <ItemsTable items={items} /> : null}
     {items.length ? <Totals subtotal={subtotal} discountKes={discountKes} deliveryFeeKes={deliveryFeeKes} total={amountKes} paid /> : <Totals total={amountKes} paid />}
     <PdfDownloadLink href={receiptPdfUrl} label="DOWNLOAD PAYMENT RECEIPT PDF" />
-    <Section style={{ backgroundColor: PALE_BLUE, borderRadius: '9px', padding: '18px', marginTop: '20px' }}>
-      <Text style={{ color: BLACK, fontSize: '15px', fontWeight: 700, margin: '0 0 7px' }}>How was your experience?</Text>
-      <Text style={copy}>We value your feedback. If you have a moment, please tell others about your experience with Ngara Tech Hub on Google. Your honest review helps our local business improve and grow.</Text>
-      <a href="https://g.page/r/CUq6XrqORz5SEBM/review" style={{ display: 'block', backgroundColor: BLUE, borderRadius: '7px', color: BLACK, fontSize: '13px', fontWeight: 700, padding: '13px 18px', textAlign: 'center', textDecoration: 'none' }}>LEAVE AN HONEST GOOGLE REVIEW</a>
-    </Section>
   </Layout>
+}
+
+
+const ORDER_STEPS = [
+  { key: 'paid', label: 'Payment confirmed' },
+  { key: 'processing', label: 'Being prepared' },
+  { key: 'ready_for_dispatch', label: 'Ready for collection / dispatch' },
+  { key: 'shipped', label: 'Dispatched' },
+  { key: 'delivered', label: 'Completed' },
+];
+
+export function OrderStatusUpdateEmail({ name, orderId, status, statusTitle, message, fulfilmentMethod, deliveryAddress }: {
+  name: string; orderId: string; status: string; statusTitle: string; message: string;
+  fulfilmentMethod?: string | null; deliveryAddress?: string | null;
+}) {
+  const steps = status === 'cancelled' ? [...ORDER_STEPS, { key: 'cancelled', label: 'Cancelled' }] : ORDER_STEPS;
+  const currentIndex = steps.findIndex((step) => step.key === status);
+  return <Layout preview={statusTitle + ' — Ngara Tech Hub order update'} eyebrow="Order progress update" title={`Hello, ${name}`}>
+    <Text style={copy}>{message}</Text>
+    <Section style={{ backgroundColor: BLACK, borderRadius: '8px', padding: '13px 15px', marginTop: '16px' }}>
+      <Text style={{ color: '#AAB5BF', fontSize: '10px', letterSpacing: '1px', margin: 0 }}>ORDER REFERENCE</Text>
+      <Text style={{ color: BLUE, fontSize: '17px', fontWeight: 700, margin: '5px 0 0' }}>{orderId.slice(0, 8).toUpperCase()}</Text>
+    </Section>
+    <Section style={{ marginTop: '18px', border: `1px solid ${BORDER}`, borderRadius: '9px', padding: '15px' }}>
+      <Text style={{ ...label, marginBottom: '12px' }}>Your order timeline</Text>
+      {steps.map((step, index) => {
+        const active = index <= currentIndex;
+        const current = index === currentIndex;
+        return <Row key={step.key}>
+          <Column style={{ width: '28px', verticalAlign: 'top', paddingBottom: '12px' }}>
+            <Text style={{ color: active ? '#16803C' : '#98A2B3', fontSize: '17px', fontWeight: 700, margin: 0 }}>{active ? '●' : '○'}</Text>
+          </Column>
+          <Column style={{ verticalAlign: 'top', paddingBottom: '12px' }}>
+            <Text style={{ color: active ? BLACK : MUTED, fontSize: '13px', fontWeight: current ? 700 : 400, margin: 0 }}>{step.label}{current ? ' · CURRENT' : ''}</Text>
+          </Column>
+        </Row>;
+      })}
+    </Section>
+    <Text style={muted}>Fulfilment: {fulfilmentMethod === 'delivery' ? 'Delivery' : 'Store collection'}{deliveryAddress ? ` · ${deliveryAddress}` : ''}</Text>
+    {status === 'delivered' ? <Section style={{ backgroundColor: PALE_BLUE, borderRadius: '9px', padding: '18px', marginTop: '18px' }}>
+      <Text style={{ color: BLACK, fontSize: '15px', fontWeight: 700, margin: '0 0 7px' }}>How was your experience?</Text>
+      <Text style={copy}>We welcome your honest feedback. Share your experience with Ngara Tech Hub on Google.</Text>
+      <a href="https://g.page/r/CUq6XrqORz5SEBM/review" style={{ display: 'block', backgroundColor: BLUE, borderRadius: '7px', color: BLACK, fontSize: '13px', fontWeight: 700, padding: '13px 18px', textAlign: 'center', textDecoration: 'none' }}>LEAVE AN HONEST GOOGLE REVIEW</a>
+    </Section> : null}
+  </Layout>;
 }
