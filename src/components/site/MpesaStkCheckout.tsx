@@ -163,7 +163,14 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             </Button>
             <p className="text-xs text-muted-foreground">Checking automatically every few seconds for up to 60 seconds. Do not pay again while this request is pending.</p>
           </>}
-          {paymentState === "paid" && <Button type="button" onClick={clear} className="w-full"><CircleCheck className="mr-2 h-4 w-4" /> Clear paid cart</Button>}
+          {paymentState === "paid" && <>
+            <div className="rounded-lg border border-primary/30 bg-primary/5 p-4">
+              <div className="flex items-center gap-2 font-semibold"><CircleCheck className="h-5 w-5 text-primary" /> Payment confirmed</div>
+              <p className="mt-2 text-sm text-muted-foreground">Your order is paid. We've sent your order confirmation and invoice to the email address you provided. Your M-PESA receipt will follow after confirmation.</p>
+              <a href="https://g.page/r/CUq6XrqORz5SEBM/review" target="_blank" rel="noreferrer" className="mt-3 inline-flex text-sm font-semibold text-primary underline underline-offset-4">Share your experience on Google</a>
+            </div>
+            <Button type="button" onClick={clear} className="w-full">Clear paid cart</Button>
+          </>}
           {(paymentState === "failed" || paymentState === "cancelled") && <Button type="button" variant="outline" onClick={resetPayment} className="w-full"><CircleX className="mr-2 h-4 w-4" /> Start a new payment</Button>}
         </div>
       ) : (
@@ -204,7 +211,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Smartphone className="mr-2 h-4 w-4" />}
             {busy ? "Sending STK Push…" : "Continue to M-PESA"}
           </Button>
-          <p className="text-xs text-muted-foreground">The server rechecks product prices, stock and delivery distance before requesting payment. Sandbox payments only until live Daraja credentials are configured.</p>
+          <p className="text-xs text-muted-foreground">The server rechecks product prices, stock and delivery distance before requesting payment. Your order is marked paid only after Safaricom verifies the transaction.</p>
         </form>
       )}
     </section>
