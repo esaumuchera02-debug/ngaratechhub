@@ -18,8 +18,8 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   },
   order_confirmation: {
     component: OrderConfirmationEmail,
-    subject: (data) => `Order received — ${String(data.orderId || '').slice(0, 8).toUpperCase()} — Ngara Tech Hub`,
-    displayName: 'Order confirmation',
+    subject: (data) => `Order confirmation & invoice — ${String(data.orderId || '').slice(0, 8).toUpperCase()} — Ngara Tech Hub`,
+    displayName: 'Order confirmation & invoice',
   },
   payment_receipt: {
     component: PaymentReceiptEmail,
