@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react'
+import { EnquiryReceivedEmail, OrderConfirmationEmail, PaymentReceiptEmail } from './transactional'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -9,15 +10,20 @@ export interface TemplateEntry {
   to?: string
 }
 
-/**
- * Template registry — maps template names to their React Email components.
- * Import and register new templates here after creating them in this directory.
- *
- * Example:
- *   import { template as welcomeTemplate } from './welcome'
- *   // then add to TEMPLATES: 'welcome': welcomeTemplate
- */
 export const TEMPLATES: Record<string, TemplateEntry> = {
-  // Add templates here as they are created, e.g.:
-  // 'welcome': welcomeTemplate,
+  enquiry_received: {
+    component: EnquiryReceivedEmail,
+    subject: 'We received your message — Ngara Tech Hub',
+    displayName: 'Enquiry received',
+  },
+  order_confirmation: {
+    component: OrderConfirmationEmail,
+    subject: (data) => `Order confirmation & invoice — ${String(data.orderId || '').slice(0, 8).toUpperCase()} — Ngara Tech Hub`,
+    displayName: 'Order confirmation & invoice',
+  },
+  payment_receipt: {
+    component: PaymentReceiptEmail,
+    subject: (data) => `Payment receipt — ${String(data.receiptNumber || '')} — Ngara Tech Hub`,
+    displayName: 'M-PESA payment receipt',
+  },
 }

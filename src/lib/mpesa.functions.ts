@@ -233,6 +233,46 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         updated_at: new Date().toISOString(),
       }).eq("id", payment.id);
       if (trackingError) throw new Error("The accepted payment request could not be tracked.");
+      try {
+        const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
+        await sendTemplateEmail("order_confirmation", data.customerEmail, {
+          templateData: {
+            name: data.customerName,
+            orderId: order.id,
+            amountKes,
+            items: snapshot,
+            fulfilmentMethod: data.fulfilmentMethod,
+            deliveryAddress: normalizedAddress,
+          },
+          idempotencyKey: `order-confirmation:${order.id}`,
+        });
+      } catch (emailError) {
+        console.error("[EMAIL] Order confirmation failed", {
+          orderId: order.id,
+          message: emailError instanceof Error ? emailError.message : "Unknown error",
+        });
+      }
+      try {
+        const { BUSINESS } = await import("@/lib/business");
+        const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
+        const adminEmail = process.env["ADMIN_NOTIFICATION_EMAIL"] || BUSINESS.email;
+        await sendTemplateEmail("order_confirmation", adminEmail, {
+          templateData: {
+            name: "Ngara Tech Hub team",
+            orderId: order.id,
+            amountKes,
+            items: snapshot,
+            fulfilmentMethod: data.fulfilmentMethod,
+            deliveryAddress: normalizedAddress,
+          },
+          idempotencyKey: `admin-order:${order.id}`,
+        });
+      } catch (emailError) {
+        console.error("[EMAIL] Admin order notification failed", {
+          orderId: order.id,
+          message: emailError instanceof Error ? emailError.message : "Unknown error",
+        });
+      }
       return { orderId: order.id, checkoutRequestId: result.CheckoutRequestID, amountKes, deliveryFeeKes, discountKes, distanceKm };
     } catch (error) {
       const providerMessage = error instanceof Error ? error.message : "Unknown error";
