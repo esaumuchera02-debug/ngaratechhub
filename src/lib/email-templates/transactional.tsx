@@ -49,13 +49,13 @@ export function OrderConfirmationEmail({ name, orderId, amountKes, items, fulfil
   fulfilmentMethod: string; deliveryAddress?: string | null
 }) {
   return <Layout preview="Your Ngara Tech Hub order has been received.">
-    <Heading style={{ fontSize: '24px' }}>Order received, {name}</Heading>
+    <Heading style={{ fontSize: '24px' }}>Order confirmation & invoice</Heading>
     <Text style={line}>We've received your order. Your M-PESA payment is still awaiting confirmation unless you've already completed it.</Text>
     <Text style={line}><strong>Order reference:</strong> {orderId.slice(0, 8).toUpperCase()}</Text>
     {items.map((item, i) => <Text key={i} style={line}>{item.quantity} × {item.name} — KES {(item.quantity * item.unit_price_kes).toLocaleString('en-KE')}</Text>)}
     <Text style={line}><strong>Total due:</strong> KES {amountKes.toLocaleString('en-KE')}</Text>
     <Text style={line}><strong>Collection:</strong> {fulfilmentMethod === 'delivery' ? 'Delivery' : 'Pickup'}{deliveryAddress ? ` — ${deliveryAddress}` : ''}</Text>
-    <Text style={muted}>This is your order confirmation / payment request, not a payment receipt. A receipt is sent only after Safaricom confirms payment.</Text>
+    <Text style={muted}>This is your order confirmation and payment invoice, not proof of payment. A receipt is sent only after Safaricom confirms payment.</Text>
   </Layout>
 }
 
