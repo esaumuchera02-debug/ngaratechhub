@@ -2,11 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-const statusSchema = z.enum(["paid", "processing", "ready_for_dispatch", "shipped", "delivered", "cancelled"]);
+const statusSchema = z.enum(["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "cancelled"]);
 
 const STATUS_COPY: Record<string, { subject: string; title: string; message: string }> = {
   processing: { subject: "Your order is being prepared", title: "We're preparing your order", message: "Your payment is confirmed and our team is now preparing your items." },
-  ready_for_dispatch: { subject: "Your order is ready", title: "Your order is ready", message: "Your order is ready for collection or dispatch. If delivery was selected, our team will coordinate the next step." },
+  ready_for_collection: { subject: "Your order is ready for collection", title: "Your order is ready for collection", message: "Your order is ready for collection at Ngara Tech Hub. Please visit the shop and provide your order reference when collecting it." },
+  ready_for_dispatch: { subject: "Your order is ready for dispatch", title: "Your order is ready for dispatch", message: "Your order is ready for dispatch. Our team will coordinate the delivery arrangements." },
   shipped: { subject: "Your order is on its way", title: "Your order is on its way", message: "Your order has been dispatched for delivery. Please keep your phone available in case our team needs to reach you." },
   delivered: { subject: "Your order is complete — how did we do?", title: "Your order is marked complete", message: "Thank you for choosing Ngara Tech Hub. We hope everything arrived safely and met your expectations." },
   cancelled: { subject: "An update about your order", title: "Your order was cancelled", message: "Your order status has been updated to cancelled. Please contact our team if you need help." },
