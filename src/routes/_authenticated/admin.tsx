@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { draftEnquiryReply } from "@/lib/enquiry-reply.functions";
+import { updateShopOrderStatus } from "@/lib/order-status.functions";
 import { containsPrice, customerWaLink, isPrintingEnquiry } from "@/lib/enquiry-reply";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,6 +29,7 @@ function Admin() {
   const [pFilter, setPFilter] = useState<"all" | "out" | "hidden">("all");
   const [eq, setEq] = useState("");
   const [eFilter, setEFilter] = useState<"all" | "new" | "contacted" | "done">("all");
+  const updateOrderStatus = useServerFn(updateShopOrderStatus);
 
   const role = useQuery({
     queryKey: ["is-admin"],
@@ -174,7 +176,7 @@ function Admin() {
                 <p className="mt-2 text-xs text-muted-foreground">Fulfilment: {o.fulfilment_method === "delivery" ? "Delivery · " + (o.delivery_address ?? "Address not supplied") : "Store pickup"}{o.delivery_fee_kes ? " · Delivery " + formatKES(o.delivery_fee_kes) : ""}</p></div>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   {paid ? <><Label className="text-xs">Fulfilment status</Label>
-                    <select value={o.status} onChange={async (e) => { const { error } = await supabase.from("orders").update({ status: e.target.value }).eq("id", o.id); if (error) toast.error("Could not update order status: " + error.message); else { toast.success("Order status updated"); qc.invalidateQueries({ queryKey: ["admin-orders"] }); } }} className="h-9 rounded-md border bg-background px-3 text-sm">
+                    <select value={o.status} onChange={async (e) => { const nextStatus = e.target.value; try { const result = await updateOrderStatus({ data: { orderId: o.id, status: nextStatus as "paid" | "processing" | "ready_for_dispatch" | "shipped" | "delivered" | "cancelled" } }); toast.success(result.emailSent ? "Order updated and customer emailed" : result.updated ? "Order updated; no customer email was sent" : "No change"); qc.invalidateQueries({ queryKey: ["admin-orders"] }); } catch (error) { toast.error(error instanceof Error ? error.message : "Could not update order status"); } }} className="h-9 rounded-md border bg-background px-3 text-sm">
                       {["paid", "processing", "ready_for_dispatch", "shipped", "delivered", "cancelled"].map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}
                     </select></> : <p className="text-xs text-muted-foreground">Payment is not confirmed. Fulfilment status updates are available after payment confirmation.</p>}
                   {phone && <a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + (o.customer_name || "there") + ", this is Ngara Tech Hub regarding your order " + String(o.id).slice(0, 8).toUpperCase() + ".")} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-whatsapp px-3 py-2 text-xs font-semibold text-whatsapp-foreground">Contact on WhatsApp</a>}
@@ -248,6 +250,9 @@ function Admin() {
               </div>
               <p className="mt-1 text-sm text-muted-foreground">{q.phone}{q.email ? ` · ${q.email}` : ""} · {new Date(q.created_at).toLocaleString()}</p>
               <p className="mt-2 whitespace-pre-wrap text-sm">{q.message}</p>
+              {Array.isArray(q.attachments) && q.attachments.length > 0 && <div className="mt-3 flex flex-wrap gap-2">
+                {q.attachments.map((file: { path: string; name: string }, index: number) => <Button key={file.path ?? index} size="sm" variant="outline" onClick={async () => { const { data, error } = await supabase.storage.from("construction-enquiry-files").createSignedUrl(file.path, 300); if (error || !data?.signedUrl) { toast.error("Could not open attachment"); return; } window.open(data.signedUrl, "_blank", "noopener,noreferrer"); }}>{file.name || "Project attachment"}</Button>)}
+              </div>}
               {customerWaLink(q.phone) && (
                 <a href={customerWaLink(q.phone, `Hello ${q.name}, this is Ngara Tech Hub replying to your enquiry.`)!} target="_blank" rel="noreferrer" onClick={() => q.status === "new" && setStatus(q.id, "contacted")} className="mt-3 inline-flex items-center rounded-md bg-whatsapp px-3 py-1.5 text-xs font-semibold text-whatsapp-foreground">Reply on WhatsApp</a>
               )}
