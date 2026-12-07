@@ -25,6 +25,7 @@ const STATIC_PATHS = [
   ["/services/printing/campaign-printing", "0.8"],
   ["/services/printing/corporate-branding", "0.8"],
   ["/services/printing/phone-accessories", "0.8"],
+  ["/construction-printing-nairobi", "0.9"],
   ["/shop", "0.9"],
   ["/about", "0.6"],
   ["/contact", "0.8"],
