@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { draftEnquiryReply } from "@/lib/enquiry-reply.functions";
 import { updateShopOrderStatus } from "@/lib/order-status.functions";
@@ -29,6 +29,7 @@ function Admin() {
   const [pFilter, setPFilter] = useState<"all" | "out" | "hidden">("all");
   const [eq, setEq] = useState("");
   const [eFilter, setEFilter] = useState<"all" | "new" | "contacted" | "done">("all");
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const updateOrderStatus = useServerFn(updateShopOrderStatus);
 
   const role = useQuery({
@@ -47,17 +48,37 @@ function Admin() {
   const enquiries = useQuery({
     queryKey: ["admin-enquiries"],
     enabled: role.data === true,
+    refetchInterval: 30_000,
     queryFn: async () => (await supabase.from("enquiries").select("*").order("created_at", { ascending: false })).data ?? [],
   });
   const orders = useQuery({
     queryKey: ["admin-orders"],
     enabled: role.data === true,
+    refetchInterval: 30_000,
     queryFn: async () => {
       const { data, error } = await supabase.from("orders").select("*").order("created_at", { ascending: false });
       if (error) throw error;
       return data ?? [];
     },
   });
+
+  const newOrderCount = (orders.data ?? []).filter((o) => ["pending_payment", "paid"].includes(o.status)).length;
+  const newEnquiryCount = (enquiries.data ?? []).filter((q) => q.status === "new").length;
+
+  useEffect(() => {
+    if (role.data !== true) return;
+    const channel = supabase.channel("admin-dashboard-live")
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, () => {
+        void qc.invalidateQueries({ queryKey: ["admin-orders"] });
+        toast.info("A new shop order has arrived.");
+      })
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "enquiries" }, () => {
+        void qc.invalidateQueries({ queryKey: ["admin-enquiries"] });
+        toast.info("A new customer enquiry has arrived.");
+      })
+      .subscribe();
+    return () => { void supabase.removeChannel(channel); };
+  }, [role.data, qc]);
 
   async function signOut() {
     await supabase.auth.signOut();
@@ -119,23 +140,46 @@ function Admin() {
 
   return (
     <section className="container-site py-12">
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-3xl font-extrabold tracking-tight">Dashboard</h1>
-        <Button variant="outline" onClick={signOut}>Sign out</Button>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Ngara Tech Hub</p>
+          <h1 className="mt-1 text-3xl font-extrabold tracking-tight">Admin dashboard</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Your shop activity and customer requests at a glance.</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <div className="relative">
+            <Button type="button" variant="outline" onClick={() => setNotificationsOpen((v) => !v)} aria-label="Open notifications">
+              Notifications
+              {(newOrderCount + newEnquiryCount) > 0 && <span className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground">{newOrderCount + newEnquiryCount}</span>}
+            </Button>
+            {notificationsOpen && <div className="absolute right-0 z-30 mt-2 w-[min(360px,calc(100vw-2rem))] rounded-xl border bg-background p-3 shadow-xl">
+              <div className="mb-2 flex items-center justify-between"><p className="font-bold">Needs attention</p><button type="button" className="text-xs text-primary" onClick={() => { setNotificationsOpen(false); setTab("orders"); }}>View orders</button></div>
+              {newOrderCount + newEnquiryCount === 0 ? <p className="py-4 text-sm text-muted-foreground">You're all caught up.</p> : <ul className="space-y-2">
+                {newOrderCount > 0 && <li className="rounded-lg bg-primary/5 p-3"><p className="text-sm font-semibold">{newOrderCount} order(s) need attention</p><button type="button" className="mt-1 text-xs font-semibold text-primary" onClick={() => { setNotificationsOpen(false); setTab("orders"); }}>Review orders</button></li>}
+                {newEnquiryCount > 0 && <li className="rounded-lg bg-primary/5 p-3"><p className="text-sm font-semibold">{newEnquiryCount} new customer enquiry(ies)</p><button type="button" className="mt-1 text-xs font-semibold text-primary" onClick={() => { setNotificationsOpen(false); setTab("enquiries"); setEFilter("new"); }}>Read enquiries</button></li>}
+              </ul>}
+            </div>}
+          </div>
+          <Button variant="outline" onClick={signOut}>Sign out</Button>
+        </div>
       </div>
+      {(newOrderCount + newEnquiryCount) > 0 && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4">
+        <div><p className="font-semibold">You have updates that need attention</p><p className="text-sm text-muted-foreground">{newOrderCount} order(s) awaiting attention · {newEnquiryCount} new enquiry(ies)</p></div>
+        <div className="flex flex-wrap gap-2">{newOrderCount > 0 && <Button size="sm" onClick={() => setTab("orders")}>Review orders</Button>}{newEnquiryCount > 0 && <Button size="sm" variant="outline" onClick={() => { setTab("enquiries"); setEFilter("new"); }}>Read enquiries</Button>}</div>
+      </div>}
       <div className="mt-6">
-        <h2 className="mb-3 text-lg font-bold">Overview</h2>
+        <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold">Business overview</h2><p className="text-xs text-muted-foreground">Auto-refreshes every 30 seconds</p></div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         {[
-          ["Products", products.data?.length ?? 0, () => { setTab("products"); setPFilter("all"); }],
+          ["New orders", newOrderCount, () => setTab("orders")],
+          ["New enquiries", newEnquiryCount, () => { setTab("enquiries"); setEFilter("new"); }],
+          ["Processing", (orders.data ?? []).filter((o) => o.status === "processing").length, () => setTab("orders")],
+          ["Ready for dispatch", (orders.data ?? []).filter((o) => o.status === "ready_for_dispatch").length, () => setTab("orders")],
           ["Out of stock", (products.data ?? []).filter((p) => !p.in_stock).length, () => { setTab("products"); setPFilter("out"); }],
-          ["Shop orders", orders.data?.length ?? 0, () => setTab("orders")],
-          ["Awaiting payment", (orders.data ?? []).filter((o) => o.status === "pending_payment").length, () => setTab("orders")],
-          ["New enquiries", (enquiries.data ?? []).filter((q) => q.status === "new").length, () => { setTab("enquiries"); setEFilter("new"); }],
         ].map(([label, n, go]) => (
-          <button key={label as string} onClick={go as () => void} className="rounded-lg border p-4 text-left transition-colors hover:bg-secondary">
-            <p className="text-2xl font-extrabold">{n as number}</p>
-            <p className="text-xs text-muted-foreground">{label as string}</p>
+          <button key={label as string} onClick={go as () => void} className="rounded-xl border p-4 text-left transition-all hover:-translate-y-0.5 hover:bg-secondary">
+            <p className="text-2xl font-extrabold tabular-nums">{n as number}</p>
+            <p className="mt-1 text-xs font-medium text-muted-foreground">{label as string}</p>
           </button>
         ))}
         </div>
@@ -152,6 +196,8 @@ function Admin() {
             style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "40px", padding: "9px 16px", marginRight: "2px", cursor: "pointer" }}
           >
             {t === "products" ? "Products" : t === "orders" ? "Orders" : "Enquiries"}
+            {t === "orders" && newOrderCount > 0 && <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[10px] text-primary-foreground">{newOrderCount}</span>}
+            {t === "enquiries" && newEnquiryCount > 0 && <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[10px] text-primary-foreground">{newEnquiryCount}</span>}
           </button>
         ))}
       </div>
@@ -171,7 +217,7 @@ function Admin() {
               const paid = ["paid", "processing", "ready_for_dispatch", "shipped", "delivered"].includes(o.status);
               const items = Array.isArray(o.items) ? o.items : [];
               const phone = String(o.customer_phone ?? "").replace(/\D/g, "").replace(/^0/, "254");
-              return <li key={o.id} className="p-4 sm:p-5">
+              return <li key={o.id} className={`p-4 transition-colors sm:p-5 ${["pending_payment", "paid"].includes(o.status) ? "bg-primary/[0.035]" : ""}`}>
                 <div className="flex flex-wrap items-start justify-between gap-3"><div>
                   <p className="font-semibold">{o.customer_name || "Customer"} <span className="text-xs font-normal text-muted-foreground">· {String(o.id).slice(0, 8).toUpperCase()}</span></p>
                   <p className="mt-1 text-xs text-muted-foreground">{o.customer_phone || "No phone"}{o.customer_email ? " · " + o.customer_email : ""} · {o.created_at ? new Date(o.created_at).toLocaleString() : "Date unavailable"}</p>
@@ -246,9 +292,9 @@ function Admin() {
         </div>
         <ul className="mt-4 divide-y rounded-lg border">
           {(enquiries.data ?? []).filter((q) => (eFilter === "all" || q.status === eFilter) && `${q.name} ${q.phone} ${q.email ?? ""} ${q.message} ${q.service ?? ""}`.toLowerCase().includes(eq.trim().toLowerCase())).map((q) => (
-            <li key={q.id} className="p-5">
+            <li key={q.id} className={`p-5 transition-colors ${q.status === "new" ? "border-l-4 border-l-primary bg-primary/[0.035]" : ""}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-semibold">{q.name} <span className="text-xs font-normal text-muted-foreground">· {q.kind}{q.service ? ` · ${q.service}` : ""}</span></p>
+                <p className="font-semibold">{q.name} <span className="text-xs font-normal text-muted-foreground">· {q.kind}{q.service ? ` · ${q.service}` : ""}</span>{q.status === "new" && <span className="ml-2 inline-flex rounded-full bg-primary px-2 py-0.5 align-middle text-[10px] font-bold uppercase text-primary-foreground">New</span>}</p>
                 <select value={q.status} onChange={(e) => setStatus(q.id, e.target.value)} className="h-8 rounded-md border bg-background px-2 text-xs">
                   {["new", "contacted", "done"].map((s) => <option key={s}>{s}</option>)}
                 </select>
