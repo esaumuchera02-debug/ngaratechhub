@@ -36,6 +36,21 @@ function ServicesPage() {
         <ShowcaseGrid />
       </section>
 
+      <section id="construction-printing" className="flow-reveal border-y bg-surface">
+        <div className="container-site py-12 md:py-16">
+          <p className="eyebrow">Construction companies &amp; project teams</p>
+          <h2 className="display mt-3 max-w-3xl text-3xl md:text-4xl">Construction printing &amp; document protection in Nairobi.</h2>
+          <p className="mt-4 max-w-3xl text-muted-foreground">
+            From A3 architectural drawings and site plans to laminated safety notices, inspection checklists, permits and project schedules, get practical print support for your construction work. Suitable for contractors, architects, quantity surveyors, engineers and project managers.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to="/services/printing/$slug" params={{ slug: "a3-printing" }} className="inline-flex items-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90">A3 drawing printing <ArrowRight className="h-4 w-4" /></Link>
+            <Link to="/services/printing/$slug" params={{ slug: "lamination" }} className="inline-flex items-center gap-2 rounded-md border bg-card px-5 py-3 text-sm font-semibold hover:bg-secondary">A3, A4 &amp; ID lamination <ArrowRight className="h-4 w-4" /></Link>
+          </div>
+          <p className="mt-4 text-sm text-muted-foreground">Bulk project quantities welcome. Printing and lamination are separate services and are charged separately.</p>
+        </div>
+      </section>
+
       <PriceList />
       <StudentPrintShortcut />
 

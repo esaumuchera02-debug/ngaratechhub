@@ -101,6 +101,41 @@ function Index() {
         </div>
       </section>
 
+      <section className="flow-reveal border-y bg-surface">
+        <div className="container-site py-14 md:py-20">
+          <div className="max-w-3xl">
+            <p className="eyebrow">For contractors &amp; construction teams</p>
+            <h2 className="display mt-3 text-[2rem] leading-tight sm:text-4xl md:text-5xl">Construction printing &amp; document protection.</h2>
+            <p className="mt-5 text-muted-foreground">
+              Get A3 construction drawings and project documents printed, then protect frequently handled plans and notices with A3, A4 or ID lamination. Useful for contractors, architects, quantity surveyors, engineers and project managers in Nairobi.
+            </p>
+          </div>
+          <div className="mt-8 grid gap-5 md:grid-cols-2">
+            <Link to="/services/printing/$slug" params={{ slug: "a3-printing" }} className="svc-card group overflow-hidden rounded-lg border bg-card">
+              <div className="aspect-[16/9] overflow-hidden bg-background">
+                <img src={PHOTOS.a3Printing} alt="A3 construction drawing printing" loading="lazy" decoding="async" width={1200} height={675} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+              </div>
+              <div className="p-5">
+                <h3 className="text-lg font-bold">A3 drawings &amp; site plans</h3>
+                <p className="mt-2 text-sm text-muted-foreground">Print architectural drawings, construction plans, charts and project schedules in A3.</p>
+                <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand">View A3 printing <ArrowRight className="h-4 w-4" /></span>
+              </div>
+            </Link>
+            <Link to="/services/printing/$slug" params={{ slug: "lamination" }} className="svc-card group overflow-hidden rounded-lg border bg-card">
+              <div className="aspect-[16/9] overflow-hidden bg-background">
+                <img src={PHOTOS.lamination} alt="Laminated construction and site documents" loading="lazy" decoding="async" width={1200} height={675} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+              </div>
+              <div className="p-5">
+                <h3 className="text-lg font-bold">Lamination for site documents</h3>
+                <p className="mt-2 text-sm text-muted-foreground">Protect site plans, safety notices, inspection checklists, permits and schedules from dust, moisture, stains and everyday handling.</p>
+                <span className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand">View A3, A4 &amp; ID lamination <ArrowRight className="h-4 w-4" /></span>
+              </div>
+            </Link>
+          </div>
+          <p className="mt-5 text-sm text-muted-foreground">Need several sets for a project? Open the service options to request a bulk quotation. Printing and lamination are priced separately.</p>
+        </div>
+      </section>
+
       <StudentPrintShortcut />
       <HowItWorks />
       <FindUsStrip />
