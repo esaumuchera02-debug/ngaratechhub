@@ -230,19 +230,26 @@ export function PaymentReceiptEmail({ name, orderId, amountKes, receiptNumber, t
 }
 
 
-const ORDER_STEPS = [
+const DELIVERY_ORDER_STEPS = [
   { key: 'paid', label: 'Payment confirmed' },
   { key: 'processing', label: 'Being prepared' },
-  { key: 'ready_for_dispatch', label: 'Ready for collection / dispatch' },
+  { key: 'ready_for_dispatch', label: 'Ready for dispatch' },
   { key: 'shipped', label: 'Dispatched' },
   { key: 'delivered', label: 'Completed' },
+];
+const PICKUP_ORDER_STEPS = [
+  { key: 'paid', label: 'Payment confirmed' },
+  { key: 'processing', label: 'Being prepared' },
+  { key: 'ready_for_collection', label: 'Ready for collection' },
+  { key: 'delivered', label: 'Collected / completed' },
 ];
 
 export function OrderStatusUpdateEmail({ name, orderId, status, statusTitle, message, fulfilmentMethod, deliveryAddress }: {
   name: string; orderId: string; status: string; statusTitle: string; message: string;
   fulfilmentMethod?: string | null; deliveryAddress?: string | null;
 }) {
-  const steps = status === 'cancelled' ? [...ORDER_STEPS, { key: 'cancelled', label: 'Cancelled' }] : ORDER_STEPS;
+  const baseSteps = fulfilmentMethod === 'delivery' ? DELIVERY_ORDER_STEPS : PICKUP_ORDER_STEPS;
+  const steps = status === 'cancelled' ? [...baseSteps, { key: 'cancelled', label: 'Cancelled' }] : baseSteps;
   const currentIndex = steps.findIndex((step) => step.key === status);
   return <Layout preview={statusTitle + ' — Ngara Tech Hub order update'} eyebrow="Order progress update" title={`Hello, ${name}`}>
     <Text style={copy}>{message}</Text>
