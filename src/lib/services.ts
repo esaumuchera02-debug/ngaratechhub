@@ -76,7 +76,7 @@ export const SHOWCASE: ShowcaseService[] = [
   { name: "Document Printing", desc: "Crisp black & white and colour prints for school, office and personal documents.", img: documentImg, alt: "Hands holding freshly printed document pages", cta: "quote" },
   { name: "A3 Printing", desc: "Large A3 prints in black & white or colour — charts, drawings, timetables, notices and posters.", img: a3Img, alt: "Large-format production printer in a print room", cta: "quote" },
   { name: "Photo Printing", desc: "Sharp, vibrant prints of your photos — portraits, family pictures and event memories.", img: colourImg, alt: "Hand holding a stack of printed photographs", cta: "quote" },
-  { name: "Lamination", desc: "Protect certificates, IDs, documents and charts with a clear, durable laminate — ID size, A4 and A3.", img: laminationImg, alt: "ID badges in clear plastic covers on lanyards", cta: "quote" },
+  { name: "Lamination", desc: "A3, A4 and ID lamination for architectural drawings, site plans, safety notices, inspection checklists, project schedules, certificates and photos. Bulk rates available for construction teams. Printing charged separately.", img: laminationImg, alt: "Laminated construction plans and site safety documents", cta: "quote" },
   { name: "Business Cards", desc: "Sharp, professional cards on quality card stock.", img: cardsImg, alt: "Two printed business cards being exchanged", cta: "quote" },
   { name: "Envelopes", desc: "Branded envelopes printed with your logo and address.", img: envelopesImg, alt: "Neatly fanned paper envelopes", cta: "quote" },
   { name: "Certificates", desc: "Certificates for schools, workshops, events and awards.", img: certificatesImg, alt: "Stack of framed printed certificates", cta: "quote" },
