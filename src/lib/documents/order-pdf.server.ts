@@ -1,0 +1,149 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+const SITE_ORIGIN = "https://www.ngaratech.co.ke";
+type DocumentClaims = { type: "invoice" | "receipt"; orderId: string; paymentId?: string; exp: number };
+
+function signingSecret() {
+  const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"];
+  if (!secret) throw new Error("Document signing is not configured.");
+  return secret;
+}
+function encode(value: string) {
+  return Buffer.from(value, "utf8").toString("base64url");
+}
+function signature(payload: string) {
+  return createHmac("sha256", signingSecret()).update(payload).digest("base64url");
+}
+export function createDocumentUrl(claims: Omit<DocumentClaims, "exp">, lifetimeDays = 90) {
+  const payload = encode(JSON.stringify({ ...claims, exp: Math.floor(Date.now() / 1000) + lifetimeDays * 86400 }));
+  return `${SITE_ORIGIN}/api/public/documents/${payload}.${signature(payload)}`;
+}
+export function verifyDocumentToken(token: string): DocumentClaims | null {
+  const [payload, supplied, extra] = token.split(".");
+  if (!payload || !supplied || extra) return null;
+  try {
+    const expected = signature(payload);
+    const a = Buffer.from(supplied);
+    const b = Buffer.from(expected);
+    if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+    const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as DocumentClaims;
+    if (!claims.orderId || !Number.isInteger(claims.exp) || claims.exp < Math.floor(Date.now() / 1000)) return null;
+    if (claims.type === "receipt" && !claims.paymentId) return null;
+    if (claims.type !== "invoice" && claims.type !== "receipt") return null;
+    return claims;
+  } catch {
+    return null;
+  }
+}
+
+type PdfOrder = {
+  id: string; customer_name: string; customer_email?: string | null; customer_phone?: string | null;
+  amount_kes: number; items?: Array<{ name: string; quantity: number; unit_price_kes: number }>;
+  fulfilment_method?: string | null; delivery_address?: string | null; delivery_fee_kes?: number | null;
+  discount_kes?: number | null; created_at?: string | null;
+};
+type PdfPayment = { amount_kes: number; mpesa_receipt_number: string; transaction_date?: string | null };
+const BLUE = "0.22 0.71 1";
+const BLACK = "0 0 0";
+const GREY = "0.38 0.42 0.46";
+const money = (v: number) => `KES ${Math.round(Number(v || 0)).toLocaleString("en-KE")}`;
+const clean = (s: unknown) => String(s ?? "").normalize("NFKD").replace(/[^\\x20-\\x7E]/g, "").replace(/\\s+/g, " ").trim();
+const esc = (s: string) => clean(s).replace(/\\\\/g, "\\\\\\").replace(/\\(/g, "\\\\(").replace(/\\)/g, "\\\\)");
+function wrap(s: string, max = 82) {
+  const words = clean(s).split(" ");
+  const lines: string[] = [];
+  let line = "";
+  for (const word of words) {
+    const next = line ? `${line} ${word}` : word;
+    if (next.length > max && line) { lines.push(line); line = word; } else line = next;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+function text(x: number, y: number, size: number, value: string, color = BLACK, bold = false) {
+  return `BT /${bold ? "F2" : "F1"} ${size} Tf ${color} rg 1 0 0 1 ${x} ${y} Tm (${esc(value)}) Tj ET\n`;
+}
+function rect(x: number, y: number, w: number, h: number, color: string) {
+  return `q ${color} rg ${x} ${y} ${w} ${h} re f Q\n`;
+}
+function line(x1: number, y1: number, x2: number, y2: number, color = "0.88 0.9 0.92") {
+  return `q ${color} RG 0.7 w ${x1} ${y1} m ${x2} ${y2} l S Q\n`;
+}
+function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPayment) {
+  let c = "";
+  c += rect(0, 692, 612, 100, BLACK);
+  c += text(42, 750, 24, "Accessories & Prints", BLUE, true);
+  c += text(42, 729, 9, "NGARA TECH HUB", "1 1 1", true);
+  c += text(42, 673, 10, kind === "receipt" ? "OFFICIAL M-PESA PAYMENT RECEIPT" : "CUSTOMER INVOICE", BLUE, true);
+  c += text(42, 642, 22, kind === "receipt" ? "PAYMENT RECEIVED" : "INVOICE", BLACK, true);
+  c += text(42, 620, 10, `Order reference: ${order.id.slice(0, 8).toUpperCase()}`, GREY);
+  c += text(42, 604, 10, `Date: ${clean(kind === "receipt" ? payment?.transaction_date || new Date().toISOString() : order.created_at || new Date().toISOString()).slice(0, 32)}`, GREY);
+  if (kind === "receipt" && payment) {
+    c += rect(42, 540, 528, 48, BLACK);
+    c += text(56, 569, 9, "AMOUNT RECEIVED", "0.7 0.75 0.8", true);
+    c += text(56, 548, 20, money(payment.amount_kes), BLUE, true);
+    c += text(325, 557, 10, `M-PESA: ${payment.mpesa_receipt_number}`, "1 1 1", true);
+    c += text(42, 520, 10, `Safaricom receipt: ${payment.mpesa_receipt_number}`, GREY);
+  }
+  const startY = kind === "receipt" ? 494 : 572;
+  c += text(42, startY, 10, "BILL TO", BLUE, true);
+  c += text(42, startY - 18, 11, order.customer_name, BLACK, true);
+  c += text(42, startY - 34, 9, order.customer_phone || "", GREY);
+  c += text(42, startY - 49, 9, order.customer_email || "", GREY);
+  const shipY = startY - 74;
+  c += text(325, startY, 10, order.fulfilment_method === "delivery" ? "SHIP TO" : "COLLECTION", BLUE, true);
+  c += text(325, startY - 18, 10, order.fulfilment_method === "delivery" ? order.customer_name : "Ngara Tech Hub - Shop pickup", BLACK, true);
+  const address = order.fulfilment_method === "delivery" ? order.delivery_address || "" : "Highlands Plaza, Ground Floor, opposite Qwetu Parklands, Ngara, Nairobi";
+  wrap(address, 42).slice(0, 3).forEach((l, i) => { c += text(325, shipY - i * 13, 9, l, GREY); });
+  const tableY = startY - 120;
+  c += line(42, tableY, 570, tableY, BLUE);
+  c += text(42, tableY - 17, 9, "ITEM", GREY, true);
+  c += text(370, tableY - 17, 9, "QTY", GREY, true);
+  c += text(430, tableY - 17, 9, "UNIT", GREY, true);
+  c += text(510, tableY - 17, 9, "TOTAL", GREY, true);
+  let y = tableY - 38;
+  const items = Array.isArray(order.items) ? order.items : [];
+  for (const item of items.slice(0, 12)) {
+    c += text(42, y, 9, clean(item.name).slice(0, 48), BLACK);
+    c += text(375, y, 9, String(item.quantity), BLACK);
+    c += text(430, y, 9, money(item.unit_price_kes), BLACK);
+    c += text(510, y, 9, money(item.quantity * item.unit_price_kes), BLACK);
+    y -= 22;
+    c += line(42, y + 8, 570, y + 8);
+  }
+  y -= 8;
+  const subtotal = items.reduce((sum, item) => sum + Number(item.unit_price_kes) * Number(item.quantity), 0);
+  c += text(360, y, 9, `Subtotal: ${money(subtotal)}`, GREY);
+  y -= 16;
+  if (Number(order.discount_kes || 0) > 0) { c += text(360, y, 9, `Discount: -${money(Number(order.discount_kes))}`, GREY); y -= 16; }
+  if (Number(order.delivery_fee_kes || 0) > 0) { c += text(360, y, 9, `Delivery: ${money(Number(order.delivery_fee_kes))}`, GREY); y -= 16; }
+  c += rect(350, y - 20, 220, 42, BLACK);
+  c += text(362, y + 5, 9, kind === "receipt" ? "AMOUNT PAID" : "TOTAL DUE", "1 1 1", true);
+  c += text(455, y - 11, 14, money(kind === "receipt" ? payment?.amount_kes || order.amount_kes : order.amount_kes), BLUE, true);
+  c += text(42, 70, 9, "NGARA TECH HUB  |  Highlands Plaza, Ngara, Nairobi, Kenya", BLUE, true);
+  c += text(42, 54, 9, "www.ngaratech.co.ke  |  Thank you for shopping with us!", GREY);
+  c += text(42, 35, 8, "This document was generated electronically by Ngara Tech Hub.", GREY);
+  return c;
+}
+export function createOrderPdf(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPayment) {
+  const stream = buildPage(order, kind, payment);
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>",
+    `<< /Length ${Buffer.byteLength(stream, "ascii")} >>\\nstream\\n${stream}endstream`,
+  ];
+  let pdf = "%PDF-1.4\\n% NTH PDF\\n";
+  const offsets = [0];
+  objects.forEach((obj, i) => {
+    offsets.push(Buffer.byteLength(pdf, "ascii"));
+    pdf += `${i + 1} 0 obj\\n${obj}\\nendobj\\n`;
+  });
+  const xref = Buffer.byteLength(pdf, "ascii");
+  pdf += `xref\\n0 ${objects.length + 1}\\n0000000000 65535 f \\n`;
+  for (let i = 1; i < offsets.length; i++) pdf += `${String(offsets[i]).padStart(10, "0")} 00000 n \\n`;
+  pdf += `trailer\\n<< /Size ${objects.length + 1} /Root 1 0 R >>\\nstartxref\\n${xref}\\n%%EOF`;
+  return new Uint8Array(Buffer.from(pdf, "ascii"));
+}
