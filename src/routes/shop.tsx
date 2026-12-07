@@ -74,8 +74,8 @@ function ShopPage() {
   return (
     <section className="container-site pb-16 pt-8 md:pt-10">
       <a href="#catalogue" className="group mt-3 flex flex-col gap-2 rounded-xl border border-primary/30 bg-primary/5 p-3 transition hover:border-primary/60 sm:flex-row sm:items-center sm:justify-between md:px-5">
-        <div><p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">ONLINE EXCLUSIVE · SAVE MORE</p><h2 className="mt-0.5 text-lg font-black tracking-tight md:text-xl">GET 5% OFF YOUR ORDER</h2><p className="mt-0.5 text-xs text-muted-foreground">Pay online with M-PESA — discount applied automatically at checkout.</p></div>
-        <span className="inline-flex shrink-0 items-center justify-center rounded-md bg-primary px-4 py-2.5 text-sm font-extrabold text-primary-foreground shadow-md transition group-hover:brightness-110">SHOP &amp; SAVE 5% <span aria-hidden="true" className="ml-2">→</span></span>
+        <div><p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">FIRST-ORDER OFFER · SAVE 5%</p><h2 className="mt-0.5 text-lg font-black tracking-tight md:text-xl">GET 5% OFF YOUR FIRST ORDER</h2><p className="mt-0.5 text-xs text-muted-foreground">New customers only. Pay online with M-PESA — your 5% discount is applied automatically at checkout.</p></div>
+        <span className="inline-flex shrink-0 items-center justify-center rounded-md bg-primary px-4 py-2.5 text-sm font-extrabold text-primary-foreground shadow-md transition group-hover:brightness-110">GET YOUR 5% OFF <span aria-hidden="true" className="ml-2">→</span></span>
       </a>
 
       <div className="mt-2 grid grid-cols-2 gap-2 rounded-lg border bg-card p-3 text-[11px] sm:grid-cols-4 md:text-xs">
