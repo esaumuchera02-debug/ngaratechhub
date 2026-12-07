@@ -1,4 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { ArrowRight, CheckCircle2, ClipboardCheck, FileText, Layers3, Ruler, ShieldCheck, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PHOTOS } from "@/lib/photos";
@@ -130,18 +133,16 @@ function ConstructionPrintingPage() {
         <div className="grid gap-8 md:grid-cols-[0.85fr_1.15fr] md:items-start">
           <div>
             <p className="eyebrow">Bulk project enquiries</p>
-            <h2 className="display mt-3 text-3xl sm:text-4xl">Have a full set of drawings or a site-wide document job?</h2>
-            <p className="mt-4 text-muted-foreground">Tell us what you need and when you need it. For a faster quotation, include the document size, number of sheets or sets, colour requirements, lamination requirements and deadline.</p>
-            <Button asChild className="mt-6 h-12">
-              <a href={waLink("Hello Ngara Tech Hub, please quote my construction project. Document size(s): ; Quantity / number of sets: ; Printing (black & white or colour): ; Lamination: ; Deadline: ; Please advise.")} target="_blank" rel="noreferrer">Request project quotation <ArrowRight className="ml-2 h-4 w-4" /></a>
-            </Button>
+            <h2 className="display mt-3 text-3xl sm:text-4xl">Send us your project brief and drawings.</h2>
+            <p className="mt-4 text-muted-foreground">Tell us what your team needs, how many copies you require and when the documents are needed. You can attach up to five project files for a more accurate quotation.</p>
+            <ul className="mt-5 space-y-2 text-sm text-muted-foreground">
+              <li>• A3 drawings, plans and schedules</li>
+              <li>• Printing, lamination or both</li>
+              <li>• Bulk quantities and deadlines</li>
+              <li>• PDF, JPG, PNG, DOCX or XLSX attachments</li>
+            </ul>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <InfoTile icon={CheckCircle2} title="Quote before production" text="We confirm the job requirements and pricing before you proceed." />
-            <InfoTile icon={Layers3} title="Print + finishing" text="Arrange printing and lamination together, with each service priced separately." />
-            <InfoTile icon={Truck} title="Pickup or delivery" text="Ask us to confirm collection or available delivery arrangements for your order." />
-            <InfoTile icon={ClipboardCheck} title="Project quantities" text="Share bulk quantities and specifications for a project-specific quotation." />
-          </div>
+          <ConstructionQuoteForm />
         </div>
       </section>
 
@@ -181,4 +182,120 @@ function ServiceCard({ image, alt, icon: Icon, title, description, bullets, href
 
 function InfoTile({ icon: Icon, title, text }: { icon: typeof FileText; title: string; text: string }) {
   return <div className="rounded-xl border bg-card p-5"><Icon className="h-5 w-5 text-brand" /><h3 className="mt-3 font-bold">{title}</h3><p className="mt-1 text-sm leading-6 text-muted-foreground">{text}</p></div>;
+}
+
+
+function ConstructionQuoteForm() {
+  const [submitting, setSubmitting] = useState(false);
+  const [reference, setReference] = useState("");
+  const [fileNames, setFileNames] = useState<string[]>([]);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSubmitting(true);
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const files = (data.getAll("projectFiles") as File[]).filter((file) => file.size > 0);
+    const allowed = new Set([
+      "application/pdf",
+      "image/jpeg",
+      "image/png",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    ]);
+    if (files.length > 5) { toast.error("Please attach no more than five files."); setSubmitting(false); return; }
+    if (files.some((file) => file.size > 15 * 1024 * 1024 || !allowed.has(file.type))) {
+      toast.error("Files must be PDF, JPG, PNG, DOCX or XLSX, with each file no larger than 15 MB.");
+      setSubmitting(false);
+      return;
+    }
+
+    const name = String(data.get("name") ?? "").trim();
+    const phone = String(data.get("phone") ?? "").trim();
+    const email = String(data.get("email") ?? "").trim();
+    const company = String(data.get("company") ?? "").trim();
+    const documentTypes = String(data.get("documentTypes") ?? "").trim();
+    const sizes = String(data.get("sizes") ?? "").trim();
+    const quantity = String(data.get("quantity") ?? "").trim();
+    const services = String(data.get("services") ?? "").trim();
+    const deadline = String(data.get("deadline") ?? "").trim();
+    const notes = String(data.get("notes") ?? "").trim();
+    if (!name || !phone || !documentTypes || !quantity || !services) {
+      toast.error("Please complete your name, phone, document type, quantity and required service.");
+      setSubmitting(false);
+      return;
+    }
+
+    const uploaded: { path: string; name: string; size: number; type: string }[] = [];
+    try {
+      for (const file of files) {
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-100);
+        const path = `incoming/${crypto.randomUUID()}/${safeName}`;
+        const { error } = await supabase.storage.from("construction-enquiry-files").upload(path, file, { contentType: file.type, upsert: false });
+        if (error) throw error;
+        uploaded.push({ path, name: file.name, size: file.size, type: file.type });
+      }
+
+      const message = [
+        company ? `Company / project: ${company}` : "",
+        `Document types: ${documentTypes}`,
+        sizes ? `Sizes: ${sizes}` : "",
+        `Quantity: ${quantity}`,
+        `Required service: ${services}`,
+        deadline ? `Deadline: ${deadline}` : "",
+        notes ? `Additional details: ${notes}` : "",
+        uploaded.length ? `Attached files: ${uploaded.map((file) => file.name).join(", ")}` : "",
+      ].filter(Boolean).join("\\n");
+
+      const { data: enquiry, error } = await supabase.from("enquiries").insert({
+        kind: "quote",
+        name,
+        phone,
+        email: email || null,
+        service: "Construction printing",
+        message,
+        attachments: uploaded,
+      }).select("id").single();
+      if (error || !enquiry) throw error ?? new Error("Could not save your project enquiry.");
+
+      setReference(enquiry.id.slice(0, 8).toUpperCase());
+      setFileNames(uploaded.map((file) => file.name));
+      form.reset();
+      toast.success("Your project quotation request has been sent.");
+    } catch (error) {
+      if (uploaded.length) await supabase.storage.from("construction-enquiry-files").remove(uploaded.map((file) => file.path));
+      toast.error(error instanceof Error ? error.message : "We couldn't send your enquiry. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return <div className="rounded-xl border bg-card p-5 shadow-sm sm:p-6">
+    {reference ? <div className="mb-5 rounded-lg border border-brand/30 bg-brand/5 p-4">
+      <p className="font-semibold">Project enquiry received</p>
+      <p className="mt-1 text-sm text-muted-foreground">Reference: <strong className="text-foreground">{reference}</strong>. Our team will review your requirements and contact you using the details supplied.</p>
+      {fileNames.length > 0 && <p className="mt-2 text-xs text-muted-foreground">Files received: {fileNames.join(", ")}</p>}
+      <button type="button" onClick={() => setReference("")} className="mt-3 text-sm font-semibold text-brand underline">Send another enquiry</button>
+    </div> : null}
+    <form onSubmit={submit} className="grid gap-4">
+      <div><h3 className="text-lg font-bold">Request a project quotation</h3><p className="mt-1 text-xs text-muted-foreground">Fields marked * are required. No payment is taken through this form.</p></div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="grid gap-1.5 text-sm font-medium">Full name *<input name="name" required maxLength={100} className="h-10 rounded-md border bg-background px-3 font-normal" placeholder="Your name"/></label>
+        <label className="grid gap-1.5 text-sm font-medium">Company / project<input name="company" maxLength={120} className="h-10 rounded-md border bg-background px-3 font-normal" placeholder="Company or project name"/></label>
+        <label className="grid gap-1.5 text-sm font-medium">Phone number *<input name="phone" required type="tel" maxLength={20} className="h-10 rounded-md border bg-background px-3 font-normal" placeholder="+254 7…"/></label>
+        <label className="grid gap-1.5 text-sm font-medium">Email address<input name="email" type="email" maxLength={255} className="h-10 rounded-md border bg-background px-3 font-normal" placeholder="you@company.com"/></label>
+      </div>
+      <label className="grid gap-1.5 text-sm font-medium">What documents do you need? *<input name="documentTypes" required maxLength={250} className="h-10 rounded-md border bg-background px-3 font-normal" placeholder="Architectural drawings, site plans, safety notices…"/></label>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="grid gap-1.5 text-sm font-medium">Document sizes<input name="sizes" maxLength={120} className="h-10 rounded-md border bg-background px-3 font-normal" placeholder="A3, A4, ID…"/></label>
+        <label className="grid gap-1.5 text-sm font-medium">Quantity / number of sets *<input name="quantity" required maxLength={100} className="h-10 rounded-md border bg-background px-3 font-normal" placeholder="e.g. 30 A3 sheets, 5 sets"/></label>
+      </div>
+      <label className="grid gap-1.5 text-sm font-medium">Required service *<select name="services" required defaultValue="" className="h-10 rounded-md border bg-background px-3 font-normal"><option value="" disabled>Select service</option><option>A3 printing</option><option>Lamination</option><option>Printing and lamination</option><option>Not sure — please advise</option></select></label>
+      <label className="grid gap-1.5 text-sm font-medium">Required by / deadline<input name="deadline" maxLength={120} className="h-10 rounded-md border bg-background px-3 font-normal" placeholder="Your preferred completion date"/></label>
+      <label className="grid gap-1.5 text-sm font-medium">Attach project files <input name="projectFiles" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.docx,.xlsx,application/pdf,image/jpeg,image/png" onChange={(event) => setFileNames(Array.from(event.target.files ?? []).map((file) => file.name))} className="block w-full rounded-md border bg-background p-2 text-sm font-normal" /><span className="text-xs font-normal text-muted-foreground">Up to 5 files · 15 MB each · PDF, JPG, PNG, DOCX or XLSX</span></label>
+      <label className="grid gap-1.5 text-sm font-medium">Additional details<textarea name="notes" rows={3} maxLength={1500} className="rounded-md border bg-background px-3 py-2 font-normal" placeholder="Colour or black & white, finishing, delivery or collection details…"/></label>
+      <button type="submit" disabled={submitting} className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-primary px-5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60">{submitting ? "Sending project details…" : "Send project quotation request"} <ArrowRight className="h-4 w-4"/></button>
+      <p className="text-xs text-muted-foreground">Your files are stored privately for our team to review. We'll confirm pricing before production. Printing and lamination are charged separately.</p>
+    </form>
+  </div>;
 }
