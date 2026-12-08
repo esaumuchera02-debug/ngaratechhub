@@ -118,7 +118,7 @@ function ProductPage() {
   const details = [phoneModel.trim() ? `Phone model: ${phoneModel.trim()}` : "", colour.trim() ? `Colour: ${colour.trim()}` : ""].filter(Boolean);
 
   const addToCart = () => {
-    if ((needsModel || p.compatible_models?.length) && !phoneModel.trim()) { toast.error("Please select your phone model."); return; }\n    if (p.available_colours?.length && !colour.trim()) { toast.error("Please select a colour."); return; }
+    if ((needsModel || p.compatible_models?.length) && !phoneModel.trim()) { toast.error("Please select your phone model."); return; }
     if (p.available_colours?.length && !colour.trim()) { toast.error("Please select a colour."); return; }
     add({ id: details.length ? `${p.id}-${phoneModel.trim().toLowerCase()}-${colour.trim().toLowerCase()}` : p.id, productId: p.id, name, price: p.price, details });
     toast.success(`${name} added to your cart`);
