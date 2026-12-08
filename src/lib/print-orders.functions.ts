@@ -71,7 +71,7 @@ export const submitPrintOrder = createServerFn({ method: "POST" })
       print_reference: reference,
       tracking_token_hash: hash(trackingToken),
       print_status: "received",
-      deposit_kes: 0,
+      deposit_kes: null,
       print_updated_at: new Date().toISOString(),
     }).select("id").single();
     if (error || !order) {
