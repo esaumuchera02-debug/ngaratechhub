@@ -242,7 +242,7 @@ async function calculateRoadDelivery(address: string) {
 }
 
 async function getCachedRoadDelivery(supabaseAdmin: any, address: string) {
-  const normalizedAddress = address.trim().toLowerCase().replace(/[^a-z0-9\\s,-]/g, " ").replace(/\\s+/g, " ").slice(0, 300);
+  const normalizedAddress = address.trim().toLowerCase().replace(/[^a-z0-9\s,-]/g, " ").replace(/\s+/g, " ").slice(0, 300);
   if (normalizedAddress.length < 5) throw new Error("Enter a more specific Nairobi delivery location.");
   const pepper = process.env["SUPABASE_SERVICE_ROLE_KEY"];
   const keyHash = pepper
