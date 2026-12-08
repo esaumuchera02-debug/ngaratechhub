@@ -10,13 +10,11 @@ create policy "Anyone can submit"
   for insert to anon, authenticated
   with check (
     status = 'new'
+    and quote_kes is null
+    and deposit_kes is null
     and (
-      kind is distinct from 'print_order'
-      or (
-        print_status = 'received'
-        and quote_kes is null
-        and deposit_kes is null
-      )
+      (kind = 'print_order' and print_status = 'received')
+      or (kind is distinct from 'print_order' and print_status is null)
     )
   );
 
