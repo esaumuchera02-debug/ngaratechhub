@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 function Admin() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const [tab, setTab] = useState<"products" | "orders" | "enquiries" | "analytics">("products");
+  const [tab, setTab] = useState<"products" | "orders" | "enquiries" | "analytics" | "reviews">("products");
   const [orderOverviewFilter, setOrderOverviewFilter] = useState<"all" | "new" | "completed" | "cancelled" | "refunds" | "processing" | "collection" | "dispatch">("all");
   const [editing, setEditing] = useState<Partial<Product> | null>(null);
   const [variantImageFiles, setVariantImageFiles] = useState<Record<string, File>>({});
