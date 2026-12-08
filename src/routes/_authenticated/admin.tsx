@@ -371,6 +371,39 @@ function Admin() {
             {orders.data && orders.data.length > 0 && !orders.data.some((o) => orderOverviewFilter === "all" || (orderOverviewFilter === "new" && ["pending_payment", "paid"].includes(o.status)) || (orderOverviewFilter === "completed" && o.status === "completed") || (orderOverviewFilter === "cancelled" && o.status === "cancelled") || (orderOverviewFilter === "refunds" && o.status === "cancelled" && o.refund_status === "pending") || (orderOverviewFilter === "processing" && o.status === "processing") || (orderOverviewFilter === "collection" && o.status === "ready_for_collection") || (orderOverviewFilter === "dispatch" && o.status === "ready_for_dispatch")) && <li className="p-6 text-sm text-muted-foreground">No orders match this overview filter.</li>}
           </ul>
         </div>
+      ) : tab === "print" ? (
+        <section className="mt-8 space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div><h2 className="text-xl font-bold">Print orders</h2><p className="mt-1 text-sm text-muted-foreground">Review customer requirements and artwork, prepare quotations, record deposits and update production progress. These are separate from Shop checkout orders.</p></div>
+            <Button size="sm" variant="outline" onClick={() => qc.invalidateQueries({ queryKey: ["admin-print-orders"] })}>Refresh print orders</Button>
+          </div>
+          {(printOrders.data ?? []).map((order: any) => {
+            const edit = printEdits[order.id] ?? { quote: order.quote_kes == null ? "" : String(order.quote_kes), deposit: String(order.deposit_kes ?? 0) };
+            const statuses = ["received","reviewing","quoted","awaiting_deposit","approved","in_production","ready_for_collection","completed","cancelled"];
+            const phone = String(order.phone ?? "").replace(/\D/g, "").replace(/^0/, "254");
+            return <article key={order.id} className={"rounded-xl border bg-white p-5 shadow-sm " + (order.print_status === "received" ? "border-l-4 border-l-[#FF6F61]" : "")}>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div><p className="font-semibold">{order.name} <span className="ml-2 text-xs font-normal text-muted-foreground">· {order.print_reference}</span></p><p className="mt-1 text-xs text-muted-foreground">{order.phone} · {order.email} · {new Date(order.created_at).toLocaleString("en-KE")}</p><p className="mt-1 text-sm font-medium">{order.service}</p></div>
+                <span className="rounded-full bg-[#eef6fb] px-3 py-1 text-xs font-semibold capitalize">{String(order.print_status ?? "received").replaceAll("_", " ")}</span>
+              </div>
+              <p className="mt-4 whitespace-pre-wrap rounded-lg bg-[#f7f9fc] p-3 text-sm">{order.message}</p>
+              {Array.isArray(order.attachments) && order.attachments.length > 0 && <div className="mt-3 flex flex-wrap gap-2"><p className="w-full text-xs font-semibold text-muted-foreground">Uploaded artwork & documents</p>{order.attachments.map((file: any, index: number) => <Button key={file.path ?? index} size="sm" variant="outline" onClick={async () => { const preview = window.open("about:blank", "_blank"); if (!preview) { toast.error("Allow pop-ups to open this attachment"); return; } try { const { data: sessionData } = await supabase.auth.getSession(); const accessToken = sessionData.session?.access_token; if (!accessToken) throw new Error("Your admin session has expired"); const response = await fetch("/api/admin/print-files?path=" + encodeURIComponent(file.path), { headers: { Authorization: "Bearer " + accessToken } }); if (!response.ok) throw new Error("Attachment access was denied"); const blob = await response.blob(); const objectUrl = URL.createObjectURL(blob); preview.location.href = objectUrl; window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000); } catch (cause) { preview.close(); toast.error(cause instanceof Error ? cause.message : "Could not open attachment"); } }}>{file.name || "Print attachment"}</Button>)}</div>}
+              <div className="mt-5 grid gap-3 rounded-lg border bg-[#fbfcfe] p-4 md:grid-cols-3">
+                <div className="grid gap-1.5"><Label htmlFor={"print-status-" + order.id}>Production status</Label><select id={"print-status-" + order.id} defaultValue={order.print_status ?? "received"} className="h-10 rounded-md border bg-background px-3 text-sm">{statuses.map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}</select></div>
+                <div className="grid gap-1.5"><Label htmlFor={"print-quote-" + order.id}>Quotation (KES)</Label><Input id={"print-quote-" + order.id} type="number" min="0" step="1" value={edit.quote} onChange={(e) => setPrintEdits((old) => ({ ...old, [order.id]: { ...edit, quote: e.target.value } }))} placeholder="Not quoted yet" /></div>
+                <div className="grid gap-1.5"><Label htmlFor={"print-deposit-" + order.id}>Deposit recorded (KES)</Label><Input id={"print-deposit-" + order.id} type="number" min="0" step="1" value={edit.deposit} onChange={(e) => setPrintEdits((old) => ({ ...old, [order.id]: { ...edit, deposit: e.target.value } }))} /></div>
+                <div className="md:col-span-3 flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-xs text-muted-foreground">{order.quote_kes == null ? "No quotation sent" : "Balance: " + formatKES(Math.max(0, Number(order.quote_kes) - Number(order.deposit_kes ?? 0)))} · Last updated {new Date(order.print_updated_at || order.created_at).toLocaleString("en-KE")}</p>
+                  <Button size="sm" onClick={async () => { const status = (document.getElementById("print-status-" + order.id) as HTMLSelectElement | null)?.value ?? "received"; const quoteKes = edit.quote.trim() === "" ? null : Number(edit.quote); const depositKes = Number(edit.deposit || 0); if ((quoteKes !== null && (!Number.isSafeInteger(quoteKes) || quoteKes < 0)) || !Number.isSafeInteger(depositKes) || depositKes < 0 || (quoteKes === null && depositKes > 0) || (quoteKes !== null && depositKes > quoteKes)) { toast.error("Enter a valid quotation and a deposit that does not exceed it."); return; } try { await savePrintOrder({ data: { id: order.id, status: status as "received" | "reviewing" | "quoted" | "awaiting_deposit" | "approved" | "in_production" | "ready_for_collection" | "completed" | "cancelled", quoteKes, depositKes } }); toast.success("Print order updated."); await qc.invalidateQueries({ queryKey: ["admin-print-orders"] }); } catch (cause) { toast.error(cause instanceof Error ? cause.message : "Could not update print order."); } }}>Save status & quotation</Button>
+                </div>
+              </div>
+              {phone && <a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + order.name + ", this is Ngara Tech Hub regarding print order " + order.print_reference + ".")} target="_blank" rel="noreferrer" className="mt-3 inline-flex rounded-md bg-whatsapp px-3 py-2 text-xs font-semibold text-whatsapp-foreground">Contact on WhatsApp</a>}
+            </article>;
+          })}
+          {printOrders.isLoading && <p className="rounded-xl border bg-white p-6 text-sm text-muted-foreground">Loading print orders…</p>}
+          {printOrders.isError && <p className="rounded-xl border bg-white p-6 text-sm text-destructive">Could not load print orders. Please refresh.</p>}
+          {printOrders.data?.length === 0 && !printOrders.isError && <p className="rounded-xl border bg-white p-6 text-sm text-muted-foreground">No online print orders yet.</p>}
+        </section>
       ) : tab === "analytics" ? (
         <section className="mt-8 space-y-6">
           <div>
