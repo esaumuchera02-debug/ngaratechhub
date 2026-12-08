@@ -491,3 +491,80 @@ html.theme-transition *::after {
 .dark .admin-sidebar nav.admin-nav button:hover { background:#172b36 !important; color:#fff !important; }
 .dark .admin-main > div:first-child, .dark .admin-main ul, .dark .admin-main li { background-color:#11161c !important; border-color:#252d36 !important; color:#f4f6f8; }
 .dark .admin-main h1, .dark .admin-main h2, .dark .admin-main p.font-semibold { color:#f4f6f8; }
+
+
+/* Complete admin dark-mode surfaces and contrast. The site toggles .dark on <html>. */
+html.dark .admin-shell,
+.dark .admin-shell { background:#090d12 !important; color:#e8edf2 !important; color-scheme:dark; }
+html.dark .admin-sidebar,
+.dark .admin-sidebar { background:#10151b !important; color:#f7fafc !important; border-color:#27313b !important; box-shadow:0 8px 28px rgba(0,0,0,.28) !important; }
+html.dark .admin-sidebar > div:first-child p:first-child,
+.dark .admin-sidebar > div:first-child p:first-child { color:#f7fafc !important; }
+html.dark .admin-sidebar > div:first-child p:last-child,
+.dark .admin-sidebar > div:first-child p:last-child { color:#9ba8b5 !important; }
+html.dark .admin-sidebar nav.admin-nav button,
+.dark .admin-sidebar nav.admin-nav button { color:#c4ced8 !important; }
+html.dark .admin-sidebar nav.admin-nav button.bg-\[\#38B6F8\],
+.dark .admin-sidebar nav.admin-nav button.bg-\[\#38B6F8\] { background:#38B6F8 !important; color:#07131b !important; }
+html.dark .admin-sidebar nav.admin-nav button:hover,
+.dark .admin-sidebar nav.admin-nav button:hover { background:#1a2b36 !important; color:#fff !important; }
+html.dark .admin-main,
+.dark .admin-main { color:#e8edf2 !important; }
+html.dark .admin-main > div:first-child,
+.dark .admin-main > div:first-child { background:#121922 !important; border-color:#293440 !important; color:#f4f7fa !important; box-shadow:0 14px 40px rgba(0,0,0,.22) !important; }
+html.dark .admin-main h1,
+html.dark .admin-main h2,
+html.dark .admin-main h3,
+.dark .admin-main h1,
+.dark .admin-main h2,
+.dark .admin-main h3 { color:#f4f7fa !important; }
+html.dark .admin-main p,
+html.dark .admin-main label,
+.dark .admin-main p,
+.dark .admin-main label { color:inherit; }
+html.dark .admin-main .text-muted-foreground,
+.dark .admin-main .text-muted-foreground { color:#9eabb8 !important; }
+html.dark .admin-main ul,
+html.dark .admin-main li,
+html.dark .admin-main form,
+html.dark .admin-main section,
+html.dark .admin-main article,
+html.dark .admin-main [role="dialog"],
+.dark .admin-main ul,
+.dark .admin-main li,
+.dark .admin-main form,
+.dark .admin-main section,
+.dark .admin-main article,
+.dark .admin-main [role="dialog"] { background-color:#121922 !important; border-color:#293440 !important; color:#e8edf2 !important; }
+html.dark .admin-main .bg-white,
+html.dark .admin-main .bg-background,
+html.dark .admin-main .bg-surface,
+html.dark .admin-main .bg-\[\#f7f9fc\],
+html.dark .admin-main .bg-\[\#eaf7ff\],
+.dark .admin-main .bg-white,
+.dark .admin-main .bg-background,
+.dark .admin-main .bg-surface,
+.dark .admin-main .bg-\[\#f7f9fc\],
+.dark .admin-main .bg-\[\#eaf7ff\] { background:#17212b !important; }
+html.dark .admin-main .border,
+html.dark .admin-main [class*="border-"],
+.dark .admin-main .border,
+.dark .admin-main [class*="border-"] { border-color:#2b3743 !important; }
+html.dark .admin-main input,
+html.dark .admin-main textarea,
+html.dark .admin-main select,
+.dark .admin-main input,
+.dark .admin-main textarea,
+.dark .admin-main select { background:#0d131a !important; color:#f4f7fa !important; border-color:#354352 !important; }
+html.dark .admin-main input::placeholder,
+html.dark .admin-main textarea::placeholder,
+.dark .admin-main input::placeholder,
+.dark .admin-main textarea::placeholder { color:#82909e !important; opacity:1; }
+html.dark .admin-main button[variant="outline"],
+.dark .admin-main button[variant="outline"] { color:#e8edf2; border-color:#455362; }
+html.dark .admin-main .bg-\[\#eaf7ff\],
+.dark .admin-main .bg-\[\#eaf7ff\] { background:#102a38 !important; }
+html.dark .admin-main a,
+.dark .admin-main a { color:#69caff; }
+html.dark .admin-main img,
+.dark .admin-main img { color:#e8edf2; }
