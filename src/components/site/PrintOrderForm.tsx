@@ -37,7 +37,8 @@ export function PrintOrderForm({ service }: { service: string }) {
     if (busy) return;
     setBusy(true);
     setError("");
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const name = String(form.get("name") ?? "").trim();
     const phone = String(form.get("phone") ?? "").trim();
     const email = String(form.get("email") ?? "").trim();
@@ -67,7 +68,7 @@ export function PrintOrderForm({ service }: { service: string }) {
       } });
       setResult({ reference: response.reference, trackingUrl: response.trackingUrl });
       setFiles([]);
-      event.currentTarget.reset();
+      formElement.reset();
     } catch (cause) {
       if (uploadedPaths.length) await supabase.storage.from("print-order-files").remove(uploadedPaths);
       setError(cause instanceof Error ? cause.message : "We couldn't submit your print order. Please try again.");
