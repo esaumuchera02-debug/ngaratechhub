@@ -391,7 +391,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       throw new Error("The order total is outside the supported M-PESA payment range.");
     }
 
-    const { data: order, error: orderError } = await supabaseAdmin.from("orders").insert({
+    const orderPayload = {
       customer_name: data.customerName,
       customer_email: email,
       customer_phone: phone,
@@ -403,9 +403,19 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       delivery_address: normalizedAddress,
       delivery_distance_km: distanceKm,
       delivery_fee_kes: deliveryFeeKes,
-    }).select("id").single();
+    };
+    let { data: order, error: orderError } = await supabaseAdmin.from("orders").insert(orderPayload).select("id").single();
+    // Partial unique indexes in migration 0023 serialize first-order discount claims
+    // by email and phone. If another checkout won the race, retry at regular price.
+    if (orderError?.code === "23505" && discountKes > 0) {
+      console.info("[CHECKOUT] Concurrent first-order discount claim detected; continuing at regular price.");
+      discountKes = 0;
+      amountKes = Math.round(subtotal) + deliveryFeeKes;
+      order = null;
+      ({ data: order, error: orderError } = await supabaseAdmin.from("orders")
+        .insert({ ...orderPayload, amount_kes: amountKes, discount_kes: 0 }).select("id").single());
+    }
     if (orderError || !order) {
-      // Keep database diagnostics in server logs; never expose schema details to customers.
       console.error("[M-PESA] Order insert failed", {
         code: orderError?.code ?? null,
         message: orderError?.message ?? "No order row returned",
