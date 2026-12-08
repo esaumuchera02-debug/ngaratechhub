@@ -39,14 +39,6 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-2">
-          <a
-            href={waLink("Hello Ngara Tech Hub!")}
-            target="_blank"
-            rel="noreferrer"
-            className="btn-lift hidden items-center gap-2 rounded-md bg-whatsapp px-3.5 py-2 text-sm font-semibold text-whatsapp-foreground hover:opacity-95 sm:inline-flex"
-          >
-            <WhatsAppIcon /> WhatsApp
-          </a>
           <ThemeToggle />
           <Link
             to="/cart"
