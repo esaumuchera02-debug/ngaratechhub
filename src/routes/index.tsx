@@ -14,6 +14,7 @@ import { FeatureList } from "@/components/site/FeatureList";
 import { useFlowReveal } from "@/hooks/use-flow-reveal";
 import { FindUsStrip, RealWorkGallery } from "@/components/site/HomeExtras";
 import { StudentPrintShortcut } from "@/components/site/StudentPrintShortcut";
+import { WhatsAppPrintBanner } from "@/components/site/WhatsAppPrintBanner";
 import { HeroPrices, PopularServices, FeaturedProducts } from "@/components/site/HomeHighlights";
 import { productsQuery } from "@/lib/products";
 
@@ -67,6 +68,7 @@ function Index() {
         </div>
       </section>
 
+      <WhatsAppPrintBanner />
       <PopularServices />
       <FeaturedProducts products={products} />
       <RealWorkGallery />

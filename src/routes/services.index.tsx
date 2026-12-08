@@ -13,6 +13,7 @@ import { useFlowReveal } from "@/hooks/use-flow-reveal";
 import { formatKES, waLink } from "@/lib/business";
 import { pageHead, pexelsShare } from "@/lib/seo";
 import { StudentPrintShortcut } from "@/components/site/StudentPrintShortcut";
+import { WhatsAppPrintBanner } from "@/components/site/WhatsAppPrintBanner";
 
 export const Route = createFileRoute("/services/")({
   head: () => ({
@@ -38,6 +39,8 @@ function ServicesPage() {
           <Link to="/construction-printing-nairobi" className="inline-flex items-center gap-1 hover:text-foreground">Construction printing <ArrowRight className="h-3.5 w-3.5" /></Link>
         </div>
       </section>
+
+      <WhatsAppPrintBanner />
 
       <section id="printing" className="flow-reveal container-site pb-12">
         <h2 className="display mb-6 text-3xl md:text-4xl">Explore our printing services</h2>
@@ -238,20 +241,21 @@ function ShowcaseCard({ s }: { s: ShowcaseService }) {
 
 function PrintBundles() {
   const bundles = [
-    { title: "Business launch pack", desc: "Business cards, branded stickers and flyers to help introduce your business.", message: "a business launch print package: business cards, branded stickers and flyers" },
-    { title: "Student & coursework pack", desc: "Bulk printing or photocopying, document finishing and binding for notes and assignments.", message: "a student print package with document printing or photocopying and finishing" },
-    { title: "Event & campaign pack", desc: "Posters, flyers, brochures and stickers for events, organisations and campaign teams.", message: "an event or campaign print package with posters, flyers, brochures and stickers" },
+    { title: "Thesis & project submission kit", tag: "Academic", desc: "80gsm document printing, protective clear acetate cover and your choice of tape, spiral or other available binding. Share your final PDF and we’ll confirm the finishing cost.", message: "a thesis or project submission kit with 80gsm printing, clear acetate cover and binding" },
+    { title: "Past papers & revision booklets", tag: "Academic", desc: "Double-sided black & white bulk printing from KES 2.50 per page (200-page minimum), with stapling or binding options. ID-size lamination is available from KES 50.", message: "past papers or revision booklets, double-sided black and white bulk printing, and finishing" },
+    { title: "Business launch stationery pack", tag: "For businesses", desc: "200 business cards (KES 2,000), plus 50 branded letterheads and 50 branded envelopes. Design and stationery finishing are quoted from your artwork and specifications.", message: "a business launch stationery pack: 200 business cards, 50 branded letterheads and 50 branded envelopes" },
+    { title: "Retail & promotional pack", tag: "For businesses", desc: "A5 promotional flyers together with branded product stickers and packaging labels. Ideal for shops, salons, clinics, restaurants and product businesses.", message: "a retail promotional pack with A5 flyers, branded stickers and product labels" },
   ];
   return (
     <section className="flow-reveal container-site py-12 md:py-16">
-      <div className="max-w-2xl"><p className="eyebrow">Print more together</p><h2 className="display mt-2 text-3xl md:text-4xl">Popular print packages</h2><p className="mt-3 text-sm text-muted-foreground">Combine related print jobs in one request. Tell us what you need and we’ll confirm the best options and quotation before production.</p></div>
-      <div className="mt-7 grid gap-4 md:grid-cols-3">
-        {bundles.map((bundle, index) => (
+      <div className="max-w-2xl"><p className="eyebrow">Print more together</p><h2 className="display mt-2 text-3xl md:text-4xl">Academic &amp; business print packages</h2><p className="mt-3 text-sm text-muted-foreground">Combine printing, finishing and branded stationery in one order. Send your files on WhatsApp for a clear quotation before production.</p></div>
+      <div className="mt-7 grid gap-4 md:grid-cols-2">
+        {bundles.map((bundle) => (
           <article key={bundle.title} className="flex flex-col rounded-lg border bg-card p-5 transition-all duration-200 hover:-translate-y-1 hover:border-brand/40 hover:shadow-md">
-            <span className="text-xs font-bold uppercase tracking-wider text-brand">Package 0{index + 1}</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-brand">{bundle.tag}</span>
             <h3 className="mt-3 text-lg font-bold">{bundle.title}</h3>
             <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{bundle.desc}</p>
-            <a href={waLink("Hello Ngara Tech Hub, I’d like a quote for " + bundle.message + ". Please advise on quantities, available options and pricing.")} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline">Request package quote <ArrowRight className="h-4 w-4" /></a>
+            <a href={waLink("Hello Ngara Tech Hub, I’d like a quote for " + bundle.message + ". Please confirm available options, finishing costs and turnaround.")} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline">Request package quote <ArrowRight className="h-4 w-4" /></a>
           </article>
         ))}
       </div>
