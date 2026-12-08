@@ -1,0 +1,120 @@
+import { useRef, useState } from "react";
+import { CheckCircle2, Copy, FileUp, Loader2, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { supabase } from "@/integrations/supabase/client";
+import { submitPrintOrder } from "@/lib/print-orders.functions";
+
+const MAX_FILE_BYTES = 50 * 1024 * 1024;
+const ALLOWED_EXTENSIONS = new Set(["pdf", "jpg", "jpeg", "png", "doc", "docx", "xlsx"]);
+const MAX_FILES = 5;
+
+export function PrintOrderForm({ service }: { service: string }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [result, setResult] = useState<{ reference: string; trackingUrl: string } | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  function addFiles(list: FileList | null) {
+    if (!list) return;
+    const next = [...files];
+    for (const file of Array.from(list)) {
+      const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+      if (!ALLOWED_EXTENSIONS.has(ext)) { setError(`${file.name}: use PDF, JPG, PNG, DOC, DOCX or XLSX files.`); continue; }
+      if (file.size <= 0 || file.size > MAX_FILE_BYTES) { setError(`${file.name}: each file must be smaller than 50MB.`); continue; }
+      if (next.length >= MAX_FILES) { setError(`You can attach up to ${MAX_FILES} files.`); break; }
+      if (!next.some((f) => f.name === file.name && f.size === file.size && f.lastModified === file.lastModified)) next.push(file);
+    }
+    setFiles(next);
+    if (inputRef.current) inputRef.current.value = "";
+  }
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
+    const name = String(form.get("name") ?? "").trim();
+    const phone = String(form.get("phone") ?? "").trim();
+    const email = String(form.get("email") ?? "").trim();
+    const details = String(form.get("details") ?? "").trim();
+    if (!name || !phone || !email || !details) {
+      setError("Complete your name, phone, email and job requirements.");
+      setBusy(false);
+      return;
+    }
+    const folder = crypto.randomUUID();
+    const uploadedPaths: string[] = [];
+    try {
+      const attachments = [];
+      for (const file of files) {
+        const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g, "-").slice(-100) || "artwork";
+        const path = `incoming/${folder}/${crypto.randomUUID()}-${safeName}`;
+        const mimeByExtension: Record<string, string> = { pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
+        const contentType = file.type || mimeByExtension[file.name.split(".").pop()?.toLowerCase() ?? ""] || "application/octet-stream";
+        const { error: uploadError } = await supabase.storage.from("print-order-files").upload(path, file, { contentType, upsert: false });
+        if (uploadError) throw new Error(`Could not upload ${file.name}: ${uploadError.message}`);
+        uploadedPaths.push(path);
+        attachments.push({ path, name: file.name, size: file.size, type: file.type || mimeByExtension[file.name.split(".").pop()?.toLowerCase() ?? ""] || "application/octet-stream" });
+      }
+      const response = await submitPrintOrder({ data: {
+        name, phone, email, service, details, attachments, uploadFolder: folder,
+      } });
+      setResult({ reference: response.reference, trackingUrl: response.trackingUrl });
+      setFiles([]);
+      formElement.reset();
+    } catch (cause) {
+      if (uploadedPaths.length) await supabase.storage.from("print-order-files").remove(uploadedPaths);
+      setError(cause instanceof Error ? cause.message : "We couldn't submit your print order. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (result) return (
+    <section className="rounded-xl border bg-card p-6 md:p-8">
+      <div className="mx-auto max-w-xl text-center">
+        <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
+        <p className="eyebrow mt-4">Request submitted</p>
+        <h2 className="display mt-2 text-2xl md:text-3xl">We've received your print order.</h2>
+        <p className="mt-3 text-sm text-muted-foreground">Your reference is <strong className="text-foreground">{result.reference}</strong>. Save this private tracking link so you can check progress later.</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-2"><Button asChild><a href={result.trackingUrl}>Track this print order</a></Button><Button type="button" variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(result.trackingUrl); setCopied(true); } catch { setCopied(false); } }}><Copy className="h-4 w-4" />{copied ? "Tracking link copied" : "Copy tracking link"}</Button></div>
+      </div>
+    </section>
+  );
+
+  return (
+    <section className="rounded-xl border bg-card p-5 md:p-8">
+      <div className="max-w-2xl">
+        <p className="eyebrow">Order online</p>
+        <h2 className="display mt-2 text-2xl md:text-3xl">Submit your {service.toLowerCase()} job</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Tell us what you need and attach your document or artwork. We'll review the job, confirm the final quotation and email you a private order-tracking link. Submitting this request does not start production or charge you.</p>
+      </div>
+      <form onSubmit={submit} className="mt-6 grid gap-4" noValidate>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-1.5"><Label htmlFor="print-name">Full name</Label><Input id="print-name" name="name" required maxLength={100} autoComplete="name" /></div>
+          <div className="grid gap-1.5"><Label htmlFor="print-phone">Phone / WhatsApp</Label><Input id="print-phone" name="phone" type="tel" required maxLength={20} autoComplete="tel" /></div>
+        </div>
+        <div className="grid gap-1.5"><Label htmlFor="print-email">Email address</Label><Input id="print-email" name="email" type="email" required maxLength={255} autoComplete="email" /></div>
+        <div className="grid gap-1.5"><Label htmlFor="print-details">Job requirements</Label><Textarea id="print-details" name="details" required minLength={1} maxLength={3000} rows={5} placeholder="Quantity, paper size, colour or black & white, single/double-sided, finishing, deadline and collection or delivery preference…" /></div>
+        <div className="grid gap-2">
+          <Label htmlFor="print-files">Upload documents or artwork (optional)</Label>
+          <input ref={inputRef} id="print-files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xlsx" onChange={(e) => addFiles(e.target.files)} className="sr-only" />
+          <button type="button" onClick={() => inputRef.current?.click()} className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-background px-4 py-5 text-sm transition-colors hover:border-brand hover:bg-brand/5">
+            <FileUp className="h-6 w-6 text-brand" /><span className="font-semibold">Choose files</span><span className="text-xs text-muted-foreground">PDF, JPG, PNG, DOC, DOCX or XLSX · up to 5 files · 50MB each</span>
+          </button>
+          {files.length > 0 && <ul className="grid gap-2">{files.map((file, index) => <li key={file.name + file.size + file.lastModified} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm"><span className="min-w-0 truncate">{file.name} <span className="text-xs text-muted-foreground">({(file.size / 1024 / 1024).toFixed(1)} MB)</span></span><Button type="button" variant="ghost" size="icon" aria-label={`Remove ${file.name}`} onClick={() => setFiles((old) => old.filter((_, i) => i !== index))}><Trash2 className="h-4 w-4" /></Button></li>)}</ul>}
+        </div>
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        <Button type="submit" size="lg" disabled={busy} className="w-full sm:w-auto">{busy ? <><Loader2 className="h-4 w-4 animate-spin" />Uploading & submitting…</> : "Submit print order request"}</Button>
+        <p className="text-xs text-muted-foreground">Your uploaded files are stored privately. Only authorised Ngara Tech Hub administrators can access them.</p>
+      </form>
+    </section>
+  );
+}

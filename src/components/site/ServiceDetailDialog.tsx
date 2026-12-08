@@ -19,6 +19,7 @@ import { useCart } from "@/lib/cart";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { BulkCalculator } from "./BulkCalculator";
 import { BulkScanningCalculator } from "./BulkScanningCalculator";
+import { PrintOrderForm } from "./PrintOrderForm";
 
 export function ServiceDetailDialog({ service, onClose }: { service: ShowcaseService | null; onClose: () => void }) {
   const detail = service ? SERVICE_DETAILS[service.name] : undefined;
@@ -55,9 +56,9 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
 export function ServiceOrderPage({ service }: { service: ShowcaseService }) {
   const d = SERVICE_DETAILS[service.name];
   if (!d) return null;
-  if (service.name === "Bulk Printing" || service.name === "Bulk Photocopying") return <BulkPrintingCalculatorPage service={service} />;
-  if (service.name === "Bulk Scanning") return <BulkScanningPage />;
-  return <DetailBody key={service.name} service={service} d={d} onClose={() => {}} page />;
+  if (service.name === "Bulk Printing" || service.name === "Bulk Photocopying") return <><BulkPrintingCalculatorPage service={service} /><div className="container-site py-12"><PrintOrderForm service={service.name} /></div></>;
+  if (service.name === "Bulk Scanning") return <><BulkScanningPage /><div className="container-site py-12"><PrintOrderForm service={service.name} /></div></>;
+  return <div className="container-site pb-12"><DetailBody key={service.name} service={service} d={d} onClose={() => {}} page /><div className="mt-10"><PrintOrderForm service={service.name} /></div></div>;
 }
 
 function BulkPrintingCalculatorPage({ service }: { service: ShowcaseService }) {
