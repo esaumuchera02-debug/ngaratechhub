@@ -66,9 +66,27 @@ function Admin() {
     refetchInterval: 30_000,
     queryFn: () => fetchAdminOrders(),
   });
+  const reviews = useQuery({
+    queryKey: ["admin-product-reviews"],
+    enabled: role.data === true,
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("product_reviews").select("id,product_id,customer_name,customer_email,rating,review_text,status,verified_purchase,created_at,products(name)").order("created_at", { ascending: false }).limit(200);
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
 
   const newOrderCount = (orders.data ?? []).filter((o) => ["pending_payment", "paid"].includes(o.status)).length;
   const newEnquiryCount = (enquiries.data ?? []).filter((q) => q.status === "new").length;
+  const pendingReviewCount = (reviews.data ?? []).filter((review) => review.status === "pending").length;
+  async function moderateReview(id: string, status: "approved" | "rejected") {
+    const { error } = await supabase.from("product_reviews").update({ status }).eq("id", id);
+    if (error) { toast.error("Could not update this review."); return; }
+    toast.success(status === "approved" ? "Review published." : "Review rejected.");
+    await qc.invalidateQueries({ queryKey: ["admin-product-reviews"] });
+    await qc.invalidateQueries({ queryKey: ["product-reviews"] });
+  }
   const paidOrders = (orders.data ?? []).filter((o) => ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"].includes(o.status));
   const salesRevenue = paidOrders.reduce((sum, o) => sum + Number(o.amount_kes ?? 0), 0);
   const averageOrderValue = paidOrders.length ? Math.round(salesRevenue / paidOrders.length) : 0;
@@ -219,6 +237,7 @@ function Admin() {
           <nav className="admin-nav grid gap-1.5" aria-label="Admin navigation">
             {([
               ["analytics", "Sales insights", "↗"],
+              ["reviews", "Product reviews", "★"],
               ["products", "Products", "▦"],
               ["orders", "Orders", "▤"],
               ["enquiries", "Enquiries", "✉"],
@@ -226,6 +245,7 @@ function Admin() {
               <button key={key} type="button" onClick={() => setTab(key)} className={`flex items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition-colors ${tab === key ? "bg-[#38B6F8] text-white shadow-lg shadow-black/10" : "text-white/70 hover:bg-white/10 hover:text-white"}`}>
                 <span className="flex items-center gap-3"><span className="w-5 text-center text-base">{glyph}</span>{label}</span>
                 {key === "orders" && newOrderCount > 0 && <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#000000]">{newOrderCount}</span>}
+                {key === "reviews" && pendingReviewCount > 0 && <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#000000]">{pendingReviewCount}</span>}
                 {key === "enquiries" && newEnquiryCount > 0 && <span className="rounded-full bg-[#DDF3FF] px-2 py-0.5 text-[10px] font-bold text-[#000000]">{newEnquiryCount}</span>}
               </button>
             ))}
@@ -381,6 +401,20 @@ function Admin() {
               <p className="mt-4 text-xs leading-relaxed text-muted-foreground">These figures are based on paid orders currently loaded in the admin dashboard. They do not include WhatsApp orders that were never entered into online checkout.</p>
             </article>
           </div>
+        </section>
+      ) : tab === "reviews" ? (
+        <section className="mt-8 space-y-4">
+          <div><h2 className="text-xl font-bold">Customer product reviews</h2><p className="mt-1 text-sm text-muted-foreground">New reviews stay private until you approve them. A review is not marked as verified unless a trusted checkout process confirms the purchase.</p></div>
+          {(reviews.data ?? []).length ? (reviews.data ?? []).map((review: any) => (
+            <article key={review.id} className={"rounded-xl border bg-white p-5 " + (review.status === "pending" ? "border-l-4 border-l-[#FF6F61]" : "")}>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div><p className="font-semibold">{review.customer_name} <span className="ml-2 text-xs font-normal text-muted-foreground">· {review.products?.name ?? "Product"}</span></p><p className="mt-1 text-xs text-muted-foreground">{review.customer_email} · {new Date(review.created_at).toLocaleString("en-KE")}</p><p className="mt-2 text-sm text-amber-600">{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)} <span className="ml-1 text-xs text-muted-foreground">{review.rating}/5</span></p></div>
+                <span className="rounded-full bg-[#f1f5f9] px-2.5 py-1 text-xs font-semibold capitalize">{review.status}</span>
+              </div>
+              <p className="mt-3 whitespace-pre-wrap text-sm">{review.review_text}</p>
+              {review.status === "pending" && <div className="mt-4 flex gap-2"><Button size="sm" onClick={() => void moderateReview(review.id, "approved")}>Approve & publish</Button><Button size="sm" variant="outline" onClick={() => void moderateReview(review.id, "rejected")}>Reject</Button></div>}
+            </article>
+          )) : <p className="rounded-xl border bg-white p-6 text-sm text-muted-foreground">No customer reviews have been submitted yet.</p>}
         </section>
       ) : tab === "products" ? (
         <div className="mt-8">
