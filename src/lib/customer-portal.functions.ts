@@ -36,6 +36,17 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
       throw new Error("We couldn't load your orders right now. Please try again.");
     }
 
+    const historicalItems = (shopOrders ?? []).flatMap((order) =>
+      (Array.isArray(order.items) ? order.items as Array<{ product_id?: string }> : [])
+        .map((item) => item.product_id)
+        .filter((id): id is string => Boolean(id)),
+    );
+    const productIds = [...new Set(historicalItems)];
+    const { data: currentProducts } = productIds.length
+      ? await supabaseAdmin.from("products").select("id,name,price,in_stock,active").in("id", productIds)
+      : { data: [] as Array<{id:string;name:string;price:number|null;in_stock:boolean;active:boolean}> };
+    const currentProductById = new Map((currentProducts ?? []).map((product) => [product.id, product]));
+
     const orders = await Promise.all((shopOrders ?? []).map(async (order) => {
       const { createDocumentUrl } = await import("@/lib/documents/order-pdf.server");
       const { data: payments, error: paymentError } = await supabaseAdmin.from("mpesa_payments")
@@ -52,6 +63,22 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
         status: order.status,
         amountKes: order.amount_kes,
         items: Array.isArray(order.items) ? order.items : [],
+        reorderItems: (Array.isArray(order.items) ? order.items as Array<{product_id?:string;name?:string;quantity?:number;phone_model?:string;colour?:string}> : []).flatMap((item) => {
+          const product = item.product_id ? currentProductById.get(item.product_id) : null;
+          if (!product || !product.active || !product.in_stock || product.price === null) return [];
+          const details = [
+            ...(item.phone_model ? [`Phone model: ${item.phone_model}`] : []),
+            ...(item.colour ? [`Colour: ${item.colour}`] : []),
+          ];
+          return [{
+            id: `${product.id}-again-${item.phone_model || ""}-${item.colour || ""}`,
+            productId: product.id,
+            name: product.name,
+            price: product.price,
+            qty: Math.max(1, Number(item.quantity) || 1),
+            ...(details.length ? { details } : {}),
+          }];
+        }),
         fulfilmentMethod: order.fulfilment_method,
         deliveryAddress: order.delivery_address,
         createdAt: order.created_at,
