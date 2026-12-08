@@ -81,10 +81,19 @@ export const sendCheckoutEmailCode = createServerFn({ method: "POST" })
     const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
     const codeHash = createHash("sha256").update(verificationSecret()).update(":").update(email).update(":").update(phone).update(":").update(code).digest("hex");
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
-    const { error } = await (supabaseAdmin as any).from("checkout_email_verifications").upsert({
-      email, phone, code_hash: codeHash, expires_at: expiresAt, attempts: 0, created_at: new Date().toISOString(),
-    }, { onConflict: "email" });
-    if (error) throw new Error("We couldn't prepare email verification. Please try again.");
+    const { data: reserved, error } = await (supabaseAdmin as any).rpc("reserve_checkout_email_verification", {
+      p_email: email,
+      p_phone: phone,
+      p_code_hash: codeHash,
+      p_expires_at: expiresAt,
+    });
+    if (error) {
+      console.error("[CHECKOUT] Could not reserve verification code", { code: error.code ?? "unknown" });
+      throw new Error("Email verification is temporarily unavailable. Please try again shortly.");
+    }
+    if (reserved !== true) {
+      throw new Error("A verification code was sent recently. Please wait 60 seconds before requesting another.");
+    }
     try {
       await sendTemplateEmail("checkout_email_verification", email, {
         templateData: { code, expiresMinutes: 10 },
@@ -131,8 +140,9 @@ export const verifyCheckoutEmailCode = createServerFn({ method: "POST" })
 
 async function hasPreviousPaidOrder(supabaseAdmin: any, email: string, phone: string) {
   const [emailPaid, phonePaid, emailPendingDiscount, phonePendingDiscount] = await Promise.all([
-    supabaseAdmin.from("orders").select("id").eq("status", "paid").ilike("customer_email", email).limit(1),
-    supabaseAdmin.from("orders").select("id").eq("status", "paid").eq("customer_phone", phone).limit(1),
+    // paid_at is historical and remains set even if an admin later changes fulfilment/cancellation status.
+    supabaseAdmin.from("orders").select("id").not("paid_at", "is", null).ilike("customer_email", email).limit(1),
+    supabaseAdmin.from("orders").select("id").not("paid_at", "is", null).eq("customer_phone", phone).limit(1),
     supabaseAdmin.from("orders").select("id").eq("status", "pending_payment").gt("discount_kes", 0).ilike("customer_email", email).limit(1),
     supabaseAdmin.from("orders").select("id").eq("status", "pending_payment").gt("discount_kes", 0).eq("customer_phone", phone).limit(1),
   ]);
@@ -148,15 +158,10 @@ async function hasPreviousPaidOrder(supabaseAdmin: any, email: string, phone: st
 }
 
 
-async function enforcePublicRateLimit(scope: string, limit: number, windowSeconds: number) {
-  const request = getRequest();
-  const forwarded = request?.headers.get("cf-connecting-ip")
-    ?? request?.headers.get("x-real-ip")
-    ?? request?.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  if (!forwarded) throw new Error("We couldn't verify this request. Please try again.");
+async function enforcePublicRateLimitForKey(scope: string, rawKey: string, limit: number, windowSeconds: number) {
   const pepper = process.env["SUPABASE_SERVICE_ROLE_KEY"];
   if (!pepper) throw new Error("Request protection is not configured.");
-  const keyHash = createHash("sha256").update(pepper).update(":").update(forwarded).digest("hex");
+  const keyHash = createHash("sha256").update(pepper).update(":").update(scope).update(":").update(rawKey).digest("hex");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error } = await (supabaseAdmin as any).rpc("consume_public_rate_limit", {
     p_scope: scope,
@@ -168,6 +173,15 @@ async function enforcePublicRateLimit(scope: string, limit: number, windowSecond
     if (error) console.error("[RATE LIMIT] Could not evaluate public request limit", { scope, code: error.code });
     throw new Error("Too many requests. Please wait a moment and try again.");
   }
+}
+
+async function enforcePublicRateLimit(scope: string, limit: number, windowSeconds: number) {
+  const request = getRequest();
+  const forwarded = request?.headers.get("cf-connecting-ip")
+    ?? request?.headers.get("x-real-ip")
+    ?? request?.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  if (!forwarded) throw new Error("We couldn't verify this request. Please try again.");
+  await enforcePublicRateLimitForKey(scope, forwarded, limit, windowSeconds);
 }
 
 async function calculateRoadDelivery(address: string) {
@@ -182,7 +196,7 @@ async function calculateRoadDelivery(address: string) {
     },
     body: JSON.stringify({
       origin: { address: DELIVERY_ORIGIN },
-      destination: { address },
+      destination: { address: `${address}, Nairobi, Kenya` },
       travelMode: "DRIVE",
       routingPreference: "TRAFFIC_UNAWARE",
     }),
@@ -211,6 +225,10 @@ async function calculateRoadDelivery(address: string) {
     throw new Error("We couldn't find that delivery location. Enter a more specific estate, building or road in Nairobi.");
   }
   const distanceKm = Math.round((route.distanceMeters / 1000) * 10) / 10;
+  // Keep online routing within the Nairobi delivery area; longer routes require manual confirmation.
+  if (distanceKm > 35) {
+    throw new Error("That location is outside our online Nairobi delivery area. Please contact us on WhatsApp.");
+  }
   const baseFee = Number(process.env["DELIVERY_BASE_FEE_KES"] ?? MIN_DELIVERY_FEE_KES);
   const perKmRate = Number(process.env["DELIVERY_PER_KM_KES"] ?? 30);
   if (!Number.isFinite(baseFee) || !Number.isFinite(perKmRate) || baseFee < MIN_DELIVERY_FEE_KES || perKmRate < 0) {
@@ -223,11 +241,40 @@ async function calculateRoadDelivery(address: string) {
   return { distanceKm, deliveryFeeKes };
 }
 
+async function getCachedRoadDelivery(supabaseAdmin: any, address: string) {
+  const normalizedAddress = address.trim().toLowerCase().replace(/[^a-z0-9\s,-]/g, " ").replace(/\s+/g, " ").slice(0, 300);
+  if (normalizedAddress.length < 5) throw new Error("Enter a more specific Nairobi delivery location.");
+  const pepper = process.env["SUPABASE_SERVICE_ROLE_KEY"];
+  if (!pepper) throw new Error("Delivery quote protection is not configured.");
+  const keyHash = createHash("sha256").update(pepper).update(":delivery:").update(normalizedAddress).digest("hex");
+  const freshSince = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const { data: cached, error: cacheReadError } = await (supabaseAdmin as any).from("delivery_quote_cache")
+    .select("distance_km,delivery_fee_kes").eq("key_hash", keyHash).gt("cached_at", freshSince).maybeSingle();
+  if (cacheReadError) {
+    console.error("[DELIVERY] Cache lookup failed", { code: cacheReadError.code ?? "unknown" });
+    throw new Error("Delivery pricing is temporarily unavailable. Please contact us on WhatsApp.");
+  }
+  if (cached) return { distanceKm: Number(cached.distance_km), deliveryFeeKes: Number(cached.delivery_fee_kes) };
+  const quote = await calculateRoadDelivery(normalizedAddress);
+  const { error: cacheWriteError } = await (supabaseAdmin as any).from("delivery_quote_cache").upsert({
+    key_hash: keyHash,
+    distance_km: quote.distanceKm,
+    delivery_fee_kes: quote.deliveryFeeKes,
+    cached_at: new Date().toISOString(),
+  }, { onConflict: "key_hash" });
+  if (cacheWriteError) {
+    console.error("[DELIVERY] Cache write failed", { code: cacheWriteError.code ?? "unknown" });
+    // A valid quote remains usable even if the optional cache write fails.
+  }
+  return quote;
+}
+
 export const getDeliveryQuote = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => deliveryInput.parse(input))
   .handler(async ({ data }) => {
-    await enforcePublicRateLimit("delivery_quote", 10, 60);
-    const { distanceKm, deliveryFeeKes } = await calculateRoadDelivery(data.address);
+    await enforcePublicRateLimit("delivery_quote", 5, 900);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { distanceKm, deliveryFeeKes } = await getCachedRoadDelivery(supabaseAdmin, data.address);
     return { distanceKm, deliveryFeeKes };
   });
 
@@ -239,6 +286,9 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     if (!validateEmailVerification(data.verificationToken, email, phone)) {
       throw new Error("Verify your email address before continuing to M-PESA.");
     }
+    // A verified email is not proof of SIM ownership. Limit prompts independently by phone and IP.
+    await enforcePublicRateLimitForKey("mpesa_stk_phone", phone, 3, 900);
+    await enforcePublicRateLimit("mpesa_stk_ip", 5, 900);
     const [{ supabaseAdmin }, { createDarajaPassword, getDarajaAccessToken, getDarajaConfig, postDarajaJson }, { createDocumentUrl }] = await Promise.all([
       import("@/integrations/supabase/client.server"),
       import("./mpesa.server"),
@@ -304,10 +354,10 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     let distanceKm: number | null = null;
     let normalizedAddress: string | null = null;
     if (data.fulfilmentMethod === "delivery") {
-      await enforcePublicRateLimit("delivery_checkout", 10, 60);
+      await enforcePublicRateLimit("delivery_checkout", 5, 900);
       normalizedAddress = data.deliveryAddress.trim();
       if (normalizedAddress.length < 5) throw new Error("Enter a complete delivery location.");
-      const quote = await calculateRoadDelivery(normalizedAddress);
+      const quote = await getCachedRoadDelivery(supabaseAdmin, normalizedAddress);
       deliveryFeeKes = quote.deliveryFeeKes;
       distanceKm = quote.distanceKm;
     }
