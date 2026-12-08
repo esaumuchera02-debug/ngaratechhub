@@ -27,6 +27,7 @@ function Admin() {
   const [tab, setTab] = useState<"products" | "orders" | "enquiries">("products");
   const [orderOverviewFilter, setOrderOverviewFilter] = useState<"all" | "new" | "completed" | "cancelled" | "refunds" | "processing" | "collection" | "dispatch">("all");
   const [editing, setEditing] = useState<Partial<Product> | null>(null);
+  const [variantImageFiles, setVariantImageFiles] = useState<Record<string, File>>({});
   const [pq, setPq] = useState("");
   const [pFilter, setPFilter] = useState<"all" | "out" | "hidden">("all");
   const [eq, setEq] = useState("");
@@ -101,6 +102,18 @@ function Admin() {
       const signed = await supabase.storage.from("product-images").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
       image_url = signed.data?.signedUrl ?? null;
     }
+    const variantImages: Record<string, Record<string, string>> = Object.fromEntries(
+      Object.entries(editing?.variant_images ?? {}).map(([model, images]) => [model, { ...images }]),
+    );
+    for (const [key, variantFile] of Object.entries(variantImageFiles)) {
+      const [model, colour] = JSON.parse(key) as [string, string];
+      const path = `variants/${crypto.randomUUID()}-${variantFile.name.replace(/[^a-zA-Z0-9.]/g, "")}`;
+      const uploaded = await supabase.storage.from("product-images").upload(path, variantFile, { upsert: false });
+      if (uploaded.error) { toast.error(`Could not upload ${model} ${colour}: ${uploaded.error.message}`); return; }
+      const signed = await supabase.storage.from("product-images").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
+      if (!signed.data?.signedUrl) { toast.error(`Could not create an image URL for ${model} ${colour}`); return; }
+      variantImages[model] = { ...(variantImages[model] ?? {}), [colour]: signed.data.signedUrl };
+    }
     const priceRaw = String(fd.get("price") ?? "").trim();
     const row = {
       name: String(fd.get("name")).trim(),
@@ -113,6 +126,7 @@ function Admin() {
       compatible_models: String(fd.get("compatible_models") ?? "").split(/[\n,]/).map((value) => value.trim()).filter(Boolean),
       available_colours: String(fd.get("available_colours") ?? "").split(/[\n,]/).map((value) => value.trim()).filter(Boolean),
       colour_images: Object.fromEntries(String(fd.get("colour_images") ?? "").split("\n").map((line) => line.split("|").map((part) => part.trim())).filter((parts) => parts.length >= 2 && parts[0] && parts.slice(1).join("|")) .map((parts) => [parts[0], parts.slice(1).join("|")])) ,
+      variant_images: variantImages,
     };
     if (!row.name) { toast.error("Name is required"); return; }
     const res = editing?.id
@@ -121,6 +135,7 @@ function Admin() {
     if (res.error) { toast.error(res.error.message); return; }
     toast.success("Saved");
     setEditing(null);
+    setVariantImageFiles({});
     qc.invalidateQueries();
   }
 
@@ -292,7 +307,7 @@ function Admin() {
       ) : tab === "products" ? (
         <div className="mt-8">
           {editing ? (
-            <form onSubmit={save} className="grid max-w-xl gap-4 rounded-lg border p-6">
+            <form onSubmit={save} className="grid max-w-3xl gap-4 rounded-lg border p-6">
               <div className="grid gap-1.5"><Label>Name</Label><Input name="name" defaultValue={editing.name ?? ""} required maxLength={150} /></div>
               <div className="grid gap-1.5"><Label>Description</Label><Textarea name="description" defaultValue={editing.description ?? ""} maxLength={1000} /></div>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -303,18 +318,49 @@ function Admin() {
                 </div>
                 <div className="grid gap-1.5"><Label>Price (KES)</Label><Input name="price" type="number" min="0" step="1" defaultValue={editing.price ?? ""} placeholder="Leave empty for 'on request'" /></div>
               </div>
-              <div className="grid gap-1.5"><Label>Compatible phone models</Label><Textarea name="compatible_models" defaultValue={(editing.compatible_models ?? []).join("\n")} placeholder={"iPhone 16\niPhone 16 Pro\niPhone 16 Pro Max"} rows={4} /><p className="text-xs text-muted-foreground">One model per line (commas also work). Leave empty for products without model selection.</p></div>
-              <div className="grid gap-1.5"><Label>Available colours</Label><Textarea name="available_colours" defaultValue={(editing.available_colours ?? []).join("\n")} placeholder={"Black\nClear\nBlue"} rows={3} /><p className="text-xs text-muted-foreground">One colour per line. Customers will only be able to select these colours.</p></div>
-              <div className="grid gap-1.5"><Label>Colour-specific image URLs</Label><Textarea name="colour_images" defaultValue={Object.entries(editing.colour_images ?? {}).map(([colour, url]) => `${colour} | ${url}`).join("\n")} placeholder={"Red | https://...\nBlue | https://...\nYellow | https://..."} rows={4} /><p className="text-xs text-muted-foreground">Add one colour and its matching image URL per line, separated by |. The colour name must match one of the available colours. If no image is provided, the main product image is shown.</p></div>
+              <div className="grid gap-1.5"><Label>Compatible phone models</Label><Textarea name="compatible_models" value={(editing.compatible_models ?? []).join("\n")} onChange={(e) => setEditing({ ...editing, compatible_models: e.target.value.split(/[\n,]/).map((value) => value.trim()).filter(Boolean) })} placeholder={"iPhone 16\niPhone 16 Pro\niPhone 16 Pro Max"} rows={4} /><p className="text-xs text-muted-foreground">One model per line (commas also work). Leave empty for products without model selection.</p></div>
+              <div className="grid gap-1.5"><Label>Available colours</Label><Textarea name="available_colours" value={(editing.available_colours ?? []).join("\n")} onChange={(e) => setEditing({ ...editing, available_colours: e.target.value.split(/[\n,]/).map((value) => value.trim()).filter(Boolean) })} placeholder={"Black\nClear\nBlue"} rows={3} /><p className="text-xs text-muted-foreground">One colour per line. Customers will only be able to select these colours.</p></div>
+              <div className="grid gap-2 rounded-lg border p-4">
+                <div><Label>Model & colour photos</Label><p className="mt-1 text-xs text-muted-foreground">Upload the actual photo for each phone model and colour. For example, Samsung A06 · Pink can have a different photo from Samsung A16 · Pink. These photos are stored separately and shown when the customer selects that exact combination.</p></div>
+                {(editing.compatible_models ?? []).length > 0 && (editing.available_colours ?? []).length > 0 ? (
+                  <div className="grid gap-4">
+                    {(editing.compatible_models ?? []).map((model) => (
+                      <section key={model} className="rounded-lg bg-secondary/30 p-3">
+                        <h3 className="mb-3 font-semibold">{model}</h3>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          {(editing.available_colours ?? []).map((colour) => {
+                            const key = JSON.stringify([model, colour]);
+                            const currentImage = editing.variant_images?.[model]?.[colour];
+                            const selectedFile = variantImageFiles[key];
+                            return <div key={key} className="flex min-w-0 items-center gap-3 rounded-md border bg-background p-2">
+                              <div className="h-16 w-16 shrink-0 overflow-hidden rounded bg-muted">
+                                {currentImage ? <img src={currentImage} alt={`${model} ${colour} cover`} className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-[10px] text-muted-foreground">No photo</div>}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <p className="text-sm font-medium">{colour}</p>
+                                <Input type="file" accept="image/*" className="mt-1 h-9 text-xs" onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (file) setVariantImageFiles((current) => ({ ...current, [key]: file }));
+                                }} />
+                                <p className="mt-1 truncate text-[11px] text-muted-foreground">{selectedFile ? selectedFile.name : currentImage ? "Photo uploaded" : "No photo uploaded yet"}</p>
+                              </div>
+                            </div>;
+                          })}
+                        </div>
+                      </section>
+                    ))}
+                  </div>
+                ) : <p className="rounded-md bg-secondary/40 p-3 text-xs text-muted-foreground">Add at least one compatible phone model and one available colour above to see the photo upload fields.</p>}
+              </div>
               <div className="grid gap-1.5"><Label>Image</Label><Input name="image" type="file" accept="image/*" /></div>
               <div className="flex gap-6 text-sm">
                 <label className="flex items-center gap-2"><input type="checkbox" name="in_stock" defaultChecked={editing.in_stock ?? true} /> In stock</label>
                 <label className="flex items-center gap-2"><input type="checkbox" name="active" defaultChecked={editing.active ?? true} /> Visible in shop</label>
               </div>
-              <div className="flex gap-2"><Button type="submit">Save</Button><Button type="button" variant="ghost" onClick={() => setEditing(null)}>Cancel</Button></div>
+              <div className="flex gap-2"><Button type="submit">Save</Button><Button type="button" variant="ghost" onClick={() => { setEditing(null); setVariantImageFiles({}); }}>Cancel</Button></div>
             </form>
           ) : (
-            <Button onClick={() => setEditing({})}>Add product</Button>
+            <Button onClick={() => { setVariantImageFiles({}); setEditing({}); }}>Add product</Button>
           )}
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Input value={pq} onChange={(e) => setPq(e.target.value)} placeholder="Search products" aria-label="Search products" className="sm:max-w-xs" />
@@ -330,7 +376,7 @@ function Admin() {
                   <p className="truncate font-semibold">{p.name}</p>
                   <p className="text-xs text-muted-foreground">{p.category} · {formatKES(p.price)}{p.compatible_models?.length ? ` · ${p.compatible_models.length} models` : ""}{p.available_colours?.length ? ` · ${p.available_colours.length} colours` : ""}{!p.active && " · hidden"}{!p.in_stock && " · out of stock"}</p>
                 </div>
-                <Button size="sm" variant="outline" onClick={() => setEditing(p)}>Edit</Button>
+                <Button size="sm" variant="outline" onClick={() => { setVariantImageFiles({}); setEditing(p); }}>Edit</Button>
                 <Button size="sm" variant="ghost" onClick={() => del(p.id)}>Delete</Button>
               </li>
             ))}
