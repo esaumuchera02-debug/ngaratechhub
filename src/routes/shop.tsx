@@ -105,25 +105,9 @@ function ShopPage() {
 
         <div className="mt-4"><p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Shop by category</p><div className="grid grid-cols-3 gap-2 sm:grid-cols-6">{SHOP_CATEGORIES.map((c) => { const Icon = categoryIcons[c]; return <button key={c} type="button" onClick={() => chooseCategory(c)} aria-pressed={cat === c} className={"flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-3 text-center text-[11px] font-semibold transition hover:border-primary/50 hover:bg-primary/5 " + (cat === c ? "border-primary bg-primary/10 text-primary" : "bg-card")}><Icon className="h-5 w-5" />{c}</button>; })}</div></div>
         <div className="mt-4"><p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Find accessories for your device</p><div className="flex gap-2 overflow-x-auto pb-1">{availablePhoneFilters.filter((v) => v !== "All phones").map((v) => <button key={v} type="button" onClick={() => setPhoneFilter(phoneFilter === v ? "All phones" : v as (typeof PHONE_FILTERS)[number])} aria-pressed={phoneFilter === v} className={"shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition " + (phoneFilter === v ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary/50")}>{v}</button>)}</div></div>
-        <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1" aria-label="Filter by product category">
-            <span className="sr-only">Shop by category</span>
-            <Button variant="outline" onClick={() => chooseCategory("All")} aria-pressed={cat === "All"} className={`shrink-0 rounded-full ${cat === "All" ? "border-primary bg-primary text-primary-foreground" : ""}`}>All</Button>
-            {SHOP_CATEGORIES.map((c) => {
-              const Icon = categoryIcons[c];
-              return <Button key={c} variant="outline" onClick={() => chooseCategory(c)} aria-pressed={cat === c} className={`shrink-0 gap-1.5 rounded-full ${cat === c ? "border-primary bg-primary text-primary-foreground" : ""}`}><Icon className="h-3.5 w-3.5" />{c}</Button>;
-            })}
-          </div>
-        </div>
-
         <div className="mt-4 flex flex-col gap-3 rounded-xl border bg-secondary/30 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
           <div className="flex min-w-0 items-center gap-2"><SlidersHorizontal className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Refine</span></div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <label className="flex items-center gap-2 text-sm"><span className="whitespace-nowrap text-muted-foreground">Brand</span>
-              <select value={phoneFilter} onChange={(e) => setPhoneFilter(e.target.value as (typeof PHONE_FILTERS)[number])} aria-label="Filter by phone model or brand" className="h-10 min-w-0 rounded-md border bg-background px-2 text-sm font-medium">
-                {availablePhoneFilters.map((v) => <option key={v} value={v}>{v}</option>)} 
-              </select>
-            </label>
             {availableModels.length > 0 && <label className="flex items-center gap-2 text-sm"><span className="whitespace-nowrap text-muted-foreground">Exact model</span><select value={modelFilter} onChange={(e) => setModelFilter(e.target.value)} aria-label="Filter by exact phone model" className="h-10 min-w-0 max-w-44 rounded-md border bg-background px-2 text-sm font-medium"><option value="All models">All models</option>{availableModels.map((model) => <option key={model} value={model}>{model}</option>)}</select></label>}
             <label className="inline-flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={inStockOnly} onChange={(e) => setInStockOnly(e.target.checked)} className="h-4 w-4 accent-primary" /> In stock only</label>
           </div>
