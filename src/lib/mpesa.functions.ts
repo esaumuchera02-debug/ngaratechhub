@@ -53,7 +53,7 @@ export const sendCheckoutEmailCode = createServerFn({ method: "POST" })
     phone: z.string().trim().min(10).max(16),
   }).parse(input))
   .handler(async ({ data }) => {
-    await enforcePublicRateLimit("checkout_email_otp_ip", 5, 3600);
+    // A low per-IP cap blocks legitimate shoppers sharing mobile-carrier, office or home Wi-Fi NAT.\n    // Keep the stricter per-email limit below (3/hour) as the primary OTP abuse control.\n    await enforcePublicRateLimit("checkout_email_otp_ip", 15, 3600);
     const email = normalizeCheckoutEmail(data.email);
     const phone = normalizeKenyanPhone(data.phone);
     const emailHash = createHash("sha256").update(verificationSecret()).update(":").update(email).digest("hex");
