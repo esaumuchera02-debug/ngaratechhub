@@ -56,10 +56,6 @@ export const sendCheckoutEmailCode = createServerFn({ method: "POST" })
     await enforcePublicRateLimit("checkout_email_otp_ip", 5, 3600);
     const email = normalizeCheckoutEmail(data.email);
     const phone = normalizeKenyanPhone(data.phone);
-    const email = normalizeCheckoutEmail(data.customerEmail);
-    if (!validateEmailVerification(data.verificationToken, email, phone)) {
-      throw new Error("Verify your email address before continuing to M-PESA.");
-    }
     const emailHash = createHash("sha256").update(verificationSecret()).update(":").update(email).digest("hex");
     const [{ supabaseAdmin }, { sendTemplateEmail }] = await Promise.all([
       import("@/integrations/supabase/client.server"),
@@ -94,7 +90,7 @@ export const verifyCheckoutEmailCode = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({
     email: z.string().trim().email().max(255),
     phone: z.string().trim().min(10).max(16),
-    code: z.string().regex(/^\\d{6}$/),
+    code: z.string().regex(/^\d{6}$/),
   }).parse(input))
   .handler(async ({ data }) => {
     await enforcePublicRateLimit("checkout_email_verify_ip", 10, 3600);
@@ -218,6 +214,10 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => checkoutInput.parse(input))
   .handler(async ({ data }) => {
     const phone = normalizeKenyanPhone(data.phone);
+    const email = normalizeCheckoutEmail(data.customerEmail);
+    if (!validateEmailVerification(data.verificationToken, email, phone)) {
+      throw new Error("Verify your email address before continuing to M-PESA.");
+    }
     const [{ supabaseAdmin }, { createDarajaPassword, getDarajaAccessToken, getDarajaConfig, postDarajaJson }, { createDocumentUrl }] = await Promise.all([
       import("@/integrations/supabase/client.server"),
       import("./mpesa.server"),
