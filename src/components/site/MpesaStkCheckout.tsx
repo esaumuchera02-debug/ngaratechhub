@@ -105,9 +105,24 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     } finally { setQuoting(false); }
   };
 
-  const requestEmailCode = async () => {\n    setVerifyingEmail(true); setMessage("");\n    try { await sendCheckoutEmailCode({ data: { email, phone } }); setEmailCodeSent(true); setEmailVerified(false); setVerificationToken(""); setMessage("Verification code sent. Check your inbox and spam folder."); }\n    catch (error) { setMessage(error instanceof Error ? error.message : "Could not send verification code."); }\n    finally { setVerifyingEmail(false); }\n  };\n\n  const confirmEmailCode = async () => {\n    setVerifyingEmail(true); setMessage("");\n    try { const result = await verifyCheckoutEmailCode({ data: { email, phone, code: emailCode } }); setVerificationToken(result.verificationToken); setEmailVerified(true); setMessage("Email verified. Your first-order discount will be checked securely at checkout."); }\n    catch (error) { setMessage(error instanceof Error ? error.message : "Could not verify email."); }\n    finally { setVerifyingEmail(false); }\n  };\n\n  const startPayment = async (event: FormEvent<HTMLFormElement>) => {
+  const requestEmailCode = async () => {
+    setVerifyingEmail(true); setMessage("");
+    try { await sendCheckoutEmailCode({ data: { email, phone } }); setEmailCodeSent(true); setEmailVerified(false); setVerificationToken(""); setMessage("Verification code sent. Check your inbox and spam folder."); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "Could not send verification code."); }
+    finally { setVerifyingEmail(false); }
+  };
+
+  const confirmEmailCode = async () => {
+    setVerifyingEmail(true); setMessage("");
+    try { const result = await verifyCheckoutEmailCode({ data: { email, phone, code: emailCode } }); setVerificationToken(result.verificationToken); setEmailVerified(true); setMessage("Email verified. Your first-order discount will be checked securely at checkout."); }
+    catch (error) { setMessage(error instanceof Error ? error.message : "Could not verify email."); }
+    finally { setVerifyingEmail(false); }
+  };
+
+  const startPayment = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!emailVerified || !verificationToken) { setMessage("Verify your email address before continuing."); return; }\n    if (fulfilment === "delivery" && !quote) {
+    if (!emailVerified || !verificationToken) { setMessage("Verify your email address before continuing."); return; }
+    if (fulfilment === "delivery" && !quote) {
       setMessage("Calculate the delivery fee before continuing to payment.");
       return;
     }
@@ -118,6 +133,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
         data: {
           customerName: name,
           customerEmail: email,
+          verificationToken,
           phone,
           items: items.map((item) => ({ id: cartProductId(item)!, qty: item.qty, phoneModel: item.details?.find((detail) => detail.startsWith("Phone model:"))?.slice("Phone model:".length).trim() ?? "", colour: item.details?.find((detail) => detail.startsWith("Colour:"))?.slice("Colour:".length).trim() ?? "" })),
           fulfilmentMethod: fulfilment,
@@ -209,7 +225,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           </div>}
           <div className="space-y-1.5"><Label htmlFor="mpesa-customer-name">Your name</Label><Input id="mpesa-customer-name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required /></div>
           <div className="space-y-1.5"><Label htmlFor="mpesa-customer-email">Email address (for your order invoice and receipt)</Label><Input id="mpesa-customer-email" type="email" autoComplete="email" value={email} onChange={(event) => { setEmail(event.target.value); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); }} maxLength={255} required /></div>
-          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-phone">M-PESA phone number</Label><Input id="mpesa-customer-phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="07XX XXX XXX" value={phone} onChange={(event) => { setPhone(event.target.value); setEmailVerified(false); setVerificationToken(""); }} required /></div>
+          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-phone">M-PESA phone number</Label><Input id="mpesa-customer-phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="07XX XXX XXX" value={phone} onChange={(event) => { setPhone(event.target.value); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setEmailCode(""); }} required /></div>
           <div className="space-y-2 rounded-lg border p-3">
             <div className="flex items-center justify-between gap-2">
               <p className="text-sm font-medium">{emailVerified ? "Email verified" : "Verify your email for the first-order offer"}</p>
