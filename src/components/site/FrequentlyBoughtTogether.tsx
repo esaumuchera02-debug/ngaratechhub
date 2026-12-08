@@ -31,13 +31,13 @@ export function FrequentlyBoughtTogether({ productId }: { productId: string }) {
                 <h3 className="mt-2 font-semibold group-hover:underline">{item.name}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">{item.price != null ? formatKES(item.price) : "Price on request"}</p>
               </Link>
-              {item.price != null && <button type="button" disabled={needsOptions} onClick={() => {
-                add({ id: item.id, productId: item.id, name: item.name, price: item.price, details: [] });
-                toast.success(`${item.name} added to your cart`);
-                setOpen(true);
-              }} className="mt-3 w-full rounded-md bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60">
-                {needsOptions ? "Choose options" : "Add to cart"}
-              </button>}
+              {item.price != null && (needsOptions
+                ? <Link to="/shop/$productId" params={{ productId: productSlug({ id: item.id, name: item.name }) }} className="mt-3 block w-full rounded-md border px-3 py-2 text-center text-xs font-semibold">Choose options</Link>
+                : <button type="button" onClick={() => {
+                    add({ id: item.id, productId: item.id, name: item.name, price: item.price, details: [] });
+                    toast.success(`${item.name} added to your cart`);
+                    setOpen(true);
+                  }} className="mt-3 w-full rounded-md bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground">Add to cart</button>)}
             </article>
           );
         })}
