@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { normalizeKenyanPhone } from "./mpesa";
 
-const itemSchema = z.array(z.object({ id: z.string().uuid(), qty: z.number().int().min(1).max(50) })).min(1).max(30);
+const itemSchema = z.array(z.object({ id: z.string().uuid(), qty: z.number().int().min(1).max(50), phoneModel: z.string().trim().max(100).optional().default(""), colour: z.string().trim().max(60).optional().default("") })).min(1).max(30);
 const fulfilmentSchema = z.enum(["pickup", "delivery"]);
 const deliveryInput = z.object({ address: z.string().trim().min(5).max(300) });
 const checkoutInput = z.object({
@@ -115,9 +115,9 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       throw new Error("We couldn't start the M-PESA payment. Please try again or use the Till details.");
     }
 
-    const ids = data.items.map((item) => item.id);
+    const ids = [...new Set(data.items.map((item) => item.id))];
     const { data: products, error: productsError } = await supabaseAdmin
-      .from("products").select("id,name,price,in_stock,active").in("id", ids);
+      .from("products").select("id,name,category,price,in_stock,active,compatible_models,available_colours").in("id", ids);
     if (productsError) throw new Error("We couldn't verify the cart. Please try again.");
     if (!products || products.length !== ids.length || products.some((product) => !product.active || !product.in_stock || product.price == null || Number(product.price) <= 0)) {
       throw new Error("One or more products are unavailable or need a confirmed price. Please refresh your cart.");
@@ -127,7 +127,22 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     const snapshot = data.items.map((item) => {
       const product = byId.get(item.id);
       if (!product) throw new Error("A cart item could not be verified.");
-      return { product_id: product.id, name: product.name, unit_price_kes: Number(product.price), quantity: item.qty };
+      const compatibleModels = Array.isArray(product.compatible_models) ? product.compatible_models : [];
+      const availableColours = Array.isArray(product.available_colours) ? product.available_colours : [];
+      const requiresModel = /case|cover|screen protector|screen glass|tempered glass|screen guard/i.test(`${product.name} ${product.category}`);
+      if ((compatibleModels.length > 0 || requiresModel) && !item.phoneModel) {
+        throw new Error(`Select a phone model for ${product.name}.`);
+      }
+      if (compatibleModels.length > 0 && !compatibleModels.includes(item.phoneModel)) {
+        throw new Error(`The selected phone model is not available for ${product.name}. Please refresh the shop and try again.`);
+      }
+      if (availableColours.length > 0 && !item.colour) {
+        throw new Error(`Select a colour for ${product.name}.`);
+      }
+      if (availableColours.length > 0 && !availableColours.includes(item.colour)) {
+        throw new Error(`The selected colour is not available for ${product.name}. Please refresh the shop and try again.`);
+      }
+      return { product_id: product.id, name: product.name, unit_price_kes: Number(product.price), quantity: item.qty, ...(item.phoneModel ? { phone_model: item.phoneModel } : {}), ...(item.colour ? { colour: item.colour } : {}) };
     });
     const subtotal = snapshot.reduce((sum, item) => sum + Math.round(item.unit_price_kes * 100) / 100 * item.quantity, 0);
     if (!Number.isSafeInteger(Math.round(subtotal)) || subtotal < 1 || subtotal > 250000) {
