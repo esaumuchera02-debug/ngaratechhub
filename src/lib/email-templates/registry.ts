@@ -11,7 +11,8 @@ export interface TemplateEntry {
 }
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
-  checkout_email_verification: { component: CheckoutEmailVerificationEmail, subject: "Your Ngara Tech Hub verification code", displayName: "Checkout email verification" },\n  enquiry_received: {
+  checkout_email_verification: { component: CheckoutEmailVerificationEmail, subject: "Your Ngara Tech Hub verification code", displayName: "Checkout email verification" },
+  enquiry_received: {
     component: EnquiryReceivedEmail,
     subject: 'We received your message — Ngara Tech Hub',
     displayName: 'Enquiry received',
