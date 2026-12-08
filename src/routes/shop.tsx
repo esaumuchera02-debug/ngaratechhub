@@ -92,6 +92,15 @@ function ShopPage() {
 
       <ShopBundles />
 
+      <section className="mt-5 grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-[1fr_auto] sm:items-center">
+        <div>
+          <p className="text-xs font-extrabold uppercase tracking-wider text-primary">MORE THAN PHONE ACCESSORIES</p>
+          <h2 className="mt-1 font-bold">Need printing for campus, work or your business?</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Explore document printing, photocopying, stickers and business stationery from the same Ngara shop.</p>
+        </div>
+        <Link to="/services" className="inline-flex items-center justify-center rounded-md border px-4 py-2.5 text-sm font-semibold hover:bg-secondary">Explore printing</Link>
+      </section>
+
       <div id="catalogue" className="scroll-mt-24 mt-9">
         <div className="flex flex-col gap-4 border-b pb-5 md:flex-row md:items-end md:justify-between">
           <div><p className="eyebrow">THE CATALOGUE</p><h2 className="display mt-2 text-2xl md:text-3xl">{cat === "All" ? "Find your accessory" : cat}</h2><p className="mt-1 text-sm text-muted-foreground">{filtered.length} {filtered.length === 1 ? "product" : "products"} found</p></div>
