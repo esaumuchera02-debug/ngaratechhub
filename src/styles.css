@@ -455,3 +455,39 @@ html.theme-transition *::after {
   .glass-tabbar { animation: none !important; }
   .glass-tab { transition: none !important; }
 }
+
+
+/* Ngara Tech Hub admin workspace — Muchera-inspired, using the actual logo palette */
+.admin-shell { background:#f7f9fb !important; color:#111827; }
+.admin-layout { display:block !important; max-width:1440px !important; }
+.admin-sidebar { position:sticky; top:0; z-index:45; display:flex !important; flex-direction:row !important; align-items:center; gap:22px; min-height:76px !important; padding:12px clamp(16px,3vw,40px) !important; background:#fff !important; color:#111 !important; border-bottom:1px solid #e7ebef; box-shadow:0 8px 28px rgba(0,0,0,.035); }
+.admin-sidebar > div:first-child { border:0 !important; padding:0 !important; flex:0 0 auto; }
+.admin-sidebar > div:first-child > div:first-child { background:#000 !important; color:#fff !important; border-radius:14px; }
+.admin-sidebar > div:first-child p:first-child { color:#111 !important; }
+.admin-sidebar > div:first-child p:last-child { color:#7b8490 !important; }
+.admin-sidebar > p { display:none !important; }
+.admin-sidebar nav.admin-nav { display:flex !important; flex-direction:row; align-items:center; gap:5px; margin:0 !important; overflow-x:auto; }
+.admin-sidebar nav.admin-nav button { color:#59616b !important; border-radius:999px !important; padding:10px 15px !important; white-space:nowrap; }
+.admin-sidebar nav.admin-nav button[aria-current="page"], .admin-sidebar nav.admin-nav button:focus-visible { outline-color:#38B6F8; }
+.admin-sidebar nav.admin-nav button.bg-\[\#38B6F8\] { background:#38B6F8 !important; color:#00131d !important; box-shadow:none !important; }
+.admin-sidebar nav.admin-nav button:hover { background:#eef9ff !important; color:#111 !important; }
+.admin-sidebar > div:last-child { display:none !important; }
+.admin-main { max-width:1440px; margin:0 auto; padding-top:30px !important; }
+.admin-main > div:first-child { border-radius:24px !important; border-color:#e7ebef !important; box-shadow:0 14px 40px rgba(15,23,42,.045) !important; }
+.admin-main h1, .admin-main h2 { color:#101318; letter-spacing:-.035em; }
+.admin-main button.rounded-xl.border { transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.admin-main button.rounded-xl.border:hover { border-color:#38B6F8 !important; box-shadow:0 12px 28px rgba(56,182,248,.10); }
+.admin-main input:focus, .admin-main select:focus, .admin-main textarea:focus { outline-color:#38B6F8; border-color:#38B6F8; }
+@media (max-width:640px) {
+ .admin-sidebar { align-items:flex-start !important; flex-direction:column !important; gap:10px !important; padding:12px 14px !important; }
+ .admin-sidebar nav.admin-nav { width:100%; }
+ .admin-sidebar nav.admin-nav button { padding:9px 12px !important; font-size:12px !important; }
+ .admin-main { padding:18px 14px 30px !important; }
+}
+.dark .admin-shell { background:#090b0e !important; color:#f4f6f8; }
+.dark .admin-sidebar { background:#101318 !important; border-color:#252b33 !important; color:#fff !important; }
+.dark .admin-sidebar > div:first-child p:first-child { color:#fff !important; }
+.dark .admin-sidebar nav.admin-nav button { color:#c5cbd3 !important; }
+.dark .admin-sidebar nav.admin-nav button:hover { background:#172b36 !important; color:#fff !important; }
+.dark .admin-main > div:first-child, .dark .admin-main ul, .dark .admin-main li { background-color:#11161c !important; border-color:#252d36 !important; color:#f4f6f8; }
+.dark .admin-main h1, .dark .admin-main h2, .dark .admin-main p.font-semibold { color:#f4f6f8; }
