@@ -49,6 +49,13 @@ $$;
 revoke all on function public.reserve_checkout_email_verification(text, text, text, timestamptz) from public, anon, authenticated;
 grant execute on function public.reserve_checkout_email_verification(text, text, text, timestamptz) to service_role;
 
+-- Reassert private customer-data access boundaries. Public consent writes must go through
+-- a trusted server path after the visitor's identity/checkout session is verified.
+revoke all on public.customer_preferences from public, anon, authenticated;
+revoke all on public.abandoned_carts from public, anon, authenticated;
+grant all on public.customer_preferences to service_role;
+grant all on public.abandoned_carts to service_role;
+
 -- Cache successful Nairobi delivery quotes for 24 hours. The address itself is never stored;
 -- only a server-side keyed hash and the resulting quote are retained.
 create table if not exists public.delivery_quote_cache (
