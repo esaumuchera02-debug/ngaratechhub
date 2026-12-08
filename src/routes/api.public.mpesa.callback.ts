@@ -97,6 +97,9 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
           // Callback URLs are public. Confirm both successful and failed/cancelled outcomes directly
           // with Daraja before allowing this request to mutate payment or order state.
           await verifyStkCallback(callback.CheckoutRequestID, callback.ResultCode);
+          if (payment.status !== "pending" || currentOrder.status !== "pending_payment") {
+            return callbackResponse(0, "Accepted");
+          }
 
           const outcome = callbackOutcome(callback.ResultCode);
           if (outcome === "success") {
