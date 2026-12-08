@@ -242,33 +242,47 @@ async function calculateRoadDelivery(address: string) {
 }
 
 async function getCachedRoadDelivery(supabaseAdmin: any, address: string) {
-  const normalizedAddress = address.trim().toLowerCase().replace(/[^a-z0-9\s,-]/g, " ").replace(/\s+/g, " ").slice(0, 300);
+  const normalizedAddress = address.trim().toLowerCase().replace(/[^a-z0-9\\s,-]/g, " ").replace(/\\s+/g, " ").slice(0, 300);
   if (normalizedAddress.length < 5) throw new Error("Enter a more specific Nairobi delivery location.");
   const pepper = process.env["SUPABASE_SERVICE_ROLE_KEY"];
-  if (!pepper) throw new Error("Delivery quote protection is not configured.");
-  const keyHash = createHash("sha256").update(pepper).update(":delivery:").update(normalizedAddress).digest("hex");
+  const keyHash = pepper
+    ? createHash("sha256").update(pepper).update(":delivery:").update(normalizedAddress).digest("hex")
+    : null;
   const freshSince = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  const { data: cached, error: cacheReadError } = await (supabaseAdmin as any).from("delivery_quote_cache")
-    .select("distance_km,delivery_fee_kes").eq("key_hash", keyHash).gt("cached_at", freshSince).maybeSingle();
-  if (cacheReadError) {
-    console.error("[DELIVERY] Cache lookup failed", { code: cacheReadError.code ?? "unknown" });
-    throw new Error("Delivery pricing is temporarily unavailable. Please contact us on WhatsApp.");
+
+  // The cache is an optimization only. Missing tables, schema-cache lag, or cache
+  // outages must never prevent a fresh Google Routes quote from being calculated.
+  if (keyHash) {
+    const { data: cached, error: cacheReadError } = await (supabaseAdmin as any).from("delivery_quote_cache")
+      .select("distance_km,delivery_fee_kes").eq("key_hash", keyHash).gt("cached_at", freshSince).maybeSingle();
+    if (cacheReadError) {
+      console.warn("[DELIVERY] Cache lookup unavailable; calculating a fresh route", { code: cacheReadError.code ?? "unknown" });
+    } else if (cached) {
+      const distanceKm = Number(cached.distance_km);
+      const deliveryFeeKes = Number(cached.delivery_fee_kes);
+      if (Number.isFinite(distanceKm) && distanceKm > 0 && distanceKm <= 35 && Number.isSafeInteger(deliveryFeeKes) && deliveryFeeKes >= MIN_DELIVERY_FEE_KES && deliveryFeeKes <= 20000) {
+        return { distanceKm, deliveryFeeKes };
+      }
+      console.warn("[DELIVERY] Ignoring invalid cached quote and calculating a fresh route");
+    }
+  } else {
+    console.warn("[DELIVERY] Cache key unavailable; calculating a fresh route without caching");
   }
-  if (cached) return { distanceKm: Number(cached.distance_km), deliveryFeeKes: Number(cached.delivery_fee_kes) };
+
   const quote = await calculateRoadDelivery(normalizedAddress);
-  const { error: cacheWriteError } = await (supabaseAdmin as any).from("delivery_quote_cache").upsert({
-    key_hash: keyHash,
-    distance_km: quote.distanceKm,
-    delivery_fee_kes: quote.deliveryFeeKes,
-    cached_at: new Date().toISOString(),
-  }, { onConflict: "key_hash" });
-  if (cacheWriteError) {
-    console.error("[DELIVERY] Cache write failed", { code: cacheWriteError.code ?? "unknown" });
-    // A valid quote remains usable even if the optional cache write fails.
+  if (keyHash) {
+    const { error: cacheWriteError } = await (supabaseAdmin as any).from("delivery_quote_cache").upsert({
+      key_hash: keyHash,
+      distance_km: quote.distanceKm,
+      delivery_fee_kes: quote.deliveryFeeKes,
+      cached_at: new Date().toISOString(),
+    }, { onConflict: "key_hash" });
+    if (cacheWriteError) {
+      console.warn("[DELIVERY] Cache write unavailable; returning the calculated quote", { code: cacheWriteError.code ?? "unknown" });
+    }
   }
   return quote;
 }
-
 export const getDeliveryQuote = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => deliveryInput.parse(input))
   .handler(async ({ data }) => {
