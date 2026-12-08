@@ -134,6 +134,13 @@
       "when": 1796742000000,
       "tag": "0018_single_use_checkout_verification",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796743000000,
+      "tag": "0019_shop_growth_foundations",
+      "breakpoints": true
     }
   ]
 }
