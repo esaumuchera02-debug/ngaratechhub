@@ -3,11 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MpesaStkCheckout } from "@/components/site/MpesaStkCheckout";
 import { CartProvider, type CartItem } from "@/lib/cart";
 
-const mocks = vi.hoisted(() => ({ initiate: vi.fn(), status: vi.fn(), quote: vi.fn() }));
+const mocks = vi.hoisted(() => ({ initiate: vi.fn(), status: vi.fn(), quote: vi.fn(), sendCode: vi.fn(), verifyCode: vi.fn() }));
 vi.mock("@/lib/mpesa.functions", () => ({
   initiateMpesaCheckout: mocks.initiate,
   getMpesaOrderStatus: mocks.status,
   getDeliveryQuote: mocks.quote,
+  sendCheckoutEmailCode: mocks.sendCode,
+  verifyCheckoutEmailCode: mocks.verifyCode,
 }));
 
 const items: CartItem[] = [{
@@ -28,15 +30,17 @@ const checkoutResult = {
 async function startPayment() {
   render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
   fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Test Customer" } });
+  fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "test@example.com" } });
   fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
-  await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "Continue to M-PESA" }));
-    await Promise.resolve();
-  });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Email me a verification code" })); await Promise.resolve(); });
+  fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Continue to M-PESA" })); await Promise.resolve(); });
   expect(mocks.initiate).toHaveBeenCalledWith({
     data: {
       customerName: "Test Customer",
-      customerEmail: "",
+      customerEmail: "test@example.com",
+      verificationToken: "verified-token-for-test",
       phone: "0712345678",
       items: [{ id: items[0]!.id, qty: 1 }],
       fulfilmentMethod: "pickup",
@@ -48,6 +52,8 @@ async function startPayment() {
 beforeEach(() => {
   window.localStorage.clear();
   mocks.initiate.mockReset().mockResolvedValue(checkoutResult);
+  mocks.sendCode.mockReset().mockResolvedValue({ sent: true });
+  mocks.verifyCode.mockReset().mockResolvedValue({ verificationToken: "verified-token-for-test" });
   mocks.status.mockReset();
   mocks.quote.mockReset();
   vi.useFakeTimers();
