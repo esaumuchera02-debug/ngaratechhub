@@ -9,6 +9,7 @@ import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { pageHead } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/site/ProductCard";
+import { ShopBundles } from "@/components/site/ShopBundles";
 import { SHOP_CATEGORIES, productCategory, productBrand, productCompatibility } from "@/lib/shop-catalogue";
 import { availablePhoneModels, productMatchesSearch } from "@/lib/product-discovery";
 
@@ -88,6 +89,8 @@ function ShopPage() {
         <div className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><div><p className="font-semibold">Highlands Plaza, Ground Floor</p><p className="mt-0.5 text-muted-foreground">Opposite Qwetu Parklands</p></div></div>
         <div className="flex items-start gap-2"><Truck className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><div><p className="font-semibold">Store pickup · Delivery</p><p className="mt-0.5 text-muted-foreground">Nairobi & countrywide</p></div></div>
       </div>
+
+      <ShopBundles />
 
       <div id="catalogue" className="scroll-mt-24 mt-9">
         <div className="flex flex-col gap-4 border-b pb-5 md:flex-row md:items-end md:justify-between">

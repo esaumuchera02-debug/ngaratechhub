@@ -15,6 +15,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { privatePageHead } from "@/lib/seo";
+import { ProductBundlesAdmin } from "@/components/site/ProductBundlesAdmin";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => privatePageHead("/admin", "Admin — Ngara Tech Hub", "Private administration for Ngara Tech Hub products and enquiries."),
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 function Admin() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const [tab, setTab] = useState<"products" | "orders" | "enquiries" | "analytics" | "reviews">("products");
+  const [tab, setTab] = useState<"products" | "orders" | "enquiries" | "analytics" | "reviews" | "bundles">("products");
   const [orderOverviewFilter, setOrderOverviewFilter] = useState<"all" | "new" | "completed" | "cancelled" | "refunds" | "processing" | "collection" | "dispatch">("all");
   const [editing, setEditing] = useState<Partial<Product> | null>(null);
   const [variantImageFiles, setVariantImageFiles] = useState<Record<string, File>>({});
@@ -238,6 +239,7 @@ function Admin() {
             {([
               ["analytics", "Sales insights", "↗"],
               ["reviews", "Product reviews", "★"],
+              ["bundles", "Product bundles", "▣"],
               ["products", "Products", "▦"],
               ["orders", "Orders", "▤"],
               ["enquiries", "Enquiries", "✉"],
@@ -402,6 +404,8 @@ function Admin() {
             </article>
           </div>
         </section>
+      ) : tab === "bundles" ? (
+        <ProductBundlesAdmin />
       ) : tab === "reviews" ? (
         <section className="mt-8 space-y-4">
           <div><h2 className="text-xl font-bold">Customer product reviews</h2><p className="mt-1 text-sm text-muted-foreground">New reviews stay private until you approve them. A review is not marked as verified unless a trusted checkout process confirms the purchase.</p></div>

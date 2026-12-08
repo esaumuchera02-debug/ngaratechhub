@@ -7,7 +7,6 @@ import { initiateMpesaCheckout, getMpesaOrderStatus, getDeliveryQuote, sendCheck
 import type { CartItem } from "@/lib/cart";
 import { formatKES } from "@/lib/business";
 import { useCart } from "@/lib/cart";
-import { saveAbandonedCartConsent } from "@/lib/shop-growth.functions";
 
 type CheckoutState = { orderId: string; checkoutRequestId: string; amountKes: number; deliveryFeeKes: number; discountKes: number; distanceKm: number | null } | null;
 type PaymentState = "idle" | "pending" | "paid" | "failed" | "cancelled";
@@ -38,7 +37,6 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const [order, setOrder] = useState<CheckoutState>(null);
   const [paymentState, setPaymentState] = useState<PaymentState>("idle");
   const [message, setMessage] = useState("");
-  const [abandonedCartConsent, setAbandonedCartConsent] = useState(false);
 
   const applyOrderStatus = useCallback((status: string) => {
     if (status === "paid") {
@@ -131,15 +129,6 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     setBusy(true);
     setMessage("");
     try {
-      if (abandonedCartConsent) {
-        await saveAbandonedCartConsent({ data: {
-          customerName: name, email, phone,
-          items: items.map((item) => ({ id: cartProductId(item)!, qty: item.qty,
-            phoneModel: item.details?.find((detail) => detail.startsWith("Phone model:"))?.slice("Phone model:".length).trim() ?? "",
-            colour: item.details?.find((detail) => detail.startsWith("Colour:"))?.slice("Colour:".length).trim() ?? "" })),
-          consent: true,
-        } });
-      }
       const result = await initiateMpesaCheckout({
         data: {
           customerName: name,
@@ -237,10 +226,6 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           <div className="space-y-1.5"><Label htmlFor="mpesa-customer-name">Your name</Label><Input id="mpesa-customer-name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required /></div>
           <div className="space-y-1.5"><Label htmlFor="mpesa-customer-email">Email address (for your order invoice and receipt)</Label><Input id="mpesa-customer-email" type="email" autoComplete="email" value={email} onChange={(event) => { setEmail(event.target.value); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); }} maxLength={255} required /></div>
           <div className="space-y-1.5"><Label htmlFor="mpesa-customer-phone">M-PESA phone number</Label><Input id="mpesa-customer-phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="07XX XXX XXX" value={phone} onChange={(event) => { setPhone(event.target.value); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setEmailCode(""); }} required /></div>
-          <label className="flex items-start gap-3 rounded-lg border p-3 text-sm">
-            <input type="checkbox" checked={abandonedCartConsent} onChange={(event) => setAbandonedCartConsent(event.target.checked)} className="mt-1 h-4 w-4 accent-primary" />
-            <span><strong className="block">Remind me if I leave without completing this order</strong><span className="text-xs text-muted-foreground">Optional. We’ll use your email and phone to send a limited cart reminder. You can opt out at any time. This does not subscribe you to marketing.</span></span>
-          </label>
           <div className="space-y-2 rounded-lg border p-3">
             <div className="flex items-center justify-between gap-2">
               <p className="text-sm font-medium">{emailVerified ? "Email verified" : "Verify your email for the first-order offer"}</p>
