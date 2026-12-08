@@ -85,6 +85,13 @@
       "when": 1796653000000,
       "tag": "0011_order_completion",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796730000000,
+      "tag": "0012_product_variants",
+      "breakpoints": true
     }
   ]
 }
