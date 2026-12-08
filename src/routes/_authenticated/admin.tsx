@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { privatePageHead } from "@/lib/seo";
 import { ProductBundlesAdmin } from "@/components/site/ProductBundlesAdmin";
+import { Bell, ChevronDown } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => privatePageHead("/admin", "Admin — Ngara Tech Hub", "Private administration for Ngara Tech Hub products and enquiries."),
@@ -28,7 +29,7 @@ function Admin() {
   const qc = useQueryClient();
   const [tab, setTab] = useState<"products" | "orders" | "print" | "enquiries" | "analytics" | "reviews" | "bundles">("products");
   const [reviewFilter, setReviewFilter] = useState<"pending" | "approved" | "rejected">("pending");
-  const [orderOverviewFilter, setOrderOverviewFilter] = useState<"all" | "new" | "completed" | "cancelled" | "refunds" | "processing" | "collection" | "dispatch">("all");
+  const [orderOverviewFilter, setOrderOverviewFilter] = useState<"all" | "new" | "incomplete" | "completed" | "cancelled" | "refunds" | "processing" | "collection" | "dispatch">("all");
   const [editing, setEditing] = useState<Partial<Product> | null>(null);
   const [variantImageFiles, setVariantImageFiles] = useState<Record<string, File>>({});
   const [pq, setPq] = useState("");
@@ -92,7 +93,8 @@ function Admin() {
     },
   });
 
-  const newOrderCount = (orders.data ?? []).filter((o) => ["pending_payment", "paid"].includes(o.status)).length;
+  const newOrderCount = (orders.data ?? []).filter((o) => o.status === "paid").length;
+  const incompleteCheckoutCount = (orders.data ?? []).filter((o) => o.status === "pending_payment").length;
   const newEnquiryCount = (enquiries.data ?? []).filter((q) => q.kind !== "print_order" && q.status === "new").length;
   const newPrintOrderCount = (printOrders.data ?? []).filter((q) => q.print_status === "received").length;
   const pendingReviewCount = (reviews.data ?? []).filter((review) => review.status === "pending").length;
@@ -312,26 +314,27 @@ function Admin() {
         </div>
         <div className="flex items-center gap-2">
           <div className="relative">
-            <Button type="button" variant="outline" onClick={() => setNotificationsOpen((v) => !v)} aria-label="Open notifications">
-              Notifications
-              {(newOrderCount + newEnquiryCount + pendingReviewCount) > 0 && <span className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground">{newOrderCount + newEnquiryCount + pendingReviewCount}</span>}
+            <Button type="button" size="icon" variant="outline" className="relative" onClick={() => setNotificationsOpen((v) => !v)} aria-label={`Open notifications, ${newOrderCount + newEnquiryCount + pendingReviewCount} alerts`}>
+              <Bell className="h-5 w-5" />
+              {(newOrderCount + newEnquiryCount + pendingReviewCount) > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">{newOrderCount + newEnquiryCount + pendingReviewCount}</span>}
             </Button>
             {notificationsOpen && <div className="absolute right-0 z-30 mt-2 w-[min(360px,calc(100vw-2rem))] rounded-xl border bg-background p-3 shadow-xl">
               <div className="mb-2 flex items-center justify-between"><p className="font-bold">Needs attention</p><button type="button" className="text-xs text-primary" onClick={() => { setNotificationsOpen(false); setTab("orders"); }}>View orders</button></div>
               {newOrderCount + newEnquiryCount + pendingReviewCount === 0 ? <p className="py-4 text-sm text-muted-foreground">You're all caught up.</p> : <ul className="space-y-2">
-                {newOrderCount > 0 && <li className="rounded-lg bg-primary/5 p-3"><p className="text-sm font-semibold">{newOrderCount} order(s) need attention</p><button type="button" className="mt-1 text-xs font-semibold text-primary" onClick={() => { setNotificationsOpen(false); setTab("orders"); }}>Review orders</button></li>}
+                {newOrderCount > 0 && <li className="rounded-lg bg-primary/5 p-3"><p className="text-sm font-semibold">{newOrderCount} paid order(s) to pack</p><button type="button" className="mt-1 text-xs font-semibold text-primary" onClick={() => { setNotificationsOpen(false); setOrderOverviewFilter("new"); setTab("orders"); }}>Review orders</button></li>}
                 {newEnquiryCount > 0 && <li className="rounded-lg bg-primary/5 p-3"><p className="text-sm font-semibold">{newEnquiryCount} new customer enquiry(ies)</p><button type="button" className="mt-1 text-xs font-semibold text-primary" onClick={() => { setNotificationsOpen(false); setTab("enquiries"); setEFilter("new"); }}>Read enquiries</button></li>}
                 {pendingReviewCount > 0 && <li className="rounded-lg bg-primary/5 p-3"><p className="text-sm font-semibold">{pendingReviewCount} product review(s) awaiting approval</p><button type="button" className="mt-1 text-xs font-semibold text-primary" onClick={() => { setNotificationsOpen(false); setTab("reviews"); setReviewFilter("pending"); }}>Moderate reviews</button></li>}
               </ul>}
             </div>}
           </div>
-          <Button variant="outline" onClick={signOut}>Sign out</Button>
+          <details className="relative">
+            <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-semibold hover:bg-muted"><span className="hidden sm:inline">Account</span><ChevronDown className="h-4 w-4" /></summary>
+            <div className="absolute right-0 z-30 mt-2 w-40 rounded-xl border bg-background p-2 shadow-xl">
+              <button type="button" onClick={signOut} className="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-destructive hover:bg-destructive/10">Sign out</button>
+            </div>
+          </details>
         </div>
       </div>
-      {(newOrderCount + newEnquiryCount + pendingReviewCount) > 0 && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#b9e5fb] bg-[#eaf7ff] p-4">
-        <div><p className="font-semibold">You have updates that need attention</p><p className="text-sm text-muted-foreground">{newOrderCount} order(s) · {newEnquiryCount} new enquiries · {pendingReviewCount} reviews awaiting approval</p></div>
-        <div className="flex flex-wrap gap-2">{newOrderCount > 0 && <Button size="sm" onClick={() => setTab("orders")}>Review orders</Button>}{newEnquiryCount > 0 && <Button size="sm" variant="outline" onClick={() => { setTab("enquiries"); setEFilter("new"); }}>Read enquiries</Button>}{pendingReviewCount > 0 && <Button size="sm" variant="outline" onClick={() => { setTab("reviews"); setReviewFilter("pending"); }}>Review submissions</Button>}</div>
-      </div>}
       {tab === "orders" ? (
         <div className="mt-8">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -341,7 +344,8 @@ function Admin() {
           <div className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-2" role="group" aria-label="Quick filter shop orders">
             {([
               ["all", "All", (orders.data ?? []).length],
-              ["new", "New", newOrderCount],
+              ["new", "Paid · To pack", newOrderCount],
+              ["incomplete", "Incomplete checkouts", incompleteCheckoutCount],
               ["processing", "Processing", (orders.data ?? []).filter((o) => o.status === "processing").length],
               ["collection", "Ready for Pickup", (orders.data ?? []).filter((o) => o.status === "ready_for_collection").length],
               ["completed", "Completed", (orders.data ?? []).filter((o) => o.status === "completed").length],
@@ -354,9 +358,9 @@ function Admin() {
             <div><p className="font-semibold">Order fulfilment</p><p className="mt-1 text-sm text-muted-foreground">Once payment is confirmed, update pickup orders through Processing → Ready for collection. For deliveries, use Processing → Ready for dispatch → Shipped → Delivered.</p></div>
             <div><p className="font-semibold">WhatsApp contact</p><p className="mt-1 text-sm text-muted-foreground">Use the WhatsApp button on an order to contact the customer directly. You can contact customers even while payment is pending.</p></div>
           </div>
-          {orderOverviewFilter !== "all" && <div className="mb-3 flex items-center justify-between rounded-lg border bg-primary/5 px-3 py-2 text-sm"><span>Showing: <strong>{({ new: "New orders", completed: "Completed", cancelled: "Cancelled", refunds: "Refunds pending", processing: "Processing", collection: "Ready for collection", dispatch: "Ready for dispatch" } as const)[orderOverviewFilter]}</strong></span><button type="button" className="text-primary underline underline-offset-2" onClick={() => setOrderOverviewFilter("all")}>Clear filter</button></div>}
+          {orderOverviewFilter !== "all" && <div className="mb-3 flex items-center justify-between rounded-lg border bg-primary/5 px-3 py-2 text-sm"><span>Showing: <strong>{({ new: "Paid orders to pack", incomplete: "Incomplete checkouts", completed: "Completed", cancelled: "Cancelled", refunds: "Refunds pending", processing: "Processing", collection: "Ready for collection", dispatch: "Ready for dispatch" } as const)[orderOverviewFilter]}</strong></span><button type="button" className="text-primary underline underline-offset-2" onClick={() => setOrderOverviewFilter("all")}>Clear filter</button></div>}
           <ul className="divide-y rounded-lg border">
-            {(orders.data ?? []).filter((o) => JSON.stringify([o.customer_name, o.customer_phone, o.id, o.mpesa_receipt_number, o.mpesa_receipt, o.checkout_request_id]).toLowerCase().includes(orderSearch.trim().toLowerCase()) && (orderOverviewFilter === "all" || (orderOverviewFilter === "new" && ["pending_payment", "paid"].includes(o.status)) || (orderOverviewFilter === "completed" && o.status === "completed") || (orderOverviewFilter === "cancelled" && o.status === "cancelled") || (orderOverviewFilter === "refunds" && o.status === "cancelled" && o.refund_status === "pending") || (orderOverviewFilter === "processing" && o.status === "processing") || (orderOverviewFilter === "collection" && o.status === "ready_for_collection") || (orderOverviewFilter === "dispatch" && o.status === "ready_for_dispatch"))).map((o) => {
+            {(orders.data ?? []).filter((o) => JSON.stringify([o.customer_name, o.customer_phone, o.id, o.mpesa_receipt_number, o.mpesa_receipt, o.checkout_request_id]).toLowerCase().includes(orderSearch.trim().toLowerCase()) && (orderOverviewFilter === "all" || (orderOverviewFilter === "new" && o.status === "paid") || (orderOverviewFilter === "incomplete" && o.status === "pending_payment") || (orderOverviewFilter === "completed" && o.status === "completed") || (orderOverviewFilter === "cancelled" && o.status === "cancelled") || (orderOverviewFilter === "refunds" && o.status === "cancelled" && o.refund_status === "pending") || (orderOverviewFilter === "processing" && o.status === "processing") || (orderOverviewFilter === "collection" && o.status === "ready_for_collection") || (orderOverviewFilter === "dispatch" && o.status === "ready_for_dispatch"))).map((o) => {
               const paid = ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"].includes(o.status);
               const items = Array.isArray(o.items) ? o.items : [];
               const phone = String(o.customer_phone ?? "").replace(/\D/g, "").replace(/^0/, "254");
