@@ -42,11 +42,15 @@ create table if not exists public.product_reviews (
 create index if not exists product_reviews_product_status_idx on public.product_reviews(product_id, status, created_at desc);
 alter table public.product_reviews enable row level security;
 grant select, insert on public.product_reviews to anon, authenticated;
+grant update on public.product_reviews to authenticated;
 grant all on public.product_reviews to service_role;
 create policy "Public read approved product reviews" on public.product_reviews
   for select to anon, authenticated using (status = 'approved');
 create policy "Customers submit pending product reviews" on public.product_reviews
   for insert to anon, authenticated with check (status = 'pending' and verified_purchase = false and order_id is null);
+create policy "Admins moderate product reviews" on public.product_reviews
+  for update to authenticated using (public.has_role(auth.uid(), 'admin'))
+  with check (public.has_role(auth.uid(), 'admin'));
 
 -- Customer marketing preferences and loyalty ledger are private and must only be
 -- written by trusted server functions after explicit consent / verified purchases.
