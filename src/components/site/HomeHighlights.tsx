@@ -35,6 +35,7 @@ export function HeroPrices() {
 export function PopularServices() {
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(true);
+  const [selectedIndex, setSelectedIndex] = useState(0);
   useEffect(() => {
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReducedMotion(media.matches);
@@ -52,6 +53,13 @@ export function PopularServices() {
     if (!auto) return;
     if (paused || reducedMotion) auto.stop(); else auto.play();
   }, [carousel, paused, reducedMotion]);
+  useEffect(() => {
+    if (!carousel) return;
+    const update = () => setSelectedIndex(carousel.selectedScrollSnap());
+    update();
+    carousel.on("select", update);
+    return () => { carousel.off("select", update); };
+  }, [carousel]);
   return <section className="container-site py-12 md:py-16" aria-label="Printing services">
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div><p className="eyebrow">Everyday printing</p><h2 className="display mt-2 text-3xl md:text-4xl">Popular printing services</h2></div>
@@ -74,7 +82,7 @@ export function PopularServices() {
             <h3 className="px-4 pt-4 font-bold group-hover:text-brand">{name}</h3>
           </Link>
           <div className="flex flex-1 flex-col p-4 pt-2">
-            <p className="font-bold text-brand">{cardPrice(detail) !== undefined ? `From ${formatKES(cardPrice(detail))}` : "Quote on WhatsApp"}<span className="block text-xs font-normal text-muted-foreground">/ {detail.unit}</span></p>
+            <p className="inline-flex w-fit flex-col rounded-full bg-accent px-3 py-1.5 text-sm font-bold text-brand">{cardPrice(detail) !== undefined ? `From ${formatKES(cardPrice(detail))}` : "Quote on WhatsApp"}<span className="text-[11px] font-medium text-muted-foreground">/ {detail.unit}</span></p>
             <p className="mt-2 flex-1 text-xs text-muted-foreground">{name === "Lamination" ? "ID, A4 & A3 · printing charged separately" : service.desc}</p>
             <Button asChild variant="outline" className="mt-4 w-full gap-1 px-2"><Link to="/services/printing/$slug" params={{ slug }}>Order <ArrowRight className="h-4 w-4" /></Link></Button>
           </div>
@@ -82,10 +90,15 @@ export function PopularServices() {
       })}
     </div>
     </div>
-    <div className="mt-5 flex justify-end gap-2">
-      <Button variant="outline" size="icon" aria-label="Previous services" title="Previous services" onClick={() => carousel?.scrollPrev()}><ChevronLeft /></Button>
-      {!reducedMotion && <Button variant="outline" size="icon" aria-label={paused ? "Play service animation" : "Pause service animation"} title={paused ? "Play service animation" : "Pause service animation"} onClick={() => setPaused((value) => !value)}>{paused ? <Play /> : <Pause />}</Button>}
-      <Button variant="outline" size="icon" aria-label="Next services" title="Next services" onClick={() => carousel?.scrollNext()}><ChevronRight /></Button>
+    <div className="mt-5 flex items-center justify-between gap-3">
+      <div className="flex items-center gap-1.5" aria-label={`Slide ${selectedIndex + 1} of ${POPULAR_SERVICES.length}`}>
+        {POPULAR_SERVICES.map((name, index) => <button key={name} type="button" aria-label={`Go to ${name}`} aria-current={selectedIndex === index ? "true" : undefined} onClick={() => carousel?.scrollTo(index)} className={`h-2 rounded-full transition-all ${selectedIndex === index ? "w-6 bg-brand" : "w-2 bg-muted-foreground/35 hover:bg-muted-foreground/60"}`} />)}
+      </div>
+      <div className="hidden gap-2 md:flex">
+        <Button variant="outline" size="icon" aria-label="Previous services" title="Previous services" onClick={() => carousel?.scrollPrev()}><ChevronLeft /></Button>
+        {!reducedMotion && <Button variant="outline" size="icon" aria-label={paused ? "Play service animation" : "Pause service animation"} title={paused ? "Play service animation" : "Pause service animation"} onClick={() => setPaused((value) => !value)}>{paused ? <Play /> : <Pause />}</Button>}
+        <Button variant="outline" size="icon" aria-label="Next services" title="Next services" onClick={() => carousel?.scrollNext()}><ChevronRight /></Button>
+      </div>
     </div>
   </section>;
 }

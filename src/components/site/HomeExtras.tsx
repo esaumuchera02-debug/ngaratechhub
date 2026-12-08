@@ -1,9 +1,10 @@
-import { MapPin, Navigation, ChevronDown } from "lucide-react";
+import { MapPin, Navigation, ChevronDown, Phone, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import shopfront from "@/assets/shopfront.jpg.asset.json";
-import { BUSINESS } from "@/lib/business";
+import { BUSINESS, waLink } from "@/lib/business";
 import { OpenStatus } from "@/components/site/OpenStatus";
+import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import cards from "@/assets/business-cards.png.asset.json";
 import labels from "@/assets/bottle-label.png.asset.json";
 import merch from "@/assets/branded-merch.png.asset.json";
@@ -18,13 +19,16 @@ export function FindUsStrip() {
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-background text-brand"><MapPin className="h-5 w-5" /></span>
           <div>
             <p className="font-bold">Highlands Plaza, Ground Floor</p>
-            <p className="text-sm text-muted-foreground">Opposite Qwetu Parklands, Ngara</p>
+            <p className="text-sm text-muted-foreground">Opposite Qwetu Parklands, Ngara, Nairobi</p>
             <p className="mt-1 text-sm"><OpenStatus className="font-semibold text-foreground" /></p>
           </div>
         </div>
-        <div className="flex flex-wrap gap-2"><Button variant="outline" aria-expanded={showMap} aria-controls="shop-location" onClick={() => setShowMap((open) => !open)}><MapPin /> {showMap ? "Hide map & shop" : "View map & shop"}<ChevronDown className={showMap ? "rotate-180" : ""} /></Button><Button asChild><a href={BUSINESS.directions} target="_blank" rel="noreferrer">
-          <Navigation className="h-4 w-4" /> Get Directions
-        </a></Button></div>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" aria-expanded={showMap} aria-controls="shop-location" onClick={() => setShowMap((open) => !open)}><MapPin /> {showMap ? "Hide map & shop" : "View map & shop"}<ChevronDown className={showMap ? "rotate-180" : ""} /></Button>
+          <Button asChild><a href={BUSINESS.directions} target="_blank" rel="noreferrer"><Navigation className="h-4 w-4" /> Get Directions</a></Button>
+          <Button asChild variant="outline"><a href={`tel:+${BUSINESS.whatsapp}`}><Phone className="h-4 w-4" /> Call</a></Button>
+          <Button asChild variant="outline"><a href={waLink("Hello Ngara Tech Hub, I need assistance.")} target="_blank" rel="noreferrer"><WhatsAppIcon className="h-4 w-4" /> WhatsApp</a></Button>
+        </div>
       </div>
       {showMap && <div id="shop-location" className="container-site grid gap-5 pb-7 md:grid-cols-2"><figure><img src={shopfront.url} alt="Ngara Tech Hub shopfront at Highlands Plaza" loading="lazy" className="aspect-[4/3] w-full rounded-lg object-cover" /><figcaption className="mt-2 text-sm text-muted-foreground">Our shop entrance · Highlands Plaza ground floor</figcaption></figure><iframe title="Find Ngara Tech Hub at Highlands Plaza" src={BUSINESS.mapEmbed} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="aspect-[4/3] w-full rounded-lg border" /></div>}
     </section>
