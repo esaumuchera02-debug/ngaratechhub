@@ -136,7 +136,7 @@ function ProductPage() {
           <p className="mt-3 text-sm text-muted-foreground">{productBenefit(p)}</p>
           <p className="mt-4 text-2xl font-bold">{p.price != null ? formatKES(p.price) : "Price on request"}</p>
           <p className={`mt-1 text-sm ${p.in_stock ? "text-whatsapp" : "text-muted-foreground"}`}>{p.in_stock ? "In stock" : "Out of stock"}</p>
-          <div className="mt-3 flex flex-wrap gap-2">{connectorLabels(p).map((label) => <span key={label} className="rounded-sm border px-2 py-1 text-xs text-muted-foreground">{label}</span>)}</div>
+          <div className="mt-3 flex flex-wrap gap-2">{connectorLabels(p).map((label) => <span key={label} className="rounded-sm border px-2 py-1 text-xs text-muted-foreground">{label}</span>)}{p.compatible_models?.map((model) => <span key={model} className="rounded-sm border border-primary/20 bg-primary/5 px-2 py-1 text-xs text-muted-foreground">{model}</span>)}</div>{p.available_colours?.length ? <p className="mt-2 text-xs text-muted-foreground">Available colours: {p.available_colours.join(", ")}</p> : null}
           {p.description && <p className="mt-6 whitespace-pre-line text-muted-foreground">{p.description}</p>}
           {p.in_stock && p.price != null ? <>
             {(needsModel || p.compatible_models?.length || p.available_colours?.length) && <div className="mt-6 grid gap-3 sm:grid-cols-2">
