@@ -40,7 +40,7 @@ export const productQuery = (id: string) =>
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
-        .select("id,name,description,category,price,image_url,in_stock,active,compatible_models,available_colours,colour_images,variant_images")
+        .select("id,name,description,category,price,image_url,in_stock,active,compatible_models,available_colours,model_colours,colour_images,variant_images")
         .eq("id", id)
         .eq("active", true)
         .maybeSingle();
