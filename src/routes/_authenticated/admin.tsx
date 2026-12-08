@@ -187,11 +187,38 @@ function Admin() {
     );
 
   return (
-    <section className="container-site py-12">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <section className="min-h-screen bg-[#f4f6fa] text-[#243449]">
+      <div className="mx-auto grid min-h-screen max-w-[1600px] lg:grid-cols-[248px_minmax(0,1fr)]">
+        <aside className="flex flex-col bg-[#2C3E50] px-5 py-7 text-white lg:min-h-screen">
+          <div className="flex items-center gap-3 border-b border-white/10 pb-7">
+            <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#FF6F61] text-lg font-black text-white">N</div>
+            <div><p className="text-sm font-extrabold tracking-wide">NGARA TECH HUB</p><p className="mt-0.5 text-[10px] uppercase tracking-[0.2em] text-white/55">Store management</p></div>
+          </div>
+          <p className="mb-3 mt-8 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">Workspace</p>
+          <nav className="grid gap-1.5" aria-label="Admin navigation">
+            {([
+              ["products", "Products", "▦"],
+              ["orders", "Orders", "▤"],
+              ["enquiries", "Enquiries", "✉"],
+            ] as const).map(([key, label, glyph]) => (
+              <button key={key} type="button" onClick={() => setTab(key)} className={`flex items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition-colors ${tab === key ? "bg-[#FF6F61] text-white shadow-lg shadow-black/10" : "text-white/70 hover:bg-white/10 hover:text-white"}`}>
+                <span className="flex items-center gap-3"><span className="w-5 text-center text-base">{glyph}</span>{label}</span>
+                {key === "orders" && newOrderCount > 0 && <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#2C3E50]">{newOrderCount}</span>}
+                {key === "enquiries" && newEnquiryCount > 0 && <span className="rounded-full bg-[#F9E79F] px-2 py-0.5 text-[10px] font-bold text-[#2C3E50]">{newEnquiryCount}</span>}
+              </button>
+            ))}
+          </nav>
+          <div className="mt-auto hidden rounded-2xl border border-white/10 bg-white/[0.06] p-4 lg:block">
+            <p className="text-xs font-bold text-white">Ngara Tech Hub</p>
+            <p className="mt-1 text-[11px] leading-relaxed text-white/55">Phone accessories & print services in Nairobi.</p>
+            <a href="https://www.ngaratech.co.ke/shop" target="_blank" rel="noreferrer" className="mt-3 inline-flex text-xs font-semibold text-[#FF9B91] hover:text-white">View online shop ↗</a>
+          </div>
+        </aside>
+        <main className="min-w-0 px-4 py-6 sm:px-7 lg:px-9 lg:py-8">
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e8edf3] bg-white px-5 py-5 shadow-sm sm:px-7">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Ngara Tech Hub</p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-tight">Admin dashboard</h1>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FF6F61]">Ngara Tech Hub</p>
+          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#243449] sm:text-3xl">Admin dashboard</h1>
           <p className="mt-1 text-sm text-muted-foreground">Your shop activity and customer requests at a glance.</p>
         </div>
         <div className="flex items-center gap-2">
@@ -211,13 +238,13 @@ function Admin() {
           <Button variant="outline" onClick={signOut}>Sign out</Button>
         </div>
       </div>
-      {(newOrderCount + newEnquiryCount) > 0 && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/30 bg-primary/5 p-4">
+      {(newOrderCount + newEnquiryCount) > 0 && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#ffd2cd] bg-[#fff2f0] p-4">
         <div><p className="font-semibold">You have updates that need attention</p><p className="text-sm text-muted-foreground">{newOrderCount} order(s) awaiting attention · {newEnquiryCount} new enquiry(ies)</p></div>
         <div className="flex flex-wrap gap-2">{newOrderCount > 0 && <Button size="sm" onClick={() => setTab("orders")}>Review orders</Button>}{newEnquiryCount > 0 && <Button size="sm" variant="outline" onClick={() => { setTab("enquiries"); setEFilter("new"); }}>Read enquiries</Button>}</div>
       </div>}
       <div className="mt-6">
         <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold">Business overview</h2><p className="text-xs text-muted-foreground">Auto-refreshes every 30 seconds</p></div>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-3">
         {[
           ["New orders", newOrderCount, () => { setOrderOverviewFilter("new"); setTab("orders"); }],
           ["Completed", (orders.data ?? []).filter((o) => o.status === "completed").length, () => { setOrderOverviewFilter("completed"); setTab("orders"); }],
@@ -229,31 +256,13 @@ function Admin() {
           ["Ready for dispatch", (orders.data ?? []).filter((o) => o.status === "ready_for_dispatch").length, () => { setOrderOverviewFilter("dispatch"); setTab("orders"); }],
           ["Out of stock", (products.data ?? []).filter((p) => !p.in_stock).length, () => { setTab("products"); setPFilter("out"); }],
         ].map(([label, n, go]) => (
-          <button key={label as string} onClick={go as () => void} className="rounded-xl border p-4 text-left transition-all hover:-translate-y-0.5 hover:bg-secondary">
-            <p className="text-2xl font-extrabold tabular-nums">{n as number}</p>
+          <button key={label as string} onClick={go as () => void} className="rounded-xl border border-[#e9edf2] bg-[#fbfcfe] p-4 text-left transition-all hover:-translate-y-0.5 hover:border-[#FF6F61]/50 hover:bg-[#fff5f3] hover:shadow-sm">
+            <p className="text-2xl font-extrabold tabular-nums text-[#2C3E50]">{n as number}</p>
             <p className="mt-1 text-xs font-medium text-muted-foreground">{label as string}</p>
           </button>
         ))}
         </div>
       </div>
-      <div role="tablist" aria-label="Admin sections" className="mt-8 flex flex-wrap items-center border-b" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px", paddingBottom: "8px" }}>
-        {(["products", "orders", "enquiries"] as const).map((t) => (
-          <button
-            key={t}
-            type="button"
-            role="tab"
-            aria-selected={tab === t}
-            onClick={() => setTab(t)}
-            className={`rounded-md border px-4 py-2 text-sm font-semibold capitalize transition-colors ${tab === t ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-foreground hover:bg-secondary"}`}
-            style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "40px", padding: "9px 16px", marginRight: "2px", cursor: "pointer" }}
-          >
-            {t === "products" ? "Products" : t === "orders" ? "Orders" : "Enquiries"}
-            {t === "orders" && newOrderCount > 0 && <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[10px] text-primary-foreground">{newOrderCount}</span>}
-            {t === "enquiries" && newEnquiryCount > 0 && <span className="ml-2 rounded-full bg-primary px-2 py-0.5 text-[10px] text-primary-foreground">{newEnquiryCount}</span>}
-          </button>
-        ))}
-      </div>
-
       {tab === "orders" ? (
         <div className="mt-8">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -375,13 +384,13 @@ function Admin() {
           ) : (
             <Button onClick={() => { setVariantImageFiles({}); setEditing({}); }}>Add product</Button>
           )}
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-8 flex flex-col gap-3 rounded-xl bg-[#f7f9fc] p-4 sm:flex-row">
             <Input value={pq} onChange={(e) => setPq(e.target.value)} placeholder="Search products" aria-label="Search products" className="sm:max-w-xs" />
             <select value={pFilter} onChange={(e) => setPFilter(e.target.value as typeof pFilter)} aria-label="Filter products" className="h-10 rounded-md border bg-background px-3 text-sm">
               <option value="all">All products</option><option value="out">Out of stock</option><option value="hidden">Hidden from shop</option>
             </select>
           </div>
-          <ul className="mt-4 divide-y rounded-lg border">
+          <ul className="mt-4 divide-y rounded-xl border border-[#e8edf3] bg-white">
             {(products.data ?? []).filter((p) => (pFilter === "all" || (pFilter === "out" ? !p.in_stock : !p.active)) && `${p.name} ${p.category} ${p.description ?? ""}`.toLowerCase().includes(pq.trim().toLowerCase())).map((p) => (
               <li key={p.id} className="flex items-center gap-4 p-4">
                 <div className="h-12 w-12 shrink-0 overflow-hidden rounded bg-surface">{p.image_url && <img src={p.image_url} alt="" className="h-full w-full object-cover" />}</div>
@@ -398,13 +407,13 @@ function Admin() {
         </div>
       ) : (
         <>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+        <div className="mt-8 flex flex-col gap-3 rounded-xl bg-[#f7f9fc] p-4 sm:flex-row">
           <Input value={eq} onChange={(e) => setEq(e.target.value)} placeholder="Search name, phone or message" aria-label="Search enquiries" className="sm:max-w-xs" />
           <select value={eFilter} onChange={(e) => setEFilter(e.target.value as typeof eFilter)} aria-label="Filter enquiries" className="h-10 rounded-md border bg-background px-3 text-sm">
             <option value="all">All enquiries</option><option value="new">New</option><option value="contacted">Contacted</option><option value="done">Done</option>
           </select>
         </div>
-        <ul className="mt-4 divide-y rounded-lg border">
+        <ul className="mt-4 divide-y rounded-xl border border-[#e8edf3] bg-white">
           {(enquiries.data ?? []).filter((q) => (eFilter === "all" || q.status === eFilter) && `${q.name} ${q.phone} ${q.email ?? ""} ${q.message} ${q.service ?? ""}`.toLowerCase().includes(eq.trim().toLowerCase())).map((q) => (
             <li key={q.id} className={`p-5 transition-colors ${q.status === "new" ? "border-l-4 border-l-primary bg-primary/[0.035]" : ""}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -430,6 +439,8 @@ function Admin() {
         </ul>
         </>
       )}
+        </main>
+      </div>
     </section>
   );
 }
