@@ -105,9 +105,38 @@ export const Route = createFileRoute("/shop_/$productId")({
 });
 
 function colourHex(value: string) {
-  const key = value.trim().toLowerCase();
-  const colours: Record<string, string> = { red: "#ef4444", blue: "#2563eb", yellow: "#facc15", black: "#171717", white: "#ffffff", clear: "#e5f4f8", pink: "#ec4899", green: "#16a34a", purple: "#9333ea", orange: "#f97316", grey: "#9ca3af", gray: "#9ca3af", gold: "#d4af37", silver: "#c0c0c0", navy: "#1e3a8a", brown: "#92400e", beige: "#d6c3a1" };
-  return colours[key] ?? value;
+  // Normalise admin-entered names so spaces, hyphens and capitalisation
+  // do not prevent a colour swatch from resolving.
+  const key = value.trim().toLowerCase().replace(/[\\s_-]+/g, "");
+  const colours: Record<string, string> = {
+    red: "#ef4444",
+    blue: "#2563eb",
+    yellow: "#facc15",
+    black: "#000000",
+    white: "#ffffff",
+    clear: "#e5f4f8",
+    pink: "#ec4899",
+    hotpink: "#ff69b4",
+    babypink: "#f4c2c2",
+    lightpink: "#ffb6c1",
+    green: "#16a34a",
+    purple: "#9333ea",
+    lightpurple: "#b19cd9",
+    lavender: "#b19cd9",
+    orange: "#f97316",
+    grey: "#9ca3af",
+    gray: "#9ca3af",
+    gold: "#d4af37",
+    silver: "#c0c0c0",
+    navy: "#1e3a8a",
+    navyblue: "#000080",
+    brown: "#92400e",
+    beige: "#d6c3a1",
+  };
+
+  // Unknown names use a visible neutral fallback instead of invalid CSS
+  // values that browsers silently render as white/transparent.
+  return colours[key] ?? "#9ca3af";
 }
 
 function ProductPage() {
