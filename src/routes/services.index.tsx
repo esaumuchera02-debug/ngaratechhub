@@ -107,23 +107,38 @@ const FILTERS: Record<string, string[] | null> = {
 
 function ShowcaseGrid() {
   const [filter, setFilter] = useState("All");
+  const [search, setSearch] = useState("");
   const allowed = FILTERS[filter];
-  const items = allowed ? SHOWCASE.filter((s) => allowed.includes(s.name)) : SHOWCASE;
+  const query = search.trim().toLowerCase();
+  const filtered = (allowed ? SHOWCASE.filter((s) => allowed.includes(s.name)) : SHOWCASE)
+    .filter((s) => !query || (s.name + " " + s.desc).toLowerCase().includes(query));
   return (
     <>
+      <label className="mb-5 flex min-h-12 items-center gap-3 rounded-lg border bg-card px-4 transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
+        <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} type="search" placeholder="Search printing, stickers, business cards…" aria-label="Search printing services" className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
+        {search && <button type="button" onClick={() => setSearch("")} aria-label="Clear service search" className="rounded-full p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"><X className="h-4 w-4" /></button>}
+      </label>
       <div className="-mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Filter services">
         {Object.keys(FILTERS).map((f) => (
           <button key={f} type="button" role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}
-            className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 active:scale-95 ${filter === f ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-secondary"}`}>
+            className={\`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 active:scale-95 \${filter === f ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-secondary"}\`}>
             {f}
           </button>
         ))}
       </div>
-      {allowed ? <ShowcaseCards key={filter} items={items} /> : <GroupedCards />}
+      {query || filter !== "All" ? (
+        filtered.length ? <ShowcaseCards key={filter + "-" + query} items={filtered} /> : (
+          <div className="rounded-lg border border-dashed bg-card px-5 py-10 text-center">
+            <p className="font-semibold">No matching services found</p>
+            <p className="mt-1 text-sm text-muted-foreground">Try another search or clear the filters.</p>
+            <button type="button" onClick={() => { setSearch(""); setFilter("All"); }} className="mt-4 text-sm font-semibold text-brand hover:underline">Clear search and filters</button>
+          </div>
+        )
+      ) : <GroupedCards />}
     </>
   );
 }
-
 /** "All" view: on phones, swipeable rows per group; on larger screens one flat grid (wrappers use md:contents). */
 function GroupedCards() {
   const ref = useReveal<HTMLDivElement>();
