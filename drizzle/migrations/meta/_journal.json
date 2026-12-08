@@ -92,6 +92,13 @@
       "when": 1796730000000,
       "tag": "0012_product_variants",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796736000000,
+      "tag": "0014_product_variant_images",
+      "breakpoints": true
     }
   ]
 }
