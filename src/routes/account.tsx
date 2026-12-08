@@ -165,6 +165,7 @@ function ShopOrderCard({ order }: { order: PortalOrder }) {
     <ul className="mt-3 space-y-1 text-sm">{items.slice(0, 4).map((item: {name?: string;quantity?: number}, index: number) => <li key={index} className="text-muted-foreground">{item.name || "Item"} × {item.quantity || 1}</li>)}</ul>
     <div className="mt-4 flex flex-wrap gap-2 border-t pt-3">
       <a href={order.invoiceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted"><ArrowDownToLine className="h-3.5 w-3.5" /> Invoice PDF</a>
+      {order.receiptUrls.map((receipt, index) => <a key={receipt.receipt || index} href={receipt.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted"><ArrowDownToLine className="h-3.5 w-3.5" /> M-PESA receipt</a>)}
       <Link to="/contact" className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted">Warranty / order help</Link>
       <Link to="/shop" className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90">Shop again</Link>
     </div>
