@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ImageOff, ShoppingBag, MessageCircle } from "lucide-react";
+import { ImageOff, ShoppingBag, MessageCircle, X, ZoomIn, Truck, CreditCard, MapPin } from "lucide-react";
 import { productQuery, productsQuery, productSlug } from "@/lib/products";
 import { formatKES, waLink } from "@/lib/business";
 import { useCart } from "@/lib/cart";
@@ -13,6 +13,8 @@ import { cleanProductName, needsPhoneModel, productBenefit, productBrand, produc
 import { toast } from "sonner";
 import { ProductReviews } from "@/components/site/ProductReviews";
 import { FrequentlyBoughtTogether } from "@/components/site/FrequentlyBoughtTogether";
+import { supabase } from "@/integrations/supabase/client";
+import { ProductRating } from "@/components/site/ProductRating";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -39,6 +41,9 @@ export const Route = createFileRoute("/shop_/$productId")({
     }
 
     await context.queryClient.ensureQueryData(productQuery(product.id));
+    const { data: approvedRatings } = await supabase.from("product_reviews").select("rating").eq("product_id", product.id).eq("status", "approved").limit(500);
+    const ratingCount = approvedRatings?.length ?? 0;
+    const ratingAverage = ratingCount ? approvedRatings!.reduce((sum, review) => sum + review.rating, 0) / ratingCount : 0;
     return {
       id: product.id,
       name: cleanProductName(product.name),
@@ -49,6 +54,8 @@ export const Route = createFileRoute("/shop_/$productId")({
       inStock: product.in_stock,
       category: productCategory(product),
       brand: productBrand(product),
+      ratingCount,
+      ratingAverage,
     };
   },
   head: ({ loaderData }) => {
@@ -68,6 +75,7 @@ export const Route = createFileRoute("/shop_/$productId")({
       category: loaderData.category,
       ...(loaderData.brand !== "Other" ? { brand: { "@type": "Brand", name: loaderData.brand } } : {}),
       ...(img ? { image: [img] } : {}),
+      ...(loaderData.ratingCount > 0 ? { aggregateRating: { "@type": "AggregateRating", ratingValue: loaderData.ratingAverage.toFixed(1), reviewCount: loaderData.ratingCount, bestRating: 5, worstRating: 1 } } : {}),
       url: canonicalUrl,
       ...(loaderData.price !== null && Number.isFinite(loaderData.price) && loaderData.price > 0
         ? {
@@ -149,13 +157,16 @@ function ProductPage() {
   const [phoneModel, setPhoneModel] = useState("");
   const [colour, setColour] = useState("");
   const [quantity, setQuantity] = useState(1);
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const [galleryImage, setGalleryImage] = useState<string | null>(null);
   if (!p) return null;
   const hasPerModelColours = Boolean(p.model_colours && Object.keys(p.model_colours).length > 0);
   const availableColours = phoneModel && p.model_colours && Object.prototype.hasOwnProperty.call(p.model_colours, phoneModel)
     ? p.model_colours[phoneModel]
     : (hasPerModelColours ? [] : (p.available_colours ?? []));
   const modelColourImage = phoneModel && colour ? p.variant_images?.[phoneModel]?.[colour] : undefined;
-  const selectedImage = modelColourImage || (!p.model_colours && colour && p.colour_images?.[colour]) || p.image_url;
+  const selectedImage = galleryImage || modelColourImage || (!p.model_colours && colour && p.colour_images?.[colour]) || p.image_url;
+  const galleryImages = [...new Set([selectedImage, p.image_url, ...Object.values(p.colour_images ?? {}), ...Object.values(p.variant_images ?? {}).flatMap((images) => Object.values(images))].filter((image): image is string => Boolean(image)))];
   const name = cleanProductName(p.name);
   const needsModel = needsPhoneModel(p);
   const related = relatedProducts(p, catalogue);
@@ -173,27 +184,25 @@ function ProductPage() {
     <section className="container-site pb-16 pt-10 md:pt-16">
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><Link to="/shop" className="hover:text-foreground">Shop</Link><span aria-hidden>›</span><Link to="/shop" search={{ category: productCategory(p) }} className="hover:text-foreground">{productCategory(p)}</Link><span aria-hidden>›</span><span aria-current="page" className="text-foreground">{name}</span></nav>
       <div className="mt-6 grid gap-8 md:grid-cols-2 md:gap-12">
-        <div className="aspect-square overflow-hidden rounded-xl bg-surface">{selectedImage ? <img key={selectedImage} src={selectedImage} alt={`${name}${colour ? ` in ${colour}` : ""} at Ngara Tech Hub, Nairobi`} fetchPriority="high" className="h-full w-full object-cover transition-opacity duration-200" /> : <div className="flex h-full items-center justify-center text-muted-foreground"><ImageOff className="h-10 w-10" /></div>}</div>
+        <div><button type="button" onClick={() => selectedImage && setZoomOpen(true)} aria-label="Zoom product image" className="group relative block aspect-[4/3] w-full overflow-hidden rounded-xl bg-surface md:aspect-square">{selectedImage ? <img key={selectedImage} src={selectedImage} alt={`${name}${colour ? ` in ${colour}` : ""} at Ngara Tech Hub, Nairobi`} fetchPriority="high" className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-[1.02]" /> : <div className="flex h-full items-center justify-center text-muted-foreground"><ImageOff className="h-10 w-10" /></div>}<span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-full bg-background/90 px-3 py-1.5 text-xs font-semibold shadow"><ZoomIn className="h-3.5 w-3.5" /> Zoom</span></button>{galleryImages.length > 1 && <div className="mt-3 flex gap-2 overflow-x-auto">{galleryImages.map((image, index) => <button key={image} type="button" onClick={() => setGalleryImage(image)} aria-label={`View product image ${index + 1}`} className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 ${image === selectedImage ? "border-primary" : "border-border"}`}><img src={image} alt={`${name} view ${index + 1}`} className="h-full w-full object-cover" /></button>)}</div>}</div>
         <div className="min-w-0">
           <p className="eyebrow">{productCategory(p)}{productBrand(p) !== "Other" ? ` · ${productBrand(p)}` : ""}</p>
-          <h1 className="display mt-3 text-4xl md:text-5xl">{name}</h1>
+          <h1 className="display mt-3 text-3xl md:text-5xl">{name}</h1>
+          <div className="mt-2"><ProductRating productId={p.id} onClick={() => document.getElementById("product-reviews")?.scrollIntoView({ behavior: "smooth", block: "start" })} /></div>
           <p className="mt-3 text-sm text-muted-foreground">{productBenefit(p)}</p>
-          <p className="mt-4 text-2xl font-bold">{p.price != null ? formatKES(p.price) : "Price on request"}</p>
+          <div className="mt-4 flex flex-wrap items-center gap-2"><p className="text-2xl font-bold">{p.price != null ? formatKES(p.price) : "Price on request"}</p>{p.price != null && <span className="rounded-full border border-primary/25 bg-primary/5 px-2.5 py-1 text-xs font-semibold text-primary">KES {Math.round(p.price * 0.95).toLocaleString("en-KE")} with eligible first-order offer</span>}</div>
+          <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-muted-foreground"><span className="inline-flex items-center gap-1 rounded-md border px-2 py-1"><Smartphone className="h-3.5 w-3.5" /> M-PESA Till 3393370</span><span className="inline-flex items-center gap-1 rounded-md border px-2 py-1"><CreditCard className="h-3.5 w-3.5" /> Card</span><span className="rounded-md border px-2 py-1">Cash on pickup</span></div>
           <p className={`mt-1 text-sm ${p.in_stock ? "text-whatsapp" : "text-muted-foreground"}`}>{p.in_stock ? "In stock" : "Out of stock"}</p>
-          <div className="mt-3 rounded-lg border bg-secondary/30 p-3">
-            <p className="text-sm font-semibold">Collect from our Ngara shop</p>
-            <p className="mt-1 text-xs text-muted-foreground">Highlands Plaza, Ground Floor, opposite Qwetu Parklands. Choose shop pickup at checkout, or contact us to confirm collection arrangements.</p>
-            <a href={waLink(`Hello Ngara Tech Hub, I’m interested in ${name}. Please confirm availability and how I can collect from Highlands Plaza.`)} target="_blank" rel="noreferrer" className="mt-2 inline-flex text-xs font-semibold text-primary underline underline-offset-4">Ask about pickup on WhatsApp</a>
-          </div>
+          <div className="mt-3 grid gap-2 rounded-lg border bg-secondary/30 p-3"><div className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><div><p className="text-sm font-semibold">Free shop pickup · Ngara</p><p className="text-xs text-muted-foreground">Highlands Plaza, Ground Floor, opposite Qwetu Parklands. Same-day collection subject to stock and confirmation.</p></div></div><div className="flex items-start gap-2 border-t pt-2"><Truck className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><div><p className="text-sm font-semibold">Nairobi rider delivery available</p><p className="text-xs text-muted-foreground">Delivery fee is calculated at checkout. Same-day timing is confirmed with our team before dispatch.</p></div></div></div>
           <div className="mt-3 flex flex-wrap gap-2">{connectorLabels(p).map((label) => <span key={label} className="rounded-sm border px-2 py-1 text-xs text-muted-foreground">{label}</span>)}{p.compatible_models?.map((model) => <span key={model} className="rounded-sm border border-primary/20 bg-primary/5 px-2 py-1 text-xs text-muted-foreground">{model}</span>)}</div>
           {p.description && <p className="mt-6 whitespace-pre-line text-muted-foreground">{p.description}</p>}
           {p.in_stock && p.price != null ? <>
             {(needsModel || p.compatible_models?.length || availableColours.length) && <div className="mt-6 grid gap-3 sm:grid-cols-2">
               {(needsModel || p.compatible_models?.length > 0) && <label className="text-sm font-medium">Phone model *
-                {p.compatible_models?.length ? <select required value={phoneModel} onChange={(e) => { setPhoneModel(e.target.value); setColour(""); }} aria-label={`Phone model for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm"><option value="">Select phone model</option>{p.compatible_models.map((model) => <option key={model} value={model}>{model}</option>)}</select> : <input required value={phoneModel} onChange={(e) => setPhoneModel(e.target.value)} placeholder="Enter your phone model" aria-label={`Phone model for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />}
+                {p.compatible_models?.length ? <select required value={phoneModel} onChange={(e) => { setPhoneModel(e.target.value); setColour(""); setGalleryImage(null); }} aria-label={`Phone model for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm"><option value="">Select phone model</option>{p.compatible_models.map((model) => <option key={model} value={model}>{model}</option>)}</select> : <input required value={phoneModel} onChange={(e) => setPhoneModel(e.target.value)} placeholder="Enter your phone model" aria-label={`Phone model for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />}
               </label>}
               {(availableColours.length > 0 || (p.compatible_models?.length && hasPerModelColours)) ? <div className="text-sm font-medium">Colour *
-                {p.compatible_models?.length && !phoneModel ? <p className="mt-2 text-xs font-normal text-muted-foreground">Select your phone model first to see its available colours.</p> : availableColours.length ? <><div className="mt-2 flex flex-wrap items-center gap-3">{availableColours.map((value) => <button key={value} type="button" onClick={() => setColour(value)} aria-label={`Select ${value}`} aria-pressed={colour === value} title={value} className={`grid h-10 w-10 place-items-center rounded-full border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${colour === value ? "border-primary ring-2 ring-primary/25 ring-offset-2" : "border-border hover:scale-105"}`}><span className="h-7 w-7 rounded-full border border-black/10 shadow-inner" style={{ backgroundColor: colourHex(value) }} /></button>)}</div><p className="mt-2 text-xs font-normal text-muted-foreground">Selected colour: <strong className="text-foreground">{colour || "Choose a colour"}</strong></p></> : <p className="mt-2 text-xs font-normal text-muted-foreground">No colours have been configured for this model yet.</p>}
+                {p.compatible_models?.length && !phoneModel ? <p className="mt-2 text-xs font-normal text-muted-foreground">Select your phone model first to see its available colours.</p> : availableColours.length ? <><div className="mt-2 flex flex-wrap items-center gap-3">{availableColours.map((value) => <button key={value} type="button" onClick={() => { setColour(value); setGalleryImage(null); }} aria-label={`Select ${value}`} aria-pressed={colour === value} title={value} className={`grid h-10 w-10 place-items-center rounded-full border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${colour === value ? "border-primary ring-2 ring-primary/25 ring-offset-2" : "border-border hover:scale-105"}`}><span className="h-7 w-7 rounded-full border border-black/10 shadow-inner" style={{ backgroundColor: colourHex(value) }} /></button>)}</div><p className="mt-2 text-xs font-normal text-muted-foreground">Selected colour: <strong className="text-foreground">{colour || "Choose a colour"}</strong></p></> : <p className="mt-2 text-xs font-normal text-muted-foreground">No colours have been configured for this model yet.</p>}
               </div> : (needsModel && <label className="text-sm font-medium">Colour (optional)
                 <input value={colour} onChange={(e) => setColour(e.target.value)} placeholder="Enter preferred colour" aria-label={`Colour for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
               </label>)}
@@ -203,12 +212,15 @@ function ProductPage() {
             <span className="flex h-11 items-center justify-center rounded-md bg-muted text-sm font-semibold text-muted-foreground">{p.in_stock ? "Price on request" : "Out of stock"}</span>
             <a href={waLink(p.in_stock ? `Hello Ngara Tech Hub, please confirm the price of ${name}.` : `Hello Ngara Tech Hub, please notify me when ${name} is available. Is there an alternative in stock?`)} target="_blank" rel="noreferrer" aria-label={`Ask about ${name} availability on WhatsApp`} className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-whatsapp/30 text-sm font-semibold hover:bg-whatsapp/10"><MessageCircle className="h-4 w-4" /> {p.in_stock ? "Ask price on WhatsApp" : "Notify me / Ask on WhatsApp"}</a>
           </div>}
-          <p className="mt-4 text-sm text-muted-foreground">Use the website checkout to place and pay for orders. WhatsApp is available for product questions and availability support.</p>
+          <a href={waLink(`Hello Ngara Tech Hub, I’m interested in ${name}. Please help me confirm compatibility, stock and delivery options.`)} target="_blank" rel="noreferrer" className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-md border border-whatsapp/40 text-sm font-semibold hover:bg-whatsapp/10 sm:w-auto sm:px-5"><MessageCircle className="h-4 w-4" /> Ask a quick question on WhatsApp</a>
+          <div className="mt-4 rounded-lg bg-muted/40 p-3"><p className="text-xs font-semibold">Quick product details</p><ul className="mt-2 grid gap-1 text-xs text-muted-foreground"><li>Brand: {productBrand(p) === "Other" ? "See product description" : productBrand(p)}</li><li>Compatibility: {p.compatible_models?.length ? p.compatible_models.join(", ") : "Check the product description or ask us"}</li><li>Before collection: Ask us to confirm the item and test compatibility where applicable.</li></ul></div>
         </div>
       </div>
       {related.length > 0 && <section className="mt-14 border-t pt-8"><h2 className="text-2xl font-bold">Complete your setup</h2><p className="mt-2 text-sm text-muted-foreground">Confirm compatibility with your phone before ordering.</p><div className="mt-6 grid grid-cols-2 gap-5 md:grid-cols-3">{related.map((item) => <Link key={item.id} to="/shop/$productId" params={{ productId: productSlug(item) }} className="group min-w-0"><div className="aspect-square overflow-hidden rounded-lg bg-surface">{item.image_url ? <img src={item.image_url} alt={cleanProductName(item.name)} loading="lazy" className="h-full w-full object-contain transition-transform group-hover:scale-105" /> : <div className="grid h-full place-items-center text-muted-foreground"><ImageOff /></div>}</div><h3 className="mt-3 font-semibold group-hover:underline">{cleanProductName(item.name)}</h3><p className="mt-1 text-sm text-muted-foreground">{formatKES(item.price)}</p></Link>)}</div></section>}
       <FrequentlyBoughtTogether productId={p.id} />
       <ProductReviews productId={p.id} />
+      {zoomOpen && selectedImage && <div role="dialog" aria-modal="true" aria-label="Product image preview" className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4" onClick={() => setZoomOpen(false)}><button type="button" onClick={() => setZoomOpen(false)} aria-label="Close image preview" className="absolute right-4 top-4 rounded-full bg-white/15 p-2 text-white"><X className="h-6 w-6" /></button><img src={selectedImage} alt={`${name} enlarged`} className="max-h-[88vh] max-w-full object-contain" onClick={(event) => event.stopPropagation()} /></div>}
+      {p.in_stock && p.price != null && <div className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-2xl backdrop-blur md:hidden"><div className="mx-auto flex max-w-xl items-center gap-3"><div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{formatKES(p.price)}</p><p className="text-[10px] text-muted-foreground">{phoneModel ? phoneModel : "Select options above if required"}</p></div><Button onClick={addToCart} className="h-11 shrink-0 gap-2 px-5"><ShoppingBag className="h-4 w-4" /> Add to cart</Button></div></div>}
     </section>
   );
 }

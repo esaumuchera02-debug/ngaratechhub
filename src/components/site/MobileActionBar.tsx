@@ -18,7 +18,7 @@ export function MobileActionBar() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { count } = useCart();
   // Service order pages have their own sticky total bar; hide the menu there so the order stays visible.
-  if (isOrderPage(path)) return null;
+  if (isOrderPage(path) || /^\/shop\/[^/]+/.test(path)) return null;
   const tab = "glass-tab flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-[11px] font-semibold text-muted-foreground";
   return (
     <div className="pointer-events-none fixed inset-x-0 z-40 flex justify-center px-4 md:hidden" style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}>
