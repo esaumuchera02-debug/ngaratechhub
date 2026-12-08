@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { CheckCircle2, FileUp, Loader2, Trash2 } from "lucide-react";
+import { CheckCircle2, Copy, FileUp, Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,6 +17,7 @@ export function PrintOrderForm({ service }: { service: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<{ reference: string; trackingUrl: string } | null>(null);
+  const [copied, setCopied] = useState(false);
 
   function addFiles(list: FileList | null) {
     if (!list) return;
@@ -82,8 +83,8 @@ export function PrintOrderForm({ service }: { service: string }) {
         <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
         <p className="eyebrow mt-4">Request submitted</p>
         <h2 className="display mt-2 text-2xl md:text-3xl">We've received your print order.</h2>
-        <p className="mt-3 text-sm text-muted-foreground">Your reference is <strong className="text-foreground">{result.reference}</strong>. We've also sent the private tracking link to your email address.</p>
-        <Button className="mt-6" asChild><a href={result.trackingUrl}>Track this print order</a></Button>
+        <p className="mt-3 text-sm text-muted-foreground">Your reference is <strong className="text-foreground">{result.reference}</strong>. Save this private tracking link so you can check progress later.</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-2"><Button asChild><a href={result.trackingUrl}>Track this print order</a></Button><Button type="button" variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(result.trackingUrl); setCopied(true); } catch { setCopied(false); } }}><Copy className="h-4 w-4" />{copied ? "Tracking link copied" : "Copy tracking link"}</Button></div>
       </div>
     </section>
   );
