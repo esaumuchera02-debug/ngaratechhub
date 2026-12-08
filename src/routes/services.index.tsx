@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import accessoriesAsset from "@/assets/phone-accessories.jpg.asset.json";
 const accessories = accessoriesAsset.url;
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Search, X } from "lucide-react";
 import { ACCESSORIES, SERVICE_SLUGS, SHOWCASE, type Service, type ShowcaseService } from "@/lib/services";
 import { SERVICE_DETAILS, cardPrice, priceList } from "@/lib/service-details";
 import { useReveal } from "@/hooks/use-reveal";
