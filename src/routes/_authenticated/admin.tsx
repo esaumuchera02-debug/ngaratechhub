@@ -174,13 +174,19 @@ function Admin() {
   const hourTotals = Array.from({ length: 24 }, (_, hour) => ({ hour: String(hour).padStart(2, "0") + ":00", revenue: 0 }));
   for (const order of paidOrders) {
     const date = new Date(order.created_at);
-    weekdayTotals[date.getDay()].revenue += Number(order.amount_kes ?? 0);
-    hourTotals[date.getHours()].revenue += Number(order.amount_kes ?? 0);
+    const key = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+    if (dayMap.has(key)) {
+      weekdayTotals[date.getDay()].revenue += Number(order.amount_kes ?? 0);
+      hourTotals[date.getHours()].revenue += Number(order.amount_kes ?? 0);
+    }
   }
   for (const order of recordedPrintDeposits as any[]) {
     const date = new Date(order.print_updated_at || order.created_at);
-    weekdayTotals[date.getDay()].revenue += Number(order.deposit_kes ?? 0);
-    hourTotals[date.getHours()].revenue += Number(order.deposit_kes ?? 0);
+    const key = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+    if (dayMap.has(key)) {
+      weekdayTotals[date.getDay()].revenue += Number(order.deposit_kes ?? 0);
+      hourTotals[date.getHours()].revenue += Number(order.deposit_kes ?? 0);
+    }
   }
   const peakHours = hourTotals.filter((item) => item.revenue > 0);
 
@@ -541,7 +547,7 @@ function Admin() {
               <article className="min-w-0 rounded-xl border bg-white p-4 sm:p-5">
                 <h3 className="font-bold">Revenue and paid orders</h3><p className="mt-1 text-xs text-muted-foreground">Daily totals for the selected period.</p>
                 <div className="mt-4 h-[260px] w-full">
-                  <ResponsiveContainer width="100%" height="100%"><LineChart data={chartDays} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="label" tick={{ fontSize: 11 }} interval="preserveStartEnd" /><YAxis tick={{ fontSize: 11 }} width={54} tickFormatter={(value) => "KSh " + Number(value).toLocaleString("en-KE")} /><Tooltip formatter={(value: number, name: string) => [name === "orders" ? value : formatKES(Number(value)), name === "orders" ? "Paid orders" : "Recorded revenue"]} /><Line type="monotone" dataKey="revenue" name="revenue" stroke="#38B6F8" strokeWidth={3} dot={false} activeDot={{ r: 5 }} /></LineChart></ResponsiveContainer>
+                  <ResponsiveContainer width="100%" height="100%"><LineChart data={chartDays} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="label" tick={{ fontSize: 11 }} interval="preserveStartEnd" /><YAxis yAxisId="left" tick={{ fontSize: 11 }} width={54} tickFormatter={(value) => "KSh " + Number(value).toLocaleString("en-KE")} /><YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11 }} allowDecimals={false} /><Tooltip formatter={(value: number, name: string) => [name === "orders" ? value : formatKES(Number(value)), name === "orders" ? "Paid orders" : "Recorded revenue"]} /><Line yAxisId="left" type="monotone" dataKey="revenue" name="revenue" stroke="#38B6F8" strokeWidth={3} dot={false} activeDot={{ r: 5 }} /><Line yAxisId="right" type="monotone" dataKey="orders" name="orders" stroke="#FF6F61" strokeWidth={2} dot={false} activeDot={{ r: 4 }} /></LineChart></ResponsiveContainer>
                 </div>
               </article>
               <article className="min-w-0 rounded-xl border bg-white p-4 sm:p-5">
