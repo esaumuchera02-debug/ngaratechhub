@@ -24,7 +24,7 @@ export function ProductCard({ p }: { p: Product }) {
         <h3 className="mt-1 line-clamp-2 min-h-10 text-sm font-semibold leading-snug group-hover:underline sm:text-base">{name}</h3>
         <p className="mt-1 line-clamp-2 min-h-8 text-xs leading-relaxed text-muted-foreground">{productBenefit(p)}</p>
         <div className="mt-2 flex min-h-5 flex-wrap gap-1.5 text-[10px]">
-          <span className={p.in_stock ? "font-semibold text-whatsapp" : "font-semibold text-muted-foreground"}>{p.in_stock ? "In stock" : "Unavailable"}</span>
+          <span className={p.in_stock ? "font-semibold text-whatsapp" : "font-semibold text-muted-foreground"}>{p.in_stock ? "In stock" : "Unavailable"}</span>\n          {p.in_stock && <span className="rounded border border-primary/20 bg-primary/5 px-1.5 py-0.5 font-semibold text-primary">Pickup in Ngara</span>}
           {connectorLabels(p).map((label) => <span key={label} className="rounded border px-1.5 py-0.5 text-muted-foreground">{label}</span>)}
           {(p.compatible_models?.length ? p.compatible_models.slice(0, 3) : productCompatibility(p)).map((label) => <span key={label} className="rounded border border-primary/20 bg-primary/5 px-1.5 py-0.5 text-muted-foreground">{label}</span>)}
           {p.compatible_models?.length > 3 && <span className="text-muted-foreground">+{p.compatible_models.length - 3} models</span>}
