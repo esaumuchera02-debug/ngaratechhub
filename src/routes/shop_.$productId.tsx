@@ -118,7 +118,8 @@ function ProductPage() {
   const details = [phoneModel.trim() ? `Phone model: ${phoneModel.trim()}` : "", colour.trim() ? `Colour: ${colour.trim()}` : ""].filter(Boolean);
 
   const addToCart = () => {
-    if (needsModel && !phoneModel.trim()) { toast.error("Please enter your phone model so we can confirm the fit."); return; }
+    if ((needsModel || p.compatible_models?.length) && !phoneModel.trim()) { toast.error("Please select your phone model."); return; }
+    if (p.available_colours?.length && !colour.trim()) { toast.error("Please select a colour."); return; }
     add({ id: details.length ? `${p.id}-${phoneModel.trim().toLowerCase()}-${colour.trim().toLowerCase()}` : p.id, productId: p.id, name, price: p.price, details });
     toast.success(`${name} added to your cart`);
     setOpen(true);
@@ -135,16 +136,18 @@ function ProductPage() {
           <p className="mt-3 text-sm text-muted-foreground">{productBenefit(p)}</p>
           <p className="mt-4 text-2xl font-bold">{p.price != null ? formatKES(p.price) : "Price on request"}</p>
           <p className={`mt-1 text-sm ${p.in_stock ? "text-whatsapp" : "text-muted-foreground"}`}>{p.in_stock ? "In stock" : "Out of stock"}</p>
-          <div className="mt-3 flex flex-wrap gap-2">{connectorLabels(p).map((label) => <span key={label} className="rounded-sm border px-2 py-1 text-xs text-muted-foreground">{label}</span>)}</div>
+          <div className="mt-3 flex flex-wrap gap-2">{connectorLabels(p).map((label) => <span key={label} className="rounded-sm border px-2 py-1 text-xs text-muted-foreground">{label}</span>)}{p.compatible_models?.map((model) => <span key={model} className="rounded-sm border border-primary/20 bg-primary/5 px-2 py-1 text-xs text-muted-foreground">{model}</span>)}</div>{p.available_colours?.length ? <p className="mt-2 text-xs text-muted-foreground">Available colours: {p.available_colours.join(", ")}</p> : null}
           {p.description && <p className="mt-6 whitespace-pre-line text-muted-foreground">{p.description}</p>}
           {p.in_stock && p.price != null ? <>
-            {needsModel && <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              <label className="text-sm font-medium">Phone model *
-                <input value={phoneModel} onChange={(e) => setPhoneModel(e.target.value)} placeholder="e.g. Samsung A15" aria-label={`Phone model for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
-              </label>
-              <label className="text-sm font-medium">Colour (optional)
-                <input value={colour} onChange={(e) => setColour(e.target.value)} placeholder="Choose a colour" aria-label={`Colour for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
-              </label>
+            {(needsModel || p.compatible_models?.length || p.available_colours?.length) && <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              {(needsModel || p.compatible_models?.length > 0) && <label className="text-sm font-medium">Phone model *
+                {p.compatible_models?.length ? <select required value={phoneModel} onChange={(e) => setPhoneModel(e.target.value)} aria-label={`Phone model for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm"><option value="">Select phone model</option>{p.compatible_models.map((model) => <option key={model} value={model}>{model}</option>)}</select> : <input required value={phoneModel} onChange={(e) => setPhoneModel(e.target.value)} placeholder="Enter your phone model" aria-label={`Phone model for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />}
+              </label>}
+              {p.available_colours?.length ? <label className="text-sm font-medium">Colour *
+                <select required value={colour} onChange={(e) => setColour(e.target.value)} aria-label={`Colour for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm"><option value="">Select colour</option>{p.available_colours.map((value) => <option key={value} value={value}>{value}</option>)}</select>
+              </label> : (needsModel && <label className="text-sm font-medium">Colour (optional)
+                <input value={colour} onChange={(e) => setColour(e.target.value)} placeholder="Enter preferred colour" aria-label={`Colour for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
+              </label>)}
             </div>}
             <Button onClick={addToCart} className="btn-lift mt-7 h-12 w-full gap-2 font-semibold sm:w-auto"><ShoppingBag className="h-4 w-4" /> Add to cart</Button>
           </> : <div className="mt-7 grid gap-3 sm:max-w-sm">

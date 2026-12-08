@@ -110,6 +110,8 @@ function Admin() {
       in_stock: fd.get("in_stock") === "on",
       active: fd.get("active") === "on",
       image_url,
+      compatible_models: String(fd.get("compatible_models") ?? "").split(/[\n,]/).map((value) => value.trim()).filter(Boolean),
+      available_colours: String(fd.get("available_colours") ?? "").split(/[\n,]/).map((value) => value.trim()).filter(Boolean),
     };
     if (!row.name) { toast.error("Name is required"); return; }
     const res = editing?.id
@@ -256,7 +258,7 @@ function Admin() {
                   <p className="font-semibold">{o.customer_name || "Customer"} <span className="text-xs font-normal text-muted-foreground">· {String(o.id).slice(0, 8).toUpperCase()}</span></p>
                   <p className="mt-1 text-xs text-muted-foreground">{o.customer_phone || "No phone"}{o.customer_email ? " · " + o.customer_email : ""} · {o.created_at ? new Date(o.created_at).toLocaleString() : "Date unavailable"}</p>
                 </div><div className="text-right"><p className="font-bold">{formatKES(o.amount_kes)}</p><span className="mt-1 inline-flex rounded-full bg-secondary px-2 py-1 text-xs font-semibold">{String(o.status ?? "unknown").replaceAll("_", " ")}</span></div></div>
-                <div className="mt-3 text-sm"><p className="font-medium">Items</p><ul className="mt-1 list-inside list-disc text-muted-foreground">{items.map((item: any, index: number) => <li key={item.product_id ?? index}>{item.name ?? "Product"} × {item.quantity ?? 1} — {formatKES(item.unit_price_kes)}</li>)}</ul>
+                <div className="mt-3 text-sm"><p className="font-medium">Items</p><ul className="mt-1 list-inside list-disc text-muted-foreground">{items.map((item: any, index: number) => <li key={item.product_id ?? index}>{item.name ?? "Product"} × {item.quantity ?? 1} — {formatKES(item.unit_price_kes)}{item.phone_model && <span className="ml-1 font-medium text-foreground">· Model: {item.phone_model}</span>}{item.colour && <span className="ml-1 font-medium text-foreground">· Colour: {item.colour}</span>}</li>)}</ul>
                 <p className="mt-2 text-xs text-muted-foreground">Fulfilment: {o.fulfilment_method === "delivery" ? "Delivery · " + (o.delivery_address ?? "Address not supplied") : "Store pickup"}{o.delivery_fee_kes ? " · Delivery " + formatKES(o.delivery_fee_kes) : ""}</p>
                 {o.status === "cancelled" && <div className="mt-2 rounded-lg border border-destructive/20 bg-destructive/5 p-3 text-xs"><p className="font-semibold text-destructive">Cancelled order · Payment remains recorded separately</p><p className="mt-1">Refund: {String(o.refund_status ?? "Not recorded").replaceAll("_", " ")}</p>{o.cancellation_reason && <p>Reason: {String(o.cancellation_reason).replaceAll("_", " ")}</p>}{o.refund_reference && <p>Refund reference: {o.refund_reference}</p>}{o.refunded_at && <p>Refund recorded: {new Date(o.refunded_at).toLocaleString()}</p>}</div>}{o.status === "completed" && <div className="mt-2 rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3 text-xs"><p className="font-semibold text-emerald-700">Order completed</p>{o.completed_at && <p className="mt-1">Completed: {new Date(o.completed_at).toLocaleString()}</p>}</div>}</div>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -300,6 +302,8 @@ function Admin() {
                 </div>
                 <div className="grid gap-1.5"><Label>Price (KES)</Label><Input name="price" type="number" min="0" step="1" defaultValue={editing.price ?? ""} placeholder="Leave empty for 'on request'" /></div>
               </div>
+              <div className="grid gap-1.5"><Label>Compatible phone models</Label><Textarea name="compatible_models" defaultValue={(editing.compatible_models ?? []).join("\n")} placeholder={"iPhone 16\niPhone 16 Pro\niPhone 16 Pro Max"} rows={4} /><p className="text-xs text-muted-foreground">One model per line (commas also work). Leave empty for products without model selection.</p></div>
+              <div className="grid gap-1.5"><Label>Available colours</Label><Textarea name="available_colours" defaultValue={(editing.available_colours ?? []).join("\n")} placeholder={"Black\nClear\nBlue"} rows={3} /><p className="text-xs text-muted-foreground">One colour per line. Customers will only be able to select these colours.</p></div>
               <div className="grid gap-1.5"><Label>Image</Label><Input name="image" type="file" accept="image/*" /></div>
               <div className="flex gap-6 text-sm">
                 <label className="flex items-center gap-2"><input type="checkbox" name="in_stock" defaultChecked={editing.in_stock ?? true} /> In stock</label>
@@ -322,7 +326,7 @@ function Admin() {
                 <div className="h-12 w-12 shrink-0 overflow-hidden rounded bg-surface">{p.image_url && <img src={p.image_url} alt="" className="h-full w-full object-cover" />}</div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{p.name}</p>
-                  <p className="text-xs text-muted-foreground">{p.category} · {formatKES(p.price)}{!p.active && " · hidden"}{!p.in_stock && " · out of stock"}</p>
+                  <p className="text-xs text-muted-foreground">{p.category} · {formatKES(p.price)}{p.compatible_models?.length ? ` · ${p.compatible_models.length} models` : ""}{p.available_colours?.length ? ` · ${p.available_colours.length} colours` : ""}{!p.active && " · hidden"}{!p.in_stock && " · out of stock"}</p>
                 </div>
                 <Button size="sm" variant="outline" onClick={() => setEditing(p)}>Edit</Button>
                 <Button size="sm" variant="ghost" onClick={() => del(p.id)}>Delete</Button>

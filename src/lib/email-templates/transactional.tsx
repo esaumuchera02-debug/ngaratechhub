@@ -31,7 +31,7 @@ const copy = { color: '#252525', fontSize: '14px', lineHeight: '22px' }
 const label = { color: MUTED, fontSize: '10px', fontWeight: '700' as const, letterSpacing: '1px', textTransform: 'uppercase' as const }
 const value = { color: BLACK, fontSize: '13px', lineHeight: '20px', margin: '4px 0 0' }
 
-type Item = { name: string; quantity: number; unit_price_kes: number }
+type Item = { name: string; quantity: number; unit_price_kes: number; phone_model?: string; colour?: string }
 
 function money(value: number) {
   return `KES ${Number(value || 0).toLocaleString('en-KE')}`
@@ -101,6 +101,8 @@ function ItemsTable({ items }: { items: Item[] }) {
       <Column style={{ padding: '10px 0' }}>
         <Text style={{ ...copy, fontWeight: 700, margin: 0 }}>{item.name}</Text>
         <Text style={{ ...muted, margin: '2px 0 0' }}>{item.quantity} × {money(item.unit_price_kes)}</Text>
+        {item.phone_model ? <Text style={{ ...muted, margin: '2px 0 0' }}>Phone model: {item.phone_model}</Text> : null}
+        {item.colour ? <Text style={{ ...muted, margin: '2px 0 0' }}>Colour: {item.colour}</Text> : null}
       </Column>
       <Column style={{ padding: '10px 0', textAlign: 'right' }}>
         <Text style={{ ...copy, fontWeight: 700, margin: 0 }}>{money(item.quantity * item.unit_price_kes)}</Text>

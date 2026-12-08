@@ -12,6 +12,8 @@ export type Product = {
   image_url: string | null;
   in_stock: boolean;
   active: boolean;
+  compatible_models?: string[];
+  available_colours?: string[];
 };
 
 export const productsQuery = queryOptions({
@@ -19,7 +21,7 @@ export const productsQuery = queryOptions({
   queryFn: async () => {
     const { data, error } = await supabase
       .from("products")
-      .select("id,name,description,category,price,image_url,in_stock,active")
+      .select("id,name,description,category,price,image_url,in_stock,active,compatible_models,available_colours")
       .eq("active", true)
       .order("created_at", { ascending: false });
     if (error) throw error;
@@ -33,7 +35,7 @@ export const productQuery = (id: string) =>
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
-        .select("id,name,description,category,price,image_url,in_stock,active")
+        .select("id,name,description,category,price,image_url,in_stock,active,compatible_models,available_colours")
         .eq("id", id)
         .eq("active", true)
         .maybeSingle();

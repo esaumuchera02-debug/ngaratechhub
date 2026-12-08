@@ -38,7 +38,7 @@ export function verifyDocumentToken(token: string): DocumentClaims | null {
 
 type PdfOrder = {
   id: string; customer_name: string; customer_email?: string | null; customer_phone?: string | null;
-  amount_kes: number; items?: Array<{ name: string; quantity: number; unit_price_kes: number }>;
+  amount_kes: number; items?: Array<{ name: string; quantity: number; unit_price_kes: number; phone_model?: string; colour?: string }>;
   fulfilment_method?: string | null; delivery_address?: string | null; delivery_fee_kes?: number | null;
   discount_kes?: number | null; created_at?: string | null;
 };
@@ -111,7 +111,9 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
     c += text(375, y, 9, String(item.quantity), BLACK);
     c += text(430, y, 9, money(item.unit_price_kes), BLACK);
     c += text(510, y, 9, money(item.quantity * item.unit_price_kes), BLACK);
-    y -= 22;
+    if (item.phone_model) c += text(42, y - 11, 7, `Model: ${clean(item.phone_model)}`, GREY);
+    if (item.colour) c += text(42, y - (item.phone_model ? 20 : 11), 7, `Colour: ${clean(item.colour)}`, GREY);
+    y -= item.phone_model && item.colour ? 34 : (item.phone_model || item.colour ? 28 : 22);
     c += line(42, y + 8, 570, y + 8);
   }
   y -= 8;
