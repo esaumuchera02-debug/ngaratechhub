@@ -120,8 +120,8 @@ export const updatePrintOrder = createServerFn({ method: "POST" })
     status: printStatusSchema,
     quoteKes: z.number().int().nonnegative().max(100000000).nullable(),
     depositKes: z.number().int().nonnegative().max(100000000),
-  }).refine((v) => v.quoteKes === null || v.depositKes <= v.quoteKes, {
-    message: "Deposit cannot exceed the quoted total.", path: ["depositKes"],
+  }).refine((v) => v.quoteKes === null ? v.depositKes === 0 : v.depositKes <= v.quoteKes, {
+    message: "Enter a quotation before recording a deposit, and do not exceed the quoted total.", path: ["depositKes"],
   }).parse(input))
   .handler(async ({ data, context }) => {
     const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
