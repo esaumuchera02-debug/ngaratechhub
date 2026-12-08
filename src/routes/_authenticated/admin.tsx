@@ -332,32 +332,22 @@ function Admin() {
         <div><p className="font-semibold">You have updates that need attention</p><p className="text-sm text-muted-foreground">{newOrderCount} order(s) · {newEnquiryCount} new enquiries · {pendingReviewCount} reviews awaiting approval</p></div>
         <div className="flex flex-wrap gap-2">{newOrderCount > 0 && <Button size="sm" onClick={() => setTab("orders")}>Review orders</Button>}{newEnquiryCount > 0 && <Button size="sm" variant="outline" onClick={() => { setTab("enquiries"); setEFilter("new"); }}>Read enquiries</Button>}{pendingReviewCount > 0 && <Button size="sm" variant="outline" onClick={() => { setTab("reviews"); setReviewFilter("pending"); }}>Review submissions</Button>}</div>
       </div>}
-      <div className="mt-6">
-        <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold">Business overview</h2><p className="text-xs text-muted-foreground">Auto-refreshes every 30 seconds</p></div>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-3">
-        {[
-          ["New orders", newOrderCount, () => { setOrderOverviewFilter("new"); setTab("orders"); }],
-          ["Completed", (orders.data ?? []).filter((o) => o.status === "completed").length, () => { setOrderOverviewFilter("completed"); setTab("orders"); }],
-          ["Cancelled", (orders.data ?? []).filter((o) => o.status === "cancelled").length, () => { setOrderOverviewFilter("cancelled"); setTab("orders"); }],
-          ["Refunds pending", (orders.data ?? []).filter((o) => o.status === "cancelled" && o.refund_status === "pending").length, () => { setOrderOverviewFilter("refunds"); setTab("orders"); }],
-          ["New enquiries", newEnquiryCount, () => { setTab("enquiries"); setEFilter("new"); }],
-          ["Processing", (orders.data ?? []).filter((o) => o.status === "processing").length, () => { setOrderOverviewFilter("processing"); setTab("orders"); }],
-          ["Ready for collection", (orders.data ?? []).filter((o) => o.status === "ready_for_collection").length, () => { setOrderOverviewFilter("collection"); setTab("orders"); }],
-          ["Ready for dispatch", (orders.data ?? []).filter((o) => o.status === "ready_for_dispatch").length, () => { setOrderOverviewFilter("dispatch"); setTab("orders"); }],
-          ["Out of stock", (products.data ?? []).filter((p) => !p.in_stock).length, () => { setTab("products"); setPFilter("out"); }],
-        ].map(([label, n, go]) => (
-          <button key={label as string} onClick={go as () => void} className="rounded-xl border border-[#e9edf2] bg-[#fbfcfe] p-4 text-left transition-all hover:-translate-y-0.5 hover:border-[#38B6F8]/50 hover:bg-[#eef9ff] hover:shadow-sm">
-            <p className="text-2xl font-extrabold tabular-nums text-[#000000]">{n as number}</p>
-            <p className="mt-1 text-xs font-medium text-muted-foreground">{label as string}</p>
-          </button>
-        ))}
-        </div>
-      </div>
       {tab === "orders" ? (
         <div className="mt-8">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div><h2 className="text-xl font-bold">Shop orders</h2><p className="text-sm text-muted-foreground">Customer details, payment and fulfilment progress.</p></div>
-            <div className="flex flex-wrap items-center gap-2"><Button size="sm" variant={orderOverviewFilter === "all" ? "default" : "outline"} onClick={() => setOrderOverviewFilter("all")}>All orders</Button><Button variant="outline" onClick={() => qc.invalidateQueries({ queryKey: ["admin-orders"] })}>Refresh orders</Button></div>
+            <Button size="sm" variant="outline" onClick={() => qc.invalidateQueries({ queryKey: ["admin-orders"] })}>Refresh orders</Button>
+          </div>
+          <div className="-mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-2" role="group" aria-label="Quick filter shop orders">
+            {([
+              ["all", "All", (orders.data ?? []).length],
+              ["new", "New", newOrderCount],
+              ["processing", "Processing", (orders.data ?? []).filter((o) => o.status === "processing").length],
+              ["collection", "Ready for Pickup", (orders.data ?? []).filter((o) => o.status === "ready_for_collection").length],
+              ["completed", "Completed", (orders.data ?? []).filter((o) => o.status === "completed").length],
+            ] as const).map(([value, label, count]) => (
+              <Button key={value} type="button" size="sm" className="shrink-0" variant={orderOverviewFilter === value ? "default" : "outline"} onClick={() => setOrderOverviewFilter(value)}>{label} ({count})</Button>
+            ))}
           </div>
           <div className="mb-4"><Input value={orderSearch} onChange={(e) => setOrderSearch(e.target.value)} placeholder="Find by customer, phone, order ID or M-PESA code" aria-label="Search orders by customer, phone, order ID or M-PESA code" /></div>
           <div className="mb-5 grid gap-3 rounded-lg border bg-secondary/30 p-4 sm:grid-cols-2">
@@ -448,6 +438,27 @@ function Admin() {
         </section>
       ) : tab === "analytics" ? (
         <section className="mt-8 space-y-6">
+      <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+        <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold text-foreground">Business overview</h2><p className="text-xs text-muted-foreground">Auto-refreshes every 30 seconds</p></div>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-3">
+        {[
+          ["New orders", newOrderCount, () => { setOrderOverviewFilter("new"); setTab("orders"); }],
+          ["Completed", (orders.data ?? []).filter((o) => o.status === "completed").length, () => { setOrderOverviewFilter("completed"); setTab("orders"); }],
+          ["Cancelled", (orders.data ?? []).filter((o) => o.status === "cancelled").length, () => { setOrderOverviewFilter("cancelled"); setTab("orders"); }],
+          ["Refunds pending", (orders.data ?? []).filter((o) => o.status === "cancelled" && o.refund_status === "pending").length, () => { setOrderOverviewFilter("refunds"); setTab("orders"); }],
+          ["New enquiries", newEnquiryCount, () => { setTab("enquiries"); setEFilter("new"); }],
+          ["Processing", (orders.data ?? []).filter((o) => o.status === "processing").length, () => { setOrderOverviewFilter("processing"); setTab("orders"); }],
+          ["Ready for collection", (orders.data ?? []).filter((o) => o.status === "ready_for_collection").length, () => { setOrderOverviewFilter("collection"); setTab("orders"); }],
+          ["Ready for dispatch", (orders.data ?? []).filter((o) => o.status === "ready_for_dispatch").length, () => { setOrderOverviewFilter("dispatch"); setTab("orders"); }],
+          ["Out of stock", (products.data ?? []).filter((p) => !p.in_stock).length, () => { setTab("products"); setPFilter("out"); }],
+        ].map(([label, n, go]) => (
+          <button key={label as string} onClick={go as () => void} className="rounded-xl border border-border bg-background p-4 text-left transition-all hover:-translate-y-0.5 hover:border-[#38B6F8]/50 hover:bg-[#eef9ff] hover:shadow-sm">
+            <p className="text-2xl font-extrabold tabular-nums text-foreground">{n as number}</p>
+            <p className="mt-1 text-xs font-medium text-muted-foreground">{label as string}</p>
+          </button>
+        ))}
+        </div>
+      </div>
           <div>
             <h2 className="text-xl font-bold">Sales performance</h2>
             <p className="mt-1 text-sm text-muted-foreground">Calculated from successfully paid and fulfilled orders. Pending payments and cancelled orders are excluded.</p>
