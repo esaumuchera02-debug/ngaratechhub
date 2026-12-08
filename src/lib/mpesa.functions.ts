@@ -8,7 +8,7 @@ const itemSchema = z.array(z.object({ id: z.string().uuid(), qty: z.number().int
 const fulfilmentSchema = z.enum(["pickup", "delivery"]);
 const deliveryInput = z.object({ address: z.string().trim().min(5).max(300) });
 const checkoutInput = z.object({
-  verificationToken: z.string().min(20).max(2000).optional(),
+  verificationToken: z.string().min(20).max(2000),
   customerName: z.string().trim().min(1).max(100),
   customerEmail: z.string().trim().email().max(255),
   phone: z.string().trim().min(10).max(16),
@@ -297,8 +297,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const phone = normalizeKenyanPhone(data.phone);
     const email = normalizeCheckoutEmail(data.customerEmail);
-    const discountEmailVerified = Boolean(data.verificationToken);
-    if (discountEmailVerified && !validateEmailVerification(data.verificationToken!, email, phone)) {
+    if (!validateEmailVerification(data.verificationToken, email, phone)) {
       throw new Error("Your email verification is invalid or expired. Please verify again to claim the discount.");
     }
     // Limit each phone and source IP to three STK attempts in a ten-minute window.
@@ -309,17 +308,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       import("./mpesa.server"),
       import("./documents/order-pdf.server"),
     ]);
-    if (discountEmailVerified) {
-      const tokenHash = createHash("sha256").update(data.verificationToken!).digest("hex");
-      const { data: consumedToken, error: consumeError } = await (supabaseAdmin as any).from("checkout_email_verified_tokens")
-        .update({ consumed_at: new Date().toISOString() })
-        .eq("token_hash", tokenHash).eq("email", email).eq("phone", phone)
-        .is("consumed_at", null).gt("expires_at", new Date().toISOString())
-        .select("token_hash").maybeSingle();
-      if (consumeError || !consumedToken) {
-        throw new Error("Your email verification has expired or was already used. Please verify again.");
-      }
-    }
+
     const config = getDarajaConfig();
     let token: string;
     try {
@@ -380,10 +369,8 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     }
     // Apply the 5% promotion only to a customer's first successfully paid order.
     // Match by either email or M-PESA phone so changing one contact detail does not repeat it.
-    const returningCustomer = discountEmailVerified
-      ? await hasPreviousPaidOrder(supabaseAdmin, email, phone)
-      : true;
-    let discountKes = discountEmailVerified && !returningCustomer
+    const returningCustomer = await hasPreviousPaidOrder(supabaseAdmin, email, phone);
+    let discountKes = !returningCustomer
       ? Math.round(Math.round(subtotal) * ONLINE_DISCOUNT_RATE)
       : 0;
     let amountKes = Math.round(subtotal) - discountKes + deliveryFeeKes;
@@ -391,6 +378,17 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       throw new Error("The order total is outside the supported M-PESA payment range.");
     }
 
+    {
+      const tokenHash = createHash("sha256").update(data.verificationToken).digest("hex");
+      const { data: consumedToken, error: consumeError } = await (supabaseAdmin as any).from("checkout_email_verified_tokens")
+        .update({ consumed_at: new Date().toISOString() })
+        .eq("token_hash", tokenHash).eq("email", email).eq("phone", phone)
+        .is("consumed_at", null).gt("expires_at", new Date().toISOString())
+        .select("token_hash").maybeSingle();
+      if (consumeError || !consumedToken) {
+        throw new Error("Your email verification has expired or was already used. Please verify again.");
+      }
+    }
     const orderPayload = {
       customer_name: data.customerName,
       customer_email: email,
