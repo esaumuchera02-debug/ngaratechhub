@@ -76,12 +76,21 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
           // Unknown callbacks are acknowledged so Safaricom does not retry them forever.
           if (!payment) return callbackResponse(0, "Accepted");
 
-          // A success record was already verified. Only repair a missing paid-order update on retry.
+          const { data: currentOrder, error: currentOrderError } = await supabaseAdmin.from("orders")
+            .select("status").eq("id", payment.order_id).maybeSingle();
+          if (currentOrderError || !currentOrder) throw new Error("Could not read the order state.");
+
+          // A verified success callback may only complete an order that is still awaiting payment.
+          // Duplicate callbacks must never resurrect cancelled, refunded or otherwise closed orders.
           if (payment.status === "success") {
-            const { error: orderError } = await supabaseAdmin.from("orders")
-              .update({ status: "paid", paid_at: now }).eq("id", payment.order_id);
-            if (orderError) throw new Error("Could not restore the paid order status.");
-            await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
+            if (currentOrder.status === "pending_payment") {
+              const { error: orderError } = await supabaseAdmin.from("orders")
+                .update({ status: "paid", paid_at: now }).eq("id", payment.order_id).eq("status", "pending_payment");
+              if (orderError) throw new Error("Could not complete the pending order.");
+            }
+            if (currentOrder.status === "paid" || currentOrder.status === "pending_payment") {
+              await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
+            }
             return callbackResponse(0, "Accepted");
           }
 
@@ -91,6 +100,9 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
 
           const outcome = callbackOutcome(callback.ResultCode);
           if (outcome === "success") {
+            if (payment.status !== "pending" || currentOrder.status !== "pending_payment") {
+              return callbackResponse(0, "Accepted");
+            }
             let details: ReturnType<typeof validateSuccessfulCallback>;
             try {
               details = validateSuccessfulCallback(callback, {
@@ -111,10 +123,10 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
               transaction_date: details.transactionDate,
               callback_payload: callbackPayload,
               updated_at: now,
-            }).eq("id", payment.id);
+            }).eq("id", payment.id).eq("status", "pending");
             if (paymentError) throw new Error("Could not record the verified payment.");
             const { error: orderError } = await supabaseAdmin.from("orders")
-              .update({ status: "paid", paid_at: now }).eq("id", payment.order_id);
+              .update({ status: "paid", paid_at: now }).eq("id", payment.order_id).eq("status", "pending_payment");
             if (orderError) throw new Error("Could not mark the verified order as paid.");
             await sendConfirmedPaymentReceipt(supabaseAdmin, {
               ...payment,
@@ -128,11 +140,11 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
               result_description: callback.ResultDesc ?? (outcome === "cancelled" ? "Cancelled by customer" : "Payment failed"),
               callback_payload: callbackPayload,
               updated_at: now,
-            }).eq("id", payment.id);
+            }).eq("id", payment.id).eq("status", "pending");
             if (paymentError) throw new Error("Could not record the unsuccessful payment.");
             const { error: orderError } = await supabaseAdmin.from("orders")
               .update({ status: outcome === "cancelled" ? "cancelled" : "payment_failed" })
-              .eq("id", payment.order_id).neq("status", "paid");
+              .eq("id", payment.order_id).eq("status", "pending_payment");
             if (orderError) throw new Error("Could not update the unsuccessful order.");
           }
           return callbackResponse(0, "Accepted");
