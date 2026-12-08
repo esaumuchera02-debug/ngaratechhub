@@ -70,5 +70,5 @@ grant all on public.delivery_quote_cache to service_role;
 create index if not exists delivery_quote_cache_cached_at_idx
   on public.delivery_quote_cache(cached_at);
 
--- Periodically clear stale cache entries without exposing them to clients.
+-- Clear any stale cache entries already present when this migration is applied.
 delete from public.delivery_quote_cache where cached_at < now() - interval '30 days';
