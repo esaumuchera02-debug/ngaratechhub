@@ -141,6 +141,13 @@
       "when": 1796743000000,
       "tag": "0019_shop_growth_foundations",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796759000000,
+      "tag": "0020_print_orders_tracking",
+      "breakpoints": true
     }
   ]
 }
