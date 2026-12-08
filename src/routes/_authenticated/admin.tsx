@@ -27,6 +27,7 @@ function Admin() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [tab, setTab] = useState<"products" | "orders" | "print" | "enquiries" | "analytics" | "reviews" | "bundles">("products");
+  const [reviewFilter, setReviewFilter] = useState<"pending" | "approved" | "rejected">("pending");
   const [orderOverviewFilter, setOrderOverviewFilter] = useState<"all" | "new" | "completed" | "cancelled" | "refunds" | "processing" | "collection" | "dispatch">("all");
   const [editing, setEditing] = useState<Partial<Product> | null>(null);
   const [variantImageFiles, setVariantImageFiles] = useState<Record<string, File>>({});
@@ -95,6 +96,7 @@ function Admin() {
   const newEnquiryCount = (enquiries.data ?? []).filter((q) => q.kind !== "print_order" && q.status === "new").length;
   const newPrintOrderCount = (printOrders.data ?? []).filter((q) => q.print_status === "received").length;
   const pendingReviewCount = (reviews.data ?? []).filter((review) => review.status === "pending").length;
+  const visibleReviews = (reviews.data ?? []).filter((review) => review.status === reviewFilter);
   async function moderateReview(id: string, status: "approved" | "rejected") {
     const { error } = await supabase.from("product_reviews").update({ status }).eq("id", id);
     if (error) { toast.error("Could not update this review."); return; }
@@ -130,6 +132,10 @@ function Admin() {
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, () => {
         void qc.invalidateQueries({ queryKey: ["admin-orders"] });
         toast.info("A new shop order has arrived.");
+      })
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "product_reviews" }, () => {
+        void qc.invalidateQueries({ queryKey: ["admin-product-reviews"] });
+        toast.info("A new product review is waiting for moderation.");
       })
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "enquiries" }, () => {
         void qc.invalidateQueries({ queryKey: ["admin-enquiries"] });
@@ -308,22 +314,23 @@ function Admin() {
           <div className="relative">
             <Button type="button" variant="outline" onClick={() => setNotificationsOpen((v) => !v)} aria-label="Open notifications">
               Notifications
-              {(newOrderCount + newEnquiryCount) > 0 && <span className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground">{newOrderCount + newEnquiryCount}</span>}
+              {(newOrderCount + newEnquiryCount + pendingReviewCount) > 0 && <span className="ml-1 inline-flex min-w-5 items-center justify-center rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground">{newOrderCount + newEnquiryCount + pendingReviewCount}</span>}
             </Button>
             {notificationsOpen && <div className="absolute right-0 z-30 mt-2 w-[min(360px,calc(100vw-2rem))] rounded-xl border bg-background p-3 shadow-xl">
               <div className="mb-2 flex items-center justify-between"><p className="font-bold">Needs attention</p><button type="button" className="text-xs text-primary" onClick={() => { setNotificationsOpen(false); setTab("orders"); }}>View orders</button></div>
-              {newOrderCount + newEnquiryCount === 0 ? <p className="py-4 text-sm text-muted-foreground">You're all caught up.</p> : <ul className="space-y-2">
+              {newOrderCount + newEnquiryCount + pendingReviewCount === 0 ? <p className="py-4 text-sm text-muted-foreground">You're all caught up.</p> : <ul className="space-y-2">
                 {newOrderCount > 0 && <li className="rounded-lg bg-primary/5 p-3"><p className="text-sm font-semibold">{newOrderCount} order(s) need attention</p><button type="button" className="mt-1 text-xs font-semibold text-primary" onClick={() => { setNotificationsOpen(false); setTab("orders"); }}>Review orders</button></li>}
                 {newEnquiryCount > 0 && <li className="rounded-lg bg-primary/5 p-3"><p className="text-sm font-semibold">{newEnquiryCount} new customer enquiry(ies)</p><button type="button" className="mt-1 text-xs font-semibold text-primary" onClick={() => { setNotificationsOpen(false); setTab("enquiries"); setEFilter("new"); }}>Read enquiries</button></li>}
+                {pendingReviewCount > 0 && <li className="rounded-lg bg-primary/5 p-3"><p className="text-sm font-semibold">{pendingReviewCount} product review(s) awaiting approval</p><button type="button" className="mt-1 text-xs font-semibold text-primary" onClick={() => { setNotificationsOpen(false); setTab("reviews"); setReviewFilter("pending"); }}>Moderate reviews</button></li>}
               </ul>}
             </div>}
           </div>
           <Button variant="outline" onClick={signOut}>Sign out</Button>
         </div>
       </div>
-      {(newOrderCount + newEnquiryCount) > 0 && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#b9e5fb] bg-[#eaf7ff] p-4">
-        <div><p className="font-semibold">You have updates that need attention</p><p className="text-sm text-muted-foreground">{newOrderCount} order(s) awaiting attention · {newEnquiryCount} new enquiry(ies)</p></div>
-        <div className="flex flex-wrap gap-2">{newOrderCount > 0 && <Button size="sm" onClick={() => setTab("orders")}>Review orders</Button>}{newEnquiryCount > 0 && <Button size="sm" variant="outline" onClick={() => { setTab("enquiries"); setEFilter("new"); }}>Read enquiries</Button>}</div>
+      {(newOrderCount + newEnquiryCount + pendingReviewCount) > 0 && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#b9e5fb] bg-[#eaf7ff] p-4">
+        <div><p className="font-semibold">You have updates that need attention</p><p className="text-sm text-muted-foreground">{newOrderCount} order(s) · {newEnquiryCount} new enquiries · {pendingReviewCount} reviews awaiting approval</p></div>
+        <div className="flex flex-wrap gap-2">{newOrderCount > 0 && <Button size="sm" onClick={() => setTab("orders")}>Review orders</Button>}{newEnquiryCount > 0 && <Button size="sm" variant="outline" onClick={() => { setTab("enquiries"); setEFilter("new"); }}>Read enquiries</Button>}{pendingReviewCount > 0 && <Button size="sm" variant="outline" onClick={() => { setTab("reviews"); setReviewFilter("pending"); }}>Review submissions</Button>}</div>
       </div>}
       <div className="mt-6">
         <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold">Business overview</h2><p className="text-xs text-muted-foreground">Auto-refreshes every 30 seconds</p></div>
@@ -489,17 +496,26 @@ function Admin() {
         <ProductBundlesAdmin />
       ) : tab === "reviews" ? (
         <section className="mt-8 space-y-4">
-          <div><h2 className="text-xl font-bold">Customer product reviews</h2><p className="mt-1 text-sm text-muted-foreground">New reviews stay private until you approve them. A review is not marked as verified unless a trusted checkout process confirms the purchase.</p></div>
-          {(reviews.data ?? []).length ? (reviews.data ?? []).map((review: any) => (
-            <article key={review.id} className={"rounded-xl border bg-white p-5 " + (review.status === "pending" ? "border-l-4 border-l-[#FF6F61]" : "")}>
+          <div><h2 className="text-xl font-bold">Customer product reviews</h2><p className="mt-1 text-sm text-muted-foreground">New reviews stay private until approved. Verified buyer labels are matched against paid orders.</p></div>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter product reviews">
+            {(["pending", "approved", "rejected"] as const).map((status) => {
+              const count = (reviews.data ?? []).filter((review) => review.status === status).length;
+              return <Button key={status} size="sm" variant={reviewFilter === status ? "default" : "outline"} onClick={() => setReviewFilter(status)}>{status === "pending" ? "Pending approval" : status[0].toUpperCase() + status.slice(1)} ({count})</Button>;
+            })}
+          </div>
+          {visibleReviews.length ? visibleReviews.map((review: any) => {
+            const matchedPaidOrder = (orders.data ?? []).some((order) => ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"].includes(order.status) && String(order.customer_email ?? "").trim().toLowerCase() === String(review.customer_email ?? "").trim().toLowerCase());
+            const productName = review.products?.name ?? "Product";
+            const productHref = "/shop/" + productName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + String(review.product_id).slice(0, 8).toLowerCase();
+            return <article key={review.id} className={"rounded-xl border bg-white p-5 " + (review.status === "pending" ? "border-l-4 border-l-[#FF6F61]" : "")}>
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div><p className="font-semibold">{review.customer_name} <span className="ml-2 text-xs font-normal text-muted-foreground">· {review.products?.name ?? "Product"}</span></p><p className="mt-1 text-xs text-muted-foreground">{review.customer_email} · {new Date(review.created_at).toLocaleString("en-KE")}</p><p className="mt-2 text-sm text-amber-600">{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)} <span className="ml-1 text-xs text-muted-foreground">{review.rating}/5</span></p></div>
+                <div><p className="font-semibold">{review.customer_name} <span className="ml-2 text-xs font-normal text-muted-foreground">· <a href={productHref} target="_blank" rel="noreferrer" className="text-primary underline underline-offset-2">{productName}</a></span></p><p className="mt-1 text-xs text-muted-foreground">{review.customer_email} · {new Date(review.created_at).toLocaleString("en-KE")}</p>{matchedPaidOrder && <span className="mt-1 inline-flex rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">✓ Verified buyer · paid order matched</span>}<p className="mt-2 text-sm text-amber-600">{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)} <span className="ml-1 text-xs text-muted-foreground">{review.rating}/5</span></p></div>
                 <span className="rounded-full bg-[#f1f5f9] px-2.5 py-1 text-xs font-semibold capitalize">{review.status}</span>
               </div>
               <p className="mt-3 whitespace-pre-wrap text-sm">{review.review_text}</p>
               {review.status === "pending" && <div className="mt-4 flex gap-2"><Button size="sm" onClick={() => void moderateReview(review.id, "approved")}>Approve & publish</Button><Button size="sm" variant="outline" onClick={() => void moderateReview(review.id, "rejected")}>Reject</Button></div>}
-            </article>
-          )) : <p className="rounded-xl border bg-white p-6 text-sm text-muted-foreground">No customer reviews have been submitted yet.</p>}
+            </article>;
+          }) : <p className="rounded-xl border bg-white p-6 text-sm text-muted-foreground">No {reviewFilter} reviews.</p>}
         </section>
       ) : tab === "products" ? (
         <div className="mt-8">
