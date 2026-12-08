@@ -114,7 +114,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           customerName: name,
           customerEmail: email,
           phone,
-          items: items.map((item) => ({ id: cartProductId(item)!, qty: item.qty })),
+          items: items.map((item) => ({ id: cartProductId(item)!, qty: item.qty, phoneModel: item.details?.find((detail) => detail.startsWith("Phone model:"))?.slice("Phone model:".length).trim() ?? "", colour: item.details?.find((detail) => detail.startsWith("Colour:"))?.slice("Colour:".length).trim() ?? "" })),
           fulfilmentMethod: fulfilment,
           deliveryAddress: fulfilment === "delivery" ? deliveryAddress.trim() : "",
         },
