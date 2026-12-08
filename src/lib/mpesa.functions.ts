@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
-import { createHash, createHmac, randomInt, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { normalizeKenyanPhone } from "./mpesa";
 
@@ -108,13 +108,19 @@ export const verifyCheckoutEmailCode = createServerFn({ method: "POST" })
       throw new Error("That verification code is incorrect. Please try again.");
     }
     await supabaseAdmin.from("checkout_email_verifications").delete().eq("email", email).eq("code_hash", record.code_hash);
-    return { verificationToken: signEmailVerification(email, phone, Date.now() + 15 * 60 * 1000) };
+    const verificationToken = signEmailVerification(email, phone, Date.now() + 15 * 60 * 1000);
+    const tokenHash = createHash("sha256").update(verificationToken).digest("hex");
+    const { error: tokenError } = await supabaseAdmin.from("checkout_email_verified_tokens").insert({
+      token_hash: tokenHash, email, phone, expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
+    });
+    if (tokenError) throw new Error("We couldn't complete email verification. Please request a new code.");
+    return { verificationToken };
   });
 
 async function hasPreviousPaidOrder(supabaseAdmin: any, email: string, phone: string) {
   const [byEmail, byPhone] = await Promise.all([
-    supabaseAdmin.from("orders").select("id").eq("status", "paid").ilike("customer_email", email).limit(1),
-    supabaseAdmin.from("orders").select("id").eq("status", "paid").eq("customer_phone", phone).limit(1),
+    supabaseAdmin.from("orders").select("id").in("status", ["paid", "pending_payment"]).gt("discount_kes", 0).ilike("customer_email", email).limit(1),
+    supabaseAdmin.from("orders").select("id").in("status", ["paid", "pending_payment"]).gt("discount_kes", 0).eq("customer_phone", phone).limit(1),
   ]);
   if (byEmail.error || byPhone.error) {
     console.error("[CHECKOUT] Could not verify first-order discount eligibility", {
@@ -223,6 +229,15 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       import("./mpesa.server"),
       import("./documents/order-pdf.server"),
     ]);
+    const tokenHash = createHash("sha256").update(data.verificationToken).digest("hex");
+    const { data: consumedToken, error: consumeError } = await supabaseAdmin.from("checkout_email_verified_tokens")
+      .update({ consumed_at: new Date().toISOString() })
+      .eq("token_hash", tokenHash).eq("email", email).eq("phone", phone)
+      .is("consumed_at", null).gt("expires_at", new Date().toISOString())
+      .select("token_hash").maybeSingle();
+    if (consumeError || !consumedToken) {
+      throw new Error("Your email verification has expired or was already used. Please verify again.");
+    }
     const config = getDarajaConfig();
     let token: string;
     try {
