@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { AdminEnquiryNotificationEmail, AdminNewOrderNotificationEmail, EnquiryReceivedEmail, OrderConfirmationEmail, OrderStatusUpdateEmail, PaymentReceiptEmail, CheckoutEmailVerificationEmail } from './transactional'
+import { AdminEnquiryNotificationEmail, AdminNewOrderNotificationEmail, EnquiryReceivedEmail, OrderConfirmationEmail, OrderStatusUpdateEmail, PaymentReceiptEmail, CheckoutEmailVerificationEmail, AdminPrintOrderEmail, PrintOrderReceivedEmail, PrintOrderStatusEmail } from './transactional'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -11,6 +11,21 @@ export interface TemplateEntry {
 }
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
+  admin_print_order: {
+    component: AdminPrintOrderEmail,
+    subject: (data) => `New print order — ${String(data.reference || '')} — Ngara Tech Hub`,
+    displayName: "Admin print order notification",
+  },
+  print_order_received: {
+    component: PrintOrderReceivedEmail,
+    subject: (data) => `Print order received — ${String(data.reference || '')} — Ngara Tech Hub`,
+    displayName: "Print order received",
+  },
+  print_order_status: {
+    component: PrintOrderStatusEmail,
+    subject: (data) => `Print order update — ${String(data.reference || '')} — Ngara Tech Hub`,
+    displayName: "Print order status update",
+  },
   checkout_email_verification: { component: CheckoutEmailVerificationEmail, subject: "Your Ngara Tech Hub verification code", displayName: "Checkout email verification" },
   enquiry_received: {
     component: EnquiryReceivedEmail,
