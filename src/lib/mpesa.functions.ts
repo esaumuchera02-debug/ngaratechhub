@@ -8,7 +8,7 @@ const itemSchema = z.array(z.object({ id: z.string().uuid(), qty: z.number().int
 const fulfilmentSchema = z.enum(["pickup", "delivery"]);
 const deliveryInput = z.object({ address: z.string().trim().min(5).max(300) });
 const checkoutInput = z.object({
-  verificationToken: z.string().min(20).max(2000),
+  verificationToken: z.string().min(20).max(2000).optional(),
   customerName: z.string().trim().min(1).max(100),
   customerEmail: z.string().trim().email().max(255),
   phone: z.string().trim().min(10).max(16),
@@ -297,25 +297,28 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const phone = normalizeKenyanPhone(data.phone);
     const email = normalizeCheckoutEmail(data.customerEmail);
-    if (!validateEmailVerification(data.verificationToken, email, phone)) {
-      throw new Error("Verify your email address before continuing to M-PESA.");
+    const discountEmailVerified = Boolean(data.verificationToken);
+    if (discountEmailVerified && !validateEmailVerification(data.verificationToken!, email, phone)) {
+      throw new Error("Your email verification is invalid or expired. Please verify again to claim the discount.");
     }
-    // A verified email is not proof of SIM ownership. Limit prompts independently by phone and IP.
-    await enforcePublicRateLimitForKey("mpesa_stk_phone", phone, 3, 900);
-    await enforcePublicRateLimit("mpesa_stk_ip", 5, 900);
+    // Limit each phone and source IP to three STK attempts in a ten-minute window.
+    await enforcePublicRateLimitForKey("mpesa_stk_phone", phone, 3, 600);
+    await enforcePublicRateLimit("mpesa_stk_ip", 3, 600);
     const [{ supabaseAdmin }, { createDarajaPassword, getDarajaAccessToken, getDarajaConfig, postDarajaJson }, { createDocumentUrl }] = await Promise.all([
       import("@/integrations/supabase/client.server"),
       import("./mpesa.server"),
       import("./documents/order-pdf.server"),
     ]);
-    const tokenHash = createHash("sha256").update(data.verificationToken).digest("hex");
-    const { data: consumedToken, error: consumeError } = await (supabaseAdmin as any).from("checkout_email_verified_tokens")
-      .update({ consumed_at: new Date().toISOString() })
-      .eq("token_hash", tokenHash).eq("email", email).eq("phone", phone)
-      .is("consumed_at", null).gt("expires_at", new Date().toISOString())
-      .select("token_hash").maybeSingle();
-    if (consumeError || !consumedToken) {
-      throw new Error("Your email verification has expired or was already used. Please verify again.");
+    if (discountEmailVerified) {
+      const tokenHash = createHash("sha256").update(data.verificationToken!).digest("hex");
+      const { data: consumedToken, error: consumeError } = await (supabaseAdmin as any).from("checkout_email_verified_tokens")
+        .update({ consumed_at: new Date().toISOString() })
+        .eq("token_hash", tokenHash).eq("email", email).eq("phone", phone)
+        .is("consumed_at", null).gt("expires_at", new Date().toISOString())
+        .select("token_hash").maybeSingle();
+      if (consumeError || !consumedToken) {
+        throw new Error("Your email verification has expired or was already used. Please verify again.");
+      }
     }
     const config = getDarajaConfig();
     let token: string;
@@ -377,18 +380,18 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     }
     // Apply the 5% promotion only to a customer's first successfully paid order.
     // Match by either email or M-PESA phone so changing one contact detail does not repeat it.
-    const returningCustomer = await hasPreviousPaidOrder(
-      supabaseAdmin,
-      email,
-      phone,
-    );
-    const discountKes = returningCustomer ? 0 : Math.round(Math.round(subtotal) * ONLINE_DISCOUNT_RATE);
-    const amountKes = Math.round(subtotal) - discountKes + deliveryFeeKes;
+    const returningCustomer = discountEmailVerified
+      ? await hasPreviousPaidOrder(supabaseAdmin, email, phone)
+      : true;
+    let discountKes = discountEmailVerified && !returningCustomer
+      ? Math.round(Math.round(subtotal) * ONLINE_DISCOUNT_RATE)
+      : 0;
+    let amountKes = Math.round(subtotal) - discountKes + deliveryFeeKes;
     if (!Number.isSafeInteger(amountKes) || amountKes < 1 || amountKes > 250000) {
       throw new Error("The order total is outside the supported M-PESA payment range.");
     }
 
-    const { data: order, error: orderError } = await supabaseAdmin.from("orders").insert({
+    const orderPayload = {
       customer_name: data.customerName,
       customer_email: email,
       customer_phone: phone,
@@ -400,9 +403,19 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       delivery_address: normalizedAddress,
       delivery_distance_km: distanceKm,
       delivery_fee_kes: deliveryFeeKes,
-    }).select("id").single();
+    };
+    let { data: order, error: orderError } = await supabaseAdmin.from("orders").insert(orderPayload).select("id").single();
+    // Partial unique indexes in migration 0023 serialize first-order discount claims
+    // by email and phone. If another checkout won the race, retry at regular price.
+    if (orderError?.code === "23505" && discountKes > 0) {
+      console.info("[CHECKOUT] Concurrent first-order discount claim detected; continuing at regular price.");
+      discountKes = 0;
+      amountKes = Math.round(subtotal) + deliveryFeeKes;
+      order = null;
+      ({ data: order, error: orderError } = await supabaseAdmin.from("orders")
+        .insert({ ...orderPayload, amount_kes: amountKes, discount_kes: 0 }).select("id").single());
+    }
     if (orderError || !order) {
-      // Keep database diagnostics in server logs; never expose schema details to customers.
       console.error("[M-PESA] Order insert failed", {
         code: orderError?.code ?? null,
         message: orderError?.message ?? "No order row returned",
