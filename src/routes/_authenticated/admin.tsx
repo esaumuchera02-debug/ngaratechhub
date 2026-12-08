@@ -504,7 +504,13 @@ function Admin() {
             })}
           </div>
           {visibleReviews.length ? visibleReviews.map((review: any) => {
-            const matchedPaidOrder = (orders.data ?? []).some((order) => ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"].includes(order.status) && String(order.customer_email ?? "").trim().toLowerCase() === String(review.customer_email ?? "").trim().toLowerCase() || (String(order.customer_phone ?? "").replace(/\\D/g, "").slice(-9) !== "" && String(order.customer_phone ?? "").replace(/\\D/g, "").slice(-9) === String(review.customer_phone ?? "").replace(/\\D/g, "").slice(-9)));
+            const matchedPaidOrder = (orders.data ?? []).some((order) => {
+              const orderPhone = String(order.customer_phone ?? "").replace(/\D/g, "").slice(-9);
+              const reviewPhone = String(review.customer_phone ?? "").replace(/\D/g, "").slice(-9);
+              const matchesEmail = String(order.customer_email ?? "").trim().toLowerCase() === String(review.customer_email ?? "").trim().toLowerCase();
+              const matchesPhone = Boolean(orderPhone) && orderPhone === reviewPhone;
+              return ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"].includes(order.status) && (matchesEmail || matchesPhone);
+            });
             const productName = review.products?.name ?? "Product";
             const productHref = "/shop/" + productName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + String(review.product_id).slice(0, 8).toLowerCase();
             return <article key={review.id} className={"rounded-xl border bg-white p-5 " + (review.status === "pending" ? "border-l-4 border-l-[#FF6F61]" : "")}>
