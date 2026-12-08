@@ -13,6 +13,7 @@ import { cleanProductName, needsPhoneModel, productBenefit, productBrand, produc
 import { toast } from "sonner";
 import { ProductReviews } from "@/components/site/ProductReviews";
 import { FrequentlyBoughtTogether } from "@/components/site/FrequentlyBoughtTogether";
+import { supabase } from "@/integrations/supabase/client";
 import { ProductRating } from "@/components/site/ProductRating";
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -40,6 +41,9 @@ export const Route = createFileRoute("/shop_/$productId")({
     }
 
     await context.queryClient.ensureQueryData(productQuery(product.id));
+    const { data: approvedRatings } = await supabase.from("product_reviews").select("rating").eq("product_id", product.id).eq("status", "approved").limit(500);
+    const ratingCount = approvedRatings?.length ?? 0;
+    const ratingAverage = ratingCount ? approvedRatings!.reduce((sum, review) => sum + review.rating, 0) / ratingCount : 0;
     return {
       id: product.id,
       name: cleanProductName(product.name),
@@ -50,6 +54,8 @@ export const Route = createFileRoute("/shop_/$productId")({
       inStock: product.in_stock,
       category: productCategory(product),
       brand: productBrand(product),
+      ratingCount,
+      ratingAverage,
     };
   },
   head: ({ loaderData }) => {
@@ -69,6 +75,7 @@ export const Route = createFileRoute("/shop_/$productId")({
       category: loaderData.category,
       ...(loaderData.brand !== "Other" ? { brand: { "@type": "Brand", name: loaderData.brand } } : {}),
       ...(img ? { image: [img] } : {}),
+      ...(loaderData.ratingCount > 0 ? { aggregateRating: { "@type": "AggregateRating", ratingValue: loaderData.ratingAverage.toFixed(1), reviewCount: loaderData.ratingCount, bestRating: 5, worstRating: 1 } } : {}),
       url: canonicalUrl,
       ...(loaderData.price !== null && Number.isFinite(loaderData.price) && loaderData.price > 0
         ? {
