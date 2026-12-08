@@ -8,6 +8,7 @@ import { CartItemList } from "@/components/site/CartItems";
 import { TrustBadges } from "@/components/site/TrustBadges";
 import { MpesaPayment } from "@/components/site/MpesaPayment";
 import { MpesaStkCheckout } from "@/components/site/MpesaStkCheckout";
+import { CartRecommendations } from "@/components/site/CartRecommendations";
 
 export const Route = createFileRoute("/cart")({
   head: () => {
@@ -48,7 +49,7 @@ function CartPage() {
         </div>
       ) : (
         <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_420px] lg:items-start">
-          <CartItemList items={items} highlightId={lastAddedId} roomy />
+          <div><CartItemList items={items} highlightId={lastAddedId} roomy /><CartRecommendations /></div>
 
           <aside className="rounded-xl border bg-card p-5 lg:sticky lg:top-24" aria-label="Cart summary">
             <div className="mb-4 rounded-xl border border-primary/30 bg-primary/5 p-4"><p className="text-xs font-extrabold uppercase tracking-wider text-primary">ONLINE CHECKOUT OFFER</p><p className="mt-1 text-2xl font-black">GET 5% OFF</p><p className="mt-1 text-xs text-muted-foreground">Pay online with M-PESA and save 5% on your products. Discount applied automatically at checkout.</p></div>

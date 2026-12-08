@@ -180,6 +180,11 @@ function ProductPage() {
           <p className="mt-3 text-sm text-muted-foreground">{productBenefit(p)}</p>
           <p className="mt-4 text-2xl font-bold">{p.price != null ? formatKES(p.price) : "Price on request"}</p>
           <p className={`mt-1 text-sm ${p.in_stock ? "text-whatsapp" : "text-muted-foreground"}`}>{p.in_stock ? "In stock" : "Out of stock"}</p>
+          <div className="mt-3 rounded-lg border bg-secondary/30 p-3">
+            <p className="text-sm font-semibold">Collect from our Ngara shop</p>
+            <p className="mt-1 text-xs text-muted-foreground">Highlands Plaza, Ground Floor, opposite Qwetu Parklands. Choose shop pickup at checkout, or contact us to confirm collection arrangements.</p>
+            <a href={waLink(`Hello Ngara Tech Hub, I’m interested in ${name}. Please confirm availability and how I can collect from Highlands Plaza.`)} target="_blank" rel="noreferrer" className="mt-2 inline-flex text-xs font-semibold text-primary underline underline-offset-4">Ask about pickup on WhatsApp</a>
+          </div>
           <div className="mt-3 flex flex-wrap gap-2">{connectorLabels(p).map((label) => <span key={label} className="rounded-sm border px-2 py-1 text-xs text-muted-foreground">{label}</span>)}{p.compatible_models?.map((model) => <span key={model} className="rounded-sm border border-primary/20 bg-primary/5 px-2 py-1 text-xs text-muted-foreground">{model}</span>)}</div>
           {p.description && <p className="mt-6 whitespace-pre-line text-muted-foreground">{p.description}</p>}
           {p.in_stock && p.price != null ? <>
