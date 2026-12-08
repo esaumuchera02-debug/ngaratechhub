@@ -13,6 +13,7 @@ import { useFlowReveal } from "@/hooks/use-flow-reveal";
 import { formatKES, waLink } from "@/lib/business";
 import { pageHead, pexelsShare } from "@/lib/seo";
 import { StudentPrintShortcut } from "@/components/site/StudentPrintShortcut";
+import { WhatsAppPrintBanner } from "@/components/site/WhatsAppPrintBanner";
 
 export const Route = createFileRoute("/services/")({
   head: () => ({
@@ -38,6 +39,8 @@ function ServicesPage() {
           <Link to="/construction-printing-nairobi" className="inline-flex items-center gap-1 hover:text-foreground">Construction printing <ArrowRight className="h-3.5 w-3.5" /></Link>
         </div>
       </section>
+
+      <WhatsAppPrintBanner />
 
       <section id="printing" className="flow-reveal container-site pb-12">
         <h2 className="display mb-6 text-3xl md:text-4xl">Explore our printing services</h2>
