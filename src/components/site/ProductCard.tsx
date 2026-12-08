@@ -24,7 +24,11 @@ export function ProductCard({ p }: { p: Product }) {
       toast.error("Please select your phone model.");
       return;
     }
-    if (p.available_colours?.length && !colour.trim()) {\n      toast.error("Please select a colour.");\n      return;\n    }\n    add({ id: orderId, productId: p.id, name, price: p.price, details });
+    if (p.available_colours?.length && !colour.trim()) {
+      toast.error("Please select a colour.");
+      return;
+    }
+    add({ id: orderId, productId: p.id, name, price: p.price, details });
     toast.success(`${name} added to your cart`);
     setOpen(true);
   };
