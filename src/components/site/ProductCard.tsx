@@ -21,10 +21,10 @@ export function ProductCard({ p }: { p: Product }) {
 
   const addToCart = () => {
     if ((needsModel || p.compatible_models?.length) && !phoneModel.trim()) {
-      toast.error("Please enter your phone model so we can confirm the fit.");
+      toast.error("Please select your phone model.");
       return;
     }
-    add({ id: orderId, productId: p.id, name, price: p.price, details });
+    if (p.available_colours?.length && !colour.trim()) {\n      toast.error("Please select a colour.");\n      return;\n    }\n    add({ id: orderId, productId: p.id, name, price: p.price, details });
     toast.success(`${name} added to your cart`);
     setOpen(true);
   };
