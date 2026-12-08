@@ -1,4 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import { createHash } from "node:crypto";
 import { z } from "zod";
 import { normalizeKenyanPhone } from "./mpesa";
 
@@ -31,6 +33,29 @@ async function hasPreviousPaidOrder(supabaseAdmin: any, email: string, phone: st
     throw new Error("We couldn't verify first-order discount eligibility. Please try again.");
   }
   return (byEmail.data?.length ?? 0) > 0 || (byPhone.data?.length ?? 0) > 0;
+}
+
+
+async function enforcePublicRateLimit(scope: string, limit: number, windowSeconds: number) {
+  const request = getRequest();
+  const forwarded = request?.headers.get("cf-connecting-ip")
+    ?? request?.headers.get("x-real-ip")
+    ?? request?.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  if (!forwarded) throw new Error("We couldn't verify this request. Please try again.");
+  const pepper = process.env["SUPABASE_SERVICE_ROLE_KEY"];
+  if (!pepper) throw new Error("Request protection is not configured.");
+  const keyHash = createHash("sha256").update(pepper).update(":").update(forwarded).digest("hex");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await (supabaseAdmin as any).rpc("consume_public_rate_limit", {
+    p_scope: scope,
+    p_key_hash: keyHash,
+    p_limit: limit,
+    p_window_seconds: windowSeconds,
+  });
+  if (error || data !== true) {
+    if (error) console.error("[RATE LIMIT] Could not evaluate public request limit", { scope, code: error.code });
+    throw new Error("Too many requests. Please wait a moment and try again.");
+  }
 }
 
 async function calculateRoadDelivery(address: string) {
@@ -89,6 +114,7 @@ async function calculateRoadDelivery(address: string) {
 export const getDeliveryQuote = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => deliveryInput.parse(input))
   .handler(async ({ data }) => {
+    await enforcePublicRateLimit("delivery_quote", 10, 60);
     const { distanceKm, deliveryFeeKes } = await calculateRoadDelivery(data.address);
     return { distanceKm, deliveryFeeKes };
   });
@@ -153,6 +179,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     let distanceKm: number | null = null;
     let normalizedAddress: string | null = null;
     if (data.fulfilmentMethod === "delivery") {
+      await enforcePublicRateLimit("delivery_checkout", 10, 60);
       normalizedAddress = data.deliveryAddress.trim();
       if (normalizedAddress.length < 5) throw new Error("Enter a complete delivery location.");
       const quote = await calculateRoadDelivery(normalizedAddress);
