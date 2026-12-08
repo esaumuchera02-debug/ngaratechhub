@@ -72,6 +72,7 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
     }
 
     const updatePayload: Record<string, unknown> = { status: data.status };
+    if (data.status === "paid") updatePayload.paid_at = new Date().toISOString();
     if (data.status === "completed") updatePayload.completed_at = new Date().toISOString();
     if (data.status === "cancelled" && data.cancellation) {
       updatePayload.cancellation_reason = data.cancellation.reason;
