@@ -18,6 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { privatePageHead } from "@/lib/seo";
 import { ProductBundlesAdmin } from "@/components/site/ProductBundlesAdmin";
 import { Bell, ChevronDown } from "lucide-react";
+import { CartesianGrid, Cell, Line, LineChart, Pie, PieChart, Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => privatePageHead("/admin", "Admin — Ngara Tech Hub", "Private administration for Ngara Tech Hub products and enquiries."),
@@ -28,6 +29,7 @@ function Admin() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [tab, setTab] = useState<"products" | "orders" | "print" | "enquiries" | "analytics" | "reviews" | "bundles">("products");
+  const [salesRange, setSalesRange] = useState<"7d" | "30d" | "month">("7d");
   const [reviewFilter, setReviewFilter] = useState<"pending" | "approved" | "rejected">("pending");
   const [orderOverviewFilter, setOrderOverviewFilter] = useState<"all" | "new" | "incomplete" | "completed" | "cancelled" | "refunds" | "processing" | "collection" | "dispatch">("all");
   const [editing, setEditing] = useState<Partial<Product> | null>(null);
@@ -127,6 +129,61 @@ function Admin() {
     }
   }
   const topProducts = [...bestSellers.entries()].sort((a, b) => b[1].quantity - a[1].quantity).slice(0, 5);
+
+  // Print deposits are entered and saved by an admin; there is no automated print-payment
+  // transaction field yet. Count only positive recorded deposits, never the full quotation.
+  const recordedPrintDeposits = (printOrders.data ?? []).filter((order: any) =>
+    Number(order.deposit_kes ?? 0) > 0 && order.print_status !== "cancelled"
+  );
+  const printDepositRevenue = recordedPrintDeposits.reduce((sum: number, order: any) => sum + Number(order.deposit_kes ?? 0), 0);
+  const shopRevenue = salesRevenue;
+  const allRecordedRevenue = shopRevenue + printDepositRevenue;
+  const salesRangeStart = new Date();
+  if (salesRange === "7d") salesRangeStart.setDate(salesRangeStart.getDate() - 6);
+  else if (salesRange === "30d") salesRangeStart.setDate(salesRangeStart.getDate() - 29);
+  else salesRangeStart.setDate(1);
+  salesRangeStart.setHours(0, 0, 0, 0);
+  const chartDays: { key: string; label: string; revenue: number; orders: number; printing: number }[] = [];
+  const dayCount = salesRange === "7d" ? 7 : salesRange === "30d" ? 30 : new Date().getDate();
+  for (let offset = dayCount - 1; offset >= 0; offset--) {
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+    date.setDate(date.getDate() - offset);
+    if (salesRange === "month" && date.getMonth() !== new Date().getMonth()) continue;
+    const key = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+    chartDays.push({ key, label: salesRange === "30d" ? date.toLocaleDateString("en-KE", { day: "numeric", month: "short" }) : date.toLocaleDateString("en-KE", { weekday: "short", day: "numeric" }), revenue: 0, orders: 0, printing: 0 });
+  }
+  const dayMap = new Map(chartDays.map((day) => [day.key, day]));
+  for (const order of paidOrders) {
+    const date = new Date(order.created_at);
+    const key = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+    const day = dayMap.get(key);
+    if (day) { day.revenue += Number(order.amount_kes ?? 0); day.orders += 1; }
+  }
+  for (const order of recordedPrintDeposits as any[]) {
+    const date = new Date(order.print_updated_at || order.created_at);
+    const key = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+    const day = dayMap.get(key);
+    if (day) { day.revenue += Number(order.deposit_kes ?? 0); day.printing += Number(order.deposit_kes ?? 0); }
+  }
+  const salesCategoryData = [
+    { name: "Phone accessories", value: shopRevenue },
+    { name: "Printing deposits", value: printDepositRevenue },
+  ];
+  const weekdayTotals = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((name) => ({ name, revenue: 0 }));
+  const hourTotals = Array.from({ length: 24 }, (_, hour) => ({ hour: String(hour).padStart(2, "0") + ":00", revenue: 0 }));
+  for (const order of paidOrders) {
+    const date = new Date(order.created_at);
+    weekdayTotals[date.getDay()].revenue += Number(order.amount_kes ?? 0);
+    hourTotals[date.getHours()].revenue += Number(order.amount_kes ?? 0);
+  }
+  for (const order of recordedPrintDeposits as any[]) {
+    const date = new Date(order.print_updated_at || order.created_at);
+    weekdayTotals[date.getDay()].revenue += Number(order.deposit_kes ?? 0);
+    hourTotals[date.getHours()].revenue += Number(order.deposit_kes ?? 0);
+  }
+  const peakHours = hourTotals.filter((item) => item.revenue > 0);
+
 
   useEffect(() => {
     if (role.data !== true) return;
@@ -468,6 +525,39 @@ function Admin() {
         ))}
         </div>
       </div>
+          <section className="space-y-5">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div><h2 className="text-xl font-bold">Sales analytics</h2><p className="mt-1 text-sm text-muted-foreground">Shop orders plus admin-recorded print deposits. Only paid shop orders and recorded deposits are counted.</p></div>
+              <div className="flex rounded-lg border bg-white p-1" aria-label="Sales chart date range">
+                {([{ value: "7d", label: "7 days" }, { value: "30d", label: "30 days" }, { value: "month", label: "This month" }] as const).map((option) => <button key={option.value} onClick={() => setSalesRange(option.value)} className={"rounded-md px-3 py-2 text-xs font-semibold transition-colors " + (salesRange === option.value ? "bg-[#38B6F8] text-white" : "text-muted-foreground hover:bg-muted")}>{option.label}</button>)}
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <article className="rounded-xl border bg-white p-4"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Total recorded sales</p><p className="mt-2 text-2xl font-black">{formatKES(allRecordedRevenue)}</p></article>
+              <article className="rounded-xl border bg-white p-4"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Accessories paid</p><p className="mt-2 text-2xl font-black">{formatKES(shopRevenue)}</p></article>
+              <article className="rounded-xl border bg-white p-4"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Printing deposits recorded</p><p className="mt-2 text-2xl font-black">{formatKES(printDepositRevenue)}</p></article>
+            </div>
+            <div className="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
+              <article className="min-w-0 rounded-xl border bg-white p-4 sm:p-5">
+                <h3 className="font-bold">Revenue and paid orders</h3><p className="mt-1 text-xs text-muted-foreground">Daily totals for the selected period.</p>
+                <div className="mt-4 h-[260px] w-full">
+                  <ResponsiveContainer width="100%" height="100%"><LineChart data={chartDays} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="label" tick={{ fontSize: 11 }} interval="preserveStartEnd" /><YAxis tick={{ fontSize: 11 }} width={54} tickFormatter={(value) => "KSh " + Number(value).toLocaleString("en-KE")} /><Tooltip formatter={(value: number, name: string) => [name === "orders" ? value : formatKES(Number(value)), name === "orders" ? "Paid orders" : "Recorded revenue"]} /><Line type="monotone" dataKey="revenue" name="revenue" stroke="#38B6F8" strokeWidth={3} dot={false} activeDot={{ r: 5 }} /></LineChart></ResponsiveContainer>
+                </div>
+              </article>
+              <article className="min-w-0 rounded-xl border bg-white p-4 sm:p-5">
+                <h3 className="font-bold">Sales by category</h3><p className="mt-1 text-xs text-muted-foreground">Collected shop value versus recorded print deposits.</p>
+                <div className="mt-4 h-[260px] w-full">
+                  {allRecordedRevenue > 0 ? <ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={salesCategoryData} dataKey="value" nameKey="name" innerRadius={58} outerRadius={92} paddingAngle={3}>{salesCategoryData.map((entry, index) => <Cell key={entry.name} fill={index === 0 ? "#38B6F8" : "#FF6F61"} />)}</Pie><Tooltip formatter={(value: number) => formatKES(Number(value))} /></PieChart></ResponsiveContainer> : <div className="grid h-full place-items-center text-sm text-muted-foreground">Sales will appear when payments are recorded.</div>}
+                </div>
+                <div className="flex flex-wrap justify-center gap-4 text-xs"><span><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-[#38B6F8]" />Phone accessories</span><span><span className="mr-1.5 inline-block h-2.5 w-2.5 rounded-full bg-[#FF6F61]" />Printing deposits</span></div>
+              </article>
+            </div>
+            <div className="grid gap-5 lg:grid-cols-2">
+              <article className="min-w-0 rounded-xl border bg-white p-4 sm:p-5"><h3 className="font-bold">Peak sales days</h3><p className="mt-1 text-xs text-muted-foreground">Recorded revenue by weekday.</p><div className="mt-4 h-[230px]"><ResponsiveContainer width="100%" height="100%"><BarChart data={weekdayTotals}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="name" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} width={54} tickFormatter={(value) => "KSh " + Number(value).toLocaleString("en-KE")} /><Tooltip formatter={(value: number) => formatKES(Number(value))} /><Bar dataKey="revenue" name="Revenue" fill="#38B6F8" radius={[5, 5, 0, 0]} /></BarChart></ResponsiveContainer></div></article>
+              <article className="min-w-0 rounded-xl border bg-white p-4 sm:p-5"><h3 className="font-bold">Peak sales hours</h3><p className="mt-1 text-xs text-muted-foreground">Recorded revenue by hour of day.</p><div className="mt-4 h-[230px]"><ResponsiveContainer width="100%" height="100%"><BarChart data={peakHours}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="hour" tick={{ fontSize: 10 }} interval={2} /><YAxis tick={{ fontSize: 11 }} width={54} tickFormatter={(value) => "KSh " + Number(value).toLocaleString("en-KE")} /><Tooltip formatter={(value: number) => formatKES(Number(value))} /><Bar dataKey="revenue" name="Revenue" fill="#FF6F61" radius={[5, 5, 0, 0]} /></BarChart></ResponsiveContainer></div>{!peakHours.length && <p className="text-xs text-muted-foreground">No confirmed sales yet.</p>}</article>
+            </div>
+            <p className="text-xs leading-relaxed text-muted-foreground">Note: Printing revenue includes only deposits manually recorded by an admin, not the full quotation. Printing activity is dated using the order's last update timestamp because the current print-order records do not store a separate deposit-paid timestamp. Shop revenue uses orders in paid or subsequent fulfilment states. Charts refresh with the dashboard data every 30 seconds.</p>
+          </section>
           <div>
             <h2 className="text-xl font-bold">Sales performance</h2>
             <p className="mt-1 text-sm text-muted-foreground">Calculated from successfully paid and fulfilled orders. Pending payments and cancelled orders are excluded.</p>
