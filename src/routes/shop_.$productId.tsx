@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { connectorLabels, relatedProducts } from "@/lib/product-discovery";
 import { cleanProductName, needsPhoneModel, productBenefit, productBrand, productCategory } from "@/lib/shop-catalogue";
 import { toast } from "sonner";
+import { ProductReviews } from "@/components/site/ProductReviews";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -200,6 +201,7 @@ function ProductPage() {
         </div>
       </div>
       {related.length > 0 && <section className="mt-14 border-t pt-8"><h2 className="text-2xl font-bold">Complete your setup</h2><p className="mt-2 text-sm text-muted-foreground">Confirm compatibility with your phone before ordering.</p><div className="mt-6 grid grid-cols-2 gap-5 md:grid-cols-3">{related.map((item) => <Link key={item.id} to="/shop/$productId" params={{ productId: productSlug(item) }} className="group min-w-0"><div className="aspect-square overflow-hidden rounded-lg bg-surface">{item.image_url ? <img src={item.image_url} alt={cleanProductName(item.name)} loading="lazy" className="h-full w-full object-contain transition-transform group-hover:scale-105" /> : <div className="grid h-full place-items-center text-muted-foreground"><ImageOff /></div>}</div><h3 className="mt-3 font-semibold group-hover:underline">{cleanProductName(item.name)}</h3><p className="mt-1 text-sm text-muted-foreground">{formatKES(item.price)}</p></Link>)}</div></section>}
+      <ProductReviews productId={p.id} />
     </section>
   );
 }
