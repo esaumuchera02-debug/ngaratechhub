@@ -125,6 +125,7 @@ function Admin() {
       image_url,
       compatible_models: String(fd.get("compatible_models") ?? "").split(/[\n,]/).map((value) => value.trim()).filter(Boolean),
       available_colours: String(fd.get("available_colours") ?? "").split(/[\n,]/).map((value) => value.trim()).filter(Boolean),
+      model_colours: Object.fromEntries((editing.compatible_models ?? []).map((model) => [model, editing.model_colours?.[model] ?? editing.available_colours ?? []])),
       colour_images: Object.fromEntries(String(fd.get("colour_images") ?? "").split("\n").map((line) => line.split("|").map((part) => part.trim())).filter((parts) => parts.length >= 2 && parts[0] && parts.slice(1).join("|")) .map((parts) => [parts[0], parts.slice(1).join("|")])) ,
       variant_images: variantImages,
     };
@@ -319,16 +320,28 @@ function Admin() {
                 <div className="grid gap-1.5"><Label>Price (KES)</Label><Input name="price" type="number" min="0" step="1" defaultValue={editing.price ?? ""} placeholder="Leave empty for 'on request'" /></div>
               </div>
               <div className="grid gap-1.5"><Label>Compatible phone models</Label><Textarea name="compatible_models" value={(editing.compatible_models ?? []).join("\n")} onChange={(e) => setEditing({ ...editing, compatible_models: e.target.value.split(/[\n,]/).map((value) => value.trim()).filter(Boolean) })} placeholder={"iPhone 16\niPhone 16 Pro\niPhone 16 Pro Max"} rows={4} /><p className="text-xs text-muted-foreground">One model per line (commas also work). Leave empty for products without model selection.</p></div>
-              <div className="grid gap-1.5"><Label>Available colours</Label><Textarea name="available_colours" value={(editing.available_colours ?? []).join("\n")} onChange={(e) => setEditing({ ...editing, available_colours: e.target.value.split(/[\n,]/).map((value) => value.trim()).filter(Boolean) })} placeholder={"Black\nClear\nBlue"} rows={3} /><p className="text-xs text-muted-foreground">One colour per line. Customers will only be able to select these colours.</p></div>
+              {(editing.compatible_models ?? []).length > 0 ? (
+                <div className="grid gap-3 rounded-lg border p-4">
+                  <div><Label>Colours available for each phone model</Label><p className="mt-1 text-xs text-muted-foreground">Set colours separately for every model. For example, Samsung A06 can have Red, Blue and Green, while Samsung A56 can have only Red and Blue. Enter one colour per line.</p></div>
+                  {(editing.compatible_models ?? []).map((model) => (
+                    <div key={model} className="grid gap-1.5 rounded-md bg-secondary/30 p-3">
+                      <Label>{model} — available colours</Label>
+                      <Textarea value={(editing.model_colours?.[model] ?? editing.available_colours ?? []).join("\n")} onChange={(e) => setEditing((current) => current ? ({ ...current, model_colours: { ...(current.model_colours ?? {}), [model]: e.target.value.split(/[\n,]/).map((value) => value.trim()).filter(Boolean) } }) : current)} placeholder={"Red\nBlue\nGreen"} rows={3} />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="grid gap-1.5"><Label>Available colours</Label><Textarea name="available_colours" value={(editing.available_colours ?? []).join("\n")} onChange={(e) => setEditing({ ...editing, available_colours: e.target.value.split(/[\n,]/).map((value) => value.trim()).filter(Boolean) })} placeholder={"Black\nClear\nBlue"} rows={3} /><p className="text-xs text-muted-foreground">One colour per line.</p></div>
+              )}
               <div className="grid gap-2 rounded-lg border p-4">
-                <div><Label>Model & colour photos</Label><p className="mt-1 text-xs text-muted-foreground">Upload the actual photo for each phone model and colour. For example, Samsung A06 · Pink can have a different photo from Samsung A16 · Pink. These photos are stored separately and shown when the customer selects that exact combination.</p></div>
-                {(editing.compatible_models ?? []).length > 0 && (editing.available_colours ?? []).length > 0 ? (
+                <div><Label>Model & colour photos</Label><p className="mt-1 text-xs text-muted-foreground">Upload the actual photo for every colour offered for each phone model. Models can have different colours and different photos.</p></div>
+                {(editing.compatible_models ?? []).length > 0 ? (
                   <div className="grid gap-4">
                     {(editing.compatible_models ?? []).map((model) => (
                       <section key={model} className="rounded-lg bg-secondary/30 p-3">
                         <h3 className="mb-3 font-semibold">{model}</h3>
                         <div className="grid gap-3 sm:grid-cols-2">
-                          {(editing.available_colours ?? []).map((colour) => {
+                          {(editing.model_colours?.[model] ?? editing.available_colours ?? []).map((colour) => {
                             const key = JSON.stringify([model, colour]);
                             const currentImage = editing.variant_images?.[model]?.[colour];
                             const selectedFile = variantImageFiles[key];
