@@ -45,6 +45,7 @@ function ServicesPage() {
       </section>
 
 
+      <PrintBundles />
       <PriceList />
       <StudentPrintShortcut />
 
@@ -232,6 +233,30 @@ function ShowcaseCard({ s }: { s: ShowcaseService }) {
             </div>
           </Link>
         );
+}
+
+
+function PrintBundles() {
+  const bundles = [
+    { title: "Business launch pack", desc: "Business cards, branded stickers and flyers to help introduce your business.", message: "a business launch print package: business cards, branded stickers and flyers" },
+    { title: "Student & coursework pack", desc: "Bulk printing or photocopying, document finishing and binding for notes and assignments.", message: "a student print package with document printing or photocopying and finishing" },
+    { title: "Event & campaign pack", desc: "Posters, flyers, brochures and stickers for events, organisations and campaign teams.", message: "an event or campaign print package with posters, flyers, brochures and stickers" },
+  ];
+  return (
+    <section className="flow-reveal container-site py-12 md:py-16">
+      <div className="max-w-2xl"><p className="eyebrow">Print more together</p><h2 className="display mt-2 text-3xl md:text-4xl">Popular print packages</h2><p className="mt-3 text-sm text-muted-foreground">Combine related print jobs in one request. Tell us what you need and we’ll confirm the best options and quotation before production.</p></div>
+      <div className="mt-7 grid gap-4 md:grid-cols-3">
+        {bundles.map((bundle, index) => (
+          <article key={bundle.title} className="flex flex-col rounded-lg border bg-card p-5 transition-all duration-200 hover:-translate-y-1 hover:border-brand/40 hover:shadow-md">
+            <span className="text-xs font-bold uppercase tracking-wider text-brand">Package 0{index + 1}</span>
+            <h3 className="mt-3 text-lg font-bold">{bundle.title}</h3>
+            <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{bundle.desc}</p>
+            <a href={waLink("Hello Ngara Tech Hub, I’d like a quote for " + bundle.message + ". Please advise on quantities, available options and pricing.")} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline">Request package quote <ArrowRight className="h-4 w-4" /></a>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 function PriceList() {
