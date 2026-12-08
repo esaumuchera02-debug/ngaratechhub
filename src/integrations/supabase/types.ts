@@ -26,6 +26,12 @@ export type Database = {
           phone: string
           service: string | null
           status: string
+          print_reference: string | null
+          tracking_token_hash: string | null
+          print_status: string | null
+          quote_kes: number | null
+          deposit_kes: number
+          print_updated_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -39,6 +45,12 @@ export type Database = {
           phone: string
           service?: string | null
           status?: string
+          print_reference?: string | null
+          tracking_token_hash?: string | null
+          print_status?: string | null
+          quote_kes?: number | null
+          deposit_kes?: number
+          print_updated_at?: string | null
         }
         Update: {
           attachments?: Json
@@ -51,6 +63,12 @@ export type Database = {
           phone?: string
           service?: string | null
           status?: string
+          print_reference?: string | null
+          tracking_token_hash?: string | null
+          print_status?: string | null
+          quote_kes?: number | null
+          deposit_kes?: number
+          print_updated_at?: string | null
         }
         Relationships: []
       }
