@@ -7,7 +7,8 @@ import { pageHead } from "@/lib/seo";
 import { CartItemList } from "@/components/site/CartItems";
 import { TrustBadges } from "@/components/site/TrustBadges";
 import { MpesaPayment } from "@/components/site/MpesaPayment";
-import { MpesaStkCheckout } from "@/components/site/MpesaStkCheckout";\nimport { CartRecommendations } from "@/components/site/CartRecommendations";
+import { MpesaStkCheckout } from "@/components/site/MpesaStkCheckout";
+import { CartRecommendations } from "@/components/site/CartRecommendations";
 
 export const Route = createFileRoute("/cart")({
   head: () => {
