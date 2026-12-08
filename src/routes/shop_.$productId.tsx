@@ -147,9 +147,13 @@ function ProductPage() {
   const [phoneModel, setPhoneModel] = useState("");
   const [colour, setColour] = useState("");
   const [quantity, setQuantity] = useState(1);
-  const modelColourImage = phoneModel && colour ? p.variant_images?.[phoneModel]?.[colour] : undefined;
-  const selectedImage = modelColourImage || (colour && p.colour_images?.[colour]) || p.image_url;
   if (!p) return null;
+  const hasPerModelColours = Boolean(p.model_colours && Object.keys(p.model_colours).length > 0);
+  const availableColours = phoneModel && p.model_colours && Object.prototype.hasOwnProperty.call(p.model_colours, phoneModel)
+    ? p.model_colours[phoneModel]
+    : (hasPerModelColours ? [] : (p.available_colours ?? []));
+  const modelColourImage = phoneModel && colour ? p.variant_images?.[phoneModel]?.[colour] : undefined;
+  const selectedImage = modelColourImage || (!p.model_colours && colour && p.colour_images?.[colour]) || p.image_url;
   const name = cleanProductName(p.name);
   const needsModel = needsPhoneModel(p);
   const related = relatedProducts(p, catalogue);
@@ -157,7 +161,7 @@ function ProductPage() {
 
   const addToCart = () => {
     if ((needsModel || p.compatible_models?.length) && !phoneModel.trim()) { toast.error("Please select your phone model."); return; }
-    if (p.available_colours?.length && !colour.trim()) { toast.error("Please select a colour."); return; }
+    if (availableColours.length && !colour.trim()) { toast.error("Please select a colour."); return; }
     add({ id: details.length ? `${p.id}-${phoneModel.trim().toLowerCase()}-${colour.trim().toLowerCase()}` : p.id, productId: p.id, name, price: p.price, details }, quantity);
     toast.success(`${name} added to your cart`);
     setOpen(true);
@@ -177,12 +181,12 @@ function ProductPage() {
           <div className="mt-3 flex flex-wrap gap-2">{connectorLabels(p).map((label) => <span key={label} className="rounded-sm border px-2 py-1 text-xs text-muted-foreground">{label}</span>)}{p.compatible_models?.map((model) => <span key={model} className="rounded-sm border border-primary/20 bg-primary/5 px-2 py-1 text-xs text-muted-foreground">{model}</span>)}</div>
           {p.description && <p className="mt-6 whitespace-pre-line text-muted-foreground">{p.description}</p>}
           {p.in_stock && p.price != null ? <>
-            {(needsModel || p.compatible_models?.length || p.available_colours?.length) && <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            {(needsModel || p.compatible_models?.length || availableColours.length) && <div className="mt-6 grid gap-3 sm:grid-cols-2">
               {(needsModel || p.compatible_models?.length > 0) && <label className="text-sm font-medium">Phone model *
                 {p.compatible_models?.length ? <select required value={phoneModel} onChange={(e) => { setPhoneModel(e.target.value); setColour(""); }} aria-label={`Phone model for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm"><option value="">Select phone model</option>{p.compatible_models.map((model) => <option key={model} value={model}>{model}</option>)}</select> : <input required value={phoneModel} onChange={(e) => setPhoneModel(e.target.value)} placeholder="Enter your phone model" aria-label={`Phone model for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />}
               </label>}
-              {p.available_colours?.length ? <div className="text-sm font-medium">Colour *
-                {p.compatible_models?.length && !phoneModel ? <p className="mt-2 text-xs font-normal text-muted-foreground">Select your phone model first to see its available colours.</p> : <><div className="mt-2 flex flex-wrap items-center gap-3">{p.available_colours.map((value) => <button key={value} type="button" onClick={() => setColour(value)} aria-label={`Select ${value}`} aria-pressed={colour === value} title={value} className={`grid h-10 w-10 place-items-center rounded-full border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${colour === value ? "border-primary ring-2 ring-primary/25 ring-offset-2" : "border-border hover:scale-105"}`}><span className="h-7 w-7 rounded-full border border-black/10 shadow-inner" style={{ backgroundColor: colourHex(value) }} /></button>)}</div><p className="mt-2 text-xs font-normal text-muted-foreground">Selected colour: <strong className="text-foreground">{colour || "Choose a colour"}</strong></p></>}
+              {(availableColours.length > 0 || (p.compatible_models?.length && hasPerModelColours)) ? <div className="text-sm font-medium">Colour *
+                {p.compatible_models?.length && !phoneModel ? <p className="mt-2 text-xs font-normal text-muted-foreground">Select your phone model first to see its available colours.</p> : availableColours.length ? <><div className="mt-2 flex flex-wrap items-center gap-3">{availableColours.map((value) => <button key={value} type="button" onClick={() => setColour(value)} aria-label={`Select ${value}`} aria-pressed={colour === value} title={value} className={`grid h-10 w-10 place-items-center rounded-full border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${colour === value ? "border-primary ring-2 ring-primary/25 ring-offset-2" : "border-border hover:scale-105"}`}><span className="h-7 w-7 rounded-full border border-black/10 shadow-inner" style={{ backgroundColor: colourHex(value) }} /></button>)}</div><p className="mt-2 text-xs font-normal text-muted-foreground">Selected colour: <strong className="text-foreground">{colour || "Choose a colour"}</strong></p></> : <p className="mt-2 text-xs font-normal text-muted-foreground">No colours have been configured for this model yet.</p>}
               </div> : (needsModel && <label className="text-sm font-medium">Colour (optional)
                 <input value={colour} onChange={(e) => setColour(e.target.value)} placeholder="Enter preferred colour" aria-label={`Colour for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
               </label>)}

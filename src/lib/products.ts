@@ -14,6 +14,8 @@ export type Product = {
   active: boolean;
   compatible_models?: string[];
   available_colours?: string[];
+  /** Available colour names configured independently for each phone model. */
+  model_colours?: Record<string, string[]>;
   colour_images?: Record<string, string>;
   /** Uploaded product image for each exact phone-model and colour combination. */
   variant_images?: Record<string, Record<string, string>>;
@@ -24,7 +26,7 @@ export const productsQuery = queryOptions({
   queryFn: async () => {
     const { data, error } = await supabase
       .from("products")
-      .select("id,name,description,category,price,image_url,in_stock,active,compatible_models,available_colours,colour_images,variant_images")
+      .select("id,name,description,category,price,image_url,in_stock,active,compatible_models,available_colours,model_colours,colour_images,variant_images")
       .eq("active", true)
       .order("created_at", { ascending: false });
     if (error) throw error;
@@ -38,7 +40,7 @@ export const productQuery = (id: string) =>
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
-        .select("id,name,description,category,price,image_url,in_stock,active,compatible_models,available_colours,colour_images,variant_images")
+        .select("id,name,description,category,price,image_url,in_stock,active,compatible_models,available_colours,model_colours,colour_images,variant_images")
         .eq("id", id)
         .eq("active", true)
         .maybeSingle();
