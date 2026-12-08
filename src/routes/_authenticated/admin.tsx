@@ -31,6 +31,9 @@ function Admin() {
   const [editing, setEditing] = useState<Partial<Product> | null>(null);
   const [variantImageFiles, setVariantImageFiles] = useState<Record<string, File>>({});
   const [pq, setPq] = useState("");
+  const [orderSearch, setOrderSearch] = useState("");
+  const [priceDrafts, setPriceDrafts] = useState<Record<string, string>>({});
+  const [stockSaving, setStockSaving] = useState<string | null>(null);
   const [pFilter, setPFilter] = useState<"all" | "out" | "hidden">("all");
   const [eq, setEq] = useState("");
   const [eFilter, setEFilter] = useState<"all" | "new" | "contacted" | "done">("all");
@@ -191,6 +194,29 @@ function Admin() {
     qc.invalidateQueries();
   }
 
+  async function toggleProductStock(product: Product) {
+    setStockSaving(product.id);
+    const { error } = await supabase.from("products").update({ in_stock: !product.in_stock }).eq("id", product.id);
+    setStockSaving(null);
+    if (error) { toast.error("Could not update stock. " + error.message); return; }
+    toast.success(product.in_stock ? "Product marked out of stock." : "Product marked in stock.");
+    await qc.invalidateQueries({ queryKey: ["admin-products"] });
+    await qc.invalidateQueries({ queryKey: ["products", "public"] });
+  }
+
+  async function saveInlinePrice(product: Product) {
+    const raw = priceDrafts[product.id];
+    if (raw === undefined) return;
+    const price = raw.trim() === "" ? null : Number(raw);
+    if (price !== null && (!Number.isSafeInteger(price) || price < 0)) { toast.error("Enter a valid whole-number price in KES."); return; }
+    const { error } = await supabase.from("products").update({ price }).eq("id", product.id);
+    if (error) { toast.error("Could not update price. " + error.message); return; }
+    setPriceDrafts((current) => { const next = { ...current }; delete next[product.id]; return next; });
+    toast.success("Product price updated.");
+    await qc.invalidateQueries({ queryKey: ["admin-products"] });
+    await qc.invalidateQueries({ queryKey: ["products", "public"] });
+  }
+
   async function del(id: string) {
     if (!confirm("Delete this product?")) return;
     await supabase.from("products").delete().eq("id", id);
@@ -238,7 +264,7 @@ function Admin() {
     );
 
   return (
-    <section className="admin-shell min-h-screen bg-[#f7f9fb] text-[#111827]">
+    <section className="admin-shell min-h-screen bg-background text-foreground">
       <div className="admin-layout mx-auto min-h-screen max-w-[1600px]">
         <aside className="admin-sidebar flex flex-col bg-[#000000] px-5 py-7 text-white">
           <div className="flex items-center gap-3 border-b border-white/10 pb-7">
@@ -246,7 +272,7 @@ function Admin() {
             <div><p className="text-sm font-extrabold tracking-wide">NGARA TECH HUB</p><p className="mt-0.5 text-[10px] uppercase tracking-[0.2em] text-white/55">Store management</p></div>
           </div>
           <p className="mb-3 mt-8 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">Workspace</p>
-          <nav className="admin-nav grid gap-1.5" aria-label="Admin navigation">
+          <nav className="admin-nav flex gap-1.5 overflow-x-auto pb-2 md:grid md:overflow-visible md:pb-0" aria-label="Admin navigation">
             {([
               ["analytics", "Sales insights", "↗"],
               ["reviews", "Product reviews", "★"],
@@ -272,7 +298,7 @@ function Admin() {
           </div>
         </aside>
         <main className="admin-main min-w-0 px-4 py-6 sm:px-7 lg:px-9 lg:py-8">
-      <div className="mb-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e8edf3] bg-white px-5 py-5 shadow-sm sm:px-7">
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card px-5 py-5 shadow-sm sm:px-7">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#38B6F8]">Ngara Tech Hub</p>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">Admin dashboard</h1>
@@ -326,13 +352,14 @@ function Admin() {
             <div><h2 className="text-xl font-bold">Shop orders</h2><p className="text-sm text-muted-foreground">Customer details, payment and fulfilment progress.</p></div>
             <div className="flex flex-wrap items-center gap-2"><Button size="sm" variant={orderOverviewFilter === "all" ? "default" : "outline"} onClick={() => setOrderOverviewFilter("all")}>All orders</Button><Button variant="outline" onClick={() => qc.invalidateQueries({ queryKey: ["admin-orders"] })}>Refresh orders</Button></div>
           </div>
+          <div className="mb-4"><Input value={orderSearch} onChange={(e) => setOrderSearch(e.target.value)} placeholder="Find by customer, phone, order ID or M-PESA code" aria-label="Search orders by customer, phone, order ID or M-PESA code" /></div>
           <div className="mb-5 grid gap-3 rounded-lg border bg-secondary/30 p-4 sm:grid-cols-2">
             <div><p className="font-semibold">Order fulfilment</p><p className="mt-1 text-sm text-muted-foreground">Once payment is confirmed, update pickup orders through Processing → Ready for collection. For deliveries, use Processing → Ready for dispatch → Shipped → Delivered.</p></div>
             <div><p className="font-semibold">WhatsApp contact</p><p className="mt-1 text-sm text-muted-foreground">Use the WhatsApp button on an order to contact the customer directly. You can contact customers even while payment is pending.</p></div>
           </div>
           {orderOverviewFilter !== "all" && <div className="mb-3 flex items-center justify-between rounded-lg border bg-primary/5 px-3 py-2 text-sm"><span>Showing: <strong>{({ new: "New orders", completed: "Completed", cancelled: "Cancelled", refunds: "Refunds pending", processing: "Processing", collection: "Ready for collection", dispatch: "Ready for dispatch" } as const)[orderOverviewFilter]}</strong></span><button type="button" className="text-primary underline underline-offset-2" onClick={() => setOrderOverviewFilter("all")}>Clear filter</button></div>}
           <ul className="divide-y rounded-lg border">
-            {(orders.data ?? []).filter((o) => orderOverviewFilter === "all" || (orderOverviewFilter === "new" && ["pending_payment", "paid"].includes(o.status)) || (orderOverviewFilter === "completed" && o.status === "completed") || (orderOverviewFilter === "cancelled" && o.status === "cancelled") || (orderOverviewFilter === "refunds" && o.status === "cancelled" && o.refund_status === "pending") || (orderOverviewFilter === "processing" && o.status === "processing") || (orderOverviewFilter === "collection" && o.status === "ready_for_collection") || (orderOverviewFilter === "dispatch" && o.status === "ready_for_dispatch")).map((o) => {
+            {(orders.data ?? []).filter((o) => JSON.stringify([o.customer_name, o.customer_phone, o.id, o.mpesa_receipt_number, o.mpesa_receipt, o.checkout_request_id]).toLowerCase().includes(orderSearch.trim().toLowerCase()) && (orderOverviewFilter === "all" || (orderOverviewFilter === "new" && ["pending_payment", "paid"].includes(o.status)) || (orderOverviewFilter === "completed" && o.status === "completed") || (orderOverviewFilter === "cancelled" && o.status === "cancelled") || (orderOverviewFilter === "refunds" && o.status === "cancelled" && o.refund_status === "pending") || (orderOverviewFilter === "processing" && o.status === "processing") || (orderOverviewFilter === "collection" && o.status === "ready_for_collection") || (orderOverviewFilter === "dispatch" && o.status === "ready_for_dispatch")).map((o) => {
               const paid = ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"].includes(o.status);
               const items = Array.isArray(o.items) ? o.items : [];
               const phone = String(o.customer_phone ?? "").replace(/\D/g, "").replace(/^0/, "254");
@@ -349,7 +376,15 @@ function Admin() {
                     <select value={o.status} onChange={(e) => { const nextStatus = e.target.value; if (nextStatus === "cancelled") { setCancellationTarget(o); setRefundChoice(paid ? "pending" : "not_required"); } else { void applyOrderStatus(o.id, nextStatus); } }} className="h-9 rounded-md border bg-background px-3 text-sm">
                       {(o.fulfilment_method === "delivery" ? ["paid", "processing", "ready_for_dispatch", "shipped", "delivered", ...(o.status === "delivered" ? ["completed"] : []), "cancelled"] : ["paid", "processing", "ready_for_collection", "delivered", ...(o.status === "delivered" ? ["completed"] : []), "cancelled"]).map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}
                     </select></>) : <p className="text-xs text-muted-foreground">Payment is not confirmed. Fulfilment status updates are available after payment confirmation.</p>}
-                  {phone && <a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + (o.customer_name || "there") + ", this is Ngara Tech Hub regarding your order " + String(o.id).slice(0, 8).toUpperCase() + ".")} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-whatsapp px-3 py-2 text-xs font-semibold text-whatsapp-foreground">Contact on WhatsApp</a>}
+                  {paid && o.status !== "completed" && o.status !== "cancelled" && <div className="flex flex-wrap gap-2">
+                    {o.fulfilment_method === "delivery" && ["paid", "processing"].includes(o.status) && <Button size="sm" onClick={() => void applyOrderStatus(o.id, "ready_for_dispatch")}>Ready for Dispatch</Button>}
+                    {o.fulfilment_method !== "delivery" && ["paid", "processing"].includes(o.status) && <Button size="sm" onClick={() => void applyOrderStatus(o.id, "ready_for_collection")}>Ready for Collection</Button>}
+                    {o.fulfilment_method === "delivery" && o.status === "ready_for_dispatch" && <Button size="sm" onClick={() => void applyOrderStatus(o.id, "shipped")}>Mark Dispatched</Button>}
+                    {o.fulfilment_method === "delivery" && o.status === "shipped" && <Button size="sm" onClick={() => void applyOrderStatus(o.id, "delivered")}>Mark Delivered</Button>}
+                    {o.fulfilment_method !== "delivery" && o.status === "ready_for_collection" && <Button size="sm" onClick={() => void applyOrderStatus(o.id, "delivered")}>Handed Over</Button>}
+                    {o.status === "delivered" && <Button size="sm" onClick={() => void applyOrderStatus(o.id, "completed")}>Mark Completed</Button>}
+                  </div>}
+                  {phone && <a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + (o.customer_name || "there") + ", " + (o.status === "ready_for_collection" ? "your order at Ngara Tech Hub is packed and ready for collection." : o.status === "ready_for_dispatch" || o.status === "shipped" ? "your order is being prepared for dispatch. We will coordinate delivery with you." : "this is Ngara Tech Hub regarding your order " + String(o.id).slice(0, 8).toUpperCase() + "."))} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-whatsapp px-3 py-2 text-xs font-semibold text-whatsapp-foreground">{o.status === "ready_for_collection" ? "Notify Ready on WhatsApp" : o.status === "ready_for_dispatch" || o.status === "shipped" ? "Send Dispatch Update" : "Contact on WhatsApp"}</a>}
                 </div>
               </li>;
             })}
@@ -539,7 +574,7 @@ function Admin() {
           <div className="mt-8 flex flex-col gap-3 rounded-xl bg-[#f7f9fc] p-4 sm:flex-row">
             <Input value={pq} onChange={(e) => setPq(e.target.value)} placeholder="Search products" aria-label="Search products" className="sm:max-w-xs" />
             <select value={pFilter} onChange={(e) => setPFilter(e.target.value as typeof pFilter)} aria-label="Filter products" className="h-10 rounded-md border bg-background px-3 text-sm">
-              <option value="all">All products</option><option value="out">Out of stock</option><option value="hidden">Hidden from shop</option>
+              <option value="all">All products</option><option value="out">Out of stock ({(products.data ?? []).filter((p) => !p.in_stock).length})</option><option value="hidden">Hidden from shop</option>
             </select>
           </div>
           <ul className="mt-4 divide-y rounded-xl border border-[#e8edf3] bg-white">
@@ -549,6 +584,10 @@ function Admin() {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{p.name}</p>
                   <p className="text-xs text-muted-foreground">{p.category} · {formatKES(p.price)}{p.compatible_models?.length ? ` · ${p.compatible_models.length} models` : ""}{p.available_colours?.length ? ` · ${p.available_colours.length} colours` : ""}{!p.active && " · hidden"}{!p.in_stock && " · out of stock"}</p>
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <Button size="sm" variant={p.in_stock ? "outline" : "secondary"} disabled={stockSaving === p.id} onClick={() => void toggleProductStock(p)}>{stockSaving === p.id ? "Updating…" : p.in_stock ? "● In Stock" : "○ Out of Stock"}</Button>
+                    <div className="flex items-center gap-1"><span className="text-xs text-muted-foreground">KES</span><Input aria-label={`Price for ${p.name}`} type="number" min="0" step="1" className="h-8 w-24" value={priceDrafts[p.id] ?? String(p.price ?? "")} onChange={(e) => setPriceDrafts((current) => ({ ...current, [p.id]: e.target.value }))} /><Button size="sm" variant="outline" disabled={priceDrafts[p.id] === undefined} onClick={() => void saveInlinePrice(p)}>Save price</Button></div>
+                  </div>
                 </div>
                 <Button size="sm" variant="outline" onClick={() => { setVariantImageFiles({}); setEditing(p); }}>Edit</Button>
                 <Button size="sm" variant="ghost" onClick={() => del(p.id)}>Delete</Button>
