@@ -188,8 +188,19 @@ function ShowcaseCards({ items }: { items: ShowcaseService[] }) {
   );
 }
 
+/** Short, honest turnaround copy shown on each relevant printing service card. */
+function serviceTurnaround(name: string): string | undefined {
+  if (["Document Printing", "Photocopying", "Lamination", "Certificates", "Photo Printing", "A3 Printing"].includes(name)) {
+    return "While you wait · subject to queue";
+  }
+  if (name === "Bulk Scanning") return "Confirm turnaround on WhatsApp";
+  if (name === "Phone Accessories") return undefined;
+  return "Standard 1–3 days · Rush 24h available";
+}
+
 function ShowcaseCard({ s }: { s: ShowcaseService }) {
         const d = SERVICE_DETAILS[s.name];
+        const turnaround = serviceTurnaround(s.name);
         const start = d ? cardPrice(d) : undefined;
         const slug = SERVICE_SLUGS[s.name];
         const isConstruction = s.name === "Construction Printing & Document Protection";
@@ -211,25 +222,33 @@ function ShowcaseCard({ s }: { s: ShowcaseService }) {
               <p className="mt-1.5 flex-1 text-sm text-muted-foreground">{s.desc}</p>
             </div>
             <div className="mx-6 mb-6 mt-5 flex items-end justify-between gap-3 rounded-lg border border-brand/20 bg-brand/5 px-4 py-3 transition-colors duration-300 group-hover:border-brand/40 group-hover:bg-brand/10">
-              {start !== undefined ? (
-                <span className="leading-none">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Starting at</span>
-                  <span className="mt-1 block">
-                    <span className="text-2xl font-extrabold tracking-tight text-brand">{formatKES(start)}</span>
-                    <span className="text-sm font-medium text-muted-foreground"> / {d?.unit}</span>
+              <div className="min-w-0">
+                {start !== undefined ? (
+                  <span className="block leading-none">
+                    <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Starting at</span>
+                    <span className="mt-1 block">
+                      <span className="text-2xl font-extrabold tracking-tight text-brand">{formatKES(start)}</span>
+                      <span className="text-sm font-medium text-muted-foreground"> / {d?.unit}</span>
+                    </span>
                   </span>
-                </span>
-              ) : d?.hideCardPrice ? (
-                <span className="leading-tight">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Price</span>
-                  <span className="mt-1 block text-sm font-bold">Based on your pages & options</span>
-                </span>
-              ) : (
-                <span className="leading-tight">
-                  <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Price</span>
-                  <span className="mt-1 block text-sm font-bold">Quoted on WhatsApp</span>
-                </span>
-              )}
+                ) : d?.hideCardPrice ? (
+                  <span className="block leading-tight">
+                    <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Price</span>
+                    <span className="mt-1 block text-sm font-bold">Based on your pages & options</span>
+                  </span>
+                ) : (
+                  <span className="block leading-tight">
+                    <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Price</span>
+                    <span className="mt-1 block text-sm font-bold">Quoted on WhatsApp</span>
+                  </span>
+                )}
+                {turnaround && (
+                  <span className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                    <span aria-hidden="true">⏱</span>
+                    <span>Turnaround: {turnaround}</span>
+                  </span>
+                )}
+              </div>
               <span className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand">
                 Order <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
               </span>
