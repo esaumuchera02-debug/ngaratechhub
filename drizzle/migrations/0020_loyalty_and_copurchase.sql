@@ -9,13 +9,21 @@ as $$
 declare
   earned integer;
 begin
-  if new.status = 'paid' and (tg_op = 'INSERT' or old.status is distinct from 'paid') then
-    earned := floor(greatest(coalesce(new.amount_kes, 0), 0) / 100.0)::integer;
-    if earned > 0 and new.customer_email is not null then
-      insert into public.loyalty_points_ledger(customer_email, order_id, points, reason)
-      values (lower(trim(new.customer_email)), new.id, earned, 'paid_order_earn')
-      on conflict (order_id, reason) do nothing;
+  if tg_op = 'INSERT' then
+    if new.status = 'paid' then
+      earned := floor(greatest(coalesce(new.amount_kes, 0), 0) / 100.0)::integer;
+    else
+      earned := 0;
     end if;
+  elsif new.status = 'paid' and old.status is distinct from 'paid' then
+    earned := floor(greatest(coalesce(new.amount_kes, 0), 0) / 100.0)::integer;
+  else
+    earned := 0;
+  end if;
+  if earned > 0 and new.customer_email is not null then
+    insert into public.loyalty_points_ledger(customer_email, order_id, points, reason)
+    values (lower(trim(new.customer_email)), new.id, earned, 'paid_order_earn')
+    on conflict (order_id, reason) do nothing;
   end if;
   return new;
 end;
