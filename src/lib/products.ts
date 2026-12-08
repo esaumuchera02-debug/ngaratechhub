@@ -14,6 +14,7 @@ export type Product = {
   active: boolean;
   compatible_models?: string[];
   available_colours?: string[];
+  colour_images?: Record<string, string>;
 };
 
 export const productsQuery = queryOptions({
