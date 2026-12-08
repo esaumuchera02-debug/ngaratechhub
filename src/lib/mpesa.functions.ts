@@ -302,8 +302,8 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       throw new Error("Your email verification is invalid or expired. Please verify again to claim the discount.");
     }
     // Limit each phone and source IP to three STK attempts in a ten-minute window.
-    await enforcePublicRateLimitForKey("mpesa_stk_phone", phone, 3, 600);
-    await enforcePublicRateLimit("mpesa_stk_ip", 3, 600);
+    await enforcePublicRateLimitForKey("mpesa_stk_phone", phone, 3, 900);
+    await enforcePublicRateLimit("mpesa_stk_ip", 3, 900);
     const [{ supabaseAdmin }, { createDarajaPassword, getDarajaAccessToken, getDarajaConfig, postDarajaJson }, { createDocumentUrl }] = await Promise.all([
       import("@/integrations/supabase/client.server"),
       import("./mpesa.server"),
