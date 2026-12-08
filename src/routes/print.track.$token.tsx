@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { CheckCircle2, Circle, Clock3, Printer } from "lucide-react";
 import { getPrintOrderStatus } from "@/lib/print-orders.functions";
 
@@ -24,7 +25,14 @@ function money(value: number) {
 }
 
 function PrintTrackingPage() {
-  const order = Route.useLoaderData();
+  const initialOrder = Route.useLoaderData();
+  const { token } = Route.useParams();
+  const { data: order } = useQuery({
+    queryKey: ["print-order-tracking", token],
+    queryFn: () => getPrintOrderStatus({ data: { token } }),
+    initialData: initialOrder,
+    refetchInterval: 30_000,
+  });
   if (!order) return (
     <section className="container-site py-20 text-center">
       <h1 className="display text-3xl">Tracking link unavailable</h1>
