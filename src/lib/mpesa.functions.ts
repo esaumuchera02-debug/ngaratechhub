@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
-import { createHash } from "node:crypto";
+import { createHash, createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { normalizeKenyanPhone } from "./mpesa";
 
@@ -8,6 +8,7 @@ const itemSchema = z.array(z.object({ id: z.string().uuid(), qty: z.number().int
 const fulfilmentSchema = z.enum(["pickup", "delivery"]);
 const deliveryInput = z.object({ address: z.string().trim().min(5).max(300) });
 const checkoutInput = z.object({
+  verificationToken: z.string().min(20).max(2000),
   customerName: z.string().trim().min(1).max(100),
   customerEmail: z.string().trim().email().max(255),
   phone: z.string().trim().min(10).max(16),
@@ -19,6 +20,100 @@ const checkoutInput = z.object({
 const DELIVERY_ORIGIN = "Highlands Plaza, Ground Floor, Opposite Qwetu Parklands, Ngara, Nairobi, Kenya";
 const MIN_DELIVERY_FEE_KES = 150;
 const ONLINE_DISCOUNT_RATE = 0.05;
+
+
+const normalizeCheckoutEmail = (email: string) => email.trim().toLowerCase();
+const verificationSecret = () => process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? "";
+
+function signEmailVerification(email: string, phone: string, expiresAt: number) {
+  const secret = verificationSecret();
+  if (!secret) throw new Error("Email verification is not configured.");
+  const payload = Buffer.from(JSON.stringify({ email, phone, exp: expiresAt })).toString("base64url");
+  const signature = createHmac("sha256", secret).update(payload).digest("base64url");
+  return `${payload}.${signature}`;
+}
+
+function validateEmailVerification(token: string, email: string, phone: string) {
+  const secret = verificationSecret();
+  const [payload, signature] = token.split(".");
+  if (!secret || !payload || !signature) return false;
+  const expected = createHmac("sha256", secret).update(payload).digest();
+  let supplied: Buffer;
+  try { supplied = Buffer.from(signature, "base64url"); } catch { return false; }
+  if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) return false;
+  try {
+    const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { email?: string; phone?: string; exp?: number };
+    return decoded.email === email && decoded.phone === phone && typeof decoded.exp === "number" && decoded.exp > Date.now();
+  } catch { return false; }
+}
+
+export const sendCheckoutEmailCode = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({
+    email: z.string().trim().email().max(255),
+    phone: z.string().trim().min(10).max(16),
+  }).parse(input))
+  .handler(async ({ data }) => {
+    await enforcePublicRateLimit("checkout_email_otp_ip", 5, 3600);
+    const email = normalizeCheckoutEmail(data.email);
+    const phone = normalizeKenyanPhone(data.phone);
+    const email = normalizeCheckoutEmail(data.customerEmail);
+    if (!validateEmailVerification(data.verificationToken, email, phone)) {
+      throw new Error("Verify your email address before continuing to M-PESA.");
+    }
+    const emailHash = createHash("sha256").update(verificationSecret()).update(":").update(email).digest("hex");
+    const [{ supabaseAdmin }, { sendTemplateEmail }] = await Promise.all([
+      import("@/integrations/supabase/client.server"),
+      import("@/lib/email-templates/send-email"),
+    ]);
+    const { data: rateAllowed, error: rateError } = await supabaseAdmin.rpc("consume_public_rate_limit", {
+      p_scope: "checkout_email_otp_email", p_key_hash: emailHash, p_limit: 3, p_window_seconds: 3600,
+    });
+    if (rateError || rateAllowed !== true) throw new Error("Too many verification requests for this email. Please try again later.");
+
+    const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
+    const codeHash = createHash("sha256").update(verificationSecret()).update(":").update(email).update(":").update(phone).update(":").update(code).digest("hex");
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
+    const { error } = await supabaseAdmin.from("checkout_email_verifications").upsert({
+      email, phone, code_hash: codeHash, expires_at: expiresAt, attempts: 0, created_at: new Date().toISOString(),
+    }, { onConflict: "email" });
+    if (error) throw new Error("We couldn't prepare email verification. Please try again.");
+    try {
+      await sendTemplateEmail("checkout_email_verification", email, {
+        templateData: { code, expiresMinutes: 10 },
+        idempotencyKey: `checkout-email-code:${email}:${codeHash}`,
+      });
+    } catch (error) {
+      await supabaseAdmin.from("checkout_email_verifications").delete().eq("email", email).eq("code_hash", codeHash);
+      console.error("[CHECKOUT] Verification email could not be sent", error instanceof Error ? error.message : "Unknown error");
+      throw new Error("We couldn't send your verification code. Check your email address and try again.");
+    }
+    return { sent: true };
+  });
+
+export const verifyCheckoutEmailCode = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({
+    email: z.string().trim().email().max(255),
+    phone: z.string().trim().min(10).max(16),
+    code: z.string().regex(/^\\d{6}$/),
+  }).parse(input))
+  .handler(async ({ data }) => {
+    await enforcePublicRateLimit("checkout_email_verify_ip", 10, 3600);
+    const email = normalizeCheckoutEmail(data.email);
+    const phone = normalizeKenyanPhone(data.phone);
+    const [{ supabaseAdmin }] = await Promise.all([import("@/integrations/supabase/client.server")]);
+    const { data: record, error } = await supabaseAdmin.from("checkout_email_verifications")
+      .select("email,phone,code_hash,expires_at,attempts").eq("email", email).maybeSingle();
+    if (error || !record || record.phone !== phone || new Date(record.expires_at).getTime() <= Date.now() || record.attempts >= 5) {
+      throw new Error("That verification code is invalid or expired. Request a new code.");
+    }
+    const codeHash = createHash("sha256").update(verificationSecret()).update(":").update(email).update(":").update(phone).update(":").update(data.code).digest("hex");
+    if (codeHash !== record.code_hash) {
+      await supabaseAdmin.from("checkout_email_verifications").update({ attempts: record.attempts + 1 }).eq("email", email).eq("code_hash", record.code_hash);
+      throw new Error("That verification code is incorrect. Please try again.");
+    }
+    await supabaseAdmin.from("checkout_email_verifications").delete().eq("email", email).eq("code_hash", record.code_hash);
+    return { verificationToken: signEmailVerification(email, phone, Date.now() + 15 * 60 * 1000) };
+  });
 
 async function hasPreviousPaidOrder(supabaseAdmin: any, email: string, phone: string) {
   const [byEmail, byPhone] = await Promise.all([
@@ -190,7 +285,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     // Match by either email or M-PESA phone so changing one contact detail does not repeat it.
     const returningCustomer = await hasPreviousPaidOrder(
       supabaseAdmin,
-      data.customerEmail.trim().toLowerCase(),
+      email,
       phone,
     );
     const discountKes = returningCustomer ? 0 : Math.round(Math.round(subtotal) * ONLINE_DISCOUNT_RATE);
@@ -201,7 +296,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
 
     const { data: order, error: orderError } = await supabaseAdmin.from("orders").insert({
       customer_name: data.customerName,
-      customer_email: data.customerEmail || null,
+      customer_email: email,
       customer_phone: phone,
       items: snapshot,
       amount_kes: amountKes,
@@ -278,7 +373,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       if (trackingError) throw new Error("The accepted payment request could not be tracked.");
       try {
         const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
-        await sendTemplateEmail("order_confirmation", data.customerEmail, {
+        await sendTemplateEmail("order_confirmation", email, {
           templateData: {
             name: data.customerName,
             orderId: order.id,
@@ -287,7 +382,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
             fulfilmentMethod: data.fulfilmentMethod,
             deliveryAddress: normalizedAddress,
             phone,
-            email: data.customerEmail,
+            email,
             invoicePdfUrl: createDocumentUrl({ type: "invoice", orderId: order.id }),
             discountKes,
             deliveryFeeKes,
@@ -307,7 +402,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         await sendTemplateEmail("admin_new_order", adminEmail, {
           templateData: {
             customerName: data.customerName,
-            customerEmail: data.customerEmail,
+            customerEmail: email,
             phone,
             orderId: order.id,
             amountKes,
