@@ -29,6 +29,7 @@ import { Route as ShopProductIdRouteImport } from './routes/shop_.$productId'
 import { Route as ServicesPrintingSlugRouteImport } from './routes/services.printing.$slug'
 import { Route as ApiPublicMpesaCallbackRouteImport } from './routes/api.public.mpesa.callback'
 import { Route as PrintTrackTokenRouteImport } from './routes/print.track.$token'
+import { Route as ApiAdminPrintFilesRouteImport } from './routes/api.admin.print-files'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
 const IndexRoute = IndexRouteImport.update({
@@ -127,6 +128,11 @@ const ApiPublicMpesaCallbackRoute = ApiPublicMpesaCallbackRouteImport.update({
   path: '/api/public/mpesa/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminPrintFilesRoute = ApiAdminPrintFilesRouteImport.update({
+  id: '/api/admin/print-files',
+  path: '/api/admin/print-files',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrintTrackTokenRoute = PrintTrackTokenRouteImport.update({
   id: '/print/track/$token',
   path: '/print/track/$token',
@@ -158,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/services/': typeof ServicesIndexRoute
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
   '/api/public/mpesa/callback': typeof ApiPublicMpesaCallbackRoute
+  '/api/admin/print-files': typeof ApiAdminPrintFilesRoute
   '/print/track/$token': typeof PrintTrackTokenRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -287,6 +294,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ShopProductIdRoute: typeof ShopProductIdRoute
   ApiPublicMpesaCallbackRoute: typeof ApiPublicMpesaCallbackRoute
+  ApiAdminPrintFilesRoute: typeof ApiAdminPrintFilesRoute
   PrintTrackTokenRoute: typeof PrintTrackTokenRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
@@ -426,6 +434,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMpesaCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/print-files': {
+      id: '/api/admin/print-files'
+      path: '/api/admin/print-files'
+      fullPath: '/api/admin/print-files'
+      preLoaderRoute: typeof ApiAdminPrintFilesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/print/track/$token': {
       id: '/print/track/$token'
       path: '/print/track/$token'
@@ -487,6 +502,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ShopProductIdRoute: ShopProductIdRoute,
   ApiPublicMpesaCallbackRoute: ApiPublicMpesaCallbackRoute,
+  ApiAdminPrintFilesRoute: ApiAdminPrintFilesRoute,
   PrintTrackTokenRoute: PrintTrackTokenRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
