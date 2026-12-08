@@ -133,7 +133,12 @@ function Admin() {
     const channel = supabase.channel("admin-dashboard-live")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "orders" }, () => {
         void qc.invalidateQueries({ queryKey: ["admin-orders"] });
-        toast.info("A new shop order has arrived.");
+      })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, (payload) => {
+        void qc.invalidateQueries({ queryKey: ["admin-orders"] });
+        if (payload.new?.status === "paid" && payload.old?.status !== "paid") {
+          toast.info("A paid shop order is ready to pack.");
+        }
       })
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "product_reviews" }, () => {
         void qc.invalidateQueries({ queryKey: ["admin-product-reviews"] });
