@@ -310,3 +310,14 @@ export function AdminNewOrderNotificationEmail({ customerName, customerEmail, ph
     <Text style={muted}>Action required: monitor payment status in the admin dashboard, then process the order after payment is confirmed.</Text>
   </Layout>;
 }
+
+export function CheckoutEmailVerificationEmail({ code, expiresMinutes = 10 }: { code: string; expiresMinutes?: number }) {
+  return <Layout preview="Your Ngara Tech Hub checkout verification code." eyebrow="Checkout security" title="Verify your email address">
+    <Text style={copy}>Enter this code at checkout to verify your email and check eligibility for the 5% first-order discount.</Text>
+    <Section style={{ backgroundColor: PALE_BLUE, borderRadius: '10px', padding: '20px', marginTop: '18px', textAlign: 'center' }}>
+      <Text style={{ color: MUTED, fontSize: '10px', fontWeight: 700, letterSpacing: '1px', margin: '0 0 8px' }}>YOUR VERIFICATION CODE</Text>
+      <Text style={{ color: BLACK, fontSize: '32px', fontWeight: 700, letterSpacing: '8px', margin: 0 }}>{code}</Text>
+    </Section>
+    <Text style={muted}>This code expires in {expiresMinutes} minutes. If you did not request it, you can ignore this email. Never share this code with anyone.</Text>
+  </Layout>
+}
