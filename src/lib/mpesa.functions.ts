@@ -69,7 +69,7 @@ export const sendCheckoutEmailCode = createServerFn({ method: "POST" })
     const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
     const codeHash = createHash("sha256").update(verificationSecret()).update(":").update(email).update(":").update(phone).update(":").update(code).digest("hex");
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
-    const { error } = await supabaseAdmin.from("checkout_email_verifications").upsert({
+    const { error } = await (supabaseAdmin as any).from("checkout_email_verifications").upsert({
       email, phone, code_hash: codeHash, expires_at: expiresAt, attempts: 0, created_at: new Date().toISOString(),
     }, { onConflict: "email" });
     if (error) throw new Error("We couldn't prepare email verification. Please try again.");
@@ -79,7 +79,7 @@ export const sendCheckoutEmailCode = createServerFn({ method: "POST" })
         idempotencyKey: `checkout-email-code:${email}:${codeHash}`,
       });
     } catch (error) {
-      await supabaseAdmin.from("checkout_email_verifications").delete().eq("email", email).eq("code_hash", codeHash);
+      await (supabaseAdmin as any).from("checkout_email_verifications").delete().eq("email", email).eq("code_hash", codeHash);
       console.error("[CHECKOUT] Verification email could not be sent", error instanceof Error ? error.message : "Unknown error");
       throw new Error("We couldn't send your verification code. Check your email address and try again.");
     }
@@ -97,20 +97,20 @@ export const verifyCheckoutEmailCode = createServerFn({ method: "POST" })
     const email = normalizeCheckoutEmail(data.email);
     const phone = normalizeKenyanPhone(data.phone);
     const [{ supabaseAdmin }] = await Promise.all([import("@/integrations/supabase/client.server")]);
-    const { data: record, error } = await supabaseAdmin.from("checkout_email_verifications")
+    const { data: record, error } = await (supabaseAdmin as any).from("checkout_email_verifications")
       .select("email,phone,code_hash,expires_at,attempts").eq("email", email).maybeSingle();
     if (error || !record || record.phone !== phone || new Date(record.expires_at).getTime() <= Date.now() || record.attempts >= 5) {
       throw new Error("That verification code is invalid or expired. Request a new code.");
     }
     const codeHash = createHash("sha256").update(verificationSecret()).update(":").update(email).update(":").update(phone).update(":").update(data.code).digest("hex");
     if (codeHash !== record.code_hash) {
-      await supabaseAdmin.from("checkout_email_verifications").update({ attempts: record.attempts + 1 }).eq("email", email).eq("code_hash", record.code_hash);
+      await (supabaseAdmin as any).from("checkout_email_verifications").update({ attempts: record.attempts + 1 }).eq("email", email).eq("code_hash", record.code_hash);
       throw new Error("That verification code is incorrect. Please try again.");
     }
-    await supabaseAdmin.from("checkout_email_verifications").delete().eq("email", email).eq("code_hash", record.code_hash);
+    await (supabaseAdmin as any).from("checkout_email_verifications").delete().eq("email", email).eq("code_hash", record.code_hash);
     const verificationToken = signEmailVerification(email, phone, Date.now() + 15 * 60 * 1000);
     const tokenHash = createHash("sha256").update(verificationToken).digest("hex");
-    const { error: tokenError } = await supabaseAdmin.from("checkout_email_verified_tokens").insert({
+    const { error: tokenError } = await (supabaseAdmin as any).from("checkout_email_verified_tokens").insert({
       token_hash: tokenHash, email, phone, expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
     });
     if (tokenError) throw new Error("We couldn't complete email verification. Please request a new code.");
@@ -118,18 +118,21 @@ export const verifyCheckoutEmailCode = createServerFn({ method: "POST" })
   });
 
 async function hasPreviousPaidOrder(supabaseAdmin: any, email: string, phone: string) {
-  const [byEmail, byPhone] = await Promise.all([
-    supabaseAdmin.from("orders").select("id").in("status", ["paid", "pending_payment"]).gt("discount_kes", 0).ilike("customer_email", email).limit(1),
-    supabaseAdmin.from("orders").select("id").in("status", ["paid", "pending_payment"]).gt("discount_kes", 0).eq("customer_phone", phone).limit(1),
+  const [emailPaid, phonePaid, emailPendingDiscount, phonePendingDiscount] = await Promise.all([
+    supabaseAdmin.from("orders").select("id").eq("status", "paid").ilike("customer_email", email).limit(1),
+    supabaseAdmin.from("orders").select("id").eq("status", "paid").eq("customer_phone", phone).limit(1),
+    supabaseAdmin.from("orders").select("id").eq("status", "pending_payment").gt("discount_kes", 0).ilike("customer_email", email).limit(1),
+    supabaseAdmin.from("orders").select("id").eq("status", "pending_payment").gt("discount_kes", 0).eq("customer_phone", phone).limit(1),
   ]);
-  if (byEmail.error || byPhone.error) {
+  const errors = [emailPaid, phonePaid, emailPendingDiscount, phonePendingDiscount].filter((result) => result.error);
+  if (errors.length) {
     console.error("[CHECKOUT] Could not verify first-order discount eligibility", {
-      emailQueryError: byEmail.error?.message ?? null,
-      phoneQueryError: byPhone.error?.message ?? null,
+      errorCodes: errors.map((result) => result.error?.code ?? "unknown"),
     });
     throw new Error("We couldn't verify first-order discount eligibility. Please try again.");
   }
-  return (byEmail.data?.length ?? 0) > 0 || (byPhone.data?.length ?? 0) > 0;
+  return [emailPaid, phonePaid, emailPendingDiscount, phonePendingDiscount]
+    .some((result) => (result.data?.length ?? 0) > 0);
 }
 
 
@@ -230,7 +233,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       import("./documents/order-pdf.server"),
     ]);
     const tokenHash = createHash("sha256").update(data.verificationToken).digest("hex");
-    const { data: consumedToken, error: consumeError } = await supabaseAdmin.from("checkout_email_verified_tokens")
+    const { data: consumedToken, error: consumeError } = await (supabaseAdmin as any).from("checkout_email_verified_tokens")
       .update({ consumed_at: new Date().toISOString() })
       .eq("token_hash", tokenHash).eq("email", email).eq("phone", phone)
       .is("consumed_at", null).gt("expires_at", new Date().toISOString())
