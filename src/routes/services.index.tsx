@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import accessoriesAsset from "@/assets/phone-accessories.jpg.asset.json";
 const accessories = accessoriesAsset.url;
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Search, X } from "lucide-react";
 import { ACCESSORIES, SERVICE_SLUGS, SHOWCASE, type Service, type ShowcaseService } from "@/lib/services";
 import { SERVICE_DETAILS, cardPrice, priceList } from "@/lib/service-details";
 import { useReveal } from "@/hooks/use-reveal";
@@ -26,11 +26,17 @@ function ServicesPage() {
   return (
     <div ref={flowRef}>
       <section className="container-site pb-10 pt-16 md:pt-24">
-        <p className="eyebrow">Services</p>
-        <h1 className="display mt-3 max-w-3xl text-5xl md:text-6xl">Printing, photocopy &amp; phone accessories in Ngara.</h1>
-        <p className="mt-4 max-w-2xl text-muted-foreground">Tap any service to see its options and starting price, then order on WhatsApp.</p>
-        <a href="#prices" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">See the full price list <ArrowRight className="h-4 w-4" /></a>
-        <div className="mt-3"><Link to="/construction-printing-nairobi" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">Construction printing &amp; document protection <ArrowRight className="h-4 w-4" /></Link></div>
+        <p className="eyebrow">Print online with Ngara Tech Hub</p>
+        <h1 className="display mt-3 max-w-3xl text-5xl md:text-6xl">Your print job, planned and priced in a few taps.</h1>
+        <p className="mt-4 max-w-2xl text-muted-foreground">From student notes and office documents to branded labels, business cards and campaign materials. Choose a service, configure your job and see an estimate before you order.</p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <a href="#printing" className="btn-lift inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">Explore print services <ArrowRight className="h-4 w-4" /></a>
+          <Link to="/services/printing/$slug" params={{ slug: "bulk-printing" }} className="inline-flex min-h-12 items-center justify-center rounded-md border bg-card px-5 py-3 text-sm font-semibold transition-colors hover:border-brand hover:text-brand">Calculate a bulk order</Link>
+        </div>
+        <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+          <a href="#prices" className="inline-flex items-center gap-1 hover:text-foreground">View price list <ArrowRight className="h-3.5 w-3.5" /></a>
+          <Link to="/construction-printing-nairobi" className="inline-flex items-center gap-1 hover:text-foreground">Construction printing <ArrowRight className="h-3.5 w-3.5" /></Link>
+        </div>
       </section>
 
       <section id="printing" className="flow-reveal container-site pb-12">
@@ -39,6 +45,7 @@ function ServicesPage() {
       </section>
 
 
+      <PrintBundles />
       <PriceList />
       <StudentPrintShortcut />
 
@@ -107,23 +114,38 @@ const FILTERS: Record<string, string[] | null> = {
 
 function ShowcaseGrid() {
   const [filter, setFilter] = useState("All");
+  const [search, setSearch] = useState("");
   const allowed = FILTERS[filter];
-  const items = allowed ? SHOWCASE.filter((s) => allowed.includes(s.name)) : SHOWCASE;
+  const query = search.trim().toLowerCase();
+  const filtered = (allowed ? SHOWCASE.filter((s) => allowed.includes(s.name)) : SHOWCASE)
+    .filter((s) => !query || (s.name + " " + s.desc).toLowerCase().includes(query));
   return (
     <>
+      <label className="mb-5 flex min-h-12 items-center gap-3 rounded-lg border bg-card px-4 transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
+        <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} type="search" placeholder="Search printing, stickers, business cards…" aria-label="Search printing services" className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
+        {search && <button type="button" onClick={() => setSearch("")} aria-label="Clear service search" className="rounded-full p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"><X className="h-4 w-4" /></button>}
+      </label>
       <div className="-mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Filter services">
         {Object.keys(FILTERS).map((f) => (
           <button key={f} type="button" role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}
-            className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 active:scale-95 ${filter === f ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-secondary"}`}>
+            className={"shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 active:scale-95 " + (filter === f ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-secondary")}>
             {f}
           </button>
         ))}
       </div>
-      {allowed ? <ShowcaseCards key={filter} items={items} /> : <GroupedCards />}
+      {query || filter !== "All" ? (
+        filtered.length ? <ShowcaseCards key={filter + "-" + query} items={filtered} /> : (
+          <div className="rounded-lg border border-dashed bg-card px-5 py-10 text-center">
+            <p className="font-semibold">No matching services found</p>
+            <p className="mt-1 text-sm text-muted-foreground">Try another search or clear the filters.</p>
+            <button type="button" onClick={() => { setSearch(""); setFilter("All"); }} className="mt-4 text-sm font-semibold text-brand hover:underline">Clear search and filters</button>
+          </div>
+        )
+      ) : <GroupedCards />}
     </>
   );
 }
-
 /** "All" view: on phones, swipeable rows per group; on larger screens one flat grid (wrappers use md:contents). */
 function GroupedCards() {
   const ref = useReveal<HTMLDivElement>();
@@ -211,6 +233,30 @@ function ShowcaseCard({ s }: { s: ShowcaseService }) {
             </div>
           </Link>
         );
+}
+
+
+function PrintBundles() {
+  const bundles = [
+    { title: "Business launch pack", desc: "Business cards, branded stickers and flyers to help introduce your business.", message: "a business launch print package: business cards, branded stickers and flyers" },
+    { title: "Student & coursework pack", desc: "Bulk printing or photocopying, document finishing and binding for notes and assignments.", message: "a student print package with document printing or photocopying and finishing" },
+    { title: "Event & campaign pack", desc: "Posters, flyers, brochures and stickers for events, organisations and campaign teams.", message: "an event or campaign print package with posters, flyers, brochures and stickers" },
+  ];
+  return (
+    <section className="flow-reveal container-site py-12 md:py-16">
+      <div className="max-w-2xl"><p className="eyebrow">Print more together</p><h2 className="display mt-2 text-3xl md:text-4xl">Popular print packages</h2><p className="mt-3 text-sm text-muted-foreground">Combine related print jobs in one request. Tell us what you need and we’ll confirm the best options and quotation before production.</p></div>
+      <div className="mt-7 grid gap-4 md:grid-cols-3">
+        {bundles.map((bundle, index) => (
+          <article key={bundle.title} className="flex flex-col rounded-lg border bg-card p-5 transition-all duration-200 hover:-translate-y-1 hover:border-brand/40 hover:shadow-md">
+            <span className="text-xs font-bold uppercase tracking-wider text-brand">Package 0{index + 1}</span>
+            <h3 className="mt-3 text-lg font-bold">{bundle.title}</h3>
+            <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{bundle.desc}</p>
+            <a href={waLink("Hello Ngara Tech Hub, I’d like a quote for " + bundle.message + ". Please advise on quantities, available options and pricing.")} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline">Request package quote <ArrowRight className="h-4 w-4" /></a>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
 }
 
 function PriceList() {
