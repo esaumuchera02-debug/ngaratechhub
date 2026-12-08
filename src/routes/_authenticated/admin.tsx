@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { draftEnquiryReply } from "@/lib/enquiry-reply.functions";
 import { updateShopOrderStatus } from "@/lib/order-status.functions";
 import { getAdminShopOrders } from "@/lib/admin-orders.functions";
+import { getAdminPrintOrders, updatePrintOrder } from "@/lib/print-orders.functions";
 import { containsPrice, customerWaLink, isPrintingEnquiry } from "@/lib/enquiry-reply";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 function Admin() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const [tab, setTab] = useState<"products" | "orders" | "enquiries" | "analytics" | "reviews">("products");
+  const [tab, setTab] = useState<"products" | "orders" | "print" | "enquiries" | "analytics" | "reviews">("products");
   const [orderOverviewFilter, setOrderOverviewFilter] = useState<"all" | "new" | "completed" | "cancelled" | "refunds" | "processing" | "collection" | "dispatch">("all");
   const [editing, setEditing] = useState<Partial<Product> | null>(null);
   const [variantImageFiles, setVariantImageFiles] = useState<Record<string, File>>({});
@@ -38,8 +39,11 @@ function Admin() {
   const [refundChoice, setRefundChoice] = useState("pending");
   const [refundReference, setRefundReference] = useState("");
   const [cancellationSaving, setCancellationSaving] = useState(false);
+  const [printEdits, setPrintEdits] = useState<Record<string, { quote: string; deposit: string }>>({});
   const updateOrderStatus = useServerFn(updateShopOrderStatus);
   const fetchAdminOrders = useServerFn(getAdminShopOrders);
+  const fetchPrintOrders = useServerFn(getAdminPrintOrders);
+  const savePrintOrder = useServerFn(updatePrintOrder);
 
   const role = useQuery({
     queryKey: ["is-admin"],
@@ -60,6 +64,12 @@ function Admin() {
     refetchInterval: 30_000,
     queryFn: async () => (await supabase.from("enquiries").select("*").order("created_at", { ascending: false })).data ?? [],
   });
+  const printOrders = useQuery({
+    queryKey: ["admin-print-orders"],
+    enabled: role.data === true,
+    refetchInterval: 30_000,
+    queryFn: () => fetchPrintOrders(),
+  });
   const orders = useQuery({
     queryKey: ["admin-orders"],
     enabled: role.data === true,
@@ -78,7 +88,8 @@ function Admin() {
   });
 
   const newOrderCount = (orders.data ?? []).filter((o) => ["pending_payment", "paid"].includes(o.status)).length;
-  const newEnquiryCount = (enquiries.data ?? []).filter((q) => q.status === "new").length;
+  const newEnquiryCount = (enquiries.data ?? []).filter((q) => q.kind !== "print_order" && q.status === "new").length;
+  const newPrintOrderCount = (printOrders.data ?? []).filter((q) => q.print_status === "received").length;
   const pendingReviewCount = (reviews.data ?? []).filter((review) => review.status === "pending").length;
   async function moderateReview(id: string, status: "approved" | "rejected") {
     const { error } = await supabase.from("product_reviews").update({ status }).eq("id", id);
@@ -240,11 +251,13 @@ function Admin() {
               ["reviews", "Product reviews", "★"],
               ["products", "Products", "▦"],
               ["orders", "Orders", "▤"],
+              ["print", "Print orders", "▧"],
               ["enquiries", "Enquiries", "✉"],
             ] as const).map(([key, label, glyph]) => (
               <button key={key} type="button" onClick={() => setTab(key)} className={`flex items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition-colors ${tab === key ? "bg-[#38B6F8] text-white shadow-lg shadow-black/10" : "text-white/70 hover:bg-white/10 hover:text-white"}`}>
                 <span className="flex items-center gap-3"><span className="w-5 text-center text-base">{glyph}</span>{label}</span>
                 {key === "orders" && newOrderCount > 0 && <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#000000]">{newOrderCount}</span>}
+                {key === "print" && newPrintOrderCount > 0 && <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#000000]">{newPrintOrderCount}</span>}
                 {key === "reviews" && pendingReviewCount > 0 && <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#000000]">{pendingReviewCount}</span>}
                 {key === "enquiries" && newEnquiryCount > 0 && <span className="rounded-full bg-[#DDF3FF] px-2 py-0.5 text-[10px] font-bold text-[#000000]">{newEnquiryCount}</span>}
               </button>
@@ -516,7 +529,7 @@ function Admin() {
           </select>
         </div>
         <ul className="mt-4 divide-y rounded-xl border border-[#e8edf3] bg-white">
-          {(enquiries.data ?? []).filter((q) => (eFilter === "all" || q.status === eFilter) && `${q.name} ${q.phone} ${q.email ?? ""} ${q.message} ${q.service ?? ""}`.toLowerCase().includes(eq.trim().toLowerCase())).map((q) => (
+          {(enquiries.data ?? []).filter((q) => q.kind !== "print_order" && (eFilter === "all" || q.status === eFilter) && `${q.name} ${q.phone} ${q.email ?? ""} ${q.message} ${q.service ?? ""}`.toLowerCase().includes(eq.trim().toLowerCase())).map((q) => (
             <li key={q.id} className={`p-5 transition-colors ${q.status === "new" ? "border-l-4 border-l-primary bg-primary/[0.035]" : ""}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="font-semibold">{q.name} <span className="text-xs font-normal text-muted-foreground">· {q.kind}{q.service ? ` · ${q.service}` : ""}</span>{q.status === "new" && <span className="ml-2 inline-flex rounded-full bg-primary px-2 py-0.5 align-middle text-[10px] font-bold uppercase text-primary-foreground">New</span>}</p>
