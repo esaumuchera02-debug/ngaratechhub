@@ -187,38 +187,38 @@ function Admin() {
     );
 
   return (
-    <section className="min-h-screen bg-[#f4f6fa] text-[#243449]">
-      <div className="mx-auto grid min-h-screen max-w-[1600px] lg:grid-cols-[248px_minmax(0,1fr)]">
-        <aside className="flex flex-col bg-[#2C3E50] px-5 py-7 text-white lg:min-h-screen">
+    <section className="admin-shell min-h-screen bg-[#f7f9fb] text-[#111827]">
+      <div className="admin-layout mx-auto min-h-screen max-w-[1600px]">
+        <aside className="admin-sidebar flex flex-col bg-[#000000] px-5 py-7 text-white">
           <div className="flex items-center gap-3 border-b border-white/10 pb-7">
-            <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#FF6F61] text-lg font-black text-white">N</div>
+            <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#38B6F8] text-lg font-black text-white">N</div>
             <div><p className="text-sm font-extrabold tracking-wide">NGARA TECH HUB</p><p className="mt-0.5 text-[10px] uppercase tracking-[0.2em] text-white/55">Store management</p></div>
           </div>
           <p className="mb-3 mt-8 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">Workspace</p>
-          <nav className="grid gap-1.5" aria-label="Admin navigation">
+          <nav className="admin-nav grid gap-1.5" aria-label="Admin navigation">
             {([
               ["products", "Products", "▦"],
               ["orders", "Orders", "▤"],
               ["enquiries", "Enquiries", "✉"],
             ] as const).map(([key, label, glyph]) => (
-              <button key={key} type="button" onClick={() => setTab(key)} className={`flex items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition-colors ${tab === key ? "bg-[#FF6F61] text-white shadow-lg shadow-black/10" : "text-white/70 hover:bg-white/10 hover:text-white"}`}>
+              <button key={key} type="button" onClick={() => setTab(key)} className={`flex items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition-colors ${tab === key ? "bg-[#38B6F8] text-white shadow-lg shadow-black/10" : "text-white/70 hover:bg-white/10 hover:text-white"}`}>
                 <span className="flex items-center gap-3"><span className="w-5 text-center text-base">{glyph}</span>{label}</span>
-                {key === "orders" && newOrderCount > 0 && <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#2C3E50]">{newOrderCount}</span>}
-                {key === "enquiries" && newEnquiryCount > 0 && <span className="rounded-full bg-[#F9E79F] px-2 py-0.5 text-[10px] font-bold text-[#2C3E50]">{newEnquiryCount}</span>}
+                {key === "orders" && newOrderCount > 0 && <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#000000]">{newOrderCount}</span>}
+                {key === "enquiries" && newEnquiryCount > 0 && <span className="rounded-full bg-[#DDF3FF] px-2 py-0.5 text-[10px] font-bold text-[#000000]">{newEnquiryCount}</span>}
               </button>
             ))}
           </nav>
           <div className="mt-auto hidden rounded-2xl border border-white/10 bg-white/[0.06] p-4 lg:block">
             <p className="text-xs font-bold text-white">Ngara Tech Hub</p>
             <p className="mt-1 text-[11px] leading-relaxed text-white/55">Phone accessories & print services in Nairobi.</p>
-            <a href="https://www.ngaratech.co.ke/shop" target="_blank" rel="noreferrer" className="mt-3 inline-flex text-xs font-semibold text-[#FF9B91] hover:text-white">View online shop ↗</a>
+            <a href="https://www.ngaratech.co.ke/shop" target="_blank" rel="noreferrer" className="mt-3 inline-flex text-xs font-semibold text-[#38B6F8] hover:text-white">View online shop ↗</a>
           </div>
         </aside>
-        <main className="min-w-0 px-4 py-6 sm:px-7 lg:px-9 lg:py-8">
+        <main className="admin-main min-w-0 px-4 py-6 sm:px-7 lg:px-9 lg:py-8">
       <div className="mb-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e8edf3] bg-white px-5 py-5 shadow-sm sm:px-7">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#FF6F61]">Ngara Tech Hub</p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#243449] sm:text-3xl">Admin dashboard</h1>
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#38B6F8]">Ngara Tech Hub</p>
+          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">Admin dashboard</h1>
           <p className="mt-1 text-sm text-muted-foreground">Your shop activity and customer requests at a glance.</p>
         </div>
         <div className="flex items-center gap-2">
@@ -238,7 +238,7 @@ function Admin() {
           <Button variant="outline" onClick={signOut}>Sign out</Button>
         </div>
       </div>
-      {(newOrderCount + newEnquiryCount) > 0 && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#ffd2cd] bg-[#fff2f0] p-4">
+      {(newOrderCount + newEnquiryCount) > 0 && <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#b9e5fb] bg-[#eaf7ff] p-4">
         <div><p className="font-semibold">You have updates that need attention</p><p className="text-sm text-muted-foreground">{newOrderCount} order(s) awaiting attention · {newEnquiryCount} new enquiry(ies)</p></div>
         <div className="flex flex-wrap gap-2">{newOrderCount > 0 && <Button size="sm" onClick={() => setTab("orders")}>Review orders</Button>}{newEnquiryCount > 0 && <Button size="sm" variant="outline" onClick={() => { setTab("enquiries"); setEFilter("new"); }}>Read enquiries</Button>}</div>
       </div>}
@@ -256,8 +256,8 @@ function Admin() {
           ["Ready for dispatch", (orders.data ?? []).filter((o) => o.status === "ready_for_dispatch").length, () => { setOrderOverviewFilter("dispatch"); setTab("orders"); }],
           ["Out of stock", (products.data ?? []).filter((p) => !p.in_stock).length, () => { setTab("products"); setPFilter("out"); }],
         ].map(([label, n, go]) => (
-          <button key={label as string} onClick={go as () => void} className="rounded-xl border border-[#e9edf2] bg-[#fbfcfe] p-4 text-left transition-all hover:-translate-y-0.5 hover:border-[#FF6F61]/50 hover:bg-[#fff5f3] hover:shadow-sm">
-            <p className="text-2xl font-extrabold tabular-nums text-[#2C3E50]">{n as number}</p>
+          <button key={label as string} onClick={go as () => void} className="rounded-xl border border-[#e9edf2] bg-[#fbfcfe] p-4 text-left transition-all hover:-translate-y-0.5 hover:border-[#38B6F8]/50 hover:bg-[#eef9ff] hover:shadow-sm">
+            <p className="text-2xl font-extrabold tabular-nums text-[#000000]">{n as number}</p>
             <p className="mt-1 text-xs font-medium text-muted-foreground">{label as string}</p>
           </button>
         ))}
