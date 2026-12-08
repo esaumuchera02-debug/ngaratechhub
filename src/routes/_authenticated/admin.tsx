@@ -86,7 +86,7 @@ function Admin() {
     enabled: role.data === true,
     refetchInterval: 30_000,
     queryFn: async () => {
-      const { data, error } = await supabase.from("product_reviews").select("id,product_id,customer_name,customer_email,rating,review_text,status,verified_purchase,created_at,products(name)").order("created_at", { ascending: false }).limit(200);
+      const { data, error } = await supabase.from("product_reviews").select("id,product_id,customer_name,customer_email,customer_phone,rating,review_text,status,verified_purchase,created_at,products(name)").order("created_at", { ascending: false }).limit(200);
       if (error) throw error;
       return data ?? [];
     },
@@ -504,12 +504,12 @@ function Admin() {
             })}
           </div>
           {visibleReviews.length ? visibleReviews.map((review: any) => {
-            const matchedPaidOrder = (orders.data ?? []).some((order) => ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"].includes(order.status) && String(order.customer_email ?? "").trim().toLowerCase() === String(review.customer_email ?? "").trim().toLowerCase());
+            const matchedPaidOrder = (orders.data ?? []).some((order) => ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"].includes(order.status) && String(order.customer_email ?? "").trim().toLowerCase() === String(review.customer_email ?? "").trim().toLowerCase() || (String(order.customer_phone ?? "").replace(/\\D/g, "").slice(-9) !== "" && String(order.customer_phone ?? "").replace(/\\D/g, "").slice(-9) === String(review.customer_phone ?? "").replace(/\\D/g, "").slice(-9)));
             const productName = review.products?.name ?? "Product";
             const productHref = "/shop/" + productName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + String(review.product_id).slice(0, 8).toLowerCase();
             return <article key={review.id} className={"rounded-xl border bg-white p-5 " + (review.status === "pending" ? "border-l-4 border-l-[#FF6F61]" : "")}>
               <div className="flex flex-wrap items-start justify-between gap-3">
-                <div><p className="font-semibold">{review.customer_name} <span className="ml-2 text-xs font-normal text-muted-foreground">· <a href={productHref} target="_blank" rel="noreferrer" className="text-primary underline underline-offset-2">{productName}</a></span></p><p className="mt-1 text-xs text-muted-foreground">{review.customer_email} · {new Date(review.created_at).toLocaleString("en-KE")}</p>{matchedPaidOrder && <span className="mt-1 inline-flex rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">✓ Verified buyer · paid order matched</span>}<p className="mt-2 text-sm text-amber-600">{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)} <span className="ml-1 text-xs text-muted-foreground">{review.rating}/5</span></p></div>
+                <div><p className="font-semibold">{review.customer_name} <span className="ml-2 text-xs font-normal text-muted-foreground">· <a href={productHref} target="_blank" rel="noreferrer" className="text-primary underline underline-offset-2">{productName}</a></span></p><p className="mt-1 text-xs text-muted-foreground">{review.customer_email}{review.customer_phone ? " · " + review.customer_phone : ""} · {new Date(review.created_at).toLocaleString("en-KE")}</p>{matchedPaidOrder && <span className="mt-1 inline-flex rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">✓ Verified buyer · paid order matched</span>}<p className="mt-2 text-sm text-amber-600">{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)} <span className="ml-1 text-xs text-muted-foreground">{review.rating}/5</span></p></div>
                 <span className="rounded-full bg-[#f1f5f9] px-2.5 py-1 text-xs font-semibold capitalize">{review.status}</span>
               </div>
               <p className="mt-3 whitespace-pre-wrap text-sm">{review.review_text}</p>
