@@ -26,11 +26,17 @@ function ServicesPage() {
   return (
     <div ref={flowRef}>
       <section className="container-site pb-10 pt-16 md:pt-24">
-        <p className="eyebrow">Services</p>
-        <h1 className="display mt-3 max-w-3xl text-5xl md:text-6xl">Printing, photocopy &amp; phone accessories in Ngara.</h1>
-        <p className="mt-4 max-w-2xl text-muted-foreground">Tap any service to see its options and starting price, then order on WhatsApp.</p>
-        <a href="#prices" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">See the full price list <ArrowRight className="h-4 w-4" /></a>
-        <div className="mt-3"><Link to="/construction-printing-nairobi" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">Construction printing &amp; document protection <ArrowRight className="h-4 w-4" /></Link></div>
+        <p className="eyebrow">Print online with Ngara Tech Hub</p>
+        <h1 className="display mt-3 max-w-3xl text-5xl md:text-6xl">Your print job, planned and priced in a few taps.</h1>
+        <p className="mt-4 max-w-2xl text-muted-foreground">From student notes and office documents to branded labels, business cards and campaign materials. Choose a service, configure your job and see an estimate before you order.</p>
+        <div className="mt-7 flex flex-wrap gap-3">
+          <a href="#printing" className="btn-lift inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">Explore print services <ArrowRight className="h-4 w-4" /></a>
+          <Link to="/services/printing/$slug" params={{ slug: "bulk-printing" }} className="inline-flex min-h-12 items-center justify-center rounded-md border bg-card px-5 py-3 text-sm font-semibold transition-colors hover:border-brand hover:text-brand">Calculate a bulk order</Link>
+        </div>
+        <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+          <a href="#prices" className="inline-flex items-center gap-1 hover:text-foreground">View price list <ArrowRight className="h-3.5 w-3.5" /></a>
+          <Link to="/construction-printing-nairobi" className="inline-flex items-center gap-1 hover:text-foreground">Construction printing <ArrowRight className="h-3.5 w-3.5" /></Link>
+        </div>
       </section>
 
       <section id="printing" className="flow-reveal container-site pb-12">
