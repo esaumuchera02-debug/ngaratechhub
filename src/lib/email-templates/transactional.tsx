@@ -321,3 +321,63 @@ export function CheckoutEmailVerificationEmail({ code, expiresMinutes = 10 }: { 
     <Text style={muted}>This code expires in {expiresMinutes} minutes. If you did not request it, you can ignore this email. Never share this code with anyone.</Text>
   </Layout>
 }
+
+export function AdminPrintOrderEmail({ name, phone, email, service, reference, details, attachmentCount = 0 }: {
+  name: string; phone: string; email: string; service: string; reference: string; details: string; attachmentCount?: number;
+}) {
+  return <Layout preview={`New print order ${reference} from ${name}`} eyebrow="Print order notification" title="A new print order has arrived">
+    <Text style={copy}>A customer has submitted a print order through the website. Review the job details and uploaded artwork in the admin dashboard.</Text>
+    <Section style={{ border: `1px solid ${BORDER}`, borderRadius: '8px', padding: '14px', marginTop: '14px' }}>
+      <Text style={label}>ORDER DETAILS</Text>
+      <Text style={value}><strong>Reference:</strong> {reference}</Text>
+      <Text style={value}><strong>Customer:</strong> {name}</Text>
+      <Text style={value}><strong>Phone:</strong> {phone}</Text>
+      <Text style={value}><strong>Email:</strong> {email}</Text>
+      <Text style={value}><strong>Service:</strong> {service}</Text>
+      <Text style={value}><strong>Artwork files:</strong> {attachmentCount}</Text>
+    </Section>
+    <Section style={{ backgroundColor: PALE_BLUE, borderRadius: '8px', padding: '14px', marginTop: '14px' }}>
+      <Text style={label}>JOB REQUIREMENTS</Text>
+      <Text style={{ ...copy, whiteSpace: 'pre-wrap' }}>{details}</Text>
+    </Section>
+  </Layout>
+}
+
+export function PrintOrderReceivedEmail({ name, reference, service, trackingUrl }: {
+  name: string; reference: string; service: string; trackingUrl: string;
+}) {
+  return <Layout preview={`We received print order ${reference}`} eyebrow="Print order received" title={`Thanks, ${name}!`}>
+    <Text style={copy}>We've received your print order request. Our team will review the requirements and any uploaded artwork, then contact you to confirm the quotation and production details.</Text>
+    <Section style={{ backgroundColor: BLACK, borderRadius: '8px', padding: '14px 16px', marginTop: '16px' }}>
+      <Text style={{ color: '#AAB5BF', fontSize: '10px', letterSpacing: '1px', margin: 0 }}>PRINT ORDER REFERENCE</Text>
+      <Text style={{ color: BLUE, fontSize: '20px', fontWeight: 700, margin: '5px 0 0' }}>{reference}</Text>
+      <Text style={{ color: WHITE, fontSize: '12px', margin: '8px 0 0' }}>Service: {service}</Text>
+    </Section>
+    <Section style={{ marginTop: '18px' }}>
+      <a href={trackingUrl} style={{ display: 'block', backgroundColor: BLUE, borderRadius: '7px', color: BLACK, fontSize: '13px', fontWeight: 700, padding: '13px 18px', textAlign: 'center', textDecoration: 'none' }}>TRACK YOUR PRINT ORDER</a>
+      <Text style={{ ...muted, textAlign: 'center', marginTop: '7px' }}>Use this private link to check progress and any quotation updates.</Text>
+    </Section>
+    <Text style={muted}>This confirms receipt of your request; it is not a final quotation or confirmation that production has started.</Text>
+  </Layout>
+}
+
+export function PrintOrderStatusEmail({ name, reference, service, status, quoteKes, depositKes, balanceKes }: {
+  name: string; reference: string; service: string; status: string; quoteKes: number | null; depositKes: number; balanceKes: number | null;
+}) {
+  const titles: Record<string, string> = {
+    received: "Order received", reviewing: "Artwork and job under review", quoted: "Your print quotation is ready",
+    awaiting_deposit: "Awaiting your deposit", approved: "Order approved", in_production: "Printing in progress",
+    ready_for_collection: "Your order is ready for collection", completed: "Order completed", cancelled: "Order cancelled",
+  };
+  return <Layout preview={`Print order ${reference}: ${titles[status] || "status updated"}`} eyebrow="Print order update" title={titles[status] || "Your order has been updated"}>
+    <Text style={copy}>Hello {name}, your {service.toLowerCase()} request has a new update.</Text>
+    <Section style={{ backgroundColor: PALE_BLUE, borderRadius: '8px', padding: '14px', marginTop: '14px' }}>
+      <Text style={label}>ORDER REFERENCE</Text>
+      <Text style={{ ...value, fontSize: '18px', fontWeight: 700 }}>{reference}</Text>
+      {quoteKes !== null ? <Text style={value}><strong>Quoted total:</strong> {money(quoteKes)}</Text> : null}
+      {quoteKes !== null ? <Text style={value}><strong>Deposit received/recorded:</strong> {money(depositKes)}</Text> : null}
+      {balanceKes !== null ? <Text style={value}><strong>Balance:</strong> {money(balanceKes)}</Text> : null}
+    </Section>
+    <Text style={muted}>If you have questions, reply to this email or contact Ngara Tech Hub on WhatsApp.</Text>
+  </Layout>
+}
