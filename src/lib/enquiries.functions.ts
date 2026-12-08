@@ -29,17 +29,9 @@ export const submitEnquiry = createServerFn({ method: "POST" })
       throw new Error("We couldn't submit your enquiry. Please try again.");
     }
 
-    if (data.email) {
-      try {
-        const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
-        await sendTemplateEmail("enquiry_received", data.email, {
-          templateData: { name: data.name, enquiryId: enquiry.id, kind: data.kind, service: data.service, message: data.message },
-          idempotencyKey: `enquiry-received:${enquiry.id}`,
-        });
-      } catch (error) {
-        console.error("[EMAIL] Enquiry acknowledgement failed", { enquiryId: enquiry.id, message: error instanceof Error ? error.message : "Unknown error" });
-      }
-    }
+    // Do not send an acknowledgement to an arbitrary address supplied by an
+    // anonymous visitor. The submitted address is unverified and this endpoint
+    // must not be usable as an email relay.
 
     const adminEmail = process.env["ADMIN_NOTIFICATION_EMAIL"] || BUSINESS.email;
     if (adminEmail) {
