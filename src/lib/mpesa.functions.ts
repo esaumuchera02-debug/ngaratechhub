@@ -298,9 +298,9 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     const phone = normalizeKenyanPhone(data.phone);
     const email = normalizeCheckoutEmail(data.customerEmail);
     if (!validateEmailVerification(data.verificationToken, email, phone)) {
-      throw new Error("Your email verification is invalid or expired. Please verify again to claim the discount.");
+      throw new Error("Your email verification is invalid or expired. Please verify your email again before checkout.");
     }
-    // Limit each phone and source IP to three STK attempts in a ten-minute window.
+    // Limit each phone and source IP to three STK attempts in a fifteen-minute window.
     await enforcePublicRateLimitForKey("mpesa_stk_phone", phone, 3, 900);
     await enforcePublicRateLimit("mpesa_stk_ip", 3, 900);
     const [{ supabaseAdmin }, { createDarajaPassword, getDarajaAccessToken, getDarajaConfig, postDarajaJson }, { createDocumentUrl }] = await Promise.all([
