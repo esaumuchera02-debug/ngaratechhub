@@ -24,7 +24,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 function Admin() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const [tab, setTab] = useState<"products" | "orders" | "enquiries">("products");
+  const [tab, setTab] = useState<"products" | "orders" | "enquiries" | "analytics">("products");
   const [orderOverviewFilter, setOrderOverviewFilter] = useState<"all" | "new" | "completed" | "cancelled" | "refunds" | "processing" | "collection" | "dispatch">("all");
   const [editing, setEditing] = useState<Partial<Product> | null>(null);
   const [variantImageFiles, setVariantImageFiles] = useState<Record<string, File>>({});
@@ -69,6 +69,27 @@ function Admin() {
 
   const newOrderCount = (orders.data ?? []).filter((o) => ["pending_payment", "paid"].includes(o.status)).length;
   const newEnquiryCount = (enquiries.data ?? []).filter((q) => q.status === "new").length;
+  const paidOrders = (orders.data ?? []).filter((o) => ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"].includes(o.status));
+  const salesRevenue = paidOrders.reduce((sum, o) => sum + Number(o.amount_kes ?? 0), 0);
+  const averageOrderValue = paidOrders.length ? Math.round(salesRevenue / paidOrders.length) : 0;
+  const customerOrderCounts = new Map<string, number>();
+  for (const order of paidOrders) {
+    const key = String(order.customer_email ?? order.customer_phone ?? "").trim().toLowerCase();
+    if (key) customerOrderCounts.set(key, (customerOrderCounts.get(key) ?? 0) + 1);
+  }
+  const repeatCustomerCount = [...customerOrderCounts.values()].filter((count) => count > 1).length;
+  const bestSellers = new Map<string, { quantity: number; revenue: number }>();
+  for (const order of paidOrders) {
+    const lines = Array.isArray(order.items) ? order.items : [];
+    for (const line of lines) {
+      const name = String(line.name ?? "Product");
+      const quantity = Number(line.quantity ?? 0);
+      const revenue = Number(line.unit_price_kes ?? 0) * quantity;
+      const current = bestSellers.get(name) ?? { quantity: 0, revenue: 0 };
+      bestSellers.set(name, { quantity: current.quantity + quantity, revenue: current.revenue + revenue });
+    }
+  }
+  const topProducts = [...bestSellers.entries()].sort((a, b) => b[1].quantity - a[1].quantity).slice(0, 5);
 
   useEffect(() => {
     if (role.data !== true) return;
@@ -197,6 +218,7 @@ function Admin() {
           <p className="mb-3 mt-8 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">Workspace</p>
           <nav className="admin-nav grid gap-1.5" aria-label="Admin navigation">
             {([
+              ["analytics", "Sales insights", "↗"],
               ["products", "Products", "▦"],
               ["orders", "Orders", "▤"],
               ["enquiries", "Enquiries", "✉"],
@@ -314,6 +336,52 @@ function Admin() {
             {orders.data && orders.data.length > 0 && !orders.data.some((o) => orderOverviewFilter === "all" || (orderOverviewFilter === "new" && ["pending_payment", "paid"].includes(o.status)) || (orderOverviewFilter === "completed" && o.status === "completed") || (orderOverviewFilter === "cancelled" && o.status === "cancelled") || (orderOverviewFilter === "refunds" && o.status === "cancelled" && o.refund_status === "pending") || (orderOverviewFilter === "processing" && o.status === "processing") || (orderOverviewFilter === "collection" && o.status === "ready_for_collection") || (orderOverviewFilter === "dispatch" && o.status === "ready_for_dispatch")) && <li className="p-6 text-sm text-muted-foreground">No orders match this overview filter.</li>}
           </ul>
         </div>
+      ) : tab === "analytics" ? (
+        <section className="mt-8 space-y-6">
+          <div>
+            <h2 className="text-xl font-bold">Sales performance</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Calculated from successfully paid and fulfilled orders. Pending payments and cancelled orders are excluded.</p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {[
+              ["Collected order value", formatKES(salesRevenue), "Paid and fulfilled orders"],
+              ["Paid orders", String(paidOrders.length), "Excludes pending and cancelled"],
+              ["Average order value", formatKES(averageOrderValue), "Revenue divided by paid orders"],
+              ["Repeat customers", String(repeatCustomerCount), "Customers with 2+ paid orders"],
+            ].map(([label, value, hint]) => (
+              <article key={label} className="rounded-xl border border-[#e8edf3] bg-white p-5 shadow-sm">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
+                <p className="mt-3 text-2xl font-black tracking-tight">{value}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
+              </article>
+            ))}
+          </div>
+          <div className="grid gap-5 lg:grid-cols-2">
+            <article className="rounded-xl border border-[#e8edf3] bg-white p-5">
+              <h3 className="font-bold">Best-selling products</h3>
+              <p className="mt-1 text-xs text-muted-foreground">Ranked by units in paid orders.</p>
+              {topProducts.length ? <ol className="mt-4 space-y-4">
+                {topProducts.map(([name, stats], index) => {
+                  const max = topProducts[0]?.[1].quantity ?? 1;
+                  return <li key={name}>
+                    <div className="flex items-center justify-between gap-3 text-sm"><span className="min-w-0 truncate font-medium">{index + 1}. {name}</span><span className="shrink-0 text-muted-foreground">{stats.quantity} sold</span></div>
+                    <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#eef2f6]"><div className="h-full rounded-full bg-[#FF6F61]" style={{ width: Math.max(4, stats.quantity / max * 100) + "%" }} /></div>
+                    <p className="mt-1 text-xs text-muted-foreground">{formatKES(stats.revenue)} item revenue</p>
+                  </li>;
+                })}
+              </ol> : <p className="mt-4 rounded-lg bg-[#f7f9fc] p-4 text-sm text-muted-foreground">Product sales will appear here after paid orders are recorded.</p>}
+            </article>
+            <article className="rounded-xl border border-[#e8edf3] bg-white p-5">
+              <h3 className="font-bold">Customer retention</h3>
+              <p className="mt-1 text-xs text-muted-foreground">Based on email or phone details recorded on successful orders.</p>
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                <div className="rounded-lg bg-[#f7f9fc] p-4"><p className="text-xs text-muted-foreground">Identified customers</p><p className="mt-2 text-2xl font-black">{customerOrderCounts.size}</p></div>
+                <div className="rounded-lg bg-[#f7f9fc] p-4"><p className="text-xs text-muted-foreground">Repeat customers</p><p className="mt-2 text-2xl font-black">{repeatCustomerCount}</p></div>
+              </div>
+              <p className="mt-4 text-xs leading-relaxed text-muted-foreground">These figures are based on paid orders currently loaded in the admin dashboard. They do not include WhatsApp orders that were never entered into online checkout.</p>
+            </article>
+          </div>
+        </section>
       ) : tab === "products" ? (
         <div className="mt-8">
           {editing ? (
