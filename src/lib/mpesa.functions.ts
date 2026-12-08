@@ -354,7 +354,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     let distanceKm: number | null = null;
     let normalizedAddress: string | null = null;
     if (data.fulfilmentMethod === "delivery") {
-      await enforcePublicRateLimit("delivery_checkout", 10, 60);
+      await enforcePublicRateLimit("delivery_checkout", 5, 900);
       normalizedAddress = data.deliveryAddress.trim();
       if (normalizedAddress.length < 5) throw new Error("Enter a complete delivery location.");
       const quote = await getCachedRoadDelivery(supabaseAdmin, normalizedAddress);
