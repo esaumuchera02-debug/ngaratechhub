@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { createHash, randomBytes } from "node:crypto";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { BUSINESS } from "@/lib/business";
 
@@ -20,11 +19,12 @@ const printOrderInput = z.object({
   uploadFolder: z.string().uuid(),
 });
 const TRACKING_ORIGIN = "https://www.ngaratech.co.ke";
-const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 
 export const submitPrintOrder = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => printOrderInput.parse(input))
   .handler(async ({ data }) => {
+    const { createHash, randomBytes } = await import("node:crypto");
+    const hash = (value: string) => createHash("sha256").update(value).digest("hex");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const folder = `incoming/${data.uploadFolder}`;
     const seen = new Set<string>();
@@ -100,8 +100,9 @@ export const submitPrintOrder = createServerFn({ method: "POST" })
 export const getPrintOrderStatus = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => z.object({ token: z.string().min(32).max(128) }).parse(input))
   .handler(async ({ data }) => {
+    const { createHash } = await import("node:crypto");
+    const tokenHash = createHash("sha256").update(data.token).digest("hex");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const tokenHash = hash(data.token);
     const { data: order, error } = await supabaseAdmin.from("enquiries")
       .select("print_reference,service,print_status,quote_kes,deposit_kes,created_at,print_updated_at")
       .eq("kind", "print_order").eq("tracking_token_hash", tokenHash).maybeSingle();
