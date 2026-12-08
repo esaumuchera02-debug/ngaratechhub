@@ -34,6 +34,7 @@ function ServicesPage() {
       </section>
 
       <section id="printing" className="flow-reveal container-site pb-12">
+        <h2 className="display mb-6 text-3xl md:text-4xl">Explore our printing services</h2>
         <ShowcaseGrid />
       </section>
 
