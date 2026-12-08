@@ -31,9 +31,8 @@ export function ProductCard({ p }: { p: Product }) {
         </div>
         <div className="mt-3">
           {p.price == null ? <p className="text-base font-extrabold tracking-tight">Price on request</p> : <>
-            <p className="text-xs text-muted-foreground line-through">{formatKES(p.price)}</p>
-            <p className="text-base font-extrabold tracking-tight">{formatKES(Math.round(p.price) - Math.round(Math.round(p.price) * 0.05))}</p>
-            <p className="text-[10px] font-semibold text-primary">Online checkout price · 5% off</p>
+            <p className="text-base font-extrabold tracking-tight">{formatKES(p.price)}</p>
+            <p className="text-[10px] font-semibold text-primary">5% off eligible first orders</p>
           </>}
         </div>
         <span className="mt-auto inline-flex h-10 w-full items-center justify-center rounded-md bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors group-hover:bg-primary/90">
