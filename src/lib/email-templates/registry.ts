@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { AdminEnquiryNotificationEmail, AdminNewOrderNotificationEmail, EnquiryReceivedEmail, OrderConfirmationEmail, OrderStatusUpdateEmail, PaymentReceiptEmail } from './transactional'
+import { AdminEnquiryNotificationEmail, AdminNewOrderNotificationEmail, EnquiryReceivedEmail, OrderConfirmationEmail, OrderStatusUpdateEmail, PaymentReceiptEmail, CheckoutEmailVerificationEmail } from './transactional'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -11,7 +11,7 @@ export interface TemplateEntry {
 }
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
-  enquiry_received: {
+  checkout_email_verification: { component: CheckoutEmailVerificationEmail, subject: "Your Ngara Tech Hub verification code", displayName: "Checkout email verification" },\n  enquiry_received: {
     component: EnquiryReceivedEmail,
     subject: 'We received your message — Ngara Tech Hub',
     displayName: 'Enquiry received',
