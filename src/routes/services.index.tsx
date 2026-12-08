@@ -257,22 +257,121 @@ function ShowcaseCard({ s }: { s: ShowcaseService }) {
 
 
 function PrintBundles() {
+  const [filter, setFilter] = useState<"all" | "academic" | "business">("all");
   const bundles = [
-    { title: "Thesis & project submission kit", tag: "Academic", desc: "80gsm document printing, protective clear acetate cover and your choice of tape, spiral or other available binding. Share your final PDF and we’ll confirm the finishing cost.", message: "a thesis or project submission kit with 80gsm printing, clear acetate cover and binding" },
-    { title: "Past papers & revision booklets", tag: "Academic", desc: "Double-sided black & white bulk printing from KES 2.50 per page (200-page minimum), with stapling or binding options. ID-size lamination is available from KES 50.", message: "past papers or revision booklets, double-sided black and white bulk printing, and finishing" },
-    { title: "Business launch stationery pack", tag: "For businesses", desc: "200 business cards (KES 2,000), plus 50 branded letterheads and 50 branded envelopes. Design and stationery finishing are quoted from your artwork and specifications.", message: "a business launch stationery pack: 200 business cards, 50 branded letterheads and 50 branded envelopes" },
-    { title: "Retail & promotional pack", tag: "For businesses", desc: "A5 promotional flyers together with branded product stickers and packaging labels. Ideal for shops, salons, clinics, restaurants and product businesses.", message: "a retail promotional pack with A5 flyers, branded stickers and product labels" },
+    {
+      id: "thesis",
+      category: "academic" as const,
+      tag: "Academic · Popular near Qwetu",
+      title: "Thesis & project submission kit",
+      image: PHOTOS.bulkReports,
+      alt: "Printed and bound academic reports and project documents",
+      included: ["80gsm clear document printing", "Clear acetate front and back covers", "Choice of tape or spiral binding"],
+      price: "B&W from KES 10/page",
+      note: "Binding and finishing confirmed on WhatsApp",
+      message: "a thesis or project submission kit with 80gsm printing, clear acetate front and back covers, and tape or spiral binding",
+      action: "Send PDF on WhatsApp",
+    },
+    {
+      id: "revision",
+      category: "academic" as const,
+      tag: "Academic · Bulk study material",
+      title: "Past papers & revision booklets",
+      image: PHOTOS.audPrintStudents,
+      alt: "Students reviewing printed study materials and handouts",
+      included: ["Double-sided black & white printing", "200-page combined minimum", "Stapling or tape binding options"],
+      price: "From KES 2.50/page",
+      note: "Bulk rate · 200-page minimum",
+      message: "past papers or revision booklets with double-sided black and white printing and finishing",
+      action: "Open bulk calculator",
+    },
+    {
+      id: "launch",
+      category: "business" as const,
+      tag: "For businesses",
+      title: "Business launch stationery pack",
+      image: PHOTOS.corporate,
+      alt: "Professional business stationery and branded corporate print materials",
+      included: ["200 business cards · KES 2,000", "50 branded letterheads · KES 2,250", "50 branded envelopes · KES 1,250"],
+      price: "Complete pack · KES 5,500",
+      note: "Artwork and design requirements confirmed before production",
+      message: "a business launch stationery pack with 200 business cards, 50 branded letterheads and 50 branded envelopes",
+      action: "Order package on WhatsApp",
+    },
+    {
+      id: "promo",
+      category: "business" as const,
+      tag: "For businesses",
+      title: "Retail & promotional pack",
+      image: PHOTOS.campaignFlyers,
+      alt: "Printed promotional flyers and branded retail stickers",
+      included: ["A5 promotional flyers from KES 20", "Custom branded product stickers", "Gloss or matte finishing options"],
+      price: "Custom pricing by size & artwork",
+      note: "Send your artwork or request a design quote",
+      message: "a retail and promotional pack with A5 flyers, branded product stickers and gloss or matte finishing",
+      action: "Request promo quote",
+    },
   ];
+  const visible = bundles.filter((bundle) => filter === "all" || bundle.category === filter);
+
   return (
-    <section className="flow-reveal container-site py-12 md:py-16">
-      <div className="max-w-2xl"><p className="eyebrow">Print more together</p><h2 className="display mt-2 text-3xl md:text-4xl">Academic &amp; business print packages</h2><p className="mt-3 text-sm text-muted-foreground">Combine printing, finishing and branded stationery in one order. Send your files on WhatsApp for a clear quotation before production.</p></div>
-      <div className="mt-7 grid gap-4 md:grid-cols-2">
-        {bundles.map((bundle) => (
-          <article key={bundle.title} className="flex flex-col rounded-lg border bg-card p-5 transition-all duration-200 hover:-translate-y-1 hover:border-brand/40 hover:shadow-md">
-            <span className="text-xs font-bold uppercase tracking-wider text-brand">{bundle.tag}</span>
-            <h3 className="mt-3 text-lg font-bold">{bundle.title}</h3>
-            <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{bundle.desc}</p>
-            <a href={waLink("Hello Ngara Tech Hub, I’d like a quote for " + bundle.message + ". Please confirm available options, finishing costs and turnaround.")} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline">Request package quote <ArrowRight className="h-4 w-4" /></a>
+    <section className="flow-reveal container-site py-12 md:py-16" aria-labelledby="print-packages-title">
+      <div className="max-w-3xl">
+        <p className="eyebrow">Print more together</p>
+        <h2 id="print-packages-title" className="display mt-2 text-3xl md:text-4xl">Academic &amp; business print packages</h2>
+        <p className="mt-3 text-sm text-muted-foreground">Combine printing, finishing and branded stationery in one order. Send your files on WhatsApp for a clear quotation before production.</p>
+      </div>
+
+      <div className="sticky top-16 z-20 -mx-5 mt-6 flex gap-2 overflow-x-auto border-y bg-background/95 px-5 py-3 backdrop-blur sm:static sm:mx-0 sm:w-fit sm:overflow-visible sm:rounded-full sm:border sm:px-2 sm:py-2" role="group" aria-label="Filter print packages">
+        {([
+          ["all", "All packages"],
+          ["academic", "🎓 Academic & students"],
+          ["business", "💼 Businesses & retail"],
+        ] as const).map(([value, label]) => (
+          <button key={value} type="button" aria-pressed={filter === value} onClick={() => setFilter(value)}
+            className={`shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${filter === value ? "border-primary bg-primary text-primary-foreground" : "bg-card text-foreground hover:border-brand hover:text-brand"}`}>
+            {label}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-6 grid items-stretch gap-5 md:grid-cols-2 md:gap-6">
+        {visible.map((bundle) => (
+          <article key={bundle.id} className="group flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card transition-all duration-300 hover:-translate-y-1 hover:border-brand/40 hover:shadow-lg">
+            <div className="aspect-[16/9] overflow-hidden bg-surface">
+              <img src={bundle.image} alt={bundle.alt} loading="lazy" decoding="async" width={1200} height={675}
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+            </div>
+            <div className="flex flex-1 flex-col p-5 sm:p-6">
+              <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-brand">{bundle.tag}</span>
+              <h3 className="mt-2 text-xl font-bold tracking-tight">{bundle.title}</h3>
+              <div className="mt-5">
+                <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Included</p>
+                <ul className="mt-2 space-y-2">
+                  {bundle.included.map((item) => (
+                    <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
+                      <span aria-hidden="true" className="mt-0.5 font-bold text-brand">✓</span><span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="mt-5 border-t pt-4">
+                <p className="text-lg font-extrabold tracking-tight text-brand">{bundle.price}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{bundle.note}</p>
+              </div>
+              {bundle.id === "revision" ? (
+                <Link to="/services/printing/$slug" params={{ slug: "bulk-printing" }}
+                  className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
+                  {bundle.action} <ArrowRight className="h-4 w-4" />
+                </Link>
+              ) : (
+                <a href={waLink("Hello Ngara Tech Hub, I'd like a quote for " + bundle.message + ". Please confirm available options, finishing costs and turnaround.")}
+                  target="_blank" rel="noreferrer"
+                  className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
+                  {bundle.action} <ArrowRight className="h-4 w-4" />
+                </a>
+              )}
+            </div>
           </article>
         ))}
       </div>
