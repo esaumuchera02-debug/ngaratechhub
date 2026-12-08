@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Star } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
-export function ProductRating({ productId, compact = false, onClick }: { productId: string; compact?: boolean; onClick?: () => void }) {
+export function ProductRating({ productId, onClick }: { productId: string; onClick?: () => void }) {
   const { data } = useQuery({
     queryKey: ["product-rating-summary", productId],
     queryFn: async () => {
