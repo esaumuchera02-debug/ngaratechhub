@@ -27,7 +27,7 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
       supabaseAdmin.from("enquiries")
         .select("id,name,service,message,attachments,print_reference,print_status,quote_kes,deposit_kes,created_at,print_updated_at")
         .eq("kind", "print_order")
-        .ilike("email", email)
+        .eq("email", email)
         .order("created_at", { ascending: false })
         .limit(50),
     ]);
@@ -38,6 +38,14 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
 
     const orders = await Promise.all((shopOrders ?? []).map(async (order) => {
       const { createDocumentUrl } = await import("@/lib/documents/order-pdf.server");
+      const { data: payments, error: paymentError } = await supabaseAdmin.from("mpesa_payments")
+        .select("id,mpesa_receipt_number")
+        .eq("order_id", order.id)
+        .eq("status", "success")
+        .not("mpesa_receipt_number", "is", null)
+        .order("created_at", { ascending: false })
+        .limit(10);
+      if (paymentError) console.error("[CUSTOMER PORTAL] Receipt lookup failed", { orderId: order.id, code: paymentError.code });
       return {
         id: order.id,
         reference: order.id.slice(0, 8).toUpperCase(),
@@ -49,6 +57,10 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
         createdAt: order.created_at,
         paidAt: order.paid_at,
         invoiceUrl: createDocumentUrl({ type: "invoice", orderId: order.id }),
+        receiptUrls: (payments ?? []).map((payment) => ({
+          receipt: payment.mpesa_receipt_number,
+          url: createDocumentUrl({ type: "receipt", orderId: order.id, paymentId: payment.id }),
+        })),
       };
     }));
 
