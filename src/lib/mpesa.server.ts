@@ -275,11 +275,23 @@ export async function queryDarajaStkPayment(checkoutRequestId: string) {
   return result;
 }
 
-/** Confirm a successful callback with Daraja before any order is marked paid. */
-export async function verifySuccessfulStkPayment(checkoutRequestId: string) {
+/** Confirm every public callback outcome with Daraja before changing an order or payment record. */
+export async function verifyStkCallback(checkoutRequestId: string, callbackResultCode: number) {
   const result = await queryDarajaStkPayment(checkoutRequestId);
   if (result.pending) throw new DarajaPaymentPendingError();
-  if (result.ResponseCode !== "0" || String(result.ResultCode) !== "0" || result.CheckoutRequestID !== checkoutRequestId) {
-    throw new Error(result.errorMessage || result.ResultDesc || result.ResponseDescription || "Daraja did not verify the successful payment.");
+  if (
+    result.ResponseCode !== "0" ||
+    result.CheckoutRequestID !== checkoutRequestId ||
+    String(result.ResultCode) !== String(callbackResultCode)
+  ) {
+    throw new Error(
+      result.errorMessage || result.ResultDesc || result.ResponseDescription ||
+      "Daraja did not confirm this callback result.",
+    );
   }
+}
+
+/** Backwards-compatible success-only verifier for other server callers. */
+export async function verifySuccessfulStkPayment(checkoutRequestId: string) {
+  await verifyStkCallback(checkoutRequestId, 0);
 }

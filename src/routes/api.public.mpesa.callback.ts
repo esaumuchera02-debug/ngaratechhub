@@ -65,7 +65,7 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
         const now = new Date().toISOString();
 
         try {
-          const [{ supabaseAdmin }, { verifySuccessfulStkPayment }] = await Promise.all([
+          const [{ supabaseAdmin }, { verifyStkCallback }] = await Promise.all([
             import("@/integrations/supabase/client.server"),
             import("@/lib/mpesa.server"),
           ]);
@@ -85,6 +85,10 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
             return callbackResponse(0, "Accepted");
           }
 
+          // Callback URLs are public. Confirm both successful and failed/cancelled outcomes directly
+          // with Daraja before allowing this request to mutate payment or order state.
+          await verifyStkCallback(callback.CheckoutRequestID, callback.ResultCode);
+
           const outcome = callbackOutcome(callback.ResultCode);
           if (outcome === "success") {
             let details: ReturnType<typeof validateSuccessfulCallback>;
@@ -95,22 +99,10 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
                 merchantRequestId: payment.merchant_request_id,
               });
             } catch {
-              const { error: paymentError } = await supabaseAdmin.from("mpesa_payments").update({
-                status: "failed",
-                result_code: callback.ResultCode,
-                result_description: "Payment details did not match the order.",
-                callback_payload: callbackPayload,
-                updated_at: now,
-              }).eq("id", payment.id);
-              if (paymentError) throw new Error("Could not record the mismatched callback.");
-              const { error: orderError } = await supabaseAdmin.from("orders")
-                .update({ status: "payment_failed" }).eq("id", payment.order_id).neq("status", "paid");
-              if (orderError) throw new Error("Could not update the mismatched order.");
-              return callbackResponse(0, "Accepted");
+              // Do not let a forged callback with altered amount/phone details mark a genuine
+              // payment as failed. Return 500 so Daraja retries; status polling can also repair it.
+              throw new Error("Daraja callback details did not match the stored payment.");
             }
-
-            // Public callbacks are not signed. Daraja must independently confirm this CheckoutRequestID.
-            await verifySuccessfulStkPayment(callback.CheckoutRequestID);
             const { error: paymentError } = await supabaseAdmin.from("mpesa_payments").update({
               status: "success",
               result_code: callback.ResultCode,
