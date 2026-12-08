@@ -153,3 +153,17 @@ export const updatePrintOrder = createServerFn({ method: "POST" })
     }
     return { success: true, order };
   });
+
+export const getAdminPrintOrders = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId, _role: "admin",
+    });
+    if (roleError || !isAdmin) throw new Error("You don't have permission to view print orders.");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin.from("enquiries").select("*")
+      .eq("kind", "print_order").order("created_at", { ascending: false }).limit(300);
+    if (error) throw new Error("We couldn't load print orders. Please refresh and try again.");
+    return data ?? [];
+  });
