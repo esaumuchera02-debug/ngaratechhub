@@ -38,7 +38,9 @@ export function CartRecommendations() {
             <p className="mt-2 line-clamp-2 text-xs font-semibold">{item.name}</p>
             <p className="mt-1 text-xs text-muted-foreground">{formatKES(item.price)}</p>
           </Link>
-          {item.price != null && <button type="button" disabled={needsOptions} onClick={() => { add({ id: item.id, productId: item.id, name: item.name, price: item.price, details: [] }); toast.success(`${item.name} added to your cart`); }} className="mt-2 w-full rounded-md border px-2 py-2 text-xs font-semibold disabled:opacity-50">{needsOptions ? "Choose options" : "Add to cart"}</button>}
+          {item.price != null && (needsOptions
+            ? <Link to="/shop/$productId" params={{ productId: productSlug({ id: item.id, name: item.name }) }} className="mt-2 block w-full rounded-md border px-2 py-2 text-center text-xs font-semibold">Choose options</Link>
+            : <button type="button" onClick={() => { add({ id: item.id, productId: item.id, name: item.name, price: item.price, details: [] }); toast.success(`${item.name} added to your cart`); }} className="mt-2 w-full rounded-md border px-2 py-2 text-xs font-semibold">Add to cart</button>)}
         </article>;
       })}
     </div>
