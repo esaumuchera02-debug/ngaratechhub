@@ -1,5 +1,19 @@
 import type { Product } from "./products";
-import { productCategory } from "./shop-catalogue";
+import { productBrand, productCategory } from "./shop-catalogue";
+
+/** Search across customer-facing product details, including model and colour variants. */
+export function productMatchesSearch(p: Product, query: string): boolean {
+  const term = query.trim().toLocaleLowerCase();
+  if (!term) return true;
+  const searchable = [p.name, p.description ?? "", p.category, productCategory(p), productBrand(p), ...(p.compatible_models ?? []), ...Object.keys(p.model_colours ?? {}), ...(p.available_colours ?? [])].join(" ").toLocaleLowerCase();
+  return searchable.includes(term);
+}
+
+/** Return only exact phone models configured on active catalogue products. */
+export function availablePhoneModels(products: Product[]): string[] {
+  return [...new Set(products.filter((p) => p.active).flatMap((p) => [...(p.compatible_models ?? []), ...Object.keys(p.model_colours ?? {})]).map((model) => model.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+}
+
 
 /** Prefer a mix of available categories, filling remaining places with real stock. */
 export function homepageProducts(products: Product[]): Product[] {

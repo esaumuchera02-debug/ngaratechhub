@@ -10,6 +10,7 @@ import { pageHead } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/site/ProductCard";
 import { SHOP_CATEGORIES, productCategory, productBrand, productCompatibility } from "@/lib/shop-catalogue";
+import { availablePhoneModels, productMatchesSearch } from "@/lib/product-discovery";
 
 const categoryIcons = {
   Chargers: Zap,
@@ -38,9 +39,11 @@ export const Route = createFileRoute("/shop")({
 function ShopPage() {
   const { data } = useSuspenseQuery(productsQuery);
   const availablePhoneFilters = PHONE_FILTERS.filter((filter) => filter === "All phones" || data.some((p) => filter === "Oraimo" ? productBrand(p) === "Oraimo" : filter === "Other" ? productBrand(p) === "Other" : productCompatibility(p).some((x) => x.toLowerCase() === filter.toLowerCase()) || p.name.toLowerCase().includes(filter.toLowerCase()) || (p.description ?? "").toLowerCase().includes(filter.toLowerCase())));
+  const availableModels = availablePhoneModels(data);
   const [q, setQ] = useState("");
   const [sort, setSort] = useState("newest");
   const [phoneFilter, setPhoneFilter] = useState<(typeof PHONE_FILTERS)[number]>("All phones");
+  const [modelFilter, setModelFilter] = useState("All models");
   const [inStockOnly, setInStockOnly] = useState(false);
   const { category } = Route.useSearch();
   const cat = category ?? "All";
@@ -52,10 +55,11 @@ function ShopPage() {
       const name = p.name.toLowerCase();
       const desc = (p.description ?? "").toLowerCase();
       const categoryMatches = cat === "All" || productCategory(p) === cat;
-      const textMatches = !s || name.includes(s) || desc.includes(s) || productCategory(p).toLowerCase().includes(s);
+      const textMatches = productMatchesSearch(p, s);
       const brand = productBrand(p);
       const phoneMatches = phoneFilter === "All phones" || (phoneFilter === "Other" ? brand === "Other" : phoneFilter === "Oraimo" ? brand === "Oraimo" : productCompatibility(p).some((x) => x.toLowerCase() === phoneFilter.toLowerCase()) || name.toLowerCase().includes(phoneFilter.toLowerCase()) || desc.toLowerCase().includes(phoneFilter.toLowerCase()));
-      return categoryMatches && textMatches && phoneMatches && (!inStockOnly || p.in_stock);
+      const modelMatches = modelFilter === "All models" || (p.compatible_models ?? []).includes(modelFilter) || Object.prototype.hasOwnProperty.call(p.model_colours ?? {}, modelFilter);
+      return categoryMatches && textMatches && phoneMatches && modelMatches && (!inStockOnly || p.in_stock);
     });
     return [...matches].sort((a, b) => {
       if (a.in_stock !== b.in_stock) return a.in_stock ? -1 : 1;
@@ -63,13 +67,13 @@ function ShopPage() {
       if (sort === "price-high") return (b.price ?? -1) - (a.price ?? -1);
       return 0;
     });
-  }, [data, q, cat, sort, phoneFilter, inStockOnly]);
+  }, [data, q, cat, sort, phoneFilter, modelFilter, inStockOnly]);
 
   const chooseCategory = (c: string) => {
     void navigate({ to: "/shop", search: c === "All" ? {} : { category: c }, replace: true, resetScroll: false });
   };
 
-  const resetFilters = () => { setQ(""); setPhoneFilter("All phones"); setInStockOnly(false); chooseCategory("All"); };
+  const resetFilters = () => { setQ(""); setPhoneFilter("All phones"); setModelFilter("All models"); setInStockOnly(false); chooseCategory("All"); };
 
   return (
     <section className="container-site pb-16 pt-8 md:pt-10">
@@ -91,7 +95,7 @@ function ShopPage() {
           <div className="flex flex-col gap-3 sm:flex-row">
             <div className="relative w-full sm:w-64">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products..." aria-label="Search products" className="h-11 pl-9 pr-9" />
+              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products, brands or phone models..." aria-label="Search products" className="h-11 pl-9 pr-9" />
               {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"><X className="h-4 w-4" /></button>}
             </div>
             <label className="flex h-11 items-center gap-2 rounded-md border bg-card px-3 text-sm">
@@ -118,11 +122,12 @@ function ShopPage() {
         <div className="mt-4 flex flex-col gap-3 rounded-xl border bg-secondary/30 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
           <div className="flex min-w-0 items-center gap-2"><SlidersHorizontal className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Refine</span></div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <label className="flex items-center gap-2 text-sm"><span className="whitespace-nowrap text-muted-foreground">Phone / brand</span>
+            <label className="flex items-center gap-2 text-sm"><span className="whitespace-nowrap text-muted-foreground">Brand</span>
               <select value={phoneFilter} onChange={(e) => setPhoneFilter(e.target.value as (typeof PHONE_FILTERS)[number])} aria-label="Filter by phone model or brand" className="h-10 min-w-0 rounded-md border bg-background px-2 text-sm font-medium">
                 {availablePhoneFilters.map((v) => <option key={v} value={v}>{v}</option>)} 
               </select>
             </label>
+            {availableModels.length > 0 && <label className="flex items-center gap-2 text-sm"><span className="whitespace-nowrap text-muted-foreground">Exact model</span><select value={modelFilter} onChange={(e) => setModelFilter(e.target.value)} aria-label="Filter by exact phone model" className="h-10 min-w-0 max-w-44 rounded-md border bg-background px-2 text-sm font-medium"><option value="All models">All models</option>{availableModels.map((model) => <option key={model} value={model}>{model}</option>)}</select></label>}
             <label className="inline-flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={inStockOnly} onChange={(e) => setInStockOnly(e.target.checked)} className="h-4 w-4 accent-primary" /> In stock only</label>
           </div>
         </div>
