@@ -55,13 +55,12 @@ export function PrintOrderForm({ service }: { service: string }) {
       for (const file of files) {
         const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g, "-").slice(-100) || "artwork";
         const path = `incoming/${folder}/${crypto.randomUUID()}-${safeName}`;
-        const { error: uploadError } = await supabase.storage.from("print-order-files").upload(path, file, {
-          contentType: file.type || "application/octet-stream",
-          upsert: false,
-        });
+        const mimeByExtension: Record<string, string> = { pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
+        const contentType = file.type || mimeByExtension[file.name.split(".").pop()?.toLowerCase() ?? ""] || "application/octet-stream";
+        const { error: uploadError } = await supabase.storage.from("print-order-files").upload(path, file, { contentType, upsert: false });
         if (uploadError) throw new Error(`Could not upload ${file.name}: ${uploadError.message}`);
         uploadedPaths.push(path);
-        attachments.push({ path, name: file.name, size: file.size, type: file.type || "application/octet-stream" });
+        attachments.push({ path, name: file.name, size: file.size, type: file.type || mimeByExtension[file.name.split(".").pop()?.toLowerCase() ?? ""] || "application/octet-stream" });
       }
       const response = await submitPrintOrder({ data: {
         name, phone, email, service, details, attachments, uploadFolder: folder,
