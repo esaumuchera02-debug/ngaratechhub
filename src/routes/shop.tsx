@@ -1,7 +1,8 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Search, X, Zap, Headphones, ShieldCheck, Smartphone, Cable, Package, ArrowUpDown, MapPin, Clock3, CreditCard, Truck, SlidersHorizontal } from "lucide-react";
+import { useCart } from "@/lib/cart";
+import { Search, X, Zap, Headphones, ShieldCheck, Smartphone, Cable, Package, ArrowUpDown, ShoppingCart, SlidersHorizontal } from "lucide-react";
 import { productsQuery } from "@/lib/products";
 import { waLink, formatKES } from "@/lib/business";
 import { Input } from "@/components/ui/input";
@@ -46,6 +47,8 @@ function ShopPage() {
   const [phoneFilter, setPhoneFilter] = useState<(typeof PHONE_FILTERS)[number]>("All phones");
   const [modelFilter, setModelFilter] = useState("All models");
   const [inStockOnly, setInStockOnly] = useState(false);
+  const [searchFocused, setSearchFocused] = useState(false);
+  const { count: cartCount, total: cartTotal, setOpen: setCartOpen } = useCart();
   const { category } = Route.useSearch();
   const cat = category ?? "All";
   const navigate = useNavigate();
@@ -78,36 +81,16 @@ function ShopPage() {
 
   return (
     <section className="container-site pb-16 pt-8 md:pt-10">
-      <a href="#catalogue" className="group mt-3 flex flex-col gap-2 rounded-xl border border-primary/30 bg-primary/5 p-3 transition hover:border-primary/60 sm:flex-row sm:items-center sm:justify-between md:px-5">
-        <div><p className="text-xs font-extrabold uppercase tracking-[0.16em] text-primary">FIRST-ORDER OFFER · SAVE 5%</p><h2 className="mt-0.5 text-lg font-black tracking-tight md:text-xl">GET 5% OFF YOUR FIRST ORDER</h2><p className="mt-0.5 text-xs text-muted-foreground">New customers only. Pay online with M-PESA — your 5% discount is applied automatically at checkout.</p></div>
-        <span className="inline-flex shrink-0 items-center justify-center rounded-md bg-primary px-4 py-2.5 text-sm font-extrabold text-primary-foreground shadow-md transition group-hover:brightness-110">GET YOUR 5% OFF <span aria-hidden="true" className="ml-2">→</span></span>
-      </a>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-primary/5 px-3 py-2 text-xs"><span className="font-bold text-primary">FIRST ORDER? SAVE 5% AT CHECKOUT</span><span className="text-muted-foreground">M-PESA · Card · Store pickup · Nairobi delivery</span></div>
 
-      <div className="mt-2 grid grid-cols-2 gap-2 rounded-lg border bg-card p-3 text-[11px] sm:grid-cols-4 md:text-xs">
-        <div className="flex items-start gap-2"><CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><div><p className="font-semibold">M-PESA · Card · Cash</p><p className="mt-0.5 text-muted-foreground">Payment methods</p></div></div>
-        <div className="flex items-start gap-2"><Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><div><p className="font-semibold">9am – 7pm daily</p><p className="mt-0.5 text-muted-foreground">Opening hours</p></div></div>
-        <div className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><div><p className="font-semibold">Highlands Plaza, Ground Floor</p><p className="mt-0.5 text-muted-foreground">Opposite Qwetu Parklands</p></div></div>
-        <div className="flex items-start gap-2"><Truck className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><div><p className="font-semibold">Store pickup · Delivery</p><p className="mt-0.5 text-muted-foreground">Nairobi & countrywide</p></div></div>
-      </div>
-
-      <ShopBundles />
-
-      <section className="mt-5 grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-[1fr_auto] sm:items-center">
-        <div>
-          <p className="text-xs font-extrabold uppercase tracking-wider text-primary">MORE THAN PHONE ACCESSORIES</p>
-          <h2 className="mt-1 font-bold">Need printing for campus, work or your business?</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Explore document printing, photocopying, stickers and business stationery from the same Ngara shop.</p>
-        </div>
-        <Link to="/services" className="inline-flex items-center justify-center rounded-md border px-4 py-2.5 text-sm font-semibold hover:bg-secondary">Explore printing</Link>
-      </section>
-
-      <div id="catalogue" className="scroll-mt-24 mt-9">
+      <div id="catalogue" className="scroll-mt-24 mt-3">
         <div className="flex flex-col gap-4 border-b pb-5 md:flex-row md:items-end md:justify-between">
           <div><p className="eyebrow">THE CATALOGUE</p><h2 className="display mt-2 text-2xl md:text-3xl">{cat === "All" ? "Find your accessory" : cat}</h2><p className="mt-1 text-sm text-muted-foreground">{filtered.length} {filtered.length === 1 ? "product" : "products"} found</p></div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <div className="relative w-full sm:w-64">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products, brands or phone models..." aria-label="Search products" className="h-11 pl-9 pr-9" />
+              <Input value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setSearchFocused(true)} onBlur={() => window.setTimeout(() => setSearchFocused(false), 140)} placeholder="Search products, brands or phone models..." aria-label="Search products" className="h-11 pl-9 pr-9" />
+              {searchFocused && !q && <div className="absolute left-0 right-0 top-full z-30 mt-2 rounded-xl border bg-card p-3 shadow-xl"><p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Popular searches</p><div className="flex flex-wrap gap-2">{["Oraimo charger","iPhone Type-C cable","Samsung screen protector","Wireless earbuds","Fast charger"].map((term) => <button key={term} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => setQ(term)} className="rounded-full border px-2.5 py-1.5 text-xs font-medium hover:border-primary hover:bg-primary/5">{term}</button>)}</div></div>}
               {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"><X className="h-4 w-4" /></button>}
             </div>
             <label className="flex h-11 items-center gap-2 rounded-md border bg-card px-3 text-sm">
@@ -120,6 +103,8 @@ function ShopPage() {
           </div>
         </div>
 
+        <div className="mt-4"><p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Shop by category</p><div className="grid grid-cols-3 gap-2 sm:grid-cols-6">{SHOP_CATEGORIES.map((c) => { const Icon = categoryIcons[c]; return <button key={c} type="button" onClick={() => chooseCategory(c)} aria-pressed={cat === c} className={"flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-3 text-center text-[11px] font-semibold transition hover:border-primary/50 hover:bg-primary/5 " + (cat === c ? "border-primary bg-primary/10 text-primary" : "bg-card")}><Icon className="h-5 w-5" />{c}</button>; })}</div></div>
+        <div className="mt-4"><p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Find accessories for your device</p><div className="flex gap-2 overflow-x-auto pb-1">{availablePhoneFilters.filter((v) => v !== "All phones").map((v) => <button key={v} type="button" onClick={() => setPhoneFilter(phoneFilter === v ? "All phones" : v as (typeof PHONE_FILTERS)[number])} aria-pressed={phoneFilter === v} className={"shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition " + (phoneFilter === v ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary/50")}>{v}</button>)}</div></div>
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2 overflow-x-auto pb-1" aria-label="Filter by product category">
             <span className="sr-only">Shop by category</span>
@@ -144,6 +129,7 @@ function ShopPage() {
           </div>
         </div>
 
+        {(cat !== "All" || phoneFilter !== "All phones" || modelFilter !== "All models" || inStockOnly || q.trim()) && <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-xs font-semibold text-muted-foreground">Active:</span>{q.trim() && <button onClick={() => setQ("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{q} ×</button>}{cat !== "All" && <button onClick={() => chooseCategory("All")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{cat} ×</button>}{phoneFilter !== "All phones" && <button onClick={() => setPhoneFilter("All phones")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{phoneFilter} ×</button>}{modelFilter !== "All models" && <button onClick={() => setModelFilter("All models")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{modelFilter} ×</button>}{inStockOnly && <button onClick={() => setInStockOnly(false)} className="rounded-full bg-secondary px-2.5 py-1 text-xs">In stock ×</button>}<button onClick={resetFilters} className="px-2 py-1 text-xs font-bold text-primary underline underline-offset-2">Clear all</button></div>}
         {filtered.length === 0 ? (
           <div className="mt-8 rounded-xl border border-dashed bg-card px-6 py-14 text-center">
             <Package className="mx-auto h-9 w-9 text-muted-foreground" />
@@ -162,7 +148,8 @@ function ShopPage() {
         <div><p className="eyebrow">NEED A HAND?</p><h2 className="mt-2 text-lg font-bold">Not sure which accessory fits your phone?</h2><p className="mt-1 text-sm text-muted-foreground">Tell us your exact phone model and we’ll help confirm compatibility and stock.</p></div>
         <a href={waLink("Hello Ngara Tech Hub, please help me find an accessory compatible with my phone. My phone model is: ")} target="_blank" rel="noreferrer" className="btn-lift inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-whatsapp px-5 py-3 text-sm font-semibold text-whatsapp-foreground"><WhatsAppIcon /> Chat with us</a>
       </div>
-      <p className="mt-7 text-sm text-muted-foreground">Need documents or business stationery too? Explore our <Link to="/services" className="font-medium text-foreground underline underline-offset-4">printing and photocopying services</Link>.</p>
+      <section className="mt-12 rounded-xl border bg-card p-4 sm:p-5"><p className="text-xs font-extrabold uppercase tracking-wide text-primary">ALSO AT NGARA TECH HUB</p><div className="mt-1 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-bold">Need printing for campus, work or your business?</h2><p className="mt-1 text-sm text-muted-foreground">Document printing, photocopying, stickers and business stationery.</p></div><Link to="/services" className="inline-flex shrink-0 items-center justify-center rounded-md border px-4 py-2.5 text-sm font-semibold hover:bg-secondary">Explore printing</Link></div></section>
+      {cartCount > 0 && <button type="button" onClick={() => setCartOpen(true)} className="fixed bottom-24 right-4 z-40 flex items-center gap-3 rounded-full bg-primary px-4 py-3 text-sm font-bold text-primary-foreground shadow-xl transition hover:brightness-110 md:bottom-6"><span className="relative"><ShoppingCart className="h-5 w-5" /><span className="absolute -right-2 -top-2 grid min-w-4 place-items-center rounded-full bg-background px-1 text-[10px] leading-4 text-foreground">{cartCount}</span></span><span>{cartCount} {cartCount === 1 ? "item" : "items"} · {formatKES(cartTotal)}</span><span aria-hidden>→</span></button>}
     </section>
   );
 }
