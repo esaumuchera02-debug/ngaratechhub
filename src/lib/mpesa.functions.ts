@@ -61,7 +61,7 @@ export const sendCheckoutEmailCode = createServerFn({ method: "POST" })
       import("@/integrations/supabase/client.server"),
       import("@/lib/email-templates/send-email"),
     ]);
-    const { data: rateAllowed, error: rateError } = await supabaseAdmin.rpc("consume_public_rate_limit", {
+    const { data: rateAllowed, error: rateError } = await (supabaseAdmin as any).rpc("consume_public_rate_limit", {
       p_scope: "checkout_email_otp_email", p_key_hash: emailHash, p_limit: 3, p_window_seconds: 3600,
     });
     if (rateError || rateAllowed !== true) throw new Error("Too many verification requests for this email. Please try again later.");
