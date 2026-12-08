@@ -64,7 +64,19 @@ export const sendCheckoutEmailCode = createServerFn({ method: "POST" })
     const { data: rateAllowed, error: rateError } = await (supabaseAdmin as any).rpc("consume_public_rate_limit", {
       p_scope: "checkout_email_otp_email", p_key_hash: emailHash, p_limit: 3, p_window_seconds: 3600,
     });
-    if (rateError || rateAllowed !== true) throw new Error("Too many verification requests for this email. Please try again later.");
+    if (rateError) {
+      // Keep infrastructure failures distinct from a genuine per-email limit. A failed
+      // rate-limit RPC must fail closed, but should not falsely tell every shopper that
+      // their individual email has exceeded its allowance.
+      console.error("[CHECKOUT] Email OTP rate-limit check failed", {
+        code: rateError.code ?? "unknown",
+        message: rateError.message ?? "Rate-limit RPC unavailable",
+      });
+      throw new Error("Email verification is temporarily unavailable. Please try again shortly.");
+    }
+    if (rateAllowed !== true) {
+      throw new Error("Too many verification requests for this email. Please try again later.");
+    }
 
     const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
     const codeHash = createHash("sha256").update(verificationSecret()).update(":").update(email).update(":").update(phone).update(":").update(code).digest("hex");

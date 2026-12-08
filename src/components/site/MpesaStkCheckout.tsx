@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Loader2, Smartphone, CircleCheck, CircleX, Store, Truck, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,6 +37,9 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const [order, setOrder] = useState<CheckoutState>(null);
   const [paymentState, setPaymentState] = useState<PaymentState>("idle");
   const [message, setMessage] = useState("");
+  // State disables controls for feedback; refs close the same-tick double-click race.
+  const quoteRequestInFlight = useRef(false);
+  const emailRequestInFlight = useRef(false);
 
   const applyOrderStatus = useCallback((status: string) => {
     if (status === "paid") {
@@ -94,22 +97,30 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   );
 
   const calculateQuote = async () => {
+    // Delivery quotes are deliberately independent of email verification.
+    if (quoteRequestInFlight.current || deliveryAddress.trim().length < 5) return;
+    quoteRequestInFlight.current = true;
     setQuoting(true);
     setMessage("");
     try {
-      const result = await getDeliveryQuote({ data: { address: deliveryAddress } });
+      const result = await getDeliveryQuote({ data: { address: deliveryAddress.trim() } });
       setQuote(result);
     } catch (error) {
       setQuote(null);
       setMessage(error instanceof Error ? error.message : "We couldn't calculate delivery. Please check the address.");
-    } finally { setQuoting(false); }
+    } finally {
+      quoteRequestInFlight.current = false;
+      setQuoting(false);
+    }
   };
 
   const requestEmailCode = async () => {
+    if (emailRequestInFlight.current) return;
+    emailRequestInFlight.current = true;
     setVerifyingEmail(true); setMessage("");
     try { await sendCheckoutEmailCode({ data: { email, phone } }); setEmailCodeSent(true); setEmailVerified(false); setVerificationToken(""); setMessage("Verification code sent. Check your inbox and spam folder."); }
     catch (error) { setMessage(error instanceof Error ? error.message : "Could not send verification code."); }
-    finally { setVerifyingEmail(false); }
+    finally { emailRequestInFlight.current = false; setVerifyingEmail(false); }
   };
 
   const confirmEmailCode = async () => {
