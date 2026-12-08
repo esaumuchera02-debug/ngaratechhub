@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ImageOff, ShoppingBag, MessageCircle, X, ZoomIn, Truck, CreditCard, MapPin } from "lucide-react";
+import { ImageOff, ShoppingBag, MessageCircle, X, ZoomIn, Truck, CreditCard, MapPin, Smartphone } from "lucide-react";
 import { productQuery, productsQuery, productSlug } from "@/lib/products";
 import { formatKES, waLink } from "@/lib/business";
 import { useCart } from "@/lib/cart";
