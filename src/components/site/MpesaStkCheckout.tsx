@@ -3,7 +3,7 @@ import { Loader2, Smartphone, CircleCheck, CircleX, Store, Truck, MapPin } from 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { initiateMpesaCheckout, getMpesaOrderStatus, getDeliveryQuote } from "@/lib/mpesa.functions";
+import { initiateMpesaCheckout, getMpesaOrderStatus, getDeliveryQuote, sendCheckoutEmailCode, verifyCheckoutEmailCode } from "@/lib/mpesa.functions";
 import type { CartItem } from "@/lib/cart";
 import { formatKES } from "@/lib/business";
 import { useCart } from "@/lib/cart";
@@ -23,6 +23,11 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [emailCode, setEmailCode] = useState("");
+  const [emailCodeSent, setEmailCodeSent] = useState(false);
+  const [emailVerified, setEmailVerified] = useState(false);
+  const [verificationToken, setVerificationToken] = useState("");
+  const [verifyingEmail, setVerifyingEmail] = useState(false);
   const [fulfilment, setFulfilment] = useState<Fulfilment>("pickup");
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [quote, setQuote] = useState<DeliveryQuote | null>(null);
@@ -100,9 +105,9 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     } finally { setQuoting(false); }
   };
 
-  const startPayment = async (event: FormEvent<HTMLFormElement>) => {
+  const requestEmailCode = async () => {\n    setVerifyingEmail(true); setMessage("");\n    try { await sendCheckoutEmailCode({ data: { email, phone } }); setEmailCodeSent(true); setEmailVerified(false); setVerificationToken(""); setMessage("Verification code sent. Check your inbox and spam folder."); }\n    catch (error) { setMessage(error instanceof Error ? error.message : "Could not send verification code."); }\n    finally { setVerifyingEmail(false); }\n  };\n\n  const confirmEmailCode = async () => {\n    setVerifyingEmail(true); setMessage("");\n    try { const result = await verifyCheckoutEmailCode({ data: { email, phone, code: emailCode } }); setVerificationToken(result.verificationToken); setEmailVerified(true); setMessage("Email verified. Your first-order discount will be checked securely at checkout."); }\n    catch (error) { setMessage(error instanceof Error ? error.message : "Could not verify email."); }\n    finally { setVerifyingEmail(false); }\n  };\n\n  const startPayment = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (fulfilment === "delivery" && !quote) {
+    if (!emailVerified || !verificationToken) { setMessage("Verify your email address before continuing."); return; }\n    if (fulfilment === "delivery" && !quote) {
       setMessage("Calculate the delivery fee before continuing to payment.");
       return;
     }
@@ -203,10 +208,26 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             <p className="text-[10px] text-muted-foreground">Powered by Google, ©2026 Google</p>
           </div>}
           <div className="space-y-1.5"><Label htmlFor="mpesa-customer-name">Your name</Label><Input id="mpesa-customer-name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required /></div>
-          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-email">Email address (for your order invoice and receipt)</Label><Input id="mpesa-customer-email" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={255} required /></div>
-          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-phone">M-PESA phone number</Label><Input id="mpesa-customer-phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="07XX XXX XXX" value={phone} onChange={(event) => setPhone(event.target.value)} required /></div>
+          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-email">Email address (for your order invoice and receipt)</Label><Input id="mpesa-customer-email" type="email" autoComplete="email" value={email} onChange={(event) => { setEmail(event.target.value); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); }} maxLength={255} required /></div>
+          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-phone">M-PESA phone number</Label><Input id="mpesa-customer-phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="07XX XXX XXX" value={phone} onChange={(event) => { setPhone(event.target.value); setEmailVerified(false); setVerificationToken(""); }} required /></div>
+          <div className="space-y-2 rounded-lg border p-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-medium">{emailVerified ? "Email verified" : "Verify your email for the first-order offer"}</p>
+              {emailVerified && <span className="text-xs font-semibold text-green-700">Verified</span>}
+            </div>
+            {!emailVerified && <>
+              <Button type="button" variant="outline" onClick={() => void requestEmailCode()} disabled={verifyingEmail || !email.includes("@") || phone.trim().length < 10} className="w-full">
+                {verifyingEmail ? "Please wait…" : emailCodeSent ? "Resend verification code" : "Email me a verification code"}
+              </Button>
+              {emailCodeSent && <div className="flex gap-2">
+                <Input aria-label="Email verification code" inputMode="numeric" autoComplete="one-time-code" placeholder="6-digit code" maxLength={6} value={emailCode} onChange={(event) => setEmailCode(event.target.value.replace(/\\D/g, "").slice(0, 6))} />
+                <Button type="button" onClick={() => void confirmEmailCode()} disabled={verifyingEmail || emailCode.length !== 6}>Verify</Button>
+              </div>}
+            </>}
+            <p className="text-xs text-muted-foreground">The code expires after 10 minutes. Verification is linked to the email and M-PESA number entered above.</p>
+          </div>
           {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
-          <Button type="submit" disabled={busy || (fulfilment === "delivery" && !quote)} className="w-full">
+          <Button type="submit" disabled={busy || !emailVerified || (fulfilment === "delivery" && !quote)} className="w-full">
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Smartphone className="mr-2 h-4 w-4" />}
             {busy ? "Sending STK Push…" : "Continue to M-PESA"}
           </Button>
