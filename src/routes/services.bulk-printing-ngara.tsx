@@ -82,6 +82,25 @@ function BulkPrintingPage() {
         </div>
       </section>
 
+
+      <section className="border-y bg-surface">
+        <div className="container-site py-14 md:py-16">
+          <p className="eyebrow">Bulk printing prices in Ngara</p>
+          <h2 className="display mt-3 max-w-3xl text-3xl md:text-4xl">Clear starting rates for larger print jobs.</h2>
+          <p className="mt-4 max-w-3xl text-muted-foreground">For bulk jobs of 200 pages or more, choose black &amp; white for everyday notes and office documents, or full colour for charts, presentations and materials where colour matters. Bulk photocopying is available at the same per-page rates.</p>
+          <div className="mt-8 grid gap-4 sm:grid-cols-3">
+            <div className="rounded-lg border bg-card p-5"><p className="text-sm font-semibold text-muted-foreground">Bulk printing · B&amp;W</p><p className="mt-2 text-3xl font-extrabold">KSh 3</p><p className="text-sm text-muted-foreground">per page</p></div>
+            <div className="rounded-lg border bg-card p-5"><p className="text-sm font-semibold text-muted-foreground">Bulk printing · Colour</p><p className="mt-2 text-3xl font-extrabold">KSh 7</p><p className="text-sm text-muted-foreground">per page</p></div>
+            <div className="rounded-lg border bg-card p-5"><p className="text-sm font-semibold text-muted-foreground">Bulk photocopying</p><p className="mt-2 text-3xl font-extrabold">From KSh 3</p><p className="text-sm text-muted-foreground">per copy/page · colour from KSh 7</p></div>
+          </div>
+          <p className="mt-4 text-xs text-muted-foreground">Minimum bulk order: 200 pages. Final quotation is confirmed against your page count, colour, single- or double-sided setup and finishing before printing.</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <Button asChild size="lg"><a href={waLink("Hello, I'd like a quote for bulk printing. My job is 200 pages or more. Please confirm the price and turnaround.")} target="_blank" rel="noreferrer"><WhatsAppIcon className="h-4 w-4" /> Get a bulk quote</a></Button>
+            <Button asChild size="lg" variant="outline"><Link to="/services/photocopying-ngara">Bulk photocopying details <ArrowRight className="ml-1 h-4 w-4" /></Link></Button>
+          </div>
+        </div>
+      </section>
+
       <section className="container-site grid gap-10 pb-16 md:grid-cols-2 md:items-center">
         <div className="overflow-hidden rounded-lg bg-surface">
           <img
@@ -105,14 +124,14 @@ function BulkPrintingPage() {
 
       <section className="border-y bg-surface">
         <div className="container-site py-16">
-          <h2 className="display text-3xl md:text-4xl">Who we print for</h2>
+          <h2 className="display text-3xl md:text-4xl">Bulk printing for students, offices and organisations</h2>
           <AudienceGrid items={AUDIENCES} />
         </div>
       </section>
 
       <section className="container-site grid gap-10 py-16 md:grid-cols-2 md:items-center">
         <div>
-          <h2 className="display text-3xl md:text-4xl">Colour or black &amp; white — your call</h2>
+          <h2 className="display text-3xl md:text-4xl">Choose black &amp; white or full-colour printing</h2>
           <p className="mt-4 text-muted-foreground">
             Choose crisp black &amp; white for the most affordable bulk printing in Nairobi, or full colour when your charts, photos and presentations need to stand out. Either way, you get clean, consistent prints across the whole run.
           </p>
@@ -140,6 +159,7 @@ function BulkPrintingPage() {
         </div>
       </section>
 
+      <section className="container-site pb-8"><div className="max-w-3xl"><h2 className="display text-3xl md:text-4xl">Get a quote for your exact print job</h2><p className="mt-3 text-muted-foreground">Tell us the number of pages or copies, print type, sides and finishing. Send your file on WhatsApp and our team will confirm the price and pickup time before printing.</p></div></section>
       <PrintJobBuilder />
 
       <section className="container-site pb-20">

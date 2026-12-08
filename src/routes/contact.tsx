@@ -31,6 +31,9 @@ function Contact() {
 
       <div className="mt-16 grid gap-12 lg:grid-cols-[1fr_1.2fr]">
         <div className="space-y-8">
+          <div>
+            <h2 className="display mb-6 text-2xl md:text-3xl">Visit or contact our Ngara shop</h2>
+            <div className="space-y-8">
           <Item icon={MapPin} title="Location">{BUSINESS.location}</Item>
           <Item icon={Phone} title="Phone"><a href={`tel:+${BUSINESS.whatsapp}`} className="hover:text-foreground">{BUSINESS.phoneDisplay}</a></Item>
           <Item icon={Mail} title="Email"><a href={`mailto:${BUSINESS.email}`} className="hover:text-foreground">{BUSINESS.email}</a></Item>
@@ -51,6 +54,8 @@ function Contact() {
             <MapPin className="h-4 w-4" /> Get Directions
           </a>
           <MpesaPayment />
+            </div>
+          </div>
         </div>
         <div className="rounded-lg border p-6 md:p-10">
           <h2 className="text-2xl font-bold tracking-tight">Send an enquiry</h2>
@@ -67,7 +72,7 @@ function Item({ icon: Icon, title, children }: { icon: typeof MapPin; title: str
     <div className="flex gap-4">
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground"><Icon className="h-5 w-5" /></div>
       <div className="min-w-0 flex-1">
-        <h2 className="text-sm font-bold">{title}</h2>
+        <h3 className="text-sm font-bold">{title}</h3>
         <div className="mt-1 text-muted-foreground">{children}</div>
       </div>
     </div>
