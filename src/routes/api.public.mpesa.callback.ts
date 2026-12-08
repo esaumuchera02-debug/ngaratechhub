@@ -83,14 +83,15 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
           // A verified success callback may only complete an order that is still awaiting payment.
           // Duplicate callbacks must never resurrect cancelled, refunded or otherwise closed orders.
           if (payment.status === "success") {
+            let orderIsPaid = currentOrder.status === "paid";
             if (currentOrder.status === "pending_payment") {
-              const { error: orderError } = await supabaseAdmin.from("orders")
-                .update({ status: "paid", paid_at: now }).eq("id", payment.order_id).eq("status", "pending_payment");
+              const { data: updatedOrder, error: orderError } = await supabaseAdmin.from("orders")
+                .update({ status: "paid", paid_at: now }).eq("id", payment.order_id).eq("status", "pending_payment")
+                .select("id").maybeSingle();
               if (orderError) throw new Error("Could not complete the pending order.");
+              orderIsPaid = Boolean(updatedOrder);
             }
-            if (currentOrder.status === "paid" || currentOrder.status === "pending_payment") {
-              await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
-            }
+            if (orderIsPaid) await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
             return callbackResponse(0, "Accepted");
           }
 
@@ -128,9 +129,11 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
               updated_at: now,
             }).eq("id", payment.id).eq("status", "pending");
             if (paymentError) throw new Error("Could not record the verified payment.");
-            const { error: orderError } = await supabaseAdmin.from("orders")
-              .update({ status: "paid", paid_at: now }).eq("id", payment.order_id).eq("status", "pending_payment");
+            const { data: updatedOrder, error: orderError } = await supabaseAdmin.from("orders")
+              .update({ status: "paid", paid_at: now }).eq("id", payment.order_id).eq("status", "pending_payment")
+              .select("id").maybeSingle();
             if (orderError) throw new Error("Could not mark the verified order as paid.");
+            if (!updatedOrder) return callbackResponse(0, "Accepted");
             await sendConfirmedPaymentReceipt(supabaseAdmin, {
               ...payment,
               mpesa_receipt_number: details.receipt,
