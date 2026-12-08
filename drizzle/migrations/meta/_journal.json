@@ -162,6 +162,13 @@
       "when": 1796762000000,
       "tag": "0022_delivery_quote_cache",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796763000000,
+      "tag": "0023_checkout_security_hardening",
+      "breakpoints": true
     }
   ]
 }
