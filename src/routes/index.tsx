@@ -4,6 +4,8 @@ import { ArrowRight, FileText, GraduationCap, Palette, Wallet } from "lucide-rea
 import { PHOTOS } from "@/lib/photos";
 import { Button } from "@/components/ui/button";
 import { waLink } from "@/lib/business";
+import { OpenStatus } from "@/components/site/OpenStatus";
+import { HomepagePriceEstimator } from "@/components/site/HomepagePriceEstimator";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { pageHead, localBusinessJsonLd, pexelsShare } from "@/lib/seo";
 import { CAMPAIGN } from "@/lib/services";
@@ -47,6 +49,10 @@ function Index() {
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-background/88 via-background/70 to-background/55 md:bg-gradient-to-r md:from-background md:via-background/78 md:to-background/20" />
         <div className="container-site flex items-center py-10 sm:py-12 md:min-h-[580px] md:py-14">
         <div className="fade-up w-full max-w-2xl">
+          <div className="mb-3 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border bg-background/80 px-3 py-2 text-xs font-semibold shadow-sm">
+            <OpenStatus className="text-foreground" />
+            <span className="text-muted-foreground">· 9:00 AM–7:00 PM · Highlands Plaza, Ngara (Opposite Qwetu)</span>
+          </div>
           <p className="eyebrow">Ngara Tech Hub · Ngara, Nairobi</p>
           <h1 className="display mt-3 max-w-2xl text-[2.5rem] leading-[1.05] sm:mt-4 sm:text-5xl md:text-6xl lg:text-7xl">
             Printing &amp; photocopying, made easy<span className="text-brand">.</span>
@@ -56,18 +62,21 @@ function Index() {
           </p>
           <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
             <Button asChild size="lg" className="h-12 w-full sm:h-11 sm:w-auto">
-              <Link to="/services">Explore Printing Services <ArrowRight className="ml-1 h-4 w-4" /></Link>
+              <a href={waLink("Hello, I'd like to send a PDF for printing. Please confirm the price and pickup time.")} target="_blank" rel="noreferrer"><WhatsAppIcon className="mr-1 h-4 w-4" /> Drop PDF on WhatsApp</a>
             </Button>
             <Button asChild size="lg" variant="outline" className="h-12 w-full bg-background/70 sm:h-11 sm:w-auto">
-              <Link to="/shop">Shop Accessories</Link>
+              <Link to="/shop">Browse Shop &amp; Accessories</Link>
             </Button>
           </div>
           <HeroPrices />
-          <Button asChild variant="link" className="mt-3 h-auto justify-start whitespace-normal px-0 text-sm"><a href={waLink("Hello, I'd like to send a file for printing. Please confirm the price and pickup time.")} target="_blank" rel="noreferrer"><WhatsAppIcon className="h-4 w-4 shrink-0" /> Send your file on WhatsApp</a></Button>
+          <Button asChild variant="link" className="mt-2 h-auto justify-start px-0 text-sm"><Link to="/services">Explore all printing services <ArrowRight className="ml-1 h-4 w-4" /></Link></Button>
         </div>
         </div>
       </section>
 
+      <FindUsStrip />
+      <HomepagePriceEstimator />
+      <StudentPrintShortcut />
       <WhatsAppPrintBanner />
       <PopularServices />
       <FeaturedProducts products={products} />
@@ -141,9 +150,7 @@ function Index() {
         </div>
       </section>
 
-      <StudentPrintShortcut />
       <HowItWorks />
-      <FindUsStrip />
 
       <section className="flow-reveal container-site py-14 md:py-24">
         <div className="max-w-2xl">
