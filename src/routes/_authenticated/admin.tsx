@@ -112,6 +112,7 @@ function Admin() {
       image_url,
       compatible_models: String(fd.get("compatible_models") ?? "").split(/[\n,]/).map((value) => value.trim()).filter(Boolean),
       available_colours: String(fd.get("available_colours") ?? "").split(/[\n,]/).map((value) => value.trim()).filter(Boolean),
+      colour_images: Object.fromEntries(String(fd.get("colour_images") ?? "").split("\n").map((line) => line.split("|").map((part) => part.trim())).filter((parts) => parts.length >= 2 && parts[0] && parts.slice(1).join("|")) .map((parts) => [parts[0], parts.slice(1).join("|")])) ,
     };
     if (!row.name) { toast.error("Name is required"); return; }
     const res = editing?.id
@@ -304,6 +305,7 @@ function Admin() {
               </div>
               <div className="grid gap-1.5"><Label>Compatible phone models</Label><Textarea name="compatible_models" defaultValue={(editing.compatible_models ?? []).join("\n")} placeholder={"iPhone 16\niPhone 16 Pro\niPhone 16 Pro Max"} rows={4} /><p className="text-xs text-muted-foreground">One model per line (commas also work). Leave empty for products without model selection.</p></div>
               <div className="grid gap-1.5"><Label>Available colours</Label><Textarea name="available_colours" defaultValue={(editing.available_colours ?? []).join("\n")} placeholder={"Black\nClear\nBlue"} rows={3} /><p className="text-xs text-muted-foreground">One colour per line. Customers will only be able to select these colours.</p></div>
+              <div className="grid gap-1.5"><Label>Colour-specific image URLs</Label><Textarea name="colour_images" defaultValue={Object.entries(editing.colour_images ?? {}).map(([colour, url]) => `${colour} | ${url}`).join("\n")} placeholder={"Red | https://...\nBlue | https://...\nYellow | https://..."} rows={4} /><p className="text-xs text-muted-foreground">Add one colour and its matching image URL per line, separated by |. The colour name must match one of the available colours. If no image is provided, the main product image is shown.</p></div>
               <div className="grid gap-1.5"><Label>Image</Label><Input name="image" type="file" accept="image/*" /></div>
               <div className="flex gap-6 text-sm">
                 <label className="flex items-center gap-2"><input type="checkbox" name="in_stock" defaultChecked={editing.in_stock ?? true} /> In stock</label>
