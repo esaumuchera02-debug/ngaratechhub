@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { normalizeKenyanPhone } from "@/lib/mpesa";
 
 const statusSchema = z.enum(["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed", "cancelled"]);
 const paidOrderStatuses = new Set(["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"]);
@@ -35,9 +36,23 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
       import("@/lib/email-templates/send-email"),
     ]);
     const { data: order, error: loadError } = await supabaseAdmin.from("orders")
-      .select("id,customer_name,customer_email,status,fulfilment_method,delivery_address")
+      .select("id,customer_name,customer_email,customer_phone,status,fulfilment_method,delivery_address")
       .eq("id", data.orderId).maybeSingle();
     if (loadError || !order) throw new Error("Order not found.");
+
+    // Prevent an administrator from changing the status history of their own customer order.
+    // This keeps first-order promotion eligibility from being manipulated through self-service admin actions.
+    const { data: authResult, error: authError } = await context.supabase.auth.getUser();
+    if (authError || !authResult.user) throw new Error("Your session has expired. Please sign in again.");
+    const adminEmail = authResult.user.email?.trim().toLowerCase();
+    const orderEmail = order.customer_email?.trim().toLowerCase();
+    let adminPhone: string | null = null;
+    let orderPhone: string | null = null;
+    try { if (authResult.user.phone) adminPhone = normalizeKenyanPhone(authResult.user.phone); } catch { /* no valid auth phone */ }
+    try { if (order.customer_phone) orderPhone = normalizeKenyanPhone(order.customer_phone); } catch { /* legacy phone format */ }
+    if ((adminEmail && orderEmail && adminEmail === orderEmail) || (adminPhone && orderPhone && adminPhone === orderPhone)) {
+      throw new Error("You cannot change the order status of an order placed using your own account or phone number.");
+    }
 
     if (order.status === "pending_payment" || order.status === "payment_failed") {
       throw new Error("Only paid orders can be moved through fulfilment.");
