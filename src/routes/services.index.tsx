@@ -13,6 +13,7 @@ import { useFlowReveal } from "@/hooks/use-flow-reveal";
 import { formatKES, waLink } from "@/lib/business";
 import { pageHead, pexelsShare } from "@/lib/seo";
 import { StudentPrintShortcut } from "@/components/site/StudentPrintShortcut";
+import { PHOTOS } from "@/lib/photos";
 
 export const Route = createFileRoute("/services/")({
   head: () => ({
