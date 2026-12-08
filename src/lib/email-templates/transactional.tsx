@@ -321,3 +321,24 @@ export function CheckoutEmailVerificationEmail({ code, expiresMinutes = 10 }: { 
     <Text style={muted}>This code expires in {expiresMinutes} minutes. If you did not request it, you can ignore this email. Never share this code with anyone.</Text>
   </Layout>
 }
+
+export function AdminPrintOrderEmail({ name, phone, email, service, reference, details, attachmentCount = 0 }: {
+  name: string; phone: string; email: string; service: string; reference: string; details: string; attachmentCount?: number;
+}) {
+  return <Layout preview={`New print order ${reference} from ${name}`} eyebrow="Print order notification" title="A new print order has arrived">
+    <Text style={copy}>A customer has submitted a print order through the website. Review the job details and uploaded artwork in the admin dashboard.</Text>
+    <Section style={{ border: `1px solid ${BORDER}`, borderRadius: '8px', padding: '14px', marginTop: '14px' }}>
+      <Text style={label}>ORDER DETAILS</Text>
+      <Text style={value}><strong>Reference:</strong> {reference}</Text>
+      <Text style={value}><strong>Customer:</strong> {name}</Text>
+      <Text style={value}><strong>Phone:</strong> {phone}</Text>
+      <Text style={value}><strong>Email:</strong> {email}</Text>
+      <Text style={value}><strong>Service:</strong> {service}</Text>
+      <Text style={value}><strong>Artwork files:</strong> {attachmentCount}</Text>
+    </Section>
+    <Section style={{ backgroundColor: PALE_BLUE, borderRadius: '8px', padding: '14px', marginTop: '14px' }}>
+      <Text style={label}>JOB REQUIREMENTS</Text>
+      <Text style={{ ...copy, whiteSpace: 'pre-wrap' }}>{details}</Text>
+    </Section>
+  </Layout>
+}
