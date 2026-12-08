@@ -28,7 +28,6 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const [emailCodeSent, setEmailCodeSent] = useState(false);
   const [emailVerified, setEmailVerified] = useState(false);
   const [verificationToken, setVerificationToken] = useState("");
-  const [claimDiscount, setClaimDiscount] = useState(false);
   const [verifyingEmail, setVerifyingEmail] = useState(false);
   const [fulfilment, setFulfilment] = useState<Fulfilment>("pickup");
   const [deliveryAddress, setDeliveryAddress] = useState("");
@@ -127,14 +126,14 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
 
   const confirmEmailCode = async () => {
     setVerifyingEmail(true); setMessage("");
-    try { const result = await verifyCheckoutEmailCode({ data: { email, phone, code: emailCode } }); setVerificationToken(result.verificationToken); setEmailVerified(true); setMessage("Email verified. Your first-order discount will be checked securely at checkout."); }
+    try { const result = await verifyCheckoutEmailCode({ data: { email, phone, code: emailCode } }); setVerificationToken(result.verificationToken); setEmailVerified(true); setMessage("Email verified. You can now request your M-PESA payment prompt."); }
     catch (error) { setMessage(error instanceof Error ? error.message : "Could not verify email."); }
     finally { setVerifyingEmail(false); }
   };
 
   const startPayment = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (claimDiscount && (!emailVerified || !verificationToken)) { setMessage("Verify your email to claim the first-order discount, or switch it off to continue without the offer."); return; }
+    if (!emailVerified || !verificationToken) { setMessage("Verify your email before requesting an M-PESA payment prompt."); return; }
     if (fulfilment === "delivery" && !quote) {
       setMessage("Calculate the delivery fee before continuing to payment.");
       return;
@@ -146,7 +145,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
         data: {
           customerName: name,
           customerEmail: email,
-          ...(claimDiscount && verificationToken ? { verificationToken } : {}),
+          verificationToken,
           phone,
           items: items.map((item) => ({ id: cartProductId(item)!, qty: item.qty, phoneModel: item.details?.find((detail) => detail.startsWith("Phone model:"))?.slice("Phone model:".length).trim() ?? "", colour: item.details?.find((detail) => detail.startsWith("Colour:"))?.slice("Colour:".length).trim() ?? "" })),
           fulfilmentMethod: fulfilment,
@@ -248,11 +247,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           <div className="space-y-1.5"><Label htmlFor="mpesa-customer-phone">M-PESA phone number</Label><Input id="mpesa-customer-phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="07XX XXX XXX or +254 7XX XXX XXX" value={phone} onChange={(event) => { setPhone(event.target.value); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setEmailCode(""); }} required />{(() => { try { normalizeKenyanPhone(phone); return <p className="flex items-center gap-1 text-xs font-semibold text-green-700"><CircleCheck className="h-3.5 w-3.5" /> Safaricom M-PESA number ready</p>; } catch { return phone.trim().length >= 10 ? <p className="text-xs text-destructive">Enter a valid Kenyan number starting 07, 01, 254 or +254.</p> : <p className="text-xs text-muted-foreground">Accepts 07XX, 01XX, 254 or +254 formats.</p>; } })()}</div>
           </fieldset>
           <div className="space-y-2 rounded-lg border p-3">
-            <div className="flex items-center justify-between gap-3">
-              <div><p className="text-sm font-semibold">Claim your 5% first-order discount</p><p className="text-xs text-muted-foreground">Optional email verification. You can pay immediately without it.</p></div>
-              <button type="button" role="switch" aria-checked={claimDiscount} onClick={() => { setClaimDiscount((value) => !value); setMessage(""); }} className={"relative h-6 w-11 shrink-0 rounded-full transition-colors " + (claimDiscount ? "bg-primary" : "bg-muted")}><span className={"absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform " + (claimDiscount ? "translate-x-5" : "translate-x-0.5")} /></button>
-            </div>
-            {claimDiscount && <><div className="flex items-center justify-between gap-2"><p className="text-sm font-medium">{emailVerified ? "Email verified" : "Verify email to claim your offer"}</p>{emailVerified && <span className="text-xs font-semibold text-green-700">Verified</span>}</div>
+            <div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold">Verify your email to protect M-PESA checkout</p>{emailVerified && <span className="text-xs font-semibold text-green-700">Verified</span>}</div>
+            <p className="text-xs text-muted-foreground">A one-time code is required before we can send a payment prompt. If eligible, your 5% first-order discount is applied automatically.</p>
             {!emailVerified && <>
               <Button type="button" variant="outline" onClick={() => void requestEmailCode()} disabled={verifyingEmail || !email.includes("@") || phone.trim().length < 10} className="w-full">
                 {verifyingEmail ? "Please wait…" : emailCodeSent ? "Resend verification code" : "Email me a verification code"}
@@ -262,14 +258,14 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
                 <Button type="button" onClick={() => void confirmEmailCode()} disabled={verifyingEmail || emailCode.length !== 6}>Verify</Button>
               </div>}
             </>}
-            <p className="text-xs text-muted-foreground">The code expires after 10 minutes. Verification is linked to the email and M-PESA number entered above.</p></>}
+            <p className="text-xs text-muted-foreground">The code expires after 10 minutes and is linked to your email and M-PESA number.</p>
           </div>
           <section className="space-y-2 rounded-lg border p-3">
             <h4 className="text-sm font-semibold">3. Pay with M-PESA</h4>
             <div className="space-y-1 text-sm"><div className="flex justify-between"><span>Subtotal</span><strong>{formatKES(merchandiseSubtotal)}</strong></div>{fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery</span><strong>{quote ? formatKES(quote.deliveryFeeKes) : "Calculate first"}</strong></div>}<div className="flex justify-between border-t pt-2 font-semibold"><span>Estimated total</span><strong>{formatKES(merchandiseSubtotal + (fulfilment === "delivery" ? quote?.deliveryFeeKes ?? 0 : 0))}</strong></div></div>
           </section>
           {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
-          <Button type="submit" disabled={busy || (claimDiscount && !emailVerified) || (fulfilment === "delivery" && !quote)} className="w-full bg-green-600 text-white hover:bg-green-700">
+          <Button type="submit" disabled={busy || !emailVerified || !verificationToken || (fulfilment === "delivery" && !quote)} className="w-full bg-green-600 text-white hover:bg-green-700">
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Smartphone className="mr-2 h-4 w-4" />}
             {busy ? "Sending STK Push…" : "Pay " + formatKES(merchandiseSubtotal + (fulfilment === "delivery" ? quote?.deliveryFeeKes ?? 0 : 0)) + " via M-PESA STK"}
           </Button>
