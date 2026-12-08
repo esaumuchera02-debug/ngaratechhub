@@ -190,6 +190,10 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             <div className="mt-2 flex justify-between border-t pt-2"><span className="font-semibold">Total charged</span><strong>{formatKES(order.amountKes)}</strong></div>
           </div>
           <p className="text-sm" aria-live="polite">{message}</p>
+          {paymentState === "pending" && <div className="rounded-xl border border-green-200 bg-green-50 p-4 text-green-950">
+            <div className="flex items-center gap-3"><Smartphone className="h-8 w-8 animate-pulse" /><div><p className="font-semibold">Approve the M-PESA prompt</p><p className="text-xs text-green-800">Your payment status is checked automatically every 3 seconds.</p></div></div>
+            <ol className="mt-3 list-decimal space-y-1 pl-5 text-sm"><li>Check your phone for the M-PESA prompt.</li><li>Enter your M-PESA PIN to approve.</li><li>Wait for Safaricom confirmation; keep this page open.</li></ol>
+          </div>}
           {paymentState === "pending" && <>
             <Button type="button" onClick={() => void checkStatus()} disabled={checking} className="w-full">
               {checking ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CircleCheck className="mr-2 h-4 w-4" />}
@@ -204,7 +208,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             </div>
             <Button type="button" onClick={clear} className="w-full">Clear paid cart</Button>
           </>}
-          {(paymentState === "failed" || paymentState === "cancelled") && <Button type="button" variant="outline" onClick={resetPayment} className="w-full"><CircleX className="mr-2 h-4 w-4" /> Start a new payment</Button>}
+          {(paymentState === "failed" || paymentState === "cancelled") && <Button type="button" variant="outline" onClick={resetPayment} className="w-full"><CircleX className="mr-2 h-4 w-4" /> Try again</Button>}
         </div>
       ) : (
         <form onSubmit={startPayment} className="mt-4 space-y-3">
