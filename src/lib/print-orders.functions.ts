@@ -81,19 +81,19 @@ export const submitPrintOrder = createServerFn({ method: "POST" })
 
     const trackingUrl = `${TRACKING_ORIGIN}/print/track/${trackingToken}`;
     const adminEmail = process.env["ADMIN_NOTIFICATION_EMAIL"] || BUSINESS.email;
-    try {
-      const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
-      if (adminEmail) await sendTemplateEmail("admin_print_order", adminEmail, {
-        templateData: { name: data.name, phone: data.phone, email: data.email, service: data.service, reference, details: data.details, attachmentCount: attachments.length },
-        idempotencyKey: `admin-print-order:${order.id}`,
-      });
-      await sendTemplateEmail("print_order_received", data.email, {
-        templateData: { name: data.name, reference, service: data.service, trackingUrl },
-        idempotencyKey: `print-order-received:${order.id}`,
-      });
-    } catch (emailError) {
-      console.error("[PRINT ORDER] Notification email failed", { orderId: order.id, message: emailError instanceof Error ? emailError.message : "Unknown error" });
+    if (adminEmail) {
+      try {
+        const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
+        await sendTemplateEmail("admin_print_order", adminEmail, {
+          templateData: { name: data.name, phone: data.phone, email: data.email, service: data.service, reference, details: data.details, attachmentCount: attachments.length },
+          idempotencyKey: `admin-print-order:${order.id}`,
+        });
+      } catch (emailError) {
+        console.error("[PRINT ORDER] Admin notification failed", { orderId: order.id, message: emailError instanceof Error ? emailError.message : "Unknown error" });
+      }
     }
+    // The customer's email is unverified. Do not use this public endpoint as an email relay.
+    // The private tracking link is returned to the customer in the successful submission response.
     return { success: true, reference, trackingUrl };
   });
 
@@ -140,22 +140,7 @@ export const updatePrintOrder = createServerFn({ method: "POST" })
       .select("id,name,phone,email,service,print_reference,print_status,quote_kes,deposit_kes")
       .single();
     if (error || !order) throw new Error("We couldn't update this print order. Please refresh and try again.");
-    if (order.email) {
-      try {
-        const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
-        await sendTemplateEmail("print_order_status", order.email, {
-          templateData: {
-            name: order.name, reference: order.print_reference, service: order.service,
-            status: data.status, quoteKes: data.quoteKes, depositKes: data.depositKes,
-            balanceKes: data.quoteKes === null ? null : data.quoteKes - data.depositKes,
-          },
-          idempotencyKey: `print-order-status:${order.id}:${data.status}:${data.quoteKes ?? "pending"}:${data.depositKes}`,
-        });
-      } catch (emailError) {
-        console.error("[PRINT ORDER] Status email failed", { orderId: order.id, message: emailError instanceof Error ? emailError.message : "Unknown error" });
-      }
-    }
-    return { success: true, order };
+    // Customer email addresses are not verified at print-order submission; avoid sending to arbitrary recipients.\n    return { success: true, order };
   });
 
 export const getAdminPrintOrders = createServerFn({ method: "GET" })
