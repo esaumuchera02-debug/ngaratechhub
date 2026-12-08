@@ -104,6 +104,12 @@ export const Route = createFileRoute("/shop_/$productId")({
   component: ProductPage,
 });
 
+function colourHex(value: string) {
+  const key = value.trim().toLowerCase();
+  const colours: Record<string, string> = { red: "#ef4444", blue: "#2563eb", yellow: "#facc15", black: "#171717", white: "#ffffff", clear: "#e5f4f8", pink: "#ec4899", green: "#16a34a", purple: "#9333ea", orange: "#f97316", grey: "#9ca3af", gray: "#9ca3af", gold: "#d4af37", silver: "#c0c0c0", navy: "#1e3a8a", brown: "#92400e", beige: "#d6c3a1" };
+  return colours[key] ?? value;
+}
+
 function ProductPage() {
   const { id } = Route.useLoaderData();
   const { data: p } = useSuspenseQuery(productQuery(id));
@@ -111,6 +117,9 @@ function ProductPage() {
   const { add, setOpen } = useCart();
   const [phoneModel, setPhoneModel] = useState("");
   const [colour, setColour] = useState("");
+  const [quantity, setQuantity] = useState(1);
+  const colourImages = p.colour_images ?? {};
+  const selectedImage = (colour && colourImages[colour]) || p.image_url;
   if (!p) return null;
   const name = cleanProductName(p.name);
   const needsModel = needsPhoneModel(p);
@@ -120,7 +129,7 @@ function ProductPage() {
   const addToCart = () => {
     if ((needsModel || p.compatible_models?.length) && !phoneModel.trim()) { toast.error("Please select your phone model."); return; }
     if (p.available_colours?.length && !colour.trim()) { toast.error("Please select a colour."); return; }
-    add({ id: details.length ? `${p.id}-${phoneModel.trim().toLowerCase()}-${colour.trim().toLowerCase()}` : p.id, productId: p.id, name, price: p.price, details });
+    add({ id: details.length ? `${p.id}-${phoneModel.trim().toLowerCase()}-${colour.trim().toLowerCase()}` : p.id, productId: p.id, name, price: p.price, quantity, details });
     toast.success(`${name} added to your cart`);
     setOpen(true);
   };
@@ -129,14 +138,14 @@ function ProductPage() {
     <section className="container-site pb-16 pt-10 md:pt-16">
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><Link to="/shop" className="hover:text-foreground">Shop</Link><span aria-hidden>›</span><Link to="/shop" search={{ category: productCategory(p) }} className="hover:text-foreground">{productCategory(p)}</Link><span aria-hidden>›</span><span aria-current="page" className="text-foreground">{name}</span></nav>
       <div className="mt-6 grid gap-8 md:grid-cols-2 md:gap-12">
-        <div className="aspect-square overflow-hidden rounded-xl bg-surface">{p.image_url ? <img src={p.image_url} alt={`${name} at Ngara Tech Hub, Nairobi`} fetchPriority="high" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-muted-foreground"><ImageOff className="h-10 w-10" /></div>}</div>
+        <div className="aspect-square overflow-hidden rounded-xl bg-surface">{selectedImage ? <img key={selectedImage} src={selectedImage} alt={`${name}${colour ? ` in ${colour}` : ""} at Ngara Tech Hub, Nairobi`} fetchPriority="high" className="h-full w-full object-cover transition-opacity duration-200" /> : <div className="flex h-full items-center justify-center text-muted-foreground"><ImageOff className="h-10 w-10" /></div>}</div>
         <div className="min-w-0">
           <p className="eyebrow">{productCategory(p)}{productBrand(p) !== "Other" ? ` · ${productBrand(p)}` : ""}</p>
           <h1 className="display mt-3 text-4xl md:text-5xl">{name}</h1>
           <p className="mt-3 text-sm text-muted-foreground">{productBenefit(p)}</p>
           <p className="mt-4 text-2xl font-bold">{p.price != null ? formatKES(p.price) : "Price on request"}</p>
           <p className={`mt-1 text-sm ${p.in_stock ? "text-whatsapp" : "text-muted-foreground"}`}>{p.in_stock ? "In stock" : "Out of stock"}</p>
-          <div className="mt-3 flex flex-wrap gap-2">{connectorLabels(p).map((label) => <span key={label} className="rounded-sm border px-2 py-1 text-xs text-muted-foreground">{label}</span>)}{p.compatible_models?.map((model) => <span key={model} className="rounded-sm border border-primary/20 bg-primary/5 px-2 py-1 text-xs text-muted-foreground">{model}</span>)}</div>{p.available_colours?.length ? <p className="mt-2 text-xs text-muted-foreground">Available colours: {p.available_colours.join(", ")}</p> : null}
+          <div className="mt-3 flex flex-wrap gap-2">{connectorLabels(p).map((label) => <span key={label} className="rounded-sm border px-2 py-1 text-xs text-muted-foreground">{label}</span>)}{p.compatible_models?.map((model) => <span key={model} className="rounded-sm border border-primary/20 bg-primary/5 px-2 py-1 text-xs text-muted-foreground">{model}</span>)}</div>{p.available_colours?.length ? <div className="mt-6"><p className="text-sm font-semibold">Choose colour <span className="text-destructive">*</span></p><div className="mt-3 flex flex-wrap items-center gap-3">{p.available_colours.map((value) => <button key={value} type="button" onClick={() => setColour(value)} aria-label={`Select ${value}`} aria-pressed={colour === value} title={value} className={`grid h-10 w-10 place-items-center rounded-full border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${colour === value ? "border-primary ring-2 ring-primary/25 ring-offset-2" : "border-border hover:scale-105"}`}><span className="h-7 w-7 rounded-full border border-black/10 shadow-inner" style={{ backgroundColor: colourHex(value) }} /></button>)}</div><p className="mt-3 text-sm text-muted-foreground">Selected colour: <strong className="text-foreground">{colour || "Choose a colour"}</strong></p></div> : null}
           {p.description && <p className="mt-6 whitespace-pre-line text-muted-foreground">{p.description}</p>}
           {p.in_stock && p.price != null ? <>
             {(needsModel || p.compatible_models?.length || p.available_colours?.length) && <div className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -149,7 +158,7 @@ function ProductPage() {
                 <input value={colour} onChange={(e) => setColour(e.target.value)} placeholder="Enter preferred colour" aria-label={`Colour for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
               </label>)}
             </div>}
-            <Button onClick={addToCart} className="btn-lift mt-7 h-12 w-full gap-2 font-semibold sm:w-auto"><ShoppingBag className="h-4 w-4" /> Add to cart</Button>
+            <div className="mt-7 flex flex-wrap items-center gap-3"><div className="flex h-11 items-center rounded-md border"><button type="button" aria-label="Decrease quantity" disabled={quantity <= 1} onClick={() => setQuantity((value) => Math.max(1, value - 1))} className="h-full w-10 text-lg disabled:opacity-40">−</button><span className="min-w-8 text-center font-semibold tabular-nums">{quantity}</span><button type="button" aria-label="Increase quantity" onClick={() => setQuantity((value) => value + 1)} className="h-full w-10 text-lg">+</button></div><Button onClick={addToCart} className="btn-lift h-12 flex-1 gap-2 font-semibold sm:flex-none"><ShoppingBag className="h-4 w-4" /> Add to cart</Button></div>
           </> : <div className="mt-7 grid gap-3 sm:max-w-sm">
             <span className="flex h-11 items-center justify-center rounded-md bg-muted text-sm font-semibold text-muted-foreground">{p.in_stock ? "Price on request" : "Out of stock"}</span>
             <a href={waLink(p.in_stock ? `Hello Ngara Tech Hub, please confirm the price of ${name}.` : `Hello Ngara Tech Hub, please notify me when ${name} is available. Is there an alternative in stock?`)} target="_blank" rel="noreferrer" aria-label={`Ask about ${name} availability on WhatsApp`} className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-whatsapp/30 text-sm font-semibold hover:bg-whatsapp/10"><MessageCircle className="h-4 w-4" /> {p.in_stock ? "Ask price on WhatsApp" : "Notify me / Ask on WhatsApp"}</a>
