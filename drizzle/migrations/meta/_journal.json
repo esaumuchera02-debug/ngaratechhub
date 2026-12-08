@@ -176,6 +176,13 @@
       "when": 1796764000000,
       "tag": "0024_admin_product_reviews_read",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796765000000,
+      "tag": "0025_public_checkout_privacy",
+      "breakpoints": true
     }
   ]
 }
