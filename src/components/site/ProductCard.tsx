@@ -4,6 +4,7 @@ import { type Product, productSlug } from "@/lib/products";
 import { formatKES, waLink } from "@/lib/business";
 import { connectorLabels } from "@/lib/product-discovery";
 import { cleanProductName, productBenefit, productBrand, productCompatibility, productCategory } from "@/lib/shop-catalogue";
+import { ProductRating } from "@/components/site/ProductRating";
 
 export function ProductCard({ p }: { p: Product }) {
   const name = cleanProductName(p.name);
@@ -22,6 +23,7 @@ export function ProductCard({ p }: { p: Product }) {
           {productBrand(p) !== "Other" && <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] font-semibold">{productBrand(p)}</span>}
         </div>
         <h3 className="mt-1 line-clamp-2 min-h-10 text-sm font-semibold leading-snug group-hover:underline sm:text-base">{name}</h3>
+        <div className="mt-1 min-h-4"><ProductRating productId={p.id} compact /></div>
         <p className="mt-1 line-clamp-2 min-h-8 text-xs leading-relaxed text-muted-foreground">{productBenefit(p)}</p>
         <div className="mt-2 flex min-h-5 flex-wrap gap-1.5 text-[10px]">
           <span className={p.in_stock ? "font-semibold text-whatsapp" : "font-semibold text-muted-foreground"}>{p.in_stock ? "In stock" : "Unavailable"}</span>
