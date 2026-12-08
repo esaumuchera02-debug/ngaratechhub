@@ -40,9 +40,13 @@ export const submitPrintOrder = createServerFn({ method: "POST" })
       const { data: stored, error: storageError } = await supabaseAdmin.storage
         .from("print-order-files").list(folder, { limit: 20 });
       if (storageError) throw new Error("We couldn't verify your uploaded files. Please try again.");
-      const storedNames = new Set((stored ?? []).map((item) => item.name));
-      if (data.attachments.some((file) => !storedNames.has(file.path.split("/").pop()!))) {
-        throw new Error("An uploaded file could not be found. Please upload it again.");
+      const storedByName = new Map((stored ?? []).map((item) => [item.name, item]));
+      if (data.attachments.some((file) => {
+        const storedFile = storedByName.get(file.path.split("/").pop()!);
+        const metadata = storedFile?.metadata as { size?: number } | undefined;
+        return !storedFile || (typeof metadata?.size === "number" && metadata.size !== file.size);
+      })) {
+        throw new Error("An uploaded file could not be verified. Please upload it again.");
       }
     }
 
@@ -53,7 +57,7 @@ export const submitPrintOrder = createServerFn({ method: "POST" })
     if (rateError || !allowed) throw new Error("Too many print requests from this phone number. Please try again later.");
 
     const trackingToken = randomBytes(32).toString("base64url");
-    const reference = `NTH-${randomBytes(4).toString("hex").toUpperCase()}`;
+    const reference = `NTH-${randomBytes(8).toString("hex").toUpperCase()}`;
     const attachments = data.attachments.map(({ path, name, size, type }) => ({ path, name, size, type }));
     const { data: order, error } = await supabaseAdmin.from("enquiries").insert({
       kind: "print_order",
