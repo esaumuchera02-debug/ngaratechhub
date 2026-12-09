@@ -77,10 +77,10 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
   c += rect(0, 692, 612, 100, BLACK);
   c += text(42, 750, 24, "Accessories & Prints", BLUE, true);
   c += text(42, 729, 9, "NGARA TECH HUB", "1 1 1", true);
-  c += text(42, 673, 10, kind === "receipt" ? "OFFICIAL M-PESA PAYMENT RECEIPT" : "CUSTOMER INVOICE", BLUE, true);
+  c += text(42, 673, 10, kind === "receipt" ? "OFFICIAL COUNTER PAYMENT RECEIPT" : "CUSTOMER INVOICE", BLUE, true);
   c += text(42, 642, 22, kind === "receipt" ? "PAYMENT RECEIVED" : "INVOICE", BLACK, true);
   c += text(42, 620, 10, `Order reference: ${order.id.slice(0, 8).toUpperCase()}`, GREY);
-  c += text(42, 604, 10, `Date: ${clean(kind === "receipt" ? payment?.transaction_date || new Date().toISOString() : order.created_at || new Date().toISOString()).slice(0, 32)}`, GREY);
+  c += text(42, 604, 10, `Date: ${clean(kind === "receipt" ? payment?.transaction_date || order.created_at || new Date().toISOString() : order.created_at || new Date().toISOString()).slice(0, 32)}`, GREY);
   if (kind === "receipt" && payment) {
     c += rect(42, 540, 528, 48, BLACK);
     c += text(56, 569, 9, "AMOUNT RECEIVED", "0.7 0.75 0.8", true);
