@@ -483,7 +483,7 @@ function Admin() {
           </div>
           {(printOrders.data ?? []).map((order: any) => {
             const edit = printEdits[order.id] ?? { quote: order.quote_kes == null ? "" : String(order.quote_kes), deposit: String(order.deposit_kes ?? 0) };
-            const statuses = ["received","reviewing","quoted","awaiting_deposit","approved","in_production","ready_for_collection","completed","cancelled"];
+            const statuses = ["received","reviewing","quoted","awaiting_deposit","approved","in_production","tape_binding","ready_for_collection","completed","cancelled"];
             const phone = String(order.phone ?? "").replace(/\D/g, "").replace(/^0/, "254");
             return <article key={order.id} className={"rounded-xl border bg-white p-5 shadow-sm " + (order.print_status === "received" ? "border-l-4 border-l-[#FF6F61]" : "")}>
               <div className="flex flex-wrap items-start justify-between gap-3">
