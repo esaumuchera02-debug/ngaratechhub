@@ -183,6 +183,23 @@ function CustomerAccountPage() {
   };
 
 
+  const handleGoogleSignIn = async () => {
+    setSending(true);
+    try {
+      const { error: authError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: `${window.location.origin}/account`,
+          queryParams: { prompt: "select_account" },
+        },
+      });
+      if (authError) throw authError;
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Google sign-in is unavailable. Please try email and password.");
+      setSending(false);
+    }
+  };
+
   const resendVerification = async () => {
     const normalized = email.trim().toLowerCase();
     if (!normalized) {
@@ -312,6 +329,19 @@ function CustomerAccountPage() {
                   {!sending && <ShieldCheck size={17} />}
                 </button>
               </form>
+              {authMode === "password" && (
+                <div className="mx-auto mt-5 max-w-md">
+                  <div className="relative my-5 flex items-center">
+                    <div className="flex-1 border-t border-border" />
+                    <span className="px-3 text-xs font-medium text-muted-foreground">OR CONTINUE WITH</span>
+                    <div className="flex-1 border-t border-border" />
+                  </div>
+                  <button type="button" onClick={() => void handleGoogleSignIn()} disabled={sending} className="inline-flex h-14 w-full items-center justify-center gap-3 rounded-full border border-border bg-background px-6 text-sm font-semibold text-foreground shadow-sm transition hover:-translate-y-0.5 hover:bg-muted disabled:opacity-60">
+                    <svg aria-hidden="true" viewBox="0 0 48 48" className="h-5 w-5"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.05 13.22l7.98 6.19C11.96 13.72 17.45 9.5 24 9.5Z" transform="translate(0 4)"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.9c-.58 2.96-2.26 5.48-4.77 7.18l7.73 6C44.37 38.05 46.98 31.94 46.98 24.55Z"/><path fill="#FBBC05" d="M10.03 28.59A14.4 14.4 0 0 1 9.25 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.54 2.58 10.78l7.45-6.19Z" transform="translate(1 0)"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.73-6c-2.14 1.44-4.88 2.3-8.17 2.3-6.55 0-12.04-4.22-14.02-10.09l-7.98 6.19C6.51 42.62 14.62 48 24 48Z" transform="translate(0 -1)"/></svg>
+                    Continue with Google
+                  </button>
+                </div>
+              )}
               {authMode === "password" && (
                 <>
                   <p className="mt-6 text-center text-sm text-muted-foreground">Don't have an account?{" "}
