@@ -28,8 +28,9 @@ const deliveryInput = z.object({ address: z.string().trim().min(5).max(300) })
     message: "Enter a Nairobi estate, building, road or neighbourhood for online delivery pricing.",
   });
 const checkoutInput = z.object({
-  verificationToken: z.string().min(20).max(2000),
-  sessionId: z.string().uuid(),
+  requestFirstOrderDiscount: z.boolean().default(false),
+  verificationToken: z.string().min(20).max(2000).optional(),
+  sessionId: z.string().uuid().optional(),
   customerName: z.string().trim().min(1).max(100),
   customerEmail: z.string().trim().email().max(255),
   phone: z.string().trim().min(10).max(16),
@@ -401,9 +402,14 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const phone = normalizeKenyanPhone(data.phone);
     const email = normalizeCheckoutEmail(data.customerEmail);
-    const sessionHash = checkoutSessionHash(data.sessionId);
-    if (!validateEmailVerification(data.verificationToken, email, phone, sessionHash)) {
-      throw new Error("Your email verification is invalid or expired. Please verify your email again before checkout.");
+    const sessionHash = data.requestFirstOrderDiscount && data.sessionId
+      ? checkoutSessionHash(data.sessionId)
+      : "";
+    if (data.requestFirstOrderDiscount) {
+      if (!data.sessionId || !data.verificationToken ||
+          !validateEmailVerification(data.verificationToken, email, phone, sessionHash)) {
+        throw new Error("Verify your email to claim the optional first-order discount, or continue without the discount.");
+      }
     }
     // Limit each phone and source IP to three STK attempts in a fifteen-minute window.
     await enforcePublicRateLimitForKey("mpesa_stk_phone", phone, 3, 900);
@@ -475,8 +481,10 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     }
     // Apply the 5% promotion only to a customer's first successfully paid order.
     // Match by either email or M-PESA phone so changing one contact detail does not repeat it.
-    const returningCustomer = await hasPreviousPaidOrder(supabaseAdmin, email, phone);
-    let discountKes = !returningCustomer
+    const returningCustomer = data.requestFirstOrderDiscount
+      ? await hasPreviousPaidOrder(supabaseAdmin, email, phone)
+      : true;
+    let discountKes = data.requestFirstOrderDiscount && !returningCustomer
       ? Math.round(Math.round(subtotal) * ONLINE_DISCOUNT_RATE)
       : 0;
     let amountKes = Math.round(subtotal) - discountKes + deliveryFeeKes;
@@ -484,8 +492,8 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       throw new Error("The order total is outside the supported M-PESA payment range.");
     }
 
-    {
-      const tokenHash = createHash("sha256").update(data.verificationToken).digest("hex");
+    if (data.requestFirstOrderDiscount) {
+      const tokenHash = createHash("sha256").update(data.verificationToken!).digest("hex");
       const { data: consumedToken, error: consumeError } = await (supabaseAdmin as any).from("checkout_email_verified_tokens")
         .update({ consumed_at: new Date().toISOString() })
         .eq("token_hash", tokenHash).eq("email", email).eq("phone", phone).eq("session_hash", sessionHash)
