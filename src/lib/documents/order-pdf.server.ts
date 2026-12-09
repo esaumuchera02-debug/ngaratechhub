@@ -165,7 +165,7 @@ function buildThermalPage(order: PdfOrder, payment: PdfPayment) {
   if (Number(order.discount_kes || 0) > 0) put(`Discount: -${money(Number(order.discount_kes))}`, 8, false, 80);
   put(`TOTAL PAID: ${money(order.amount_kes)}`, 11, true, 55);
   rule();
-  const method = payment.payment_method === "cash" ? "CASH" : payment.payment_method === "direct_till" ? "DIRECT TILL" : "M-PESA";
+  const method = payment.payment_method === "cash" ? "CASH" : payment.payment_method === "direct_till" ? "DIRECT TILL 3393370" : "M-PESA";
   put(`Payment: ${method}`, 8, true);
   const reference = payment.mpesa_receipt_number || payment.payment_reference;
   if (reference) put(`Ref: ${reference}`, 8);
