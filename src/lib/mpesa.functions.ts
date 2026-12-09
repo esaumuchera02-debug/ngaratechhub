@@ -16,7 +16,7 @@ const NAIROBI_DELIVERY_AREAS = [
 
 function isLikelyNairobiDeliveryAddress(value: string) {
   const normalized = value.toLowerCase().replace(/[’']/g, " ");
-  const outsideNairobi = /\\b(mombasa|kisumu|nakuru|eldoret|nyeri|meru|nanyuki|malindi|diani|voi|kakamega|kitale|bungoma|kericho|naivasha|nairobi county outside)\\b/i;
+  const outsideNairobi = /\b(mombasa|kisumu|nakuru|eldoret|nyeri|meru|nanyuki|malindi|diani|voi|kakamega|kitale|bungoma|kericho|naivasha|nairobi county outside)\b/i;
   return !outsideNairobi.test(normalized) && NAIROBI_DELIVERY_AREAS.some((area) => normalized.includes(area));
 }
 
@@ -120,7 +120,7 @@ export const sendCheckoutEmailCode = createServerFn({ method: "POST" })
       throw new Error("Email verification is temporarily unavailable. Please try again shortly.");
     }
     if (reserved !== true) {
-      throw new Error("A verification code was sent recently. Use the active code or wait for its 10-minute expiry before requesting another.");
+      throw new Error("A verification code was sent recently. A code is already active for this checkout session. Use it or wait for its 10-minute expiry before requesting another.");
     }
     try {
       await sendTemplateEmail("checkout_email_verification", email, {
