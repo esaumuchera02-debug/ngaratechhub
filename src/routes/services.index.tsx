@@ -6,13 +6,12 @@ import { ArrowRight, Calculator, Clock3, FileText, MapPin, Minus, Plus, Search, 
 import { ACCESSORIES, SERVICE_SLUGS, SHOWCASE, type Service, type ShowcaseService } from "@/lib/services";
 import { BULK_MIN_PAGES, SERVICE_DETAILS, cardPrice, priceList, unitPrice } from "@/lib/service-details";
 import { bulkEstimate, type BulkJob } from "@/lib/bulk-calculator";
-import { BUSINESS } from "@/lib/business";
 import { useReveal } from "@/hooks/use-reveal";
 import { ServicePopularBadge } from "@/components/site/ServicePopularBadge";
 import { PrintHelper } from "@/components/site/PrintHelper";
 import { HowItWorks } from "@/components/site/HowItWorks";
 import { useFlowReveal } from "@/hooks/use-flow-reveal";
-import { formatKES, waLink } from "@/lib/business";
+import { BUSINESS, formatKES, waLink } from "@/lib/business";
 import { pageHead, pexelsShare } from "@/lib/seo";
 import { StudentPrintShortcut } from "@/components/site/StudentPrintShortcut";
 import { PHOTOS } from "@/lib/photos";
@@ -170,7 +169,7 @@ function PrintHeroEstimator() {
       </div>
       <div className="mt-5 flex flex-wrap items-end justify-between gap-4 rounded-xl bg-accent/60 p-4">
         <div className="min-w-0"><p className="text-xs font-medium text-muted-foreground">Estimated total · {pages.toLocaleString("en-KE")} {unit}</p><p className="mt-1 text-3xl font-extrabold tabular-nums text-brand">{formatKES(total)}</p><p className="text-xs text-muted-foreground">{formatKES(rate)} per {jobType === "cards" ? "card" : "page"}</p></div>
-        <a href={waLink(estimateMessage)} target="_blank" rel="noreferrer" aria-disabled={!validQuantity} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 ${!validQuantity ? "pointer-events-none opacity-50" : ""}`}>Order this print <ArrowRight className="h-4 w-4" /></a>
+        <a href={validQuantity ? waLink(estimateMessage) : undefined} target="_blank" rel="noreferrer" aria-disabled={!validQuantity} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 ${!validQuantity ? "pointer-events-none opacity-50" : ""}`}>Order this print <ArrowRight className="h-4 w-4" /></a>
       </div>
       <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">Estimates use configured rates. Bulk binding, premium paper, artwork, delivery and final turnaround are quoted separately where applicable.</p>
     </div>
