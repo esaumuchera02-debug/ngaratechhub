@@ -80,6 +80,10 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
             .select("status").eq("id", payment.order_id).maybeSingle();
           if (currentOrderError || !currentOrder) throw new Error("Could not read the order state.");
 
+          // Even an already-successful payment must be confirmed with Daraja before this
+          // public request can trigger a customer receipt email.
+          await verifyStkCallback(callback.CheckoutRequestID, callback.ResultCode);
+
           // A verified success callback may only complete an order that is still awaiting payment.
           // Duplicate callbacks must never resurrect cancelled, refunded or otherwise closed orders.
           if (payment.status === "success") {
@@ -95,9 +99,7 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
             return callbackResponse(0, "Accepted");
           }
 
-          // Callback URLs are public. Confirm both successful and failed/cancelled outcomes directly
-          // with Daraja before allowing this request to mutate payment or order state.
-          await verifyStkCallback(callback.CheckoutRequestID, callback.ResultCode);
+          // The provider verification above also covers failed and cancelled outcomes.
           if (payment.status !== "pending" || currentOrder.status !== "pending_payment") {
             return callbackResponse(0, "Accepted");
           }

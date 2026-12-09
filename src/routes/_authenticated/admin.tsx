@@ -17,22 +17,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { privatePageHead } from "@/lib/seo";
+import { productImageRequestUrl, productImageStoragePath } from "@/lib/product-image-path";
 import { ProductBundlesAdmin } from "@/components/site/ProductBundlesAdmin";
 import { Bell, ChevronDown } from "lucide-react";
 import { CartesianGrid, Cell, Line, LineChart, Pie, PieChart, Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-
-function productImageStoragePath(value: string | null | undefined) {
-  if (!value) return null;
-  if (/^https?:\/\//i.test(value)) {
-    try {
-      const pathname = new URL(value).pathname;
-      const marker = "/storage/v1/object/sign/product-images/";
-      const index = pathname.indexOf(marker);
-      return index >= 0 ? decodeURIComponent(pathname.slice(index + marker.length)) : null;
-    } catch { return null; }
-  }
-  return value.startsWith("/") ? null : value;
-}
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => privatePageHead("/admin", "Admin — Ngara Tech Hub", "Private administration for Ngara Tech Hub products and enquiries."),
@@ -179,15 +167,23 @@ function Admin() {
     };
     for (const product of products.data ?? []) addProductImages(product);
     let active = true;
+    const objectUrls: string[] = [];
     void Promise.all([...values].map(async (value) => {
-      const path = productImageStoragePath(value);
-      if (!path) return [value, value] as const;
-      const { data } = await supabase.storage.from("product-images").createSignedUrl(path, 60 * 60);
-      return [value, data?.signedUrl ?? ""] as const;
+      const requestUrl = productImageRequestUrl(value);
+      if (!requestUrl || requestUrl === value) return [value, value] as const;
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) return [value, ""] as const;
+      const response = await fetch(requestUrl, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+      if (!response.ok) return [value, ""] as const;
+      const objectUrl = URL.createObjectURL(await response.blob());
+      objectUrls.push(objectUrl);
+      return [value, objectUrl] as const;
     })).then((entries) => {
       if (active) setAdminImageUrls(Object.fromEntries(entries.filter(([, url]) => Boolean(url))));
+      else objectUrls.forEach((url) => URL.revokeObjectURL(url));
     });
-    return () => { active = false; };
+    return () => { active = false; objectUrls.forEach((url) => URL.revokeObjectURL(url)); };
   }, [products.data]);
 
   // Print deposits are entered and saved by an admin; there is no automated print-payment

@@ -30,6 +30,7 @@ import { Route as ServicesPhotocopyingNgaraRouteImport } from './routes/services
 import { Route as ShopProductIdRouteImport } from './routes/shop_.$productId'
 import { Route as ApiAdminEnquiryFilesRouteImport } from './routes/api.admin.enquiry-files'
 import { Route as ApiAdminPrintFilesRouteImport } from './routes/api.admin.print-files'
+import { Route as ApiPublicProductImageRouteImport } from './routes/api.public.product-image'
 import { Route as PrintTrackTokenRouteImport } from './routes/print.track.$token'
 import { Route as ServicesPrintingSlugRouteImport } from './routes/services.printing.$slug'
 import { Route as ApiPublicDocumentsTokenRouteImport } from './routes/api.public.documents.$token'
@@ -143,6 +144,11 @@ const ApiAdminPrintFilesRoute = ApiAdminPrintFilesRouteImport.update({
   path: '/api/admin/print-files',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicProductImageRoute = ApiPublicProductImageRouteImport.update({
+  id: '/api/public/product-image',
+  path: '/api/public/product-image',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrintTrackTokenRoute = PrintTrackTokenRouteImport.update({
   id: '/print/track/$token',
   path: '/print/track/$token',
@@ -191,6 +197,7 @@ export interface FileRoutesByFullPath {
   '/services/': typeof ServicesIndexRoute
   '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
   '/api/admin/print-files': typeof ApiAdminPrintFilesRoute
+  '/api/public/product-image': typeof ApiPublicProductImageRoute
   '/print/track/$token': typeof PrintTrackTokenRoute
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
   '/api/public/documents/$token': typeof ApiPublicDocumentsTokenRoute
@@ -217,6 +224,7 @@ export interface FileRoutesByTo {
   '/services': typeof ServicesIndexRoute
   '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
   '/api/admin/print-files': typeof ApiAdminPrintFilesRoute
+  '/api/public/product-image': typeof ApiPublicProductImageRoute
   '/print/track/$token': typeof PrintTrackTokenRoute
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
   '/api/public/documents/$token': typeof ApiPublicDocumentsTokenRoute
@@ -246,6 +254,7 @@ export interface FileRoutesById {
   '/services/': typeof ServicesIndexRoute
   '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
   '/api/admin/print-files': typeof ApiAdminPrintFilesRoute
+  '/api/public/product-image': typeof ApiPublicProductImageRoute
   '/print/track/$token': typeof PrintTrackTokenRoute
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
   '/api/public/documents/$token': typeof ApiPublicDocumentsTokenRoute
@@ -275,6 +284,7 @@ export interface FileRouteTypes {
     | '/services/'
     | '/api/admin/enquiry-files'
     | '/api/admin/print-files'
+    | '/api/public/product-image'
     | '/print/track/$token'
     | '/services/printing/$slug'
     | '/api/public/documents/$token'
@@ -301,6 +311,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/api/admin/enquiry-files'
     | '/api/admin/print-files'
+    | '/api/public/product-image'
     | '/print/track/$token'
     | '/services/printing/$slug'
     | '/api/public/documents/$token'
@@ -329,6 +340,7 @@ export interface FileRouteTypes {
     | '/services/'
     | '/api/admin/enquiry-files'
     | '/api/admin/print-files'
+    | '/api/public/product-image'
     | '/print/track/$token'
     | '/services/printing/$slug'
     | '/api/public/documents/$token'
@@ -354,6 +366,7 @@ export interface RootRouteChildren {
   ShopProductIdRoute: typeof ShopProductIdRoute
   ApiAdminEnquiryFilesRoute: typeof ApiAdminEnquiryFilesRoute
   ApiAdminPrintFilesRoute: typeof ApiAdminPrintFilesRoute
+  ApiPublicProductImageRoute: typeof ApiPublicProductImageRoute
   PrintTrackTokenRoute: typeof PrintTrackTokenRoute
   ApiPublicDocumentsTokenRoute: typeof ApiPublicDocumentsTokenRoute
   ApiPublicMpesaCallbackRoute: typeof ApiPublicMpesaCallbackRoute
@@ -509,6 +522,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminPrintFilesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/product-image': {
+      id: '/api/public/product-image'
+      path: '/api/public/product-image'
+      fullPath: '/api/public/product-image'
+      preLoaderRoute: typeof ApiPublicProductImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/print/track/$token': {
       id: '/print/track/$token'
       path: '/print/track/$token'
@@ -594,6 +614,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShopProductIdRoute: ShopProductIdRoute,
   ApiAdminEnquiryFilesRoute: ApiAdminEnquiryFilesRoute,
   ApiAdminPrintFilesRoute: ApiAdminPrintFilesRoute,
+  ApiPublicProductImageRoute: ApiPublicProductImageRoute,
   PrintTrackTokenRoute: PrintTrackTokenRoute,
   ApiPublicDocumentsTokenRoute: ApiPublicDocumentsTokenRoute,
   ApiPublicMpesaCallbackRoute: ApiPublicMpesaCallbackRoute,
