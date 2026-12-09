@@ -15,7 +15,6 @@ const NAV = [
   { to: "/about", label: "About Us" },
   { to: "/contact", label: "Contact" },
   { to: "/account", label: "My Orders" },
-  { to: "/admin", label: "Admin" },
 ] as const;
 
 export function SiteHeader() {
@@ -47,13 +46,19 @@ export function SiteHeader() {
               key={n.to}
               to={n.to}
               activeOptions={{ exact: n.to === "/" }}
-              className={n.to === "/admin"
-                ? "rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                : "rounded-sm text-sm font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:text-foreground"}
+              className="rounded-sm text-sm font-medium text-muted-foreground transition-colors duration-200 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[status=active]:text-foreground"
             >
               {n.label}
             </Link>
           ))}
+          {signedIn && (
+            <Link
+              to="/admin"
+              className="rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              Admin
+            </Link>
+          )}
         </nav>
         <div className="flex shrink-0 items-center gap-2">
           <ThemeToggle />
@@ -99,13 +104,20 @@ export function SiteHeader() {
                 to={n.to}
                 onClick={() => setOpen(false)}
                 activeOptions={{ exact: n.to === "/" }}
-                className={n.to === "/admin"
-                  ? "mt-2 inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-                  : "py-3 text-base font-medium text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-foreground"}
+                className="py-3 text-base font-medium text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-foreground"
               >
                 {n.label}
               </Link>
             ))}
+            {signedIn && (
+              <Link
+                to="/admin"
+                onClick={() => setOpen(false)}
+                className="mt-2 inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+              >
+                Admin
+              </Link>
+            )}
             <a
               href={waLink("Hello Ngara Tech Hub!")}
               target="_blank"
