@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { THERMAL_LOGO } from "./receipt-logo";
 
 const SITE_ORIGIN = "https://www.ngaratech.co.ke";
 type DocumentClaims = { type: "invoice" | "receipt"; orderId: string; paymentId?: string; paper?: "a4" | "thermal"; exp: number };
@@ -150,14 +151,17 @@ function buildThermalPage(order: PdfOrder, payment: PdfPayment) {
   const width = 226.77;
   const items = Array.isArray(order.items) ? order.items : [];
   const linesPerItem = items.reduce((sum, item) => sum + wrap(item.name, 30).length + 2, 0);
-  const height = Math.max(420, 390 + linesPerItem * 11);
-  let y = height - 28;
-  let c = "";
+  const height = Math.max(500, 470 + linesPerItem * 11);
+  const logoWidth = 96;
+  const logoHeight = logoWidth * THERMAL_LOGO.height / THERMAL_LOGO.width;
+  const logoX = (width - logoWidth) / 2;
+  const logoY = height - logoHeight - 16;
+  let y = logoY - 12;
+  let c = `q ${logoWidth} 0 0 ${logoHeight} ${logoX} ${logoY} cm /Logo Do Q\n`;
   const put = (value: string, size = 8, bold = false, x = 12) => { c += text(x, y, size, value, BLACK, bold); y -= size + 5; };
   const rule = () => { c += line(12, y, width - 12, y); y -= 10; };
   const isWalkIn = items.some((item) => item.sale_type?.startsWith("walk_in"));
   const dateValue = payment.transaction_date || order.created_at || new Date().toISOString();
-  put("NGARA TECH HUB", 13, true, 12);
   put("Highlands Plaza, Ground Floor", 7);
   put("Opposite Qwetu Parklands, Ngara", 7);
   put("+254 769 705 399", 7);
@@ -190,13 +194,16 @@ export function createOrderPdf(order: PdfOrder, kind: "invoice" | "receipt", pay
   const thermal = kind === "receipt" && paper === "thermal" && payment ? buildThermalPage(order, payment) : null;
   const stream = thermal?.stream ?? buildPage(order, kind, payment);
   const pageBox = thermal ? `[0 0 ${thermal.width} ${thermal.height}]` : "[0 0 612 792]";
+  const imageResource = thermal ? " /XObject << /Logo 7 0 R >>" : "";
+  const logoData = `${THERMAL_LOGO.jpegHex.replace(/\s/g, "")}>`;
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    `<< /Type /Page /Parent 2 0 R /MediaBox ${pageBox} /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>`,
+    `<< /Type /Page /Parent 2 0 R /MediaBox ${pageBox} /Resources << /Font << /F1 4 0 R /F2 5 0 R >>${imageResource} >> /Contents 6 0 R >>`,
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>",
     `<< /Length ${Buffer.byteLength(stream, "ascii")} >>\nstream\n${stream}endstream`,
+    ...(thermal ? [`<< /Type /XObject /Subtype /Image /Width ${THERMAL_LOGO.width} /Height ${THERMAL_LOGO.height} /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter [/ASCIIHexDecode /DCTDecode] /Length ${Buffer.byteLength(logoData, "ascii")} >>\nstream\n${logoData}\nendstream`] : []),
   ];
   let pdf = "%PDF-1.4\n% NTH PDF\n";
   const offsets = [0];
