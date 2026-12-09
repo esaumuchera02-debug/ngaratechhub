@@ -346,7 +346,7 @@ function CustomerAccountPage() {
                     <button type="button" onClick={() => setAuthMode("forgot")} className="text-xs font-bold text-primary hover:underline">Forgot password?</button>
                   </div>
                 )}
-                <button type="submit" disabled={sending} className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#35b779] px-6 text-sm font-bold text-white shadow-lg shadow-[#35b779]/20 transition hover:-translate-y-0.5 hover:bg-[#279e68] hover:shadow-xl disabled:translate-y-0 disabled:opacity-60">
+                <button type="submit" disabled={sending} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-bold text-primary-foreground shadow-sm transition hover:-translate-y-0.5 hover:opacity-90 hover:shadow-md disabled:translate-y-0 disabled:opacity-60">
                   {sending ? "Please wait…" : authMode === "signup" ? "Create Account" : authMode === "forgot" ? "Send Reset Link" : authMode === "otp" ? (otpSent ? "Verify Code & Sign In" : "Send One-Time Code") : authMode === "magic" ? "Email Me a Sign-in Link" : "Login"}
                   {!sending && <ShieldCheck size={17} />}
                 </button>
