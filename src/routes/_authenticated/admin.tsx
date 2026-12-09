@@ -156,7 +156,6 @@ function Admin() {
       }
     };
     for (const product of products.data ?? []) addProductImages(product);
-    if (editing) addProductImages(editing);
     let active = true;
     void Promise.all([...values].map(async (value) => {
       const path = productImageStoragePath(value);
@@ -167,7 +166,7 @@ function Admin() {
       if (active) setAdminImageUrls(Object.fromEntries(entries.filter(([, url]) => Boolean(url))));
     });
     return () => { active = false; };
-  }, [products.data, editing?.id]);
+  }, [products.data]);
 
   // Print deposits are entered and saved by an admin; there is no automated print-payment
   // transaction field yet. Count only positive recorded deposits, never the full quotation.
