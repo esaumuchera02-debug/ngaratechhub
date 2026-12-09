@@ -227,7 +227,7 @@ type GeoPoint = { lat: number; lng: number };
 async function getCachedGeocode(supabaseAdmin: any, address: string): Promise<GeoPoint> {
   const apiKey = process.env["GOOGLE_MAPS_API_KEY"];
   if (!apiKey) throw new Error("Online delivery location verification is not configured. Please contact Ngara Tech Hub on WhatsApp.");
-  const normalized = address.trim().toLowerCase().replace(/[^a-z0-9\\s,-]/g, " ").replace(/\\s+/g, " ").slice(0, 300);
+  const normalized = address.trim().toLowerCase().replace(/[^a-z0-9\s,-]/g, " ").replace(/\s+/g, " ").slice(0, 300);
   const pepper = process.env["SUPABASE_SERVICE_ROLE_KEY"];
   if (!pepper) throw new Error("Delivery location verification is temporarily unavailable.");
   const keyHash = createHash("sha256").update(pepper).update(":delivery-geocode:").update(normalized).digest("hex");
