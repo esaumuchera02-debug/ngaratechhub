@@ -7,8 +7,8 @@ import { normalizeKenyanPhone } from "./mpesa";
 const itemSchema = z.array(z.object({ id: z.string().uuid(), qty: z.number().int().min(1).max(50), phoneModel: z.string().trim().max(100).optional().default(""), colour: z.string().trim().max(60).optional().default("") })).min(1).max(30);
 const fulfilmentSchema = z.enum(["pickup", "delivery"]);
 const NAIROBI_DELIVERY_AREAS = [
-  "ngara", "parklands", "westlands", "nairobi", "cbd", "central business district", "upper hill",
-  "kilimani", "kileleshwa", "lavington", "hurlingham", "south b", "south c", "langata", "lang'ata",
+  "ngara", "parklands", "westlands", "nairobi", "highlands plaza", "qwetu", "cbd", "central business district", "upper hill",
+  "kilimani", "kileleshwa", "lavington", "hurlingham", "south b", "south c", "langata", "lang ata", "lang'ata",
   "karen", "runda", "gigiri", "muthaiga", "kasarani", "roysambu", "kahawa", "embakasi",
   "donholm", "umoja", "buruburu", "eastleigh", "pangani", "spring valley", "ridgeways",
   "garden estate", "ruaka", "ruiru", "thome", "imara daima", "syokimau", "fedha", "pipeline",
@@ -16,7 +16,7 @@ const NAIROBI_DELIVERY_AREAS = [
 
 function isLikelyNairobiDeliveryAddress(value: string) {
   const normalized = value.toLowerCase().replace(/[’']/g, " ");
-  const outsideNairobi = /\b(mombasa|kisumu|nakuru|eldoret|nyeri|meru|nanyuki|malindi|diani|voi|kakamega|kitale|bungoma|kericho|naivasha|nairobi county outside)\b/i;
+  const outsideNairobi = /\b(mombasa(?!\s+road)|kisumu|nakuru|eldoret|nyeri|meru|nanyuki|malindi|diani|voi|kakamega|kitale|bungoma|kericho|naivasha(?!\s+road))\b/i;
   return !outsideNairobi.test(normalized) && NAIROBI_DELIVERY_AREAS.some((area) => normalized.includes(area));
 }
 
