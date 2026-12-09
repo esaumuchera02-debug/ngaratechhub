@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
+import type { Database } from "@/integrations/supabase/types";
 
 const statusSchema = z.enum(["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed", "cancelled"]);
 const paidOrderStatuses = new Set(["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"]);
@@ -71,14 +72,14 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
       throw new Error("Cancellation details can only be saved when cancelling an order.");
     }
 
-    const updatePayload: Record<string, unknown> = { status: data.status };
-    if (data.status === "paid") updatePayload.paid_at = new Date().toISOString();
-    if (data.status === "completed") updatePayload.completed_at = new Date().toISOString();
+    const updatePayload: Database["public"]["Tables"]["orders"]["Update"] = { status: data.status };
+    if (data.status === "paid") updatePayload["paid_at"] = new Date().toISOString();
+    if (data.status === "completed") updatePayload["completed_at"] = new Date().toISOString();
     if (data.status === "cancelled" && data.cancellation) {
-      updatePayload.cancellation_reason = data.cancellation.reason;
-      updatePayload.refund_status = paidOrderStatuses.has(order.status) ? data.cancellation.refundStatus : "not_required";
-      updatePayload.refund_reference = data.cancellation.refundReference?.trim() || null;
-      updatePayload.refunded_at = data.cancellation.refundStatus === "completed" ? new Date().toISOString() : null;
+      updatePayload["cancellation_reason"] = data.cancellation.reason;
+      updatePayload["refund_status"] = paidOrderStatuses.has(order.status) ? data.cancellation.refundStatus : "not_required";
+      updatePayload["refund_reference"] = data.cancellation.refundReference?.trim() || null;
+      updatePayload["refunded_at"] = data.cancellation.refundStatus === "completed" ? new Date().toISOString() : null;
     }
     const { error: updateError } = await supabaseAdmin.from("orders")
       .update(updatePayload).eq("id", data.orderId);

@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { ArrowDownToLine, FileText, LogOut, Mail, Package, Printer, RefreshCw, ShieldCheck, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
 import { getCustomerPortalData } from "@/lib/customer-portal.functions";
 import { useCart } from "@/lib/cart";
 import { waLink } from "@/lib/business";
@@ -73,13 +74,13 @@ function CustomerAccountPage() {
       // using the database role, never a user-selected role or email-address check.
       const { data: authData } = await supabase.auth.getUser();
       if (authData.user) {
+        setSessionEmail(authData.user.email ?? null);
         const { data: isAdmin, error: roleError } = await supabase.rpc("has_role", {
           _user_id: authData.user.id,
           _role: "admin",
         });
         if (!roleError && isAdmin) {
           setPortal(null);
-          setSessionEmail(authData.user.email ?? null);
           await navigate({ to: "/admin" });
           return;
         }
@@ -186,16 +187,15 @@ function CustomerAccountPage() {
   const handleGoogleSignIn = async () => {
     setSending(true);
     try {
-      const { error: authError } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: {
-          redirectTo: `${window.location.origin}/account`,
-          queryParams: { prompt: "select_account" },
-        },
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: `${window.location.origin}/account`,
+        extraParams: { prompt: "select_account" },
       });
-      if (authError) throw authError;
+      if (result.error) throw result.error;
+      if (result.redirected) return;
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Google sign-in is unavailable. Please try email and password.");
+    } finally {
       setSending(false);
     }
   };
@@ -358,8 +358,8 @@ function CustomerAccountPage() {
                     <span className="px-3 text-xs font-medium text-muted-foreground">OR CONTINUE WITH</span>
                     <div className="flex-1 border-t border-border" />
                   </div>
-                  <button type="button" onClick={() => void handleGoogleSignIn()} disabled={sending} className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-xl border border-border bg-background px-6 text-sm font-semibold text-foreground shadow-sm transition hover:bg-muted disabled:opacity-60">
-                    <svg aria-hidden="true" viewBox="0 0 48 48" className="h-5 w-5"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.05 13.22l7.98 6.19C11.96 13.72 17.45 9.5 24 9.5Z" transform="translate(0 4)"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.9c-.58 2.96-2.26 5.48-4.77 7.18l7.73 6C44.37 38.05 46.98 31.94 46.98 24.55Z"/><path fill="#FBBC05" d="M10.03 28.59A14.4 14.4 0 0 1 9.25 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.54 2.58 10.78l7.45-6.19Z" transform="translate(1 0)"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.73-6c-2.14 1.44-4.88 2.3-8.17 2.3-6.55 0-12.04-4.22-14.02-10.09l-7.98 6.19C6.51 42.62 14.62 48 24 48Z" transform="translate(0 -1)"/></svg>
+                  <button type="button" onClick={() => void handleGoogleSignIn()} disabled={sending} className="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-xl px-3 text-sm font-medium shadow-sm transition hover:opacity-90 disabled:opacity-60" style={{ backgroundColor: "#F2F2F2", color: "#1F1F1F" }}>
+                    <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="h-[18px] w-[18px]"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
                     Continue with Google
                   </button>
                 </div>
@@ -430,12 +430,12 @@ function CustomerAccountPage() {
 
 function ShopOrderCard({ order }: { order: PortalOrder }) {
   const { add, setOpen } = useCart();
-  const items = Array.isArray(order.items) ? order.items : [];
+  const items = (Array.isArray(order.items) ? order.items : []) as Array<{ name?: string; quantity?: number } | null>;
   return <article className="rounded-xl border bg-card p-4">
     <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="text-xs text-muted-foreground">Order {order.reference}</p><p className="mt-1 font-bold">{money(order.amountKes)}</p></div><span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">{statusLabel[order.status] || order.status}</span></div>
     <p className="mt-2 text-xs text-muted-foreground">{date(order.createdAt)} · {order.fulfilmentMethod === "delivery" ? "Delivery" : "Shop collection"}</p>
     <OrderProgress status={order.status} delivery={order.fulfilmentMethod === "delivery"} />
-    <ul className="mt-3 space-y-1 text-sm">{items.slice(0, 4).map((item: {name?: string;quantity?: number}, index: number) => <li key={index} className="text-muted-foreground">{item.name || "Item"} × {item.quantity || 1}</li>)}</ul>
+    <ul className="mt-3 space-y-1 text-sm">{items.slice(0, 4).map((item, index) => <li key={index} className="text-muted-foreground">{item?.name || "Item"} × {item?.quantity || 1}</li>)}</ul>
     <div className="mt-4 flex flex-wrap gap-2 border-t pt-3">
       <a href={order.invoiceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted"><ArrowDownToLine className="h-3.5 w-3.5" /> Invoice PDF</a>
       {order.receiptUrls.map((receipt, index) => <a key={receipt.receipt || index} href={receipt.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted"><ArrowDownToLine className="h-3.5 w-3.5" /> M-PESA receipt</a>)}

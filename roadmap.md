@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Fix customer login controls blocked by cookie/floating navigation, restore portal order loading, and verify mobile/desktop sign-in and sign-out
+
 - [ ] M-PESA Daraja sandbox checkout: apply existing order/payment schema, public verified callback, automatic status polling and tests
 - [ ] M-PESA sandbox payment test: waiting for Daraja consumer key, consumer secret and passkey; publish callback before testing
 

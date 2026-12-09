@@ -32,10 +32,11 @@ async function startPayment() {
   fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Test Customer" } });
   fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "test@example.com" } });
   fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
+  fireEvent.click(screen.getByRole("checkbox", { name: /Claim your optional 5% first-order discount/ }));
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Email me a verification code" })); await Promise.resolve(); });
   fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
-  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Continue to M-PESA" })); await Promise.resolve(); });
+  await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pay KES 600 via M-PESA STK" })); await Promise.resolve(); });
   expect(mocks.sendCode).toHaveBeenCalledWith({
     data: { email: "test@example.com", phone: "0712345678", sessionId: "123e4567-e89b-42d3-a456-426614174002" },
   });
@@ -46,10 +47,11 @@ async function startPayment() {
     data: {
       customerName: "Test Customer",
       customerEmail: "test@example.com",
+      requestFirstOrderDiscount: true,
       verificationToken: "verified-token-for-test",
       sessionId: "123e4567-e89b-42d3-a456-426614174002",
       phone: "0712345678",
-      items: [{ id: items[0]!.id, qty: 1 }],
+      items: [{ id: items[0]!.id, qty: 1, phoneModel: "", colour: "" }],
       fulfilmentMethod: "pickup",
       deliveryAddress: "",
     },
@@ -95,7 +97,7 @@ describe("M-PESA checkout status feedback", () => {
 
     expect(mocks.status).toHaveBeenCalledTimes(1);
     expect(screen.getByText("You cancelled the M-PESA request. No payment was confirmed; you can start again.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Start a new payment" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
   });
 
   it("shows failed payment feedback without claiming payment", async () => {

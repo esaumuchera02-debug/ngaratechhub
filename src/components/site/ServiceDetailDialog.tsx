@@ -97,10 +97,10 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
   const [selected, setSelected] = useState<Record<string, string>>(() =>
     Object.fromEntries(d.options.map((g) => [g.label, g.choices[0]?.label ?? ""])),
   );
-  const [quantity, setQty] = useState<number>(d.quantities[0] ?? 1);
+  const [quantity, setQty] = useState<number>(Math.max(d.quantities[0] ?? 1, d.minimumQuantity ?? 1));
   const [documents, setDocuments] = useState<BulkDocument[]>([{ pages: 1, copies: 1 }]);
   const qty = d.documents ? documentPages(documents) : quantity;
-  const orderValid = !d.documents || bulkOrderValid(documents);
+  const orderValid = (d.documents ? bulkOrderValid(documents) : true) && qty >= (d.minimumQuantity ?? 1);
   const [turnaround, setTurnaround] = useState<TurnaroundId>("standard");
   const [deliveryOpen, setDeliveryOpen] = useState(false);
   const [zone, setZone] = useState<string | undefined>();
@@ -121,7 +121,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
   const navigate = useNavigate();
   const addingRef = useRef(false);
   const [adding, setAdding] = useState(false);
-  const setQ = (n: number) => setQty(Math.min(100000, Math.max(1, Math.round(n) || 1)));
+  const setQ = (n: number) => setQty(Math.min(100000, Math.max(d.minimumQuantity ?? 1, Math.round(n) || d.minimumQuantity || 1)));
   const state = {
     selected, quantity: qty, turnaround, zone, date: zone ? date || undefined : undefined,
     artwork, fileName: artwork === "ready" ? file?.name : undefined, binding, boundCopies, notes,
@@ -249,11 +249,11 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
               </Section>
             ))}
 
-            {d.documents ? <Section title="Your documents" hint="200-page minimum"><BulkDocumentEditor documents={documents} onChange={setDocuments} unitPrice={quote.unit} subtotal={quote.lines[0]?.amount} /></Section> : <Section title="Quantity" hint={qty === 1 ? d.unit : d.units}>
+            {d.documents ? <Section title="Your documents" hint="200-page minimum"><BulkDocumentEditor documents={documents} onChange={setDocuments} unitPrice={quote.unit} subtotal={quote.lines[0]?.amount} /></Section> : <Section title="Quantity" hint={d.minimumQuantity ? `${d.minimumQuantity} ${d.units} minimum` : qty === 1 ? d.unit : d.units}>
               <div className="inline-flex items-center overflow-hidden rounded-lg border bg-card">
                 <button type="button" aria-label="Decrease quantity" onClick={() => setQ(qty - 1)} className="flex h-12 w-12 items-center justify-center transition-colors hover:bg-secondary active:scale-95"><Minus className="h-4 w-4" /></button>
                 <input
-                  type="number" inputMode="numeric" min={1} value={qty} onChange={(e) => setQ(Number(e.target.value))} aria-label="Quantity"
+                  type="number" inputMode="numeric" min={d.minimumQuantity ?? 1} value={qty} onChange={(e) => setQ(Number(e.target.value))} aria-label="Quantity"
                   className="h-12 w-24 border-x bg-transparent text-center text-base font-semibold [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
                 />
                 <button type="button" aria-label="Increase quantity" onClick={() => setQ(qty + 1)} className="flex h-12 w-12 items-center justify-center transition-colors hover:bg-secondary active:scale-95"><Plus className="h-4 w-4" /></button>

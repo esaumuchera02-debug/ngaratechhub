@@ -4,6 +4,19 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const EMPTY_INPUT = z.object({});
 
+type StoredPrintOrder = {
+  id: string;
+  service: string | null;
+  message: string;
+  print_reference: string | null;
+  print_status: string | null;
+  quote_kes: number | null;
+  deposit_kes: number | null;
+  created_at: string;
+  print_updated_at: string | null;
+  attachments?: unknown;
+};
+
 export const getCustomerPortalData = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => EMPTY_INPUT.parse(input))
@@ -17,20 +30,35 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const paidStatuses = ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed", "cancelled"];
-    const [{ data: shopOrders, error: shopError }, { data: printOrders, error: printError }] = await Promise.all([
+    const printFields = "id,name,service,message,print_reference,print_status,quote_kes,deposit_kes,created_at,print_updated_at";
+    const printQuery = (includeAttachments: boolean) => {
+      const query = supabaseAdmin.from("enquiries");
+      const selected = includeAttachments
+        ? query.select("id,name,service,message,print_reference,print_status,quote_kes,deposit_kes,created_at,print_updated_at,attachments")
+        : query.select(printFields);
+      return selected
+        .eq("kind", "print_order")
+        .ilike("email", email.replace(/[\\%_]/g, "\\$&"))
+        .order("created_at", { ascending: false })
+        .limit(50);
+    };
+    const [shopResult, initialPrintResult] = await Promise.all([
       supabaseAdmin.from("orders")
         .select("id,customer_name,status,amount_kes,items,fulfilment_method,created_at")
         .eq("customer_email", email)
         .in("status", paidStatuses)
         .order("created_at", { ascending: false })
         .limit(50),
-      supabaseAdmin.from("enquiries")
-        .select("id,name,service,message,attachments,print_reference,print_status,quote_kes,deposit_kes,created_at,print_updated_at")
-        .eq("kind", "print_order")
-        .ilike("email", email.replace(/[\\%_]/g, "\\$&"))
-        .order("created_at", { ascending: false })
-        .limit(50),
+      printQuery(true),
     ]);
+    // Some databases predate the optional artwork column. Keep account access
+    // working there; databases with the column still return private file links.
+    const printResult = initialPrintResult.error?.code === "42703"
+      ? await printQuery(false)
+      : initialPrintResult;
+    const { data: shopOrders, error: shopError } = shopResult;
+    const printOrders = (printResult.data ?? []) as unknown as StoredPrintOrder[];
+    const printError = printResult.error;
     if (shopError || printError) {
       console.error("[CUSTOMER PORTAL] Order lookup failed", { shopCode: shopError?.code, printCode: printError?.code });
       throw new Error("We couldn't load your orders right now. Please try again.");
@@ -90,7 +118,8 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
     }));
 
     const jobs = await Promise.all((printOrders ?? []).map(async (job) => {
-      const rawAttachments = Array.isArray(job.attachments) ? job.attachments as Array<{path?: string;name?: string;size?: number;type?: string}> : [];
+      const storedAttachments = job.attachments;
+      const rawAttachments = Array.isArray(storedAttachments) ? storedAttachments as Array<{path?: string;name?: string;size?: number;type?: string}> : [];
       const attachments = await Promise.all(rawAttachments.slice(0, 5).map(async (file) => {
         if (!file.path || !file.path.startsWith("incoming/") || file.path.split("/").length !== 3) return null;
         const { data } = await supabaseAdmin.storage.from("print-order-files").createSignedUrl(file.path, 5 * 60);

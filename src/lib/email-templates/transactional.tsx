@@ -83,7 +83,7 @@ function Detail({ title, children }: { title: string; children: React.ReactNode 
 }
 
 function AddressBlock({ name, phone, email, address, title }: {
-  name: string; phone?: string | null; email?: string | null; address?: string | null; title: string
+  name: string; phone?: string | null | undefined; email?: string | null | undefined; address?: string | null | undefined; title: string
 }) {
   return <Section style={{ border: `1px solid ${BORDER}`, borderRadius: '8px', padding: '13px 14px', marginBottom: '10px' }}>
     <Text style={label}>{title}</Text>
@@ -127,7 +127,7 @@ function Totals({ subtotal, discountKes = 0, deliveryFeeKes = 0, total, paid }: 
   </Section>
 }
 
-function PdfDownloadLink({ href, label }: { href?: string | null; label: string }) {
+function PdfDownloadLink({ href, label }: { href?: string | null | undefined; label: string }) {
   if (!href) return null;
   return <Section style={{ marginTop: '18px' }}>
     <a href={href} style={{ display: 'block', backgroundColor: BLUE, borderRadius: '7px', color: BLACK, fontSize: '13px', fontWeight: 700, padding: '13px 18px', textAlign: 'center', textDecoration: 'none' }}>

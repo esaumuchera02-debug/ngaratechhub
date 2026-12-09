@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { productSlug } from "@/lib/product-slug";
 import { SITE_URL } from "@/lib/seo";
 
-const STATIC_PATHS = [
+export const STATIC_PATHS = [
   ["/", "1.0"],
   ["/services", "0.9"],
   ["/construction-printing-nairobi", "0.9"],

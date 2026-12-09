@@ -30,7 +30,11 @@ export const Route = createFileRoute("/api/public/documents/$token")({
             }
           }
 
-          const bytes = createOrderPdf(order, claims.type, payment, claims.paper ?? "a4");
+          const pdfOrder = {
+            ...order,
+            items: (Array.isArray(order.items) ? order.items : []) as Array<{ name: string; quantity: number; unit_price_kes: number; phone_model?: string; colour?: string; sale_type?: string }>,
+          };
+          const bytes = createOrderPdf(pdfOrder, claims.type, payment, claims.paper ?? "a4");
           const reference = order.id.slice(0, 8).toUpperCase();
           const filename = `Ngara-Tech-Hub-${claims.type}-${reference}${claims.paper === "thermal" ? "-80mm" : ""}.pdf`;
           return new Response(bytes, {

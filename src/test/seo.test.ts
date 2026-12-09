@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { pageHead, privatePageHead, localBusinessJsonLd, SITE_URL } from "@/lib/seo";
 import { SERVICE_SLUGS } from "@/lib/services";
+import { STATIC_PATHS } from "@/routes/sitemap[.]xml";
 
 describe("Search indexing policy", () => {
   it("identifies the primary custom domain, not its redirecting hosting alias", () => {
@@ -25,11 +26,10 @@ describe("Search indexing policy", () => {
     }
   });
 
-  it("lists exactly the 27 public content URLs, excluding cart and admin", () => {
-    const xml = readFileSync("public/sitemap.xml", "utf8");
-    const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
-    const paths = ["/", "/services", "/services/bulk-printing-ngara", "/services/photocopying-ngara", "/shop", "/about", "/contact", "/privacy", "/cookies", ...Object.values(SERVICE_SLUGS).map((slug) => `/services/printing/${slug}`)];
-    expect(urls).toHaveLength(27);
+  it("lists exactly the 28 public content URLs, excluding cart and admin", () => {
+    const urls = STATIC_PATHS.map(([path]) => `${SITE_URL}${path}`);
+    const paths = ["/", "/services", "/construction-printing-nairobi", "/services/bulk-printing-ngara", "/services/photocopying-ngara", "/shop", "/about", "/contact", "/privacy", "/cookies", ...Object.values(SERVICE_SLUGS).map((slug) => `/services/printing/${slug}`)];
+    expect(urls).toHaveLength(28);
     expect(new Set(urls)).toEqual(new Set(paths.map((path) => `${SITE_URL}${path}`)));
     expect(urls).not.toContain(`${SITE_URL}/cart`);
     expect(urls).not.toContain(`${SITE_URL}/admin`);

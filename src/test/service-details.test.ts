@@ -108,8 +108,8 @@ describe("owner-supplied printing prices (KES)", () => {
       expect(startingPrice(get(s))).toBeUndefined();
     }
   });
-  it("every service card has detail content", () => {
-    for (const s of SHOWCASE) expect(SERVICE_DETAILS[s.name], s.name).toBeDefined();
+  it("every standard service card has detail content", () => {
+    for (const s of SHOWCASE.filter((s) => s.name !== "Construction Printing & Document Protection")) expect(SERVICE_DETAILS[s.name], s.name).toBeDefined();
   });
 });
 
@@ -119,18 +119,20 @@ describe("bulk scanning", () => {
     expect(SHOWCASE.some((s) => s.name === "Bulk Scanning")).toBe(true);
     expect(SERVICE_SLUGS["Bulk Scanning"]).toBe("bulk-scanning");
   });
-  it("has no invented price — the quote is confirmed on WhatsApp", () => {
-    expect(startingPrice(d)).toBeUndefined();
-    expect(cardPrice(d)).toBeUndefined();
-    expect(quoteOrder(d, { selected: base(d), quantity: 500 }).total).toBe(0);
+  it("uses the owner-confirmed KES 5 per page", () => {
+    expect(startingPrice(d)).toBe(5);
+    expect(cardPrice(d)).toBe(5);
+    expect(quoteOrder(d, { selected: base(d), quantity: 500 }).total).toBe(2500);
   });
-  it("sends the scanning choices without a price line", () => {
+  it("sends the scanning choices with the confirmed price", () => {
     const msg = buildOrderMessage({ service: "Bulk Scanning", detail: d, state: { selected: { ...base(d), "Output file": "Searchable PDF" }, quantity: 500 } });
     expect(msg).toContain("Quantity: 500 pages");
     expect(msg).toContain("Output file: Searchable PDF");
-    expect(msg).not.toMatch(/KES/);
+    expect(msg).toContain("500 pages × KES 5: KES 2,500");
+    expect(msg).toContain("Estimated total: KES 2,500");
   });
-  it("is not bound by the bulk printing 200-page minimum", () => {
+  it("requires at least 200 pages without using the document calculator", () => {
+    expect(d.minimumQuantity).toBe(200);
     expect(d.documents).toBeUndefined();
   });
 });

@@ -154,8 +154,9 @@ function Admin() {
   const repeatCustomerCount = [...customerOrderCounts.values()].filter((count) => count > 1).length;
   const bestSellers = new Map<string, { quantity: number; revenue: number }>();
   for (const order of paidOrders) {
-    const lines = Array.isArray(order.items) ? order.items : [];
+    const lines = (Array.isArray(order.items) ? order.items : []) as Array<{ name?: unknown; quantity?: unknown; unit_price_kes?: unknown } | null>;
     for (const line of lines) {
+      if (!line) continue;
       const name = String(line.name ?? "Product");
       const quantity = Number(line.quantity ?? 0);
       const revenue = Number(line.unit_price_kes ?? 0) * quantity;
@@ -235,16 +236,20 @@ function Admin() {
     const date = new Date(order.created_at);
     const key = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
     if (dayMap.has(key)) {
-      weekdayTotals[date.getDay()].revenue += Number(order.amount_kes ?? 0);
-      hourTotals[date.getHours()].revenue += Number(order.amount_kes ?? 0);
+      const weekday = weekdayTotals[date.getDay()];
+      const hour = hourTotals[date.getHours()];
+      if (weekday) weekday.revenue += Number(order.amount_kes ?? 0);
+      if (hour) hour.revenue += Number(order.amount_kes ?? 0);
     }
   }
   for (const order of recordedPrintDeposits as any[]) {
     const date = new Date(order.print_updated_at || order.created_at);
     const key = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
     if (dayMap.has(key)) {
-      weekdayTotals[date.getDay()].revenue += Number(order.deposit_kes ?? 0);
-      hourTotals[date.getHours()].revenue += Number(order.deposit_kes ?? 0);
+      const weekday = weekdayTotals[date.getDay()];
+      const hour = hourTotals[date.getHours()];
+      if (weekday) weekday.revenue += Number(order.deposit_kes ?? 0);
+      if (hour) hour.revenue += Number(order.deposit_kes ?? 0);
     }
   }
   const peakHours = hourTotals.filter((item) => item.revenue > 0);
@@ -258,7 +263,7 @@ function Admin() {
       })
       .on("postgres_changes", { event: "UPDATE", schema: "public", table: "orders" }, (payload) => {
         void qc.invalidateQueries({ queryKey: ["admin-orders"] });
-        if (payload.new?.status === "paid" && payload.old?.status !== "paid") {
+        if (payload.new?.["status"] === "paid" && payload.old?.["status"] !== "paid") {
           toast.info("A paid shop order is ready to pack.");
         }
       })
@@ -319,6 +324,7 @@ function Admin() {
 
   async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!editing) return;
     const fd = new FormData(e.currentTarget);
     let image_url = productImageStoragePath(editing?.image_url) ?? editing?.image_url ?? null;
     const file = fd.get("image") as File | null;
@@ -409,7 +415,7 @@ function Admin() {
     await applyOrderStatus(cancellationTarget.id, "cancelled", {
       reason: cancellationReason,
       refundStatus: refundChoice,
-      refundReference: refundReference.trim() || undefined,
+      ...(refundReference.trim() ? { refundReference: refundReference.trim() } : {}),
     });
     setCancellationSaving(false);
     setCancellationTarget(null);
@@ -554,7 +560,7 @@ function Admin() {
                   <div className="grid gap-1.5"><Label htmlFor="walkin-product">Add product from inventory</Label><select id="walkin-product" value={walkInProductId} onChange={(event) => setWalkInProductId(event.target.value)} className="h-10 rounded-md border bg-background px-3 text-sm"><option value="">Choose an in-stock product</option>{(products.data ?? []).filter((product) => product.active && product.in_stock && product.price != null && Number(product.price) > 0).map((product) => <option key={product.id} value={product.id}>{product.name} · {formatKES(Number(product.price))}</option>)}</select></div>
                   <Button type="button" variant="outline" disabled={!walkInProductId} onClick={() => { setWalkInItems((current) => ({ ...current, [walkInProductId]: Math.min(50, (current[walkInProductId] ?? 0) + 1) })); setWalkInProductId(""); }}>Add to sale</Button>
                   <div className="divide-y rounded-lg border">
-                    {Object.entries(walkInItems).map(([id, quantity]) => { const product = (products.data ?? []).find((item) => item.id === id); if (!product) return null; return <div key={id} className="flex flex-wrap items-center justify-between gap-3 p-3"><div className="min-w-0"><p className="text-sm font-semibold">{product.name}</p><p className="text-xs text-muted-foreground">{formatKES(Number(product.price ?? 0))} each</p></div><div className="flex items-center gap-2"><Button type="button" size="icon" variant="outline" aria-label={"Decrease " + product.name} onClick={() => setWalkInItems((current) => { const next = { ...current }; if (next[id] <= 1) delete next[id]; else next[id] -= 1; return next; })}>−</Button><span className="w-6 text-center text-sm font-semibold">{quantity}</span><Button type="button" size="icon" variant="outline" aria-label={"Increase " + product.name} disabled={quantity >= 50} onClick={() => setWalkInItems((current) => ({ ...current, [id]: Math.min(50, current[id] + 1) }))}>+</Button><span className="w-24 text-right text-sm font-bold">{formatKES(Number(product.price ?? 0) * quantity)}</span></div></div>; })}
+                    {Object.entries(walkInItems).map(([id, quantity]) => { const product = (products.data ?? []).find((item) => item.id === id); if (!product) return null; return <div key={id} className="flex flex-wrap items-center justify-between gap-3 p-3"><div className="min-w-0"><p className="text-sm font-semibold">{product.name}</p><p className="text-xs text-muted-foreground">{formatKES(Number(product.price ?? 0))} each</p></div><div className="flex items-center gap-2"><Button type="button" size="icon" variant="outline" aria-label={"Decrease " + product.name} onClick={() => setWalkInItems((current) => { const next = { ...current }; if ((next[id] ?? 0) <= 1) delete next[id]; else next[id] = (next[id] ?? 1) - 1; return next; })}>−</Button><span className="w-6 text-center text-sm font-semibold">{quantity}</span><Button type="button" size="icon" variant="outline" aria-label={"Increase " + product.name} disabled={quantity >= 50} onClick={() => setWalkInItems((current) => ({ ...current, [id]: Math.min(50, (current[id] ?? 0) + 1) }))}>+</Button><span className="w-24 text-right text-sm font-bold">{formatKES(Number(product.price ?? 0) * quantity)}</span></div></div>; })}
                     {Object.keys(walkInItems).length === 0 && <p className="p-4 text-sm text-muted-foreground">No products added yet.</p>}
                   </div>
                 </div>
@@ -608,7 +614,7 @@ function Admin() {
           </div>
           {orderOverviewFilter !== "all" && <div className="mb-3 flex items-center justify-between rounded-lg border bg-primary/5 px-3 py-2 text-sm"><span>Showing: <strong>{({ new: "Paid orders to pack", incomplete: "Incomplete checkouts", completed: "Completed", cancelled: "Cancelled", refunds: "Refunds pending", processing: "Processing", collection: "Ready for collection", dispatch: "Ready for dispatch" } as const)[orderOverviewFilter]}</strong></span><button type="button" className="text-primary underline underline-offset-2" onClick={() => setOrderOverviewFilter("all")}>Clear filter</button></div>}
           <ul className="divide-y rounded-lg border">
-            {(orders.data ?? []).filter((o) => JSON.stringify([o.customer_name, o.customer_phone, o.id, o.mpesa_receipt_number, o.mpesa_receipt, o.checkout_request_id]).toLowerCase().includes(orderSearch.trim().toLowerCase()) && (orderOverviewFilter === "all" || (orderOverviewFilter === "new" && o.status === "paid") || (orderOverviewFilter === "incomplete" && o.status === "pending_payment") || (orderOverviewFilter === "completed" && o.status === "completed") || (orderOverviewFilter === "cancelled" && o.status === "cancelled") || (orderOverviewFilter === "refunds" && o.status === "cancelled" && o.refund_status === "pending") || (orderOverviewFilter === "processing" && o.status === "processing") || (orderOverviewFilter === "collection" && o.status === "ready_for_collection") || (orderOverviewFilter === "dispatch" && o.status === "ready_for_dispatch"))).map((o) => {
+            {(orders.data ?? []).filter((o) => { const payment = o as typeof o & { mpesa_receipt_number?: string; mpesa_receipt?: string; checkout_request_id?: string }; return JSON.stringify([o.customer_name, o.customer_phone, o.id, payment.mpesa_receipt_number, payment.mpesa_receipt, payment.checkout_request_id]).toLowerCase().includes(orderSearch.trim().toLowerCase()) && (orderOverviewFilter === "all" || (orderOverviewFilter === "new" && o.status === "paid") || (orderOverviewFilter === "incomplete" && o.status === "pending_payment") || (orderOverviewFilter === "completed" && o.status === "completed") || (orderOverviewFilter === "cancelled" && o.status === "cancelled") || (orderOverviewFilter === "refunds" && o.status === "cancelled" && o.refund_status === "pending") || (orderOverviewFilter === "processing" && o.status === "processing") || (orderOverviewFilter === "collection" && o.status === "ready_for_collection") || (orderOverviewFilter === "dispatch" && o.status === "ready_for_dispatch")); }).map((o) => {
               const paid = ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"].includes(o.status);
               const items = Array.isArray(o.items) ? o.items : [];
               const phone = String(o.customer_phone ?? "").replace(/\D/g, "").replace(/^0/, "254");
@@ -796,7 +802,7 @@ function Admin() {
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filter product reviews">
             {(["pending", "approved", "rejected"] as const).map((status) => {
               const count = (reviews.data ?? []).filter((review) => review.status === status).length;
-              return <Button key={status} size="sm" variant={reviewFilter === status ? "default" : "outline"} onClick={() => setReviewFilter(status)}>{status === "pending" ? "Pending approval" : status[0].toUpperCase() + status.slice(1)} ({count})</Button>;
+              return <Button key={status} size="sm" variant={reviewFilter === status ? "default" : "outline"} onClick={() => setReviewFilter(status)}>{status === "pending" ? "Pending approval" : status.charAt(0).toUpperCase() + status.slice(1)} ({count})</Button>;
             })}
           </div>
           {visibleReviews.length ? visibleReviews.map((review: any) => {

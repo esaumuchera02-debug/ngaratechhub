@@ -23,11 +23,18 @@ export function CookieConsent() {
     setOpen(false);
   };
 
+  const isAuthPage = path === "/account" || path === "/auth";
+  const position = isOrderPage(path)
+    ? "top-3 md:top-auto md:right-24"
+    : isAuthPage
+      ? "bottom-4 md:left-6 md:right-auto"
+      : "bottom-24 md:right-24";
+
   return (
     <div
       role="region"
       aria-label="Cookie notice"
-      className={`fixed inset-x-3 z-50 flex items-center gap-3 rounded-xl border bg-card/95 px-3.5 py-2.5 shadow-lg backdrop-blur md:inset-x-auto md:right-24 md:bottom-6 md:block md:max-w-md md:p-4 ${isOrderPage(path) ? "top-3 md:top-auto" : "bottom-24"}`}
+      className={`fixed inset-x-3 z-50 flex items-center gap-3 rounded-xl border bg-card/95 px-3.5 py-2.5 shadow-lg backdrop-blur md:inset-x-auto md:bottom-6 md:block md:max-w-md md:p-4 ${position}`}
     >
       <p className="min-w-0 flex-1 text-xs leading-snug md:text-sm md:leading-relaxed">
         <span className="md:hidden">We use cookies to keep your cart working. </span>

@@ -17,7 +17,7 @@ export function HomepagePriceEstimator() {
   const minimum = jobType === "bulk" ? BULK_MIN_PAGES : 1;
   const pages = Math.max(minimum, Math.floor(Number(quantity) || minimum));
   const service = jobType === "bulk" ? "Bulk Printing" : "Document Printing";
-  const detail = SERVICE_DETAILS[service];
+  const detail = SERVICE_DETAILS[service]!;
   const price = unitPrice(detail, { "Print colour": colour, "Print sides": sides });
   const total = useMemo(() => (price ?? 0) * pages, [price, pages]);
   const minimumNote = jobType === "bulk"

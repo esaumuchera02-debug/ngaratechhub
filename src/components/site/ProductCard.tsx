@@ -32,7 +32,7 @@ export function ProductCard({ p }: { p: Product }) {
           {p.in_stock && <span className="rounded border border-primary/20 bg-primary/5 px-1.5 py-0.5 font-semibold text-primary">Ready for pickup · Highlands Plaza</span>}
           {connectorLabels(p).map((label) => <span key={label} className="rounded border px-1.5 py-0.5 text-muted-foreground">{label}</span>)}
           {(p.compatible_models?.length ? p.compatible_models.slice(0, 3) : productCompatibility(p)).map((label) => <span key={label} className="rounded border border-primary/20 bg-primary/5 px-1.5 py-0.5 text-muted-foreground">{label}</span>)}
-          {p.compatible_models?.length > 3 && <span className="text-muted-foreground">+{p.compatible_models.length - 3} models</span>}
+          {(p.compatible_models?.length ?? 0) > 3 && <span className="text-muted-foreground">+{(p.compatible_models?.length ?? 0) - 3} models</span>}
         </div>
         <div className="mt-3">
           {p.price == null ? <p className="text-base font-extrabold tracking-tight">Price on request</p> : <>

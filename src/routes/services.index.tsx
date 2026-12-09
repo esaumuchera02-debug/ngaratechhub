@@ -92,26 +92,6 @@ function ServicesPage() {
   );
 }
 
-function QuickPrintTile({ name, price, icon: Icon, description }: { name: string; price: string; icon: React.ElementType; description: string }) {
-  const slug = SERVICE_SLUGS[name];
-  const isConstruction = name === "Construction Printing & Document Protection";
-  if (!slug && !isConstruction) return null;
-  return (
-    <Link to={isConstruction ? "/construction-printing-nairobi" : "/services/printing/$slug"} params={isConstruction ? undefined : { slug }}
-      className="group flex min-h-[112px] flex-col justify-between rounded-xl border bg-card p-3 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-[124px] sm:p-4">
-      <span className="flex items-center justify-between gap-2">
-        <span className="grid h-9 w-9 place-items-center rounded-lg bg-accent text-accent-foreground"><Icon className="h-4 w-4" /></span>
-        <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-brand" />
-      </span>
-      <span className="mt-3 block min-w-0">
-        <span className="block text-sm font-bold leading-tight">{name}</span>
-        <span className="mt-1 block text-[11px] font-semibold text-brand">{price}</span>
-        <span className="mt-0.5 block text-[11px] text-muted-foreground">{description}</span>
-      </span>
-    </Link>
-  );
-}
-
 type HeroJobType = "document" | "bulk" | "cards";
 type HeroColour = "Black & white" | "Colour";
 
@@ -131,8 +111,8 @@ function PrintHeroEstimator() {
     binding: "none",
   };
   const bulk = jobType === "bulk" ? bulkEstimate(bulkJob, sides) : null;
-  const documentRate = unitPrice(SERVICE_DETAILS["Document Printing"], { "Print colour": colour }) ?? 0;
-  const cardRate = unitPrice(SERVICE_DETAILS["Business Cards"], {}) ?? 0;
+  const documentRate = unitPrice(SERVICE_DETAILS["Document Printing"]!, { "Print colour": colour }) ?? 0;
+  const cardRate = unitPrice(SERVICE_DETAILS["Business Cards"]!, {}) ?? 0;
   const rate = jobType === "document" ? documentRate : jobType === "cards" ? cardRate : (bulk && pages ? bulk.total / pages : 0);
   const total = jobType === "bulk" ? (bulk?.total ?? 0) : rate * pages;
   const unit = jobType === "cards" ? "cards" : "pages";
@@ -326,8 +306,11 @@ function ShowcaseCard({ s }: { s: ShowcaseService }) {
         const slug = SERVICE_SLUGS[s.name];
         const isConstruction = s.name === "Construction Printing & Document Protection";
         if (!slug && !isConstruction) return null;
+        const linkProps = isConstruction
+          ? { to: "/construction-printing-nairobi" as const }
+          : { to: "/services/printing/$slug" as const, params: { slug: slug! } };
         return (
-          <Link to={isConstruction ? "/construction-printing-nairobi" : "/services/printing/$slug"} params={isConstruction ? undefined : { slug }} aria-label={`${s.name}${start !== undefined ? ` — from ${formatKES(start)} per ${d?.unit}` : ""} — view options and order`}
+          <Link {...linkProps} aria-label={`${s.name}${start !== undefined ? ` — from ${formatKES(start)} per ${d?.unit}` : ""} — view options and order`}
             className="svc-card group flex w-full flex-col overflow-hidden rounded-lg border bg-card text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-surface">
               <img src={s.img} alt={`${s.alt} — ${s.name}`} loading="lazy" decoding="async" width={944} height={704} className="h-full w-full object-cover" />

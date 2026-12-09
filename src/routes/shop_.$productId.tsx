@@ -162,7 +162,7 @@ function ProductPage() {
   if (!p) return null;
   const hasPerModelColours = Boolean(p.model_colours && Object.keys(p.model_colours).length > 0);
   const availableColours = phoneModel && p.model_colours && Object.prototype.hasOwnProperty.call(p.model_colours, phoneModel)
-    ? p.model_colours[phoneModel]
+    ? (p.model_colours[phoneModel] ?? [])
     : (hasPerModelColours ? [] : (p.available_colours ?? []));
   const modelColourImage = phoneModel && colour ? p.variant_images?.[phoneModel]?.[colour] : undefined;
   const selectedImage = galleryImage || modelColourImage || (!p.model_colours && colour && p.colour_images?.[colour]) || p.image_url;
@@ -198,7 +198,7 @@ function ProductPage() {
           {p.description && <p className="mt-6 whitespace-pre-line text-muted-foreground">{p.description}</p>}
           {p.in_stock && p.price != null ? <>
             {(needsModel || p.compatible_models?.length || availableColours.length) && <div className="mt-6 grid gap-3 sm:grid-cols-2">
-              {(needsModel || p.compatible_models?.length > 0) && <label className="text-sm font-medium">Phone model *
+              {(needsModel || (p.compatible_models?.length ?? 0) > 0) && <label className="text-sm font-medium">Phone model *
                 {p.compatible_models?.length ? <select required value={phoneModel} onChange={(e) => { setPhoneModel(e.target.value); setColour(""); setGalleryImage(null); }} aria-label={`Phone model for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm"><option value="">Select phone model</option>{p.compatible_models.map((model) => <option key={model} value={model}>{model}</option>)}</select> : <input required value={phoneModel} onChange={(e) => setPhoneModel(e.target.value)} placeholder="Enter your phone model" aria-label={`Phone model for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />}
               </label>}
               {(availableColours.length > 0 || (p.compatible_models?.length && hasPerModelColours)) ? <div className="text-sm font-medium">Colour *

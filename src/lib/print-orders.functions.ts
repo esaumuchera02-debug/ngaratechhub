@@ -67,11 +67,13 @@ export const submitPrintOrder = createServerFn({ method: "POST" })
       service: data.service,
       message: data.details,
       status: "new",
-      attachments,
+      // Generated types predate this optional JSON field; runtime validation is above.
+      attachments: attachments as never,
       print_reference: reference,
       tracking_token_hash: hash(trackingToken),
       print_status: "received",
-      deposit_kes: null,
+      // The current schema uses null to distinguish no deposit from a recorded zero.
+      deposit_kes: null as unknown as number,
       print_updated_at: new Date().toISOString(),
     }).select("id").single();
     if (error || !order) {

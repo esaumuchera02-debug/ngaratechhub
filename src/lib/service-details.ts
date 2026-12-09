@@ -22,6 +22,8 @@ export type ServiceDetail = {
   printJob: boolean;
   /** Bulk jobs: order by documents (pages per copy × copies) with a 200-page minimum. */
   documents?: boolean;
+  /** Minimum accepted quantity for non-document services, such as bulk scanning. */
+  minimumQuantity?: number;
   /** Designing fee (KES, per order) when the customer needs design help. undefined = confirmed on WhatsApp. */
   designFee?: number | undefined;
   /** Ask the customer for a custom size (width × height in cm); the price depends on it. */
@@ -125,7 +127,8 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
       { label: "Output file", choices: [{ label: "Searchable PDF" }, { label: "PDF" }, { label: "JPEG images" }] },
       { label: "Scan size", choices: [{ label: "A4" }, { label: "A3" }, { label: "ID & small items" }] },
     ],
-    quantities: [50, 100, 250, 500, 1000],
+    quantities: [200, 250, 500, 1000],
+    minimumQuantity: 200,
     includes: ["Searchable PDF or image files", "A4, A3, photos, registers and ID documents", "Files sent on WhatsApp, email or a flash disk"],
     printJob: false,
   },
