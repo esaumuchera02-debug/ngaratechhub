@@ -116,7 +116,7 @@ function Admin() {
   const counterStatus = useQuery({
     queryKey: ["walk-in-counter-status", walkInCounterOrderId],
     enabled: role.data === true && Boolean(walkInCounterOrderId),
-    refetchInterval: (query) => query.state.data?.paid ? false : 2500,
+    refetchInterval: (query) => query.state.data && query.state.data.status !== "pending_payment" ? false : 2500,
     queryFn: () => fetchWalkInCounterStatus({ data: { orderId: walkInCounterOrderId! } }),
   });
   const reviews = useQuery({
