@@ -264,7 +264,7 @@ function GroupedCards() {
       {groups.map((g) => (
         <div key={g.label} className="md:contents">
           <div className="mb-3 flex items-baseline justify-between md:hidden">
-            <h2 className="text-lg font-bold">{g.label}</h2>
+            <h3 className="text-lg font-bold">{g.label}</h3>
             {g.items.length > 1 && <span className="text-xs text-muted-foreground">{g.items.length} services · swipe</span>}
           </div>
           <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-px-5 px-5 pb-2 md:contents">
