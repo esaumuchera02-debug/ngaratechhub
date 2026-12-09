@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 const SITE_ORIGIN = "https://www.ngaratech.co.ke";
-type DocumentClaims = { type: "invoice" | "receipt"; orderId: string; paymentId?: string; exp: number };
+type DocumentClaims = { type: "invoice" | "receipt"; orderId: string; paymentId?: string; paper?: "a4" | "thermal"; exp: number };
 
 function signingSecret() {
   const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"];
@@ -38,7 +38,7 @@ export function verifyDocumentToken(token: string): DocumentClaims | null {
 
 type PdfOrder = {
   id: string; customer_name: string; customer_email?: string | null; customer_phone?: string | null;
-  amount_kes: number; items?: Array<{ name: string; quantity: number; unit_price_kes: number; phone_model?: string; colour?: string }>;
+  amount_kes: number; items?: Array<{ name: string; quantity: number; unit_price_kes: number; phone_model?: string; colour?: string; sale_type?: string }>;
   fulfilment_method?: string | null; delivery_address?: string | null; delivery_fee_kes?: number | null;
   discount_kes?: number | null; created_at?: string | null;
 };
@@ -80,8 +80,10 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
   c += text(325, 729, 9, "+254 769 705 399  |  www.ngaratech.co.ke", "1 1 1");
   c += text(42, 673, 10, kind === "receipt" ? "OFFICIAL COUNTER PAYMENT RECEIPT" : "CUSTOMER INVOICE", BLUE, true);
   c += text(42, 642, 22, kind === "receipt" ? "PAYMENT RECEIVED" : "INVOICE", BLACK, true);
-  c += text(42, 620, 10, `Order reference: ${order.id.slice(0, 8).toUpperCase()}`, GREY);
-  c += text(42, 604, 10, `Date: ${clean(kind === "receipt" ? payment?.transaction_date || order.created_at || new Date().toISOString() : order.created_at || new Date().toISOString()).slice(0, 32)}`, GREY);
+  const isWalkIn = (order.items ?? []).some((item) => item.sale_type?.startsWith("walk_in"));
+  c += text(42, 620, 10, `Order reference: ${isWalkIn ? "NTH-WI-" : ""}${order.id.slice(0, 8).toUpperCase()}`, GREY);
+  const dateValue = kind === "receipt" ? payment?.transaction_date || order.created_at || new Date().toISOString() : order.created_at || new Date().toISOString();
+  c += text(42, 604, 10, `Date: ${new Intl.DateTimeFormat("en-KE", { timeZone: "Africa/Nairobi", dateStyle: "medium", timeStyle: "short" }).format(new Date(dateValue))}`, GREY);
   if (kind === "receipt" && payment) {
     c += rect(42, 540, 528, 48, BLACK);
     c += text(56, 569, 9, "AMOUNT RECEIVED", "0.7 0.75 0.8", true);
@@ -131,12 +133,54 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
   c += text(42, 35, 8, "This document was generated electronically by Ngara Tech Hub.", GREY);
   return c;
 }
-export function createOrderPdf(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPayment) {
-  const stream = buildPage(order, kind, payment);
+function buildThermalPage(order: PdfOrder, payment: PdfPayment) {
+  const width = 226.77;
+  const items = Array.isArray(order.items) ? order.items : [];
+  const linesPerItem = items.reduce((sum, item) => sum + wrap(item.name, 30).length + 2, 0);
+  const height = Math.max(420, 390 + linesPerItem * 11);
+  let y = height - 28;
+  let c = "";
+  const put = (value: string, size = 8, bold = false, x = 12) => { c += text(x, y, size, value, BLACK, bold); y -= size + 5; };
+  const rule = () => { c += line(12, y, width - 12, y); y -= 10; };
+  const isWalkIn = items.some((item) => item.sale_type?.startsWith("walk_in"));
+  const dateValue = payment.transaction_date || order.created_at || new Date().toISOString();
+  put("NGARA TECH HUB", 13, true, 12);
+  put("Highlands Plaza, Ground Floor", 7);
+  put("Opposite Qwetu Parklands, Ngara", 7);
+  put("+254 769 705 399", 7);
+  put("OFFICIAL PAYMENT RECEIPT", 9, true);
+  rule();
+  put(`Ref: ${isWalkIn ? "NTH-WI-" : ""}${order.id.slice(0, 8).toUpperCase()}`, 8, true);
+  put(new Intl.DateTimeFormat("en-KE", { timeZone: "Africa/Nairobi", dateStyle: "medium", timeStyle: "short" }).format(new Date(dateValue)), 7);
+  put(`Customer: ${order.customer_name || "Walk-in Customer"}`, 7);
+  if (order.customer_phone) put(`Phone: ${order.customer_phone}`, 7);
+  rule();
+  for (const item of items) {
+    for (const nameLine of wrap(item.name, 30)) put(nameLine, 8, true);
+    put(`${item.quantity} x ${money(item.unit_price_kes)}   ${money(item.quantity * item.unit_price_kes)}`, 7);
+  }
+  rule();
+  const subtotal = items.reduce((sum, item) => sum + Number(item.unit_price_kes) * Number(item.quantity), 0);
+  put(`Subtotal: ${money(subtotal)}`, 8, false, 80);
+  if (Number(order.discount_kes || 0) > 0) put(`Discount: -${money(Number(order.discount_kes))}`, 8, false, 80);
+  put(`TOTAL PAID: ${money(order.amount_kes)}`, 11, true, 55);
+  rule();
+  const method = payment.payment_method === "cash" ? "CASH" : payment.payment_method === "direct_till" ? "DIRECT TILL" : "M-PESA";
+  put(`Payment: ${method}`, 8, true);
+  const reference = payment.mpesa_receipt_number || payment.payment_reference;
+  if (reference) put(`Ref: ${reference}`, 8);
+  put("Thank you for shopping with us!", 8, true, 18);
+  put("www.ngaratech.co.ke", 7, false, 55);
+  return { stream: c, width, height };
+}
+export function createOrderPdf(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPayment, paper: "a4" | "thermal" = "a4") {
+  const thermal = kind === "receipt" && paper === "thermal" && payment ? buildThermalPage(order, payment) : null;
+  const stream = thermal?.stream ?? buildPage(order, kind, payment);
+  const pageBox = thermal ? `[0 0 ${thermal.width} ${thermal.height}]` : "[0 0 612 792]";
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox ${pageBox} /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>",
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>",
     `<< /Length ${Buffer.byteLength(stream, "ascii")} >>\nstream\n${stream}endstream`,
