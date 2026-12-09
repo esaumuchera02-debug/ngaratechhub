@@ -85,12 +85,12 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
     c += rect(42, 540, 528, 48, BLACK);
     c += text(56, 569, 9, "AMOUNT RECEIVED", "0.7 0.75 0.8", true);
     c += text(56, 548, 20, money(payment.amount_kes), BLUE, true);
-    c += text(325, 557, 10, `M-PESA: ${payment.mpesa_receipt_number}`, "1 1 1", true);
-    c += text(42, 520, 10, `Safaricom receipt: ${payment.mpesa_receipt_number}`, GREY);
+    c += text(325, 557, 10, `${payment.payment_method === "cash" ? "CASH" : payment.payment_method === "direct_till" ? "DIRECT TILL" : "M-PESA"}: ${payment.mpesa_receipt_number || payment.payment_reference || "Verified"}`, "1 1 1", true);
+    if (payment.mpesa_receipt_number) c += text(42, 520, 10, `Safaricom receipt: ${payment.mpesa_receipt_number}`, GREY);
   }
   const startY = kind === "receipt" ? 494 : 572;
   c += text(42, startY, 10, "BILL TO", BLUE, true);
-  c += text(42, startY - 18, 11, order.customer_name, BLACK, true);
+  c += text(42, startY - 18, 11, order.customer_name || "Walk-in Customer", BLACK, true);
   c += text(42, startY - 34, 9, order.customer_phone || "", GREY);
   c += text(42, startY - 49, 9, order.customer_email || "", GREY);
   const shipY = startY - 74;
