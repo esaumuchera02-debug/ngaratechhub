@@ -15,7 +15,7 @@ export function SiteFooter() {
           <div className="mt-5"><TrustBadges compact /></div>
         </div>
         <div>
-          <h3 className="text-sm font-bold">Explore</h3>
+          <h2 className="text-sm font-bold">Explore</h2>
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
             <li><Link to="/" className="hover:text-foreground">Home</Link></li>
             <li><Link to="/services" className="hover:text-foreground">Printing</Link></li>
@@ -27,7 +27,7 @@ export function SiteFooter() {
           </ul>
         </div>
         <div>
-          <h3 className="text-sm font-bold">Get in touch</h3>
+          <h2 className="text-sm font-bold">Get in touch</h2>
           <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
             <li><a href={waLink()} target="_blank" rel="noreferrer" className="hover:text-foreground">WhatsApp {BUSINESS.phoneDisplay}</a></li>
             <li><a href={`mailto:${BUSINESS.email}`} className="hover:text-foreground">{BUSINESS.email}</a></li>

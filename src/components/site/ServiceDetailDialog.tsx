@@ -45,7 +45,7 @@ function Section({ title, hint, children }: { title: string; hint?: string; chil
   return (
     <section className="mt-7">
       <div className="mb-2.5 flex items-baseline justify-between gap-3">
-        <div className="flex items-center gap-1"><h3 className="text-sm font-semibold">{title}</h3><PrintOptionHelp label={title} /></div>
+        <div className="flex items-center gap-1"><h2 className="text-sm font-semibold">{title}</h2><PrintOptionHelp label={title} /></div>
         {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
       </div>
       {children}
@@ -430,7 +430,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
             </label>
 
             <section className="mt-7 rounded-xl border bg-surface p-4" aria-label="Order summary">
-              <h3 className="text-sm font-semibold">Order summary</h3>
+              <h2 className="text-sm font-semibold">Order summary</h2>
               <dl className="mt-3 space-y-2 text-sm">
                 <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Service</dt><dd className="text-right font-medium">{service.name}</dd></div>
                 {quote.unit !== undefined && (
