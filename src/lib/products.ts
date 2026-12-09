@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { getPublicProducts } from "@/lib/product-images.functions";
 
 export { productSlug } from "./product-slug";
 
@@ -24,13 +24,7 @@ export type Product = {
 export const productsQuery = queryOptions({
   queryKey: ["products", "public"],
   queryFn: async () => {
-    const { data, error } = await supabase
-      .from("products")
-      .select("id,name,description,category,price,image_url,in_stock,active,compatible_models,available_colours,model_colours,colour_images,variant_images")
-      .eq("active", true)
-      .order("created_at", { ascending: false });
-    if (error) throw error;
-    return (data ?? []) as Product[];
+    return await getPublicProducts() as Product[];
   },
 });
 
@@ -38,13 +32,7 @@ export const productQuery = (id: string) =>
   queryOptions({
     queryKey: ["products", "public", id],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("products")
-        .select("id,name,description,category,price,image_url,in_stock,active,compatible_models,available_colours,model_colours,colour_images,variant_images")
-        .eq("id", id)
-        .eq("active", true)
-        .maybeSingle();
-      if (error) throw error;
-      return (data as Product | null) ?? null;
+      const products = await getPublicProducts() as Product[];
+      return products.find((product) => product.id === id) ?? null;
     },
   });
