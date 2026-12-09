@@ -92,7 +92,15 @@ export const createWalkInSale = createServerFn({ method: "POST" })
       fulfilment_method: "pickup", delivery_address: null, delivery_distance_km: null,
       delivery_fee_kes: 0, discount_kes: data.discountKes,
     }).select("id,created_at").single();
-    if (orderError || !order) throw new Error("Could not create the walk-in sale. Please try again.");
+    if (orderError || !order) {
+      console.error("[ADMIN] Walk-in order insert failed", {
+        code: orderError?.code ?? null,
+        message: orderError?.message ?? "No order row returned",
+        details: orderError?.details ?? null,
+        hint: orderError?.hint ?? null,
+      });
+      throw new Error(`Could not create the walk-in sale: ${orderError?.message ?? "No order row returned"}`);
+    }
 
     if (paidImmediately) {
       return { orderId: order.id, amountKes, subtotalKes, discountKes: data.discountKes, paymentMethod: data.paymentMethod, status: "paid" as const };
