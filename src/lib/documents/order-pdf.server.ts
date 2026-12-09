@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 const SITE_ORIGIN = "https://www.ngaratech.co.ke";
-type DocumentClaims = { type: "invoice" | "receipt"; orderId: string; paymentId?: string; exp: number };
+type DocumentClaims = { type: "invoice" | "receipt"; orderId: string; paymentId?: string; paper?: "a4" | "thermal"; exp: number };
 
 function signingSecret() {
   const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"];
@@ -28,7 +28,7 @@ export function verifyDocumentToken(token: string): DocumentClaims | null {
     if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
     const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as DocumentClaims;
     if (!claims.orderId || !Number.isInteger(claims.exp) || claims.exp < Math.floor(Date.now() / 1000)) return null;
-    if (claims.type === "receipt" && !claims.paymentId) return null;
+
     if (claims.type !== "invoice" && claims.type !== "receipt") return null;
     return claims;
   } catch {
@@ -38,11 +38,11 @@ export function verifyDocumentToken(token: string): DocumentClaims | null {
 
 type PdfOrder = {
   id: string; customer_name: string; customer_email?: string | null; customer_phone?: string | null;
-  amount_kes: number; items?: Array<{ name: string; quantity: number; unit_price_kes: number; phone_model?: string; colour?: string }>;
+  amount_kes: number; items?: Array<{ name: string; quantity: number; unit_price_kes: number; phone_model?: string; colour?: string; sale_type?: string }>;
   fulfilment_method?: string | null; delivery_address?: string | null; delivery_fee_kes?: number | null;
   discount_kes?: number | null; created_at?: string | null;
 };
-type PdfPayment = { amount_kes: number; mpesa_receipt_number: string; transaction_date?: string | null };
+type PdfPayment = { amount_kes: number; mpesa_receipt_number?: string | null; transaction_date?: string | null; payment_method?: string | null; payment_reference?: string | null };
 const BLUE = "0.22 0.71 1";
 const BLACK = "0 0 0";
 const GREY = "0.38 0.42 0.46";
@@ -77,20 +77,23 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
   c += rect(0, 692, 612, 100, BLACK);
   c += text(42, 750, 24, "Accessories & Prints", BLUE, true);
   c += text(42, 729, 9, "NGARA TECH HUB", "1 1 1", true);
-  c += text(42, 673, 10, kind === "receipt" ? "OFFICIAL M-PESA PAYMENT RECEIPT" : "CUSTOMER INVOICE", BLUE, true);
+  c += text(325, 729, 9, "+254 769 705 399  |  www.ngaratech.co.ke", "1 1 1");
+  c += text(42, 673, 10, kind === "receipt" ? "OFFICIAL COUNTER PAYMENT RECEIPT" : "CUSTOMER INVOICE", BLUE, true);
   c += text(42, 642, 22, kind === "receipt" ? "PAYMENT RECEIVED" : "INVOICE", BLACK, true);
-  c += text(42, 620, 10, `Order reference: ${order.id.slice(0, 8).toUpperCase()}`, GREY);
-  c += text(42, 604, 10, `Date: ${clean(kind === "receipt" ? payment?.transaction_date || new Date().toISOString() : order.created_at || new Date().toISOString()).slice(0, 32)}`, GREY);
+  const isWalkIn = (order.items ?? []).some((item) => item.sale_type?.startsWith("walk_in"));
+  c += text(42, 620, 10, `Order reference: ${isWalkIn ? "NTH-WI-" : ""}${order.id.slice(0, 8).toUpperCase()}`, GREY);
+  const dateValue = kind === "receipt" ? payment?.transaction_date || order.created_at || new Date().toISOString() : order.created_at || new Date().toISOString();
+  c += text(42, 604, 10, `Date: ${new Intl.DateTimeFormat("en-KE", { timeZone: "Africa/Nairobi", dateStyle: "medium", timeStyle: "short" }).format(new Date(dateValue))}`, GREY);
   if (kind === "receipt" && payment) {
     c += rect(42, 540, 528, 48, BLACK);
     c += text(56, 569, 9, "AMOUNT RECEIVED", "0.7 0.75 0.8", true);
     c += text(56, 548, 20, money(payment.amount_kes), BLUE, true);
-    c += text(325, 557, 10, `M-PESA: ${payment.mpesa_receipt_number}`, "1 1 1", true);
-    c += text(42, 520, 10, `Safaricom receipt: ${payment.mpesa_receipt_number}`, GREY);
+    c += text(325, 557, 10, `${payment.payment_method === "cash" ? "CASH" : payment.payment_method === "direct_till" ? "DIRECT TILL 3393370" : "M-PESA"}: ${payment.mpesa_receipt_number || payment.payment_reference || "Verified"}`, "1 1 1", true);
+    if (payment.mpesa_receipt_number) c += text(42, 520, 10, `Safaricom receipt: ${payment.mpesa_receipt_number}`, GREY);
   }
   const startY = kind === "receipt" ? 494 : 572;
   c += text(42, startY, 10, "BILL TO", BLUE, true);
-  c += text(42, startY - 18, 11, order.customer_name, BLACK, true);
+  c += text(42, startY - 18, 11, order.customer_name || "Walk-in Customer", BLACK, true);
   c += text(42, startY - 34, 9, order.customer_phone || "", GREY);
   c += text(42, startY - 49, 9, order.customer_email || "", GREY);
   const shipY = startY - 74;
@@ -124,18 +127,60 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
   if (Number(order.delivery_fee_kes || 0) > 0) { c += text(360, y, 9, `Delivery: ${money(Number(order.delivery_fee_kes))}`, GREY); y -= 16; }
   c += rect(350, y - 20, 220, 42, BLACK);
   c += text(362, y + 5, 9, kind === "receipt" ? "AMOUNT PAID" : "TOTAL DUE", "1 1 1", true);
-  c += text(455, y - 11, 14, money(kind === "receipt" ? payment?.amount_kes || order.amount_kes : order.amount_kes), BLUE, true);
+  c += text(455, y - 11, 14, money(kind === "receipt" ? order.amount_kes : order.amount_kes), BLUE, true);
   c += text(42, 70, 9, "NGARA TECH HUB  |  Highlands Plaza, Ngara, Nairobi, Kenya", BLUE, true);
   c += text(42, 54, 9, "www.ngaratech.co.ke  |  Thank you for shopping with us!", GREY);
   c += text(42, 35, 8, "This document was generated electronically by Ngara Tech Hub.", GREY);
   return c;
 }
-export function createOrderPdf(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPayment) {
-  const stream = buildPage(order, kind, payment);
+function buildThermalPage(order: PdfOrder, payment: PdfPayment) {
+  const width = 226.77;
+  const items = Array.isArray(order.items) ? order.items : [];
+  const linesPerItem = items.reduce((sum, item) => sum + wrap(item.name, 30).length + 2, 0);
+  const height = Math.max(420, 390 + linesPerItem * 11);
+  let y = height - 28;
+  let c = "";
+  const put = (value: string, size = 8, bold = false, x = 12) => { c += text(x, y, size, value, BLACK, bold); y -= size + 5; };
+  const rule = () => { c += line(12, y, width - 12, y); y -= 10; };
+  const isWalkIn = items.some((item) => item.sale_type?.startsWith("walk_in"));
+  const dateValue = payment.transaction_date || order.created_at || new Date().toISOString();
+  put("NGARA TECH HUB", 13, true, 12);
+  put("Highlands Plaza, Ground Floor", 7);
+  put("Opposite Qwetu Parklands, Ngara", 7);
+  put("+254 769 705 399", 7);
+  put("OFFICIAL PAYMENT RECEIPT", 9, true);
+  rule();
+  put(`Ref: ${isWalkIn ? "NTH-WI-" : ""}${order.id.slice(0, 8).toUpperCase()}`, 8, true);
+  put(new Intl.DateTimeFormat("en-KE", { timeZone: "Africa/Nairobi", dateStyle: "medium", timeStyle: "short" }).format(new Date(dateValue)), 7);
+  put(`Customer: ${order.customer_name || "Walk-in Customer"}`, 7);
+  if (order.customer_phone) put(`Phone: ${order.customer_phone}`, 7);
+  rule();
+  for (const item of items) {
+    for (const nameLine of wrap(item.name, 30)) put(nameLine, 8, true);
+    put(`${item.quantity} x ${money(item.unit_price_kes)}   ${money(item.quantity * item.unit_price_kes)}`, 7);
+  }
+  rule();
+  const subtotal = items.reduce((sum, item) => sum + Number(item.unit_price_kes) * Number(item.quantity), 0);
+  put(`Subtotal: ${money(subtotal)}`, 8, false, 80);
+  if (Number(order.discount_kes || 0) > 0) put(`Discount: -${money(Number(order.discount_kes))}`, 8, false, 80);
+  put(`TOTAL PAID: ${money(order.amount_kes)}`, 11, true, 55);
+  rule();
+  const method = payment.payment_method === "cash" ? "CASH" : payment.payment_method === "direct_till" ? "DIRECT TILL 3393370" : "M-PESA";
+  put(`Payment: ${method}`, 8, true);
+  const reference = payment.mpesa_receipt_number || payment.payment_reference;
+  if (reference) put(`Ref: ${reference}`, 8);
+  put("Thank you for shopping with us!", 8, true, 18);
+  put("www.ngaratech.co.ke", 7, false, 55);
+  return { stream: c, width, height };
+}
+export function createOrderPdf(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPayment, paper: "a4" | "thermal" = "a4") {
+  const thermal = kind === "receipt" && paper === "thermal" && payment ? buildThermalPage(order, payment) : null;
+  const stream = thermal?.stream ?? buildPage(order, kind, payment);
+  const pageBox = thermal ? `[0 0 ${thermal.width} ${thermal.height}]` : "[0 0 612 792]";
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>",
+    `<< /Type /Page /Parent 2 0 R /MediaBox ${pageBox} /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>`,
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
     "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>",
     `<< /Length ${Buffer.byteLength(stream, "ascii")} >>\nstream\n${stream}endstream`,

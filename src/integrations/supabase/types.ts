@@ -138,7 +138,7 @@ export type Database = {
           created_at: string
           customer_email: string | null
           customer_name: string
-          customer_phone: string
+          customer_phone: string | null
           delivery_address: string | null
           delivery_distance_km: number | null
           delivery_fee_kes: number
@@ -147,6 +147,8 @@ export type Database = {
           id: string
           items: NonNullable<Json>
           paid_at: string | null
+          payment_method: string | null
+          payment_reference: string | null
           status: string
         }
         ComputedFields: never
@@ -155,7 +157,7 @@ export type Database = {
           created_at?: string
           customer_email?: string | null
           customer_name: string
-          customer_phone: string
+          customer_phone?: string | null
           delivery_address?: string | null
           delivery_distance_km?: number | null
           delivery_fee_kes?: number
@@ -164,6 +166,8 @@ export type Database = {
           id?: string
           items: NonNullable<Json>
           paid_at?: string | null
+          payment_method?: string | null
+          payment_reference?: string | null
           status?: string
         }
         Update: {
@@ -171,7 +175,7 @@ export type Database = {
           created_at?: string
           customer_email?: string | null
           customer_name?: string
-          customer_phone?: string
+          customer_phone?: string | null
           delivery_address?: string | null
           delivery_distance_km?: number | null
           delivery_fee_kes?: number
@@ -180,6 +184,8 @@ export type Database = {
           id?: string
           items?: NonNullable<Json>
           paid_at?: string | null
+          payment_method?: string | null
+          payment_reference?: string | null
           status?: string
         }
         Relationships: []

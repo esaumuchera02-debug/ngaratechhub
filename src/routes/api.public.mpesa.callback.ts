@@ -86,7 +86,7 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
             let orderIsPaid = currentOrder.status === "paid";
             if (currentOrder.status === "pending_payment") {
               const { data: updatedOrder, error: orderError } = await supabaseAdmin.from("orders")
-                .update({ status: "paid", paid_at: now }).eq("id", payment.order_id).eq("status", "pending_payment")
+                .update({ status: "paid", paid_at: now, payment_method: "mpesa", payment_reference: payment.mpesa_receipt_number }).eq("id", payment.order_id).eq("status", "pending_payment")
                 .select("id").maybeSingle();
               if (orderError) throw new Error("Could not complete the pending order.");
               orderIsPaid = Boolean(updatedOrder);
@@ -130,7 +130,7 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
             }).eq("id", payment.id).eq("status", "pending");
             if (paymentError) throw new Error("Could not record the verified payment.");
             const { data: updatedOrder, error: orderError } = await supabaseAdmin.from("orders")
-              .update({ status: "paid", paid_at: now }).eq("id", payment.order_id).eq("status", "pending_payment")
+              .update({ status: "paid", paid_at: now, payment_method: "mpesa", payment_reference: details.receipt }).eq("id", payment.order_id).eq("status", "pending_payment")
               .select("id").maybeSingle();
             if (orderError) throw new Error("Could not mark the verified order as paid.");
             if (!updatedOrder) return callbackResponse(0, "Accepted");
