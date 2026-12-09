@@ -566,7 +566,7 @@ function Admin() {
               )}
               <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
                 <div className="grid gap-1.5"><Label htmlFor="walkin-discount">Discount (KES)</Label><Input id="walkin-discount" type="number" min="0" max="250000" step="1" inputMode="numeric" value={walkInDiscount} onChange={(event) => setWalkInDiscount(event.target.value)} /></div>
-                <div className="flex flex-col justify-end text-sm"><span className="text-muted-foreground">Total to collect</span><strong className="text-2xl">{formatKES(Math.max(0, (walkInMode === "products" ? Object.entries(walkInItems).reduce((sum, [id, qty]) => sum + Number((products.data ?? []).find((p) => p.id === id)?.price ?? 0) * qty, 0) : Number(walkInAmount || 0)) - Number(walkInDiscount || 0))}</strong></div>
+                <div className="flex flex-col justify-end text-sm"><span className="text-muted-foreground">Total to collect</span><strong className="text-2xl">{formatKES(Math.max(0, (walkInMode === "products" ? Object.entries(walkInItems).reduce((sum, [id, qty]) => sum + Number((products.data ?? []).find((p) => p.id === id)?.price ?? 0) * qty, 0) : Number(walkInAmount || 0)) - Number(walkInDiscount || 0)))}</strong></div>
               </div>
               <div className="space-y-3 rounded-xl border bg-card p-4">
                 <p className="font-semibold">Payment method</p>
