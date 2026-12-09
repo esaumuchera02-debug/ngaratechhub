@@ -293,7 +293,6 @@ function CustomerAccountPage() {
           </div>
           <div className="min-w-0 overflow-hidden rounded-[2rem] border border-border/70 bg-card shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)]">
             <div className="px-6 pb-8 pt-8 sm:px-10 sm:pt-10">
-            <div className="px-6 pb-8 pt-8 sm:px-10 sm:pt-10">
               <div className="mb-7 flex items-center justify-between">
                 <Link to="/" aria-label="Ngara Tech Hub home" className="inline-flex items-center gap-3">
                   <img src="/icon-512.png" alt="" className="h-11 w-11 rounded-xl object-cover" />
