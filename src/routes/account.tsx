@@ -23,7 +23,7 @@ const statusLabel: Record<string, string> = {
 };
 const printStatusLabel: Record<string, string> = {
   received: "Order received", reviewing: "Reviewing", quoted: "Quote ready",
-  awaiting_deposit: "Awaiting deposit", approved: "Approved", in_production: "In print",
+  awaiting_deposit: "Awaiting deposit", approved: "Approved", in_production: "In print", tape_binding: "Tape binding",
   ready_for_collection: "Ready for collection", completed: "Completed", cancelled: "Cancelled",
 };
 const money = (value: number | null | undefined) => `KSh ${Number(value || 0).toLocaleString("en-KE")}`;
