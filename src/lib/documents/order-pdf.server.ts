@@ -164,7 +164,7 @@ function buildThermalPage(order: PdfOrder, payment: PdfPayment) {
   put("OFFICIAL PAYMENT RECEIPT", 9, true);
   rule();
   put(`Ref: ${isWalkIn ? "NTH-WI-" : ""}${order.id.slice(0, 8).toUpperCase()}`, 8, true);
-  put(new Intl.DateTimeFormat("en-KE", { timeZone: "Africa/Nairobi", dateStyle: "medium", timeStyle: "short" }).format(new Date(dateValue)), 7);
+  put(formatDocumentDate(dateValue), 7);
   put(`Customer: ${order.customer_name || "Walk-in Customer"}`, 7);
   if (order.customer_phone) put(`Phone: ${order.customer_phone}`, 7);
   rule();
