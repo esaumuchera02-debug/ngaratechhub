@@ -31,10 +31,10 @@ export function HomepagePriceEstimator() {
     `Quantity: ${pages} pages`,
     `Estimated total: ${formatKES(total)}`,
     "Please confirm the final price and pickup time.",
-  ].join("\\n");
+  ].join("\n");
 
   return (
-    <section className="container-site py-5 md:py-7" aria-labelledby="homepage-price-title">
+    <section className="container-site py-5 md:py-7" aria-label="Quick Print & Bulk Calculator">
       <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
         <button
           type="button"
