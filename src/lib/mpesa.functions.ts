@@ -211,8 +211,11 @@ async function enforcePublicRateLimitForKey(scope: string, rawKey: string, limit
     p_limit: limit,
     p_window_seconds: windowSeconds,
   });
-  if (error || data !== true) {
-    if (error) console.error("[RATE LIMIT] Could not evaluate public request limit", { scope, code: error.code });
+  if (error) {
+    console.error("[RATE LIMIT] Could not evaluate public request limit", { scope, code: error.code });
+    throw new Error("Checkout protection is temporarily unavailable. Please try again shortly.");
+  }
+  if (data !== true) {
     throw new Error("Too many requests. Please wait a moment and try again.");
   }
 }
@@ -411,9 +414,10 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         throw new Error("Verify your email to claim the optional first-order discount, or continue without the discount.");
       }
     }
-    // Limit each phone and source IP to three STK attempts in a fifteen-minute window.
+    // Keep a strict per-phone cap, but allow more requests per source IP because
+    // mobile carriers and shared networks commonly place many customers behind one public IP.
     await enforcePublicRateLimitForKey("mpesa_stk_phone", phone, 3, 900);
-    await enforcePublicRateLimit("mpesa_stk_ip", 3, 900);
+    await enforcePublicRateLimit("mpesa_stk_ip", 15, 900);
     const [{ supabaseAdmin }, { createDarajaPassword, getDarajaAccessToken, getDarajaConfig, postDarajaJson }, { createDocumentUrl }] = await Promise.all([
       import("@/integrations/supabase/client.server"),
       import("./mpesa.server"),
