@@ -9,6 +9,7 @@ const fulfilmentSchema = z.enum(["pickup", "delivery"]);
 const deliveryInput = z.object({ address: z.string().trim().min(5).max(300) });
 const checkoutInput = z.object({
   verificationToken: z.string().min(20).max(2000),
+  sessionId: z.string().uuid(),
   customerName: z.string().trim().min(1).max(100),
   customerEmail: z.string().trim().email().max(255),
   phone: z.string().trim().min(10).max(16),
@@ -25,15 +26,21 @@ const ONLINE_DISCOUNT_RATE = 0.05;
 const normalizeCheckoutEmail = (email: string) => email.trim().toLowerCase();
 const verificationSecret = () => process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? "";
 
-function signEmailVerification(email: string, phone: string, expiresAt: number) {
+function checkoutSessionHash(sessionId: string) {
   const secret = verificationSecret();
   if (!secret) throw new Error("Email verification is not configured.");
-  const payload = Buffer.from(JSON.stringify({ email, phone, exp: expiresAt })).toString("base64url");
+  return createHash("sha256").update(secret).update(":checkout-session:").update(sessionId).digest("hex");
+}
+
+function signEmailVerification(email: string, phone: string, sessionHash: string, expiresAt: number) {
+  const secret = verificationSecret();
+  if (!secret) throw new Error("Email verification is not configured.");
+  const payload = Buffer.from(JSON.stringify({ email, phone, sessionHash, exp: expiresAt })).toString("base64url");
   const signature = createHmac("sha256", secret).update(payload).digest("base64url");
   return `${payload}.${signature}`;
 }
 
-function validateEmailVerification(token: string, email: string, phone: string) {
+function validateEmailVerification(token: string, email: string, phone: string, sessionHash: string) {
   const secret = verificationSecret();
   const [payload, signature] = token.split(".");
   if (!secret || !payload || !signature) return false;
@@ -42,8 +49,8 @@ function validateEmailVerification(token: string, email: string, phone: string) 
   try { supplied = Buffer.from(signature, "base64url"); } catch { return false; }
   if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) return false;
   try {
-    const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { email?: string; phone?: string; exp?: number };
-    return decoded.email === email && decoded.phone === phone && typeof decoded.exp === "number" && decoded.exp > Date.now();
+    const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { email?: string; phone?: string; sessionHash?: string; exp?: number };
+    return decoded.email === email && decoded.phone === phone && decoded.sessionHash === sessionHash && typeof decoded.exp === "number" && decoded.exp > Date.now();
   } catch { return false; }
 }
 
@@ -51,11 +58,14 @@ export const sendCheckoutEmailCode = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({
     email: z.string().trim().email().max(255),
     phone: z.string().trim().min(10).max(16),
+    sessionId: z.string().uuid(),
   }).parse(input))
   .handler(async ({ data }) => {
     // A low per-IP cap blocks legitimate shoppers sharing mobile-carrier, office or home Wi-Fi NAT.\n    // Keep the stricter per-email limit below (3/hour) as the primary OTP abuse control.\n    await enforcePublicRateLimit("checkout_email_otp_ip", 15, 3600);
     const email = normalizeCheckoutEmail(data.email);
     const phone = normalizeKenyanPhone(data.phone);
+    const sessionHash = checkoutSessionHash(data.sessionId);
+    await enforcePublicRateLimitForKey("checkout_email_otp_session", sessionHash, 3, 3600);
     const emailHash = createHash("sha256").update(verificationSecret()).update(":").update(email).digest("hex");
     const [{ supabaseAdmin }, { sendTemplateEmail }] = await Promise.all([
       import("@/integrations/supabase/client.server"),
@@ -79,11 +89,12 @@ export const sendCheckoutEmailCode = createServerFn({ method: "POST" })
     }
 
     const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
-    const codeHash = createHash("sha256").update(verificationSecret()).update(":").update(email).update(":").update(phone).update(":").update(code).digest("hex");
+    const codeHash = createHash("sha256").update(verificationSecret()).update(":").update(email).update(":").update(phone).update(":").update(sessionHash).update(":").update(code).digest("hex");
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
     const { data: reserved, error } = await (supabaseAdmin as any).rpc("reserve_checkout_email_verification", {
       p_email: email,
       p_phone: phone,
+      p_session_hash: sessionHash,
       p_code_hash: codeHash,
       p_expires_at: expiresAt,
     });
@@ -100,7 +111,7 @@ export const sendCheckoutEmailCode = createServerFn({ method: "POST" })
         idempotencyKey: `checkout-email-code:${email}:${codeHash}`,
       });
     } catch (error) {
-      await (supabaseAdmin as any).from("checkout_email_verifications").delete().eq("email", email).eq("code_hash", codeHash);
+      await (supabaseAdmin as any).from("checkout_email_verifications").delete().eq("email", email).eq("session_hash", sessionHash).eq("code_hash", codeHash);
       console.error("[CHECKOUT] Verification email could not be sent", error instanceof Error ? error.message : "Unknown error");
       throw new Error("We couldn't send your verification code. Check your email address and try again.");
     }
@@ -111,28 +122,38 @@ export const verifyCheckoutEmailCode = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({
     email: z.string().trim().email().max(255),
     phone: z.string().trim().min(10).max(16),
+    sessionId: z.string().uuid(),
     code: z.string().regex(/^\d{6}$/),
   }).parse(input))
   .handler(async ({ data }) => {
     await enforcePublicRateLimit("checkout_email_verify_ip", 10, 3600);
     const email = normalizeCheckoutEmail(data.email);
     const phone = normalizeKenyanPhone(data.phone);
+    const sessionHash = checkoutSessionHash(data.sessionId);
     const [{ supabaseAdmin }] = await Promise.all([import("@/integrations/supabase/client.server")]);
     const { data: record, error } = await (supabaseAdmin as any).from("checkout_email_verifications")
-      .select("email,phone,code_hash,expires_at,attempts").eq("email", email).maybeSingle();
+      .select("email,phone,session_hash,code_hash,expires_at,attempts").eq("email", email).eq("session_hash", sessionHash).maybeSingle();
     if (error || !record || record.phone !== phone || new Date(record.expires_at).getTime() <= Date.now() || record.attempts >= 5) {
       throw new Error("That verification code is invalid or expired. Request a new code.");
     }
-    const codeHash = createHash("sha256").update(verificationSecret()).update(":").update(email).update(":").update(phone).update(":").update(data.code).digest("hex");
+    const codeHash = createHash("sha256").update(verificationSecret()).update(":").update(email).update(":").update(phone).update(":").update(sessionHash).update(":").update(data.code).digest("hex");
     if (codeHash !== record.code_hash) {
-      await (supabaseAdmin as any).from("checkout_email_verifications").update({ attempts: record.attempts + 1 }).eq("email", email).eq("code_hash", record.code_hash);
+      const { data: attempts } = await (supabaseAdmin as any).rpc("increment_checkout_email_attempt", {
+        p_email: email, p_session_hash: sessionHash, p_code_hash: record.code_hash,
+      });
+      if (attempts == null || attempts >= 5) {
+        throw new Error("Too many incorrect attempts for this checkout session. Request a new code after the current one expires.");
+      }
       throw new Error("That verification code is incorrect. Please try again.");
     }
-    await (supabaseAdmin as any).from("checkout_email_verifications").delete().eq("email", email).eq("code_hash", record.code_hash);
-    const verificationToken = signEmailVerification(email, phone, Date.now() + 15 * 60 * 1000);
+    const { data: consumedCode } = await (supabaseAdmin as any).from("checkout_email_verifications")
+      .delete().eq("email", email).eq("session_hash", sessionHash).eq("code_hash", record.code_hash)
+      .select("email").maybeSingle();
+    if (!consumedCode) throw new Error("That verification code was already used. Request a new code.");
+    const verificationToken = signEmailVerification(email, phone, sessionHash, Date.now() + 15 * 60 * 1000);
     const tokenHash = createHash("sha256").update(verificationToken).digest("hex");
     const { error: tokenError } = await (supabaseAdmin as any).from("checkout_email_verified_tokens").insert({
-      token_hash: tokenHash, email, phone, expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
+      token_hash: tokenHash, email, phone, session_hash: sessionHash, expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
     });
     if (tokenError) throw new Error("We couldn't complete email verification. Please request a new code.");
     return { verificationToken };
@@ -297,7 +318,8 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const phone = normalizeKenyanPhone(data.phone);
     const email = normalizeCheckoutEmail(data.customerEmail);
-    if (!validateEmailVerification(data.verificationToken, email, phone)) {
+    const sessionHash = checkoutSessionHash(data.sessionId);
+    if (!validateEmailVerification(data.verificationToken, email, phone, sessionHash)) {
       throw new Error("Your email verification is invalid or expired. Please verify your email again before checkout.");
     }
     // Limit each phone and source IP to three STK attempts in a fifteen-minute window.
@@ -382,7 +404,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       const tokenHash = createHash("sha256").update(data.verificationToken).digest("hex");
       const { data: consumedToken, error: consumeError } = await (supabaseAdmin as any).from("checkout_email_verified_tokens")
         .update({ consumed_at: new Date().toISOString() })
-        .eq("token_hash", tokenHash).eq("email", email).eq("phone", phone)
+        .eq("token_hash", tokenHash).eq("email", email).eq("phone", phone).eq("session_hash", sessionHash)
         .is("consumed_at", null).gt("expires_at", new Date().toISOString())
         .select("token_hash").maybeSingle();
       if (consumeError || !consumedToken) {
