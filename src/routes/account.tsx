@@ -57,7 +57,8 @@ function CustomerAccountPage() {
   const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);\n  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [recoveryMode, setRecoveryMode] = useState(false);
   const [error, setError] = useState("");
 
   const loadPortal = async (accessToken: string) => {
@@ -85,7 +86,8 @@ function CustomerAccountPage() {
       if (data.session) void loadPortal(data.session.access_token);
       else setLoading(false);
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {\n      if (event === "PASSWORD_RECOVERY") setRecoveryMode(true);
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") setRecoveryMode(true);
       if (!active) return;
       if (session) {
         void loadPortal(session.access_token);
@@ -116,7 +118,11 @@ function CustomerAccountPage() {
       } else if (authMode === "password") {
         const { error: authError } = await supabase.auth.signInWithPassword({ email: normalized, password });
         if (authError) throw authError;
-      } else if (authMode === "magic") {\n        const { error: authError } = await supabase.auth.signInWithOtp({ email: normalized, options: { emailRedirectTo: `${window.location.origin}/account` } });\n        if (authError) throw authError;\n        toast.success("Secure sign-in link sent. Check your email.");\n      } else if (!otpSent) {
+      } else if (authMode === "magic") {
+        const { error: authError } = await supabase.auth.signInWithOtp({ email: normalized, options: { emailRedirectTo: `${window.location.origin}/account` } });
+        if (authError) throw authError;
+        toast.success("Secure sign-in link sent. Check your email.");
+      } else if (!otpSent) {
         const { error: authError } = await supabase.auth.signInWithOtp({
           email: normalized,
           options: { shouldCreateUser: true },
@@ -217,7 +223,8 @@ function CustomerAccountPage() {
             <div className="grid grid-cols-4 gap-1 rounded-lg bg-muted p-1">
               <button type="button" onClick={() => { setAuthMode("password"); setOtpSent(false); }} className={`rounded-md px-2 py-2 text-xs font-semibold ${authMode === "password" ? "bg-background shadow-sm" : "text-muted-foreground"}`}>Password</button>
               <button type="button" onClick={() => { setAuthMode("signup"); setOtpSent(false); }} className={`rounded-md px-2 py-2 text-xs font-semibold ${authMode === "signup" ? "bg-background shadow-sm" : "text-muted-foreground"}`}>Create account</button>
-              <button type="button" onClick={() => { setAuthMode("otp"); setOtpSent(false); setOtp(""); }} className={`rounded-md px-2 py-2 text-xs font-semibold ${authMode === "otp" ? "bg-background shadow-sm" : "text-muted-foreground"}`}>Email code</button>\n              <button type="button" onClick={() => { setAuthMode("magic"); setOtpSent(false); }} className={`rounded-md px-2 py-2 text-xs font-semibold ${authMode === "magic" ? "bg-background shadow-sm" : "text-muted-foreground"}`}>Email link</button>
+              <button type="button" onClick={() => { setAuthMode("otp"); setOtpSent(false); setOtp(""); }} className={`rounded-md px-2 py-2 text-xs font-semibold ${authMode === "otp" ? "bg-background shadow-sm" : "text-muted-foreground"}`}>Email code</button>
+              <button type="button" onClick={() => { setAuthMode("magic"); setOtpSent(false); }} className={`rounded-md px-2 py-2 text-xs font-semibold ${authMode === "magic" ? "bg-background shadow-sm" : "text-muted-foreground"}`}>Email link</button>
             </div>
             <form onSubmit={handleAuth} className="mt-4 space-y-3">
               <label htmlFor="account-email" className="block text-sm font-semibold">Email address</label>
@@ -284,7 +291,8 @@ function ShopOrderCard({ order }: { order: PortalOrder }) {
   const items = Array.isArray(order.items) ? order.items : [];
   return <article className="rounded-xl border bg-card p-4">
     <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="text-xs text-muted-foreground">Order {order.reference}</p><p className="mt-1 font-bold">{money(order.amountKes)}</p></div><span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">{statusLabel[order.status] || order.status}</span></div>
-    <p className="mt-2 text-xs text-muted-foreground">{date(order.createdAt)} · {order.fulfilmentMethod === "delivery" ? "Delivery" : "Shop collection"}</p>\n    <OrderProgress status={order.status} delivery={order.fulfilmentMethod === "delivery"} />
+    <p className="mt-2 text-xs text-muted-foreground">{date(order.createdAt)} · {order.fulfilmentMethod === "delivery" ? "Delivery" : "Shop collection"}</p>
+    <OrderProgress status={order.status} delivery={order.fulfilmentMethod === "delivery"} />
     <ul className="mt-3 space-y-1 text-sm">{items.slice(0, 4).map((item: {name?: string;quantity?: number}, index: number) => <li key={index} className="text-muted-foreground">{item.name || "Item"} × {item.quantity || 1}</li>)}</ul>
     <div className="mt-4 flex flex-wrap gap-2 border-t pt-3">
       <a href={order.invoiceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted"><ArrowDownToLine className="h-3.5 w-3.5" /> Invoice PDF</a>
