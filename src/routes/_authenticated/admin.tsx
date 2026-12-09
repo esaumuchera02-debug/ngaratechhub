@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { draftEnquiryReply } from "@/lib/enquiry-reply.functions";
 import { updateShopOrderStatus } from "@/lib/order-status.functions";
 import { getAdminShopOrders } from "@/lib/admin-orders.functions";
+import { initiateWalkInMpesa } from "@/lib/walk-in-checkout.functions";
 import { getAdminPrintOrders, updatePrintOrder } from "@/lib/print-orders.functions";
 import { containsPrice, customerWaLink, isPrintingEnquiry } from "@/lib/enquiry-reply";
 import { toast } from "sonner";
@@ -41,7 +42,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 function Admin() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const [tab, setTab] = useState<"products" | "orders" | "print" | "enquiries" | "analytics" | "reviews" | "bundles">("products");
+  const [tab, setTab] = useState<"products" | "orders" | "print" | "enquiries" | "analytics" | "reviews" | "bundles" | "walkin">("products");
   const [salesRange, setSalesRange] = useState<"7d" | "30d" | "month">("7d");
   const [reviewFilter, setReviewFilter] = useState<"pending" | "approved" | "rejected">("pending");
   const [orderOverviewFilter, setOrderOverviewFilter] = useState<"all" | "new" | "incomplete" | "completed" | "cancelled" | "refunds" | "processing" | "collection" | "dispatch">("all");
@@ -62,10 +63,19 @@ function Admin() {
   const [refundReference, setRefundReference] = useState("");
   const [cancellationSaving, setCancellationSaving] = useState(false);
   const [printEdits, setPrintEdits] = useState<Record<string, { quote: string; deposit: string }>>({});
+  const [walkInMode, setWalkInMode] = useState<"products" | "custom">("products");
+  const [walkInName, setWalkInName] = useState("");
+  const [walkInPhone, setWalkInPhone] = useState("");
+  const [walkInProductId, setWalkInProductId] = useState("");
+  const [walkInItems, setWalkInItems] = useState<Record<string, number>>({});
+  const [walkInAmount, setWalkInAmount] = useState("");
+  const [walkInDescription, setWalkInDescription] = useState("");
+  const [walkInSending, setWalkInSending] = useState(false);
   const updateOrderStatus = useServerFn(updateShopOrderStatus);
   const fetchAdminOrders = useServerFn(getAdminShopOrders);
   const fetchPrintOrders = useServerFn(getAdminPrintOrders);
   const savePrintOrder = useServerFn(updatePrintOrder);
+  const createWalkInPayment = useServerFn(initiateWalkInMpesa);
 
   const role = useQuery({
     queryKey: ["is-admin"],
@@ -253,7 +263,7 @@ function Admin() {
     return () => { void supabase.removeChannel(channel); };
   }, [role.data, qc]);
 
-  async function signOut() {
+  async function sendWalkInPayment() {\n    if (!walkInName.trim() || !walkInPhone.trim()) { toast.error("Enter the customer name and M-PESA number."); return; }\n    const items = Object.entries(walkInItems).map(([id, quantity]) => ({ id, quantity }));\n    if (walkInMode === "products" && items.length === 0) { toast.error("Add at least one in-stock product."); return; }\n    const customAmountKes = Number(walkInAmount);\n    if (walkInMode === "custom" && (!walkInDescription.trim() || !Number.isSafeInteger(customAmountKes) || customAmountKes < 1 || customAmountKes > 250000)) { toast.error("Enter a description and a valid amount between KES 1 and KES 250,000."); return; }\n    setWalkInSending(true);\n    try {\n      const result = await createWalkInPayment({ data: { customerName: walkInName.trim(), phone: walkInPhone.trim(), mode: walkInMode, items, ...(walkInMode === "custom" ? { customAmountKes, description: walkInDescription.trim() } : {}) } });\n      toast.success("M-PESA prompt sent for " + formatKES(result.amountKes) + ". Ask the customer to enter their PIN.");\n      setWalkInName(""); setWalkInPhone(""); setWalkInItems({}); setWalkInAmount(""); setWalkInDescription("");\n      await qc.invalidateQueries({ queryKey: ["admin-orders"] });\n      setTab("orders");\n    } catch (error) {\n      toast.error(error instanceof Error ? error.message : "Could not send the M-PESA prompt.");\n    } finally { setWalkInSending(false); }\n  }\n\n  async function signOut() {
     await supabase.auth.signOut();
     navigate({ to: "/" });
   }
@@ -390,6 +400,7 @@ function Admin() {
               ["bundles", "Product bundles", "▣"],
               ["products", "Products", "▦"],
               ["orders", "Orders", "▤"],
+              ["walkin", "Walk-in checkout", "↗"],
               ["print", "Print orders", "▧"],
               ["enquiries", "Enquiries", "✉"],
             ] as const).map(([key, label, glyph]) => (
@@ -438,7 +449,7 @@ function Admin() {
           </details>
         </div>
       </div>
-      {tab === "orders" ? (
+      {tab === "walkin" ? (\n        <section className="mt-8 max-w-3xl space-y-5">\n          <div><h2 className="text-xl font-bold">Walk-in Quick Checkout</h2><p className="mt-1 text-sm text-muted-foreground">Create a shop-counter sale and send an M-PESA STK Push to the customer’s phone. Payment is confirmed automatically by Safaricom.</p></div>\n          <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">\n            <div className="grid gap-1.5"><Label htmlFor="walkin-customer-name">Customer name</Label><Input id="walkin-customer-name" value={walkInName} onChange={(event) => setWalkInName(event.target.value)} placeholder="Customer name" maxLength={100} /></div>\n            <div className="grid gap-1.5"><Label htmlFor="walkin-customer-phone">M-PESA phone number</Label><Input id="walkin-customer-phone" value={walkInPhone} onChange={(event) => setWalkInPhone(event.target.value)} placeholder="07XX XXX XXX" inputMode="tel" maxLength={16} /></div>\n          </div>\n          <div className="flex flex-wrap gap-2" role="group" aria-label="Walk-in sale type">\n            <Button type="button" variant={walkInMode === "products" ? "default" : "outline"} onClick={() => setWalkInMode("products")}>Shop products</Button>\n            <Button type="button" variant={walkInMode === "custom" ? "default" : "outline"} onClick={() => setWalkInMode("custom")}>Custom amount</Button>\n          </div>\n          {walkInMode === "products" ? (\n            <div className="space-y-3 rounded-xl border bg-card p-4">\n              <div className="grid gap-1.5"><Label htmlFor="walkin-product">Add product from inventory</Label><select id="walkin-product" value={walkInProductId} onChange={(event) => setWalkInProductId(event.target.value)} className="h-10 rounded-md border bg-background px-3 text-sm"><option value="">Choose an in-stock product</option>{(products.data ?? []).filter((product) => product.active && product.in_stock && product.price != null && Number(product.price) > 0).map((product) => <option key={product.id} value={product.id}>{product.name} · {formatKES(Number(product.price))}</option>)}</select></div>\n              <Button type="button" variant="outline" disabled={!walkInProductId} onClick={() => { setWalkInItems((current) => ({ ...current, [walkInProductId]: Math.min(50, (current[walkInProductId] ?? 0) + 1) })); setWalkInProductId(""); }}>Add to sale</Button>\n              <div className="divide-y rounded-lg border">\n                {Object.entries(walkInItems).map(([id, quantity]) => { const product = (products.data ?? []).find((item) => item.id === id); if (!product) return null; return <div key={id} className="flex flex-wrap items-center justify-between gap-3 p-3"><div className="min-w-0"><p className="text-sm font-semibold">{product.name}</p><p className="text-xs text-muted-foreground">{formatKES(Number(product.price ?? 0))} each</p></div><div className="flex items-center gap-2"><Button type="button" size="icon" variant="outline" aria-label={"Decrease " + product.name} onClick={() => setWalkInItems((current) => { const next = { ...current }; if (next[id] <= 1) delete next[id]; else next[id] -= 1; return next; })}>−</Button><span className="w-6 text-center text-sm font-semibold">{quantity}</span><Button type="button" size="icon" variant="outline" aria-label={"Increase " + product.name} disabled={quantity >= 50} onClick={() => setWalkInItems((current) => ({ ...current, [id]: Math.min(50, current[id] + 1) }))}>+</Button><span className="w-24 text-right text-sm font-bold">{formatKES(Number(product.price ?? 0) * quantity)}</span></div></div>; })}\n                {Object.keys(walkInItems).length === 0 && <p className="p-4 text-sm text-muted-foreground">No products added yet.</p>}\n              </div>\n              <div className="flex items-center justify-between border-t pt-3"><span className="text-sm font-semibold">Sale total</span><span className="text-xl font-extrabold">{formatKES(Object.entries(walkInItems).reduce((sum, [id, quantity]) => sum + Number((products.data ?? []).find((item) => item.id === id)?.price ?? 0) * quantity, 0))}</span></div>\n            </div>\n          ) : (\n            <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">\n              <div className="grid gap-1.5 sm:col-span-2"><Label htmlFor="walkin-description">Sale description</Label><Input id="walkin-description" value={walkInDescription} onChange={(event) => setWalkInDescription(event.target.value)} placeholder="e.g. Phone repair, printing, accessories" maxLength={160} /></div>\n              <div className="grid gap-1.5"><Label htmlFor="walkin-amount">Amount (KES)</Label><Input id="walkin-amount" type="number" min="1" max="250000" step="1" inputMode="numeric" value={walkInAmount} onChange={(event) => setWalkInAmount(event.target.value)} placeholder="e.g. 1500" /></div>\n              <div className="flex items-end"><p className="text-xs text-muted-foreground">Enter the agreed amount. Custom sales are recorded in Orders.</p></div>\n            </div>\n          )}\n          <div className="rounded-xl border border-primary/20 bg-primary/5 p-4"><p className="text-sm font-semibold">Payment safety</p><p className="mt-1 text-xs text-muted-foreground">The order stays pending until Safaricom confirms payment. Never hand over goods based only on the prompt being sent. Duplicate prompts are blocked while a recent request is pending.</p><Button className="mt-4 w-full sm:w-auto" disabled={walkInSending || (walkInMode === "products" ? Object.keys(walkInItems).length === 0 : !walkInAmount || !walkInDescription.trim())} onClick={() => void sendWalkInPayment()}>{walkInSending ? "Sending M-PESA prompt…" : "Send M-PESA Prompt"}</Button></div>\n        </section>\n      ) : tab === "orders" ? (
         <div className="mt-8">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div><h2 className="text-xl font-bold">Shop orders</h2><p className="text-sm text-muted-foreground">Customer details, payment and fulfilment progress.</p></div>
