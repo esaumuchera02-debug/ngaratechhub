@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { getPublicProducts } from "@/lib/product-images.functions";
 
 export const getActiveProductBundles = createServerFn({ method: "GET" })
   .handler(async () => {
@@ -23,10 +24,8 @@ export const getFrequentlyBoughtTogether = createServerFn({ method: "GET" })
     if (error) throw new Error("Recommendations are temporarily unavailable.");
     const productIds = (ids ?? []).map((row: { product_id: string }) => row.product_id);
     if (!productIds.length) return [];
-    const { data: products, error: productsError } = await (supabaseAdmin as any).from("products")
-      .select("id,name,price,image_url,category,compatible_models,available_colours").in("id", productIds).eq("active", true).eq("in_stock", true);
-    if (productsError) throw new Error("Recommendations are temporarily unavailable.");
-    const byId = new Map((products ?? []).map((product: { id: string }) => [product.id, product]));
+    const products = await getPublicProducts();
+    const byId = new Map(products.filter((product) => product.in_stock).map((product) => [product.id, product]));
     return productIds.flatMap((productId: string) => {
       const product = byId.get(productId);
       return product ? [product] : [];
