@@ -32,7 +32,7 @@ as $$
 declare
   v_reserved boolean;
 begin
-  if auth.role() <> 'service_role'
+  if auth.role() is distinct from 'service_role'
      or p_email is null or length(p_email) > 255
      or p_phone is null or length(p_phone) > 16
      or p_session_hash is null or length(p_session_hash) <> 64
@@ -110,9 +110,8 @@ as $$
     select o.id as order_id,
            (line->>'product_id')::uuid as product_id
     from public.orders o
-    cross join lateral jsonb_array_elements(o.items) line
+    cross join lateral jsonb_array_elements(case when jsonb_typeof(o.items) = 'array' then o.items else '[]'::jsonb end) line
     where o.paid_at is not null
-      and jsonb_typeof(o.items) = 'array'
       and line ? 'product_id'
   ),
   target_orders as (
