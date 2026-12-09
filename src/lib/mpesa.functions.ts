@@ -229,55 +229,6 @@ async function enforcePublicRateLimit(scope: string, limit: number, windowSecond
   await enforcePublicRateLimitForKey(scope, forwarded, limit, windowSeconds);
 }
 
-type GeoPoint = { lat: number; lng: number };
-
-async function getCachedGeocode(supabaseAdmin: any, address: string): Promise<GeoPoint> {
-  const apiKey = process.env["GOOGLE_MAPS_API_KEY"];
-  if (!apiKey) throw new Error("Online delivery location verification is not configured. Please contact Ngara Tech Hub on WhatsApp.");
-  const normalized = address.trim().toLowerCase().replace(/[^a-z0-9\s,-]/g, " ").replace(/\s+/g, " ").slice(0, 300);
-  const pepper = process.env["SUPABASE_SERVICE_ROLE_KEY"];
-  if (!pepper) throw new Error("Delivery location verification is temporarily unavailable.");
-  const keyHash = createHash("sha256").update(pepper).update(":delivery-geocode:").update(normalized).digest("hex");
-  const freshSince = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  const { data: cached, error: cacheError } = await supabaseAdmin.from("delivery_geocode_cache")
-    .select("latitude,longitude").eq("key_hash", keyHash).gt("cached_at", freshSince).maybeSingle();
-  if (!cacheError && cached) {
-    const lat = Number(cached.latitude), lng = Number(cached.longitude);
-    if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return { lat, lng };
-  }
-
-  const url = new URL("https://maps.googleapis.com/maps/api/geocode/json");
-  url.searchParams.set("address", address);
-  url.searchParams.set("components", "country:KE");
-  url.searchParams.set("key", apiKey);
-  const response = await fetch(url, { redirect: "manual" });
-  if (!response.ok) throw new Error("Delivery location verification is temporarily unavailable. Please contact us on WhatsApp.");
-  const result = await response.json() as {
-    status?: string;
-    results?: Array<{ geometry?: { location?: { lat?: number; lng?: number } }; address_components?: Array<{ short_name?: string; types?: string[] }> }>;
-  };
-  const first = result.results?.[0];
-  const location = first?.geometry?.location;
-  const isKenya = first?.address_components?.some((component) => component.types?.includes("country") && component.short_name === "KE");
-  if (result.status !== "OK" || !location || typeof location.lat !== "number" || typeof location.lng !== "number" || !isKenya) {
-    throw new Error("We couldn't verify that delivery location in Kenya. Enter a Nairobi estate, building or road.");
-  }
-  const point = { lat: location.lat, lng: location.lng };
-  const { error: cacheWriteError } = await supabaseAdmin.from("delivery_geocode_cache").upsert({
-    key_hash: keyHash, latitude: point.lat, longitude: point.lng, cached_at: new Date().toISOString(),
-  }, { onConflict: "key_hash" });
-  if (cacheWriteError) console.warn("[DELIVERY] Geocode cache write unavailable", { code: cacheWriteError.code ?? "unknown" });
-  return point;
-}
-
-function straightLineDistanceKm(a: GeoPoint, b: GeoPoint) {
-  const radians = (degrees: number) => degrees * Math.PI / 180;
-  const dLat = radians(b.lat - a.lat), dLng = radians(b.lng - a.lng);
-  const h = Math.sin(dLat / 2) ** 2
-    + Math.cos(radians(a.lat)) * Math.cos(radians(b.lat)) * Math.sin(dLng / 2) ** 2;
-  return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
-}
-
 async function calculateRoadDelivery(origin: string, destination: string) {
   const apiKey = process.env["GOOGLE_MAPS_API_KEY"];
   if (!apiKey) throw new Error("Online delivery pricing is not yet activated. Please contact Ngara Tech Hub on WhatsApp.");
