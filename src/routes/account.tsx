@@ -53,7 +53,7 @@ function CustomerAccountPage() {
   const [portal, setPortal] = useState<PortalData | null>(null);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
-  const [authMode, setAuthMode] = useState<"password" | "signup" | "otp">("password");
+  const [authMode, setAuthMode] = useState<"password" | "signup" | "otp" | "magic">("password");
   const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
@@ -116,7 +116,7 @@ function CustomerAccountPage() {
       } else if (authMode === "password") {
         const { error: authError } = await supabase.auth.signInWithPassword({ email: normalized, password });
         if (authError) throw authError;
-      } else if (!otpSent) {
+      } else if (authMode === "magic") {\n        const { error: authError } = await supabase.auth.signInWithOtp({ email: normalized, options: { emailRedirectTo: `${window.location.origin}/account` } });\n        if (authError) throw authError;\n        toast.success("Secure sign-in link sent. Check your email.");\n      } else if (!otpSent) {
         const { error: authError } = await supabase.auth.signInWithOtp({
           email: normalized,
           options: { shouldCreateUser: true },
@@ -194,21 +194,21 @@ function CustomerAccountPage() {
             <p className="mt-2 text-sm leading-6 text-muted-foreground">Sign in with the same email used for your shop orders or print requests. Your account is optional — guest checkout remains available.</p>
             <button type="button" onClick={() => void signInWithGoogle()} disabled={sending} className="mt-5 inline-flex h-12 w-full items-center justify-center gap-3 rounded-lg border bg-background px-5 text-sm font-bold hover:bg-muted disabled:opacity-60"><span className="text-base font-extrabold">G</span> Continue with Google</button>
             <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" /> OR USE EMAIL <span className="h-px flex-1 bg-border" /></div>
-            <div className="grid grid-cols-3 gap-1 rounded-lg bg-muted p-1">
+            <div className="grid grid-cols-4 gap-1 rounded-lg bg-muted p-1">
               <button type="button" onClick={() => { setAuthMode("password"); setOtpSent(false); }} className={`rounded-md px-2 py-2 text-xs font-semibold ${authMode === "password" ? "bg-background shadow-sm" : "text-muted-foreground"}`}>Password</button>
               <button type="button" onClick={() => { setAuthMode("signup"); setOtpSent(false); }} className={`rounded-md px-2 py-2 text-xs font-semibold ${authMode === "signup" ? "bg-background shadow-sm" : "text-muted-foreground"}`}>Create account</button>
-              <button type="button" onClick={() => { setAuthMode("otp"); setOtpSent(false); setOtp(""); }} className={`rounded-md px-2 py-2 text-xs font-semibold ${authMode === "otp" ? "bg-background shadow-sm" : "text-muted-foreground"}`}>Email code</button>
+              <button type="button" onClick={() => { setAuthMode("otp"); setOtpSent(false); setOtp(""); }} className={`rounded-md px-2 py-2 text-xs font-semibold ${authMode === "otp" ? "bg-background shadow-sm" : "text-muted-foreground"}`}>Email code</button>\n              <button type="button" onClick={() => { setAuthMode("magic"); setOtpSent(false); }} className={`rounded-md px-2 py-2 text-xs font-semibold ${authMode === "magic" ? "bg-background shadow-sm" : "text-muted-foreground"}`}>Email link</button>
             </div>
             <form onSubmit={handleAuth} className="mt-4 space-y-3">
               <label htmlFor="account-email" className="block text-sm font-semibold">Email address</label>
               <input id="account-email" type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className="h-12 w-full rounded-lg border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
               {(authMode === "password" || authMode === "signup") && <div><label htmlFor="account-password" className="mb-1 block text-sm font-semibold">Password</label><div className="relative"><input id="account-password" type={showPassword ? "text" : "password"} required minLength={8} autoComplete={authMode === "signup" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 8 characters" className="h-12 w-full rounded-lg border bg-background px-3 pr-11 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" /><button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div></div>}
               {authMode === "otp" && otpSent && <div><label htmlFor="account-otp" className="mb-1 block text-sm font-semibold">6-digit email code</label><input id="account-otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required value={otp} onChange={(event) => setOtp(event.target.value.replace(/\\D/g, "").slice(0, 6))} placeholder="Enter code" className="h-12 w-full rounded-lg border bg-background px-3 text-sm tracking-[0.3em] outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" /></div>}
-              <button type="submit" disabled={sending} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60">{sending ? "Please wait…" : authMode === "signup" ? "Create customer account" : authMode === "otp" ? (otpSent ? "Verify code & sign in" : "Send one-time code") : "Sign in to account"} <ShieldCheck className="h-4 w-4" /></button>
+              <button type="submit" disabled={sending} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60">{sending ? "Please wait…" : authMode === "signup" ? "Create customer account" : authMode === "otp" ? (otpSent ? "Verify code & sign in" : "Send one-time code") : authMode === "magic" ? "Email me a sign-in link" : "Sign in to account"} <ShieldCheck className="h-4 w-4" /></button>
             </form>
             {authMode === "password" && <button type="button" onClick={() => void resetPassword()} disabled={sending} className="mt-3 text-xs font-semibold text-primary hover:underline">Forgot password?</button>}
             {authMode === "otp" && otpSent && <button type="button" onClick={() => setOtpSent(false)} className="mt-3 block text-xs font-semibold text-primary hover:underline">Send a new code</button>}
-            <p className="mt-3 text-xs text-muted-foreground">Secure access is linked to your verified email. Existing email-link customers can use the Email code option.</p>
+            <p className="mt-3 text-xs text-muted-foreground">Secure access is linked to your verified email. Existing customers can continue using the Email link option. The 6-digit code requires the Supabase email template to be configured for OTP delivery.</p>
           </div>
           <div className="rounded-xl bg-muted/50 p-5">
             <h3 className="font-bold">Your account keeps checkout optional</h3>
