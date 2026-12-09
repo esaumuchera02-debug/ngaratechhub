@@ -26,6 +26,7 @@ export const productsQuery = queryOptions({
   queryFn: async () => {
     return await getPublicProducts() as Product[];
   },
+  refetchInterval: 45 * 60 * 1000,
 });
 
 export const productQuery = (id: string) =>
@@ -35,4 +36,5 @@ export const productQuery = (id: string) =>
       const products = await getPublicProducts() as Product[];
       return products.find((product) => product.id === id) ?? null;
     },
+    refetchInterval: 45 * 60 * 1000,
   });
