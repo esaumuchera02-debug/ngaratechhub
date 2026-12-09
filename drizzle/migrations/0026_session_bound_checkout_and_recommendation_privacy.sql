@@ -72,7 +72,7 @@ as $$
 declare
   v_attempts integer;
 begin
-  if auth.role() <> 'service_role'
+  if auth.role() is distinct from 'service_role'
      or p_email is null or length(p_email) > 255
      or p_session_hash is null or length(p_session_hash) <> 64
      or p_code_hash is null or length(p_code_hash) <> 64 then
@@ -137,3 +137,41 @@ grant execute on function public.get_frequently_bought_together(uuid, integer) t
 -- Reassert private customer preferences and abandoned-cart records.
 revoke all on public.customer_preferences, public.abandoned_carts from public, anon, authenticated;
 grant all on public.customer_preferences, public.abandoned_carts to service_role;
+
+
+-- Store product image object paths instead of long-lived signed URLs. Active
+-- catalogue images are signed by the server for one hour; archived products
+-- are no longer issued fresh image URLs.
+create or replace function public.nth_product_image_path(p_value text)
+returns text language sql immutable set search_path = public as $$
+  select case
+    when p_value ~* '^https?://[^/]+/storage/v1/object/sign/product-images/'
+      then regexp_replace(p_value, '^https?://[^/]+/storage/v1/object/sign/product-images/([^?]+).*$','\1')
+    else p_value
+  end;
+$$;
+
+update public.products
+set image_url = public.nth_product_image_path(image_url)
+where image_url ~* '^https?://[^/]+/storage/v1/object/sign/product-images/';
+
+update public.products p
+set colour_images = (
+  select coalesce(jsonb_object_agg(k, to_jsonb(public.nth_product_image_path(v))), '{}'::jsonb)
+  from jsonb_each_text(coalesce(p.colour_images, '{}'::jsonb)) as colours(k, v)
+)
+where p.colour_images is not null;
+
+update public.products p
+set variant_images = (
+  select coalesce(jsonb_object_agg(model, colour_map), '{}'::jsonb)
+  from (
+    select model, jsonb_object_agg(colour, to_jsonb(public.nth_product_image_path(value))) as colour_map
+    from jsonb_each(coalesce(p.variant_images, '{}'::jsonb)) as models(model, images)
+    cross join lateral jsonb_each_text(models.images) as colours(colour, value)
+    group by model
+  ) nested
+)
+where p.variant_images is not null;
+
+drop function public.nth_product_image_path(text);
