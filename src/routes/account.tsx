@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowDownToLine, FileText, LogOut, Mail, Package, Printer, RefreshCw, ShieldCheck, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
@@ -48,6 +48,7 @@ function OrderProgress({ status, delivery }: { status: string; delivery: boolean
 }
 
 function CustomerAccountPage() {
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
   const [portal, setPortal] = useState<PortalData | null>(null);
@@ -67,6 +68,21 @@ function CustomerAccountPage() {
     setLoading(true);
     setError("");
     try {
+      // The shared login portal serves customers and staff. Route admins to their dashboard
+      // using the database role, never a user-selected role or email-address check.
+      const { data: authData } = await supabase.auth.getUser();
+      if (authData.user) {
+        const { data: isAdmin, error: roleError } = await supabase.rpc("has_role", {
+          _user_id: authData.user.id,
+          _role: "admin",
+        });
+        if (!roleError && isAdmin) {
+          setPortal(null);
+          setSessionEmail(authData.user.email ?? null);
+          await navigate({ to: "/admin" });
+          return;
+        }
+      }
       const result = await getCustomerPortalData({
         data: {},
         headers: { Authorization: `Bearer ${accessToken}` },
@@ -220,7 +236,7 @@ function CustomerAccountPage() {
                   <img src="/icon-512.png" alt="" className="h-11 w-11 rounded-xl object-cover" />
                   <span className="text-sm font-extrabold tracking-tight">NGARA TECH HUB</span>
                 </Link>
-                <span className="rounded-full bg-[#35b779]/10 px-3 py-1.5 text-[11px] font-bold text-[#269d68]">CUSTOMER PORTAL</span>
+                <span className="rounded-full bg-[#35b779]/10 px-3 py-1.5 text-[11px] font-bold text-[#269d68]">ACCOUNT PORTAL</span>
               </div>
               <div className="mx-auto mb-7 max-w-md text-center">
                 <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary">
@@ -230,7 +246,7 @@ function CustomerAccountPage() {
                   {authMode === "signup" ? "Create Account" : authMode === "forgot" ? "Forgot Password?" : "Welcome Back"}
                 </h2>
                 <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
-                  {authMode === "signup" ? "Create an account to track your orders, print jobs and invoices." : authMode === "forgot" ? "Enter your email address and we'll send you a secure password reset link." : "Sign in to manage your orders, invoices and print jobs."}
+                  {authMode === "signup" ? "Create an account to track your orders, print jobs and invoices." : authMode === "forgot" ? "Enter your email address and we'll send you a secure password reset link." : "Customers can view orders and print jobs here. Staff accounts are securely directed to the admin dashboard after sign-in."}
                 </p>
               </div>
               <form onSubmit={handleAuth} className="mx-auto max-w-md space-y-4">
@@ -301,7 +317,7 @@ function CustomerAccountPage() {
               <p className="text-xs leading-5 text-muted-foreground">Your account gives you access to shop orders, print job updates and invoices. Guest checkout is always available.</p>
             </div>
           </div>
-          <p className="mt-5 text-center text-xs text-muted-foreground">Secure customer access · Ngara Tech Hub, Nairobi</p>
+          <p className="mt-5 text-center text-xs text-muted-foreground">Secure customer and staff access · Ngara Tech Hub, Nairobi</p>
         </div>
       )}
 
