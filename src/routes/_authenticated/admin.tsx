@@ -197,8 +197,7 @@ function Admin() {
   const printDepositRevenue = recordedPrintDeposits.reduce((sum: number, order: any) => sum + Number(order.deposit_kes ?? 0), 0);
   const shopRevenue = salesRevenue;
   const allRecordedRevenue = shopRevenue + printDepositRevenue;
-  const salesRangeStart = new Date();
-  if (salesRange === "7d") salesRangeStart.setDate(salesRangeStart.getDate() - 6);
+  const salesRangeStart = new Date();  if (salesRange === "7d") salesRangeStart.setDate(salesRangeStart.getDate() - 6);
   else if (salesRange === "30d") salesRangeStart.setDate(salesRangeStart.getDate() - 29);
   else salesRangeStart.setDate(1);
   salesRangeStart.setHours(0, 0, 0, 0);
@@ -397,8 +396,7 @@ function Admin() {
     try {
       const result = await updateOrderStatus({ data: { orderId: id, status: status as "paid" | "processing" | "ready_for_collection" | "ready_for_dispatch" | "shipped" | "delivered" | "completed" | "cancelled", ...(cancellation ? { cancellation } : {}) } });
       toast.success(result.emailSent ? "Order updated and customer emailed" : result.updated ? "Order updated; no customer email was sent" : "No change");
-      await qc.invalidateQueries({ queryKey: ["admin-orders"] });
-    } catch (error) {
+      await qc.invalidateQueries({ queryKey: ["admin-orders"] });    } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not update order status");
     }
   }
@@ -566,7 +564,7 @@ function Admin() {
               )}
               <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
                 <div className="grid gap-1.5"><Label htmlFor="walkin-discount">Discount (KES)</Label><Input id="walkin-discount" type="number" min="0" max="250000" step="1" inputMode="numeric" value={walkInDiscount} onChange={(event) => setWalkInDiscount(event.target.value)} /></div>
-                <div className="flex flex-col justify-end text-sm"><span className="text-muted-foreground">Total to collect</span><strong className="text-2xl">{formatKES(Math.max(0, (walkInMode === "products" ? Object.entries(walkInItems).reduce((sum, [id, qty]) => sum + Number((products.data ?? []).find((p) => p.id === id)?.price ?? 0) * qty, 0) : Number(walkInAmount || 0)) - Number(walkInDiscount || 0))}</strong></div>
+                <div className="flex flex-col justify-end text-sm"><span className="text-muted-foreground">Total to collect</span><strong className="text-2xl">{formatKES(Math.max(0, (walkInMode === "products" ? Object.entries(walkInItems).reduce((sum, [id, qty]) => sum + Number((products.data ?? []).find((p) => p.id === id)?.price ?? 0) * qty, 0) : Number(walkInAmount || 0)) - Number(walkInDiscount || 0)))}</strong></div>
               </div>
               <div className="space-y-3 rounded-xl border bg-card p-4">
                 <p className="font-semibold">Payment method</p>
@@ -597,8 +595,7 @@ function Admin() {
               ["processing", "Processing", (orders.data ?? []).filter((o) => o.status === "processing").length],
               ["collection", "Ready for Pickup", (orders.data ?? []).filter((o) => o.status === "ready_for_collection").length],
               ["completed", "Completed", (orders.data ?? []).filter((o) => o.status === "completed").length],
-            ] as const).map(([value, label, count]) => (
-              <Button key={value} type="button" size="sm" className="shrink-0" variant={orderOverviewFilter === value ? "default" : "outline"} onClick={() => setOrderOverviewFilter(value)}>{label} ({count})</Button>
+            ] as const).map(([value, label, count]) => (              <Button key={value} type="button" size="sm" className="shrink-0" variant={orderOverviewFilter === value ? "default" : "outline"} onClick={() => setOrderOverviewFilter(value)}>{label} ({count})</Button>
             ))}
           </div>
           <div className="mb-4"><Input value={orderSearch} onChange={(e) => setOrderSearch(e.target.value)} placeholder="Find by customer, phone, order ID or M-PESA code" aria-label="Search orders by customer, phone, order ID or M-PESA code" /></div>
@@ -797,8 +794,7 @@ function Admin() {
             {(["pending", "approved", "rejected"] as const).map((status) => {
               const count = (reviews.data ?? []).filter((review) => review.status === status).length;
               return <Button key={status} size="sm" variant={reviewFilter === status ? "default" : "outline"} onClick={() => setReviewFilter(status)}>{status === "pending" ? "Pending approval" : status[0].toUpperCase() + status.slice(1)} ({count})</Button>;
-            })}
-          </div>
+            })}          </div>
           {visibleReviews.length ? visibleReviews.map((review: any) => {
             const matchedPaidOrder = (orders.data ?? []).some((order) => {
               const orderPhone = String(order.customer_phone ?? "").replace(/\D/g, "").slice(-9);
@@ -997,7 +993,6 @@ function ReplyDraft({ enquiry, onSent }: { enquiry: { id: string; name: string; 
             <Button size="sm" variant="ghost" onClick={generate} disabled={loading}>{loading ? "Drafting…" : "Redraft"}</Button>
           </div>
         </div>
-      )}
-    </div>
+      )}    </div>
   );
 }
