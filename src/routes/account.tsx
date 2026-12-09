@@ -29,6 +29,24 @@ const printStatusLabel: Record<string, string> = {
 const money = (value: number | null | undefined) => `KSh ${Number(value || 0).toLocaleString("en-KE")}`;
 const date = (value: string | null | undefined) => value ? new Date(value).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" }) : "—";
 
+function OrderProgress({ status, delivery }: { status: string; delivery: boolean }) {
+  const steps = delivery
+    ? ["paid", "processing", "ready_for_dispatch", "shipped", "delivered"]
+    : ["paid", "processing", "ready_for_collection", "completed"];
+  const labels = delivery
+    ? ["Paid", "Preparing", "Dispatch ready", "Shipped", "Delivered"]
+    : ["Paid", "Preparing", "Ready for pickup", "Collected"];
+  const current = steps.indexOf(status);
+  if (status === "cancelled") return <p className="mt-3 text-xs font-semibold text-destructive">This order was cancelled.</p>;
+  const activeIndex = current >= 0 ? current : status === "completed" ? steps.length - 1 : -1;
+  return <ol aria-label="Order progress" className="mt-4 grid gap-2" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+    {labels.map((label, index) => <li key={label} className="min-w-0">
+      <div className={`h-1.5 rounded-full ${index <= activeIndex ? "bg-primary" : "bg-muted"}`} />
+      <p className={`mt-1 text-[10px] leading-tight ${index <= activeIndex ? "font-bold text-foreground" : "text-muted-foreground"}`}>{label}</p>
+    </li>)}
+  </ol>;
+}
+
 function CustomerAccountPage() {
   const [email, setEmail] = useState("");
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
@@ -236,7 +254,7 @@ function ShopOrderCard({ order }: { order: PortalOrder }) {
   const items = Array.isArray(order.items) ? order.items : [];
   return <article className="rounded-xl border bg-card p-4">
     <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="text-xs text-muted-foreground">Order {order.reference}</p><p className="mt-1 font-bold">{money(order.amountKes)}</p></div><span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">{statusLabel[order.status] || order.status}</span></div>
-    <p className="mt-2 text-xs text-muted-foreground">{date(order.createdAt)} · {order.fulfilmentMethod === "delivery" ? "Delivery" : "Shop collection"}</p>
+    <p className="mt-2 text-xs text-muted-foreground">{date(order.createdAt)} · {order.fulfilmentMethod === "delivery" ? "Delivery" : "Shop collection"}</p>\n    <OrderProgress status={order.status} delivery={order.fulfilmentMethod === "delivery"} />
     <ul className="mt-3 space-y-1 text-sm">{items.slice(0, 4).map((item: {name?: string;quantity?: number}, index: number) => <li key={index} className="text-muted-foreground">{item.name || "Item"} × {item.quantity || 1}</li>)}</ul>
     <div className="mt-4 flex flex-wrap gap-2 border-t pt-3">
       <a href={order.invoiceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted"><ArrowDownToLine className="h-3.5 w-3.5" /> Invoice PDF</a>
@@ -251,6 +269,7 @@ function PrintJobCard({ job }: { job: PrintJob }) {
   return <article className="rounded-xl border bg-card p-4">
     <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="text-xs text-muted-foreground">Print reference {job.reference}</p><p className="mt-1 font-bold">{job.service}</p></div><span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">{printStatusLabel[job.status] || job.status}</span></div>
     <p className="mt-2 text-xs text-muted-foreground">Submitted {date(job.createdAt)} · Updated {date(job.updatedAt || job.createdAt)}</p>
+    <div className="mt-3 rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground">Job progress: <strong className="text-foreground">{printStatusLabel[job.status] || job.status}</strong></div>
     {job.details && <p className="mt-3 whitespace-pre-wrap text-sm text-muted-foreground">{job.details}</p>}
     {job.quoteKes !== null && job.quoteKes !== undefined && <div className="mt-3 rounded-lg bg-muted/50 p-3 text-sm"><div className="flex justify-between"><span className="text-muted-foreground">Quote</span><strong>{money(job.quoteKes)}</strong></div><div className="mt-1 flex justify-between"><span className="text-muted-foreground">Deposit recorded</span><strong>{money(job.depositKes)}</strong></div><div className="mt-1 flex justify-between"><span className="text-muted-foreground">Balance</span><strong>{money(Math.max(0, job.quoteKes - (job.depositKes || 0)))}</strong></div></div>}
     {job.attachments.length > 0 && <div className="mt-3 border-t pt-3"><p className="mb-2 text-xs font-bold">Your artwork</p><div className="space-y-2">{job.attachments.map((file, index) => <a key={index} href={file.url} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-2 text-xs font-medium text-primary hover:underline"><span className="truncate">{file.name}</span><ArrowDownToLine className="h-4 w-4 shrink-0" /></a>)}</div><p className="mt-2 text-[11px] text-muted-foreground">Private download links expire after five minutes.</p></div>}
