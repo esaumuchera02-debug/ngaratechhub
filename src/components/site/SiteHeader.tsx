@@ -1,12 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { Menu, ShoppingBag, User, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Logo } from "./Logo";
 import { useCart } from "@/lib/cart";
 import { waLink } from "@/lib/business";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { ThemeToggle } from "./ThemeToggle";
-import { supabase } from "@/integrations/supabase/client";
 
 const NAV = [
   { to: "/", label: "Home" },
@@ -20,22 +19,6 @@ const NAV = [
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const { count } = useCart();
-  const [signedIn, setSignedIn] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (active) setSignedIn(Boolean(data.session));
-    });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (active) setSignedIn(Boolean(session));
-    });
-    return () => {
-      active = false;
-      listener.subscription.unsubscribe();
-    };
-  }, []);
-
   return (
     <header className="glass-bar sticky top-0 z-40 border-b">
       <div className="container-site flex h-16 items-center justify-between gap-4">
@@ -51,14 +34,6 @@ export function SiteHeader() {
               {n.label}
             </Link>
           ))}
-          {signedIn && (
-            <Link
-              to="/admin"
-              className="rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              Admin
-            </Link>
-          )}
         </nav>
         <div className="flex shrink-0 items-center gap-2">
           <ThemeToggle />
@@ -109,15 +84,6 @@ export function SiteHeader() {
                 {n.label}
               </Link>
             ))}
-            {signedIn && (
-              <Link
-                to="/admin"
-                onClick={() => setOpen(false)}
-                className="mt-2 inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-              >
-                Admin
-              </Link>
-            )}
             <a
               href={waLink("Hello Ngara Tech Hub!")}
               target="_blank"
