@@ -295,6 +295,13 @@ function CustomerAccountPage() {
                 {authMode === "otp" && otpSent && (
                   <input id="account-otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit email code" className="h-14 w-full rounded-full border border-transparent bg-muted/70 px-5 text-center text-sm tracking-[0.3em] outline-none focus:border-primary/50 focus:ring-4 focus:ring-primary/10" />
                 )}
+                {verificationPending && authMode === "password" && (
+                  <div className="mx-auto mt-5 max-w-md rounded-xl border border-primary/20 bg-primary/5 p-4 text-center">
+                    <p className="text-sm font-semibold">Verify your email address</p>
+                    <p className="mt-1 text-xs leading-5 text-muted-foreground">We requested a verification email for {email}. Check your inbox, spam and promotions folders. You must verify before signing in.</p>
+                    <button type="button" disabled={sending} onClick={() => void resendVerification()} className="mt-3 text-sm font-bold text-primary underline-offset-4 hover:underline disabled:opacity-50">{sending ? "Requesting…" : "Resend verification email"}</button>
+                  </div>
+                )}
                 {authMode === "password" && (
                   <div className="flex items-center justify-end px-1">
                     <button type="button" onClick={() => setAuthMode("forgot")} className="text-xs font-bold text-[#269d68] hover:underline">Forgot password?</button>
