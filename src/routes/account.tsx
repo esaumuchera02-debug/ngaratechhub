@@ -62,6 +62,7 @@ function CustomerAccountPage() {
   const [otpSent, setOtpSent] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [recoveryMode, setRecoveryMode] = useState(false);
+  const [verificationPending, setVerificationPending] = useState(false);
   const [error, setError] = useState("");
 
   const loadPortal = async (accessToken: string) => {
@@ -146,8 +147,11 @@ function CustomerAccountPage() {
           },
         });
         if (authError) throw authError;
-        toast.success("Account created. Check your email to verify your address before signing in.");
+        setVerificationPending(true);
         setAuthMode("password");
+        setPassword("");
+        setConfirmPassword("");
+        toast.success("Account created. Check your inbox for the verification link.");
       } else if (authMode === "password") {
         const { error: authError } = await supabase.auth.signInWithPassword({ email: normalized, password });
         if (authError) throw authError;
@@ -178,6 +182,28 @@ function CustomerAccountPage() {
     }
   };
 
+
+  const resendVerification = async () => {
+    const normalized = email.trim().toLowerCase();
+    if (!normalized) {
+      toast.error("Enter the email address you used to create your account.");
+      return;
+    }
+    setSending(true);
+    try {
+      const { error: resendError } = await supabase.auth.resend({
+        type: "signup",
+        email: normalized,
+        options: { emailRedirectTo: `${window.location.origin}/account` },
+      });
+      if (resendError) throw resendError;
+      toast.success("If this account is awaiting verification, a new email has been requested. Check your inbox and spam folder.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "We couldn't request another verification email.");
+    } finally {
+      setSending(false);
+    }
+  };
 
   const saveNewPassword = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -282,7 +308,7 @@ function CustomerAccountPage() {
               {authMode === "password" && (
                 <>
                   <p className="mt-6 text-center text-sm text-muted-foreground">Don't have an account?{" "}
-                    <button type="button" onClick={() => { setAuthMode("signup"); setPassword(""); setConfirmPassword(""); }} className="font-extrabold text-[#269d68] hover:underline">Sign up here</button>
+                    <button type="button" onClick={() => { setAuthMode("signup"); setPassword(""); setConfirmPassword(""); setVerificationPending(false); }} className="font-extrabold text-[#269d68] hover:underline">Sign up here</button>
                   </p>
                   <div className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
                     <button type="button" onClick={() => setAuthMode("magic")} className="font-semibold hover:text-primary">Email sign-in link</button>
@@ -292,7 +318,7 @@ function CustomerAccountPage() {
               )}
               {authMode === "signup" && (
                 <p className="mt-6 text-center text-sm text-muted-foreground">Already have an account?{" "}
-                  <button type="button" onClick={() => { setAuthMode("password"); setPassword(""); setConfirmPassword(""); }} className="font-extrabold text-primary hover:underline">Sign in here</button>
+                  <button type="button" onClick={() => { setAuthMode("password"); setPassword(""); setConfirmPassword(""); setVerificationPending(false); }} className="font-extrabold text-primary hover:underline">Sign in here</button>
                 </p>
               )}
               {authMode === "forgot" && <button type="button" onClick={() => setAuthMode("password")} className="mt-6 block w-full text-center text-sm font-bold text-primary hover:underline">Back to Login</button>}
