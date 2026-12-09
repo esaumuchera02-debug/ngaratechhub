@@ -12,6 +12,9 @@ const NAIROBI_DELIVERY_AREAS = [
   "karen", "runda", "gigiri", "muthaiga", "kasarani", "roysambu", "kahawa", "embakasi",
   "donholm", "umoja", "buruburu", "eastleigh", "pangani", "spring valley", "ridgeways",
   "garden estate", "ruaka", "ruiru", "thome", "imara daima", "syokimau", "fedha", "pipeline",
+  "rongai", "ongata rongai", "ngong", "kikuyu", "kitengela", "kawangware", "dagoretti",
+  "kariobangi", "dandora", "mathare", "githurai", "kahawa west", "kahawa sukari", "juja",
+  "kiambu", "thika road", "mombasa road", "naivasha road",
 ] as const;
 
 function isLikelyNairobiDeliveryAddress(value: string) {
