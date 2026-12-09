@@ -18,7 +18,7 @@ import { PHOTOS } from "@/lib/photos";
 
 export const Route = createFileRoute("/services/")({
   head: () => ({
-    ...pageHead('/services', 'Bulk Printing, Photocopying & Campaign Printing in Ngara, Nairobi | Ngara Tech Hub', 'Bulk printing and photocopying, election and campaign printing, business cards, posters, stickers, bottle labels, branding and graphic design in Ngara, Nairobi. Request a quote.', pexelsShare(357514)),
+    ...pageHead('/services', 'Printing at Ngara Tech Hub | Printing Services in Ngara, Nairobi', 'Explore printing services in Ngara, Nairobi: document and bulk printing, photocopying, campaign printing, business cards, posters, stickers, bottle labels and branding. Request a quote.', pexelsShare(357514)),
   }),
   component: ServicesPage,
 });
@@ -32,7 +32,7 @@ function ServicesPage() {
       <section className="container-site pb-8 pt-6 md:pb-10 md:pt-12">
         <div className="mx-auto max-w-4xl text-center">
           <p className="eyebrow">PRINTING &amp; BRANDING · NGARA, NAIROBI</p>
-          <h1 className="display mt-3 text-3xl sm:text-4xl md:text-5xl">What would you like to print today?</h1>
+          <h1 className="display mt-3 text-3xl sm:text-4xl md:text-5xl">Printing Services in Ngara, Nairobi</h1>
           <p className="mt-2 text-sm text-muted-foreground">Fast turnaround · Highlands Plaza ground floor · Delivery across Nairobi</p>
           <label className="mx-auto mt-5 flex min-h-12 max-w-2xl items-center gap-3 rounded-xl border bg-card px-4 text-left shadow-sm transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
