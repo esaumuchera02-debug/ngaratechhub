@@ -155,8 +155,8 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
     const payment = payments?.[0] ?? null;
     const paid = order.status === "paid" || ["processing", "ready_for_collection", "completed"].includes(order.status);
     const { createDocumentUrl } = await import("@/lib/documents/order-pdf.server");
-    const receiptPdfUrl = paid ? createDocumentUrl({
-      type: "receipt", orderId: order.id, ...(payment?.status === "success" ? { paymentId: payment.id } : {}),
-    }) : null;
-    return { ...order, payment, paid, receiptPdfUrl };
+    const receiptClaims = { type: "receipt" as const, orderId: order.id, ...(payment?.status === "success" ? { paymentId: payment.id } : {}) };
+    const receiptPdfUrl = paid ? createDocumentUrl({ ...receiptClaims, paper: "a4" }) : null;
+    const receiptThermalPdfUrl = paid ? createDocumentUrl({ ...receiptClaims, paper: "thermal" }) : null;
+    return { ...order, payment, paid, receiptPdfUrl, receiptThermalPdfUrl };
   });
