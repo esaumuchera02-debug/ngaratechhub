@@ -88,7 +88,7 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
     c += rect(42, 540, 528, 48, BLACK);
     c += text(56, 569, 9, "AMOUNT RECEIVED", "0.7 0.75 0.8", true);
     c += text(56, 548, 20, money(payment.amount_kes), BLUE, true);
-    c += text(325, 557, 10, `${payment.payment_method === "cash" ? "CASH" : payment.payment_method === "direct_till" ? "DIRECT TILL" : "M-PESA"}: ${payment.mpesa_receipt_number || payment.payment_reference || "Verified"}`, "1 1 1", true);
+    c += text(325, 557, 10, `${payment.payment_method === "cash" ? "CASH" : payment.payment_method === "direct_till" ? "DIRECT TILL 3393370" : "M-PESA"}: ${payment.mpesa_receipt_number || payment.payment_reference || "Verified"}`, "1 1 1", true);
     if (payment.mpesa_receipt_number) c += text(42, 520, 10, `Safaricom receipt: ${payment.mpesa_receipt_number}`, GREY);
   }
   const startY = kind === "receipt" ? 494 : 572;
