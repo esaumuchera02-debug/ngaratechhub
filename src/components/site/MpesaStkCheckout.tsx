@@ -32,7 +32,9 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const [verificationToken, setVerificationToken] = useState("");
   const [verifyingEmail, setVerifyingEmail] = useState(false);
   const [fulfilment, setFulfilment] = useState<Fulfilment>("pickup");
-  const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [deliveryStreet, setDeliveryStreet] = useState("");
+  const [deliveryZone, setDeliveryZone] = useState("");
+  const deliveryAddress = deliveryStreet.trim().length >= 3 && deliveryZone.trim().length >= 2 ? `${deliveryStreet.trim()}, ${deliveryZone.trim()}` : "";
   const [quote, setQuote] = useState<DeliveryQuote | null>(null);
   const [quoting, setQuoting] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -240,8 +242,11 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             </div>
           </fieldset>
           {fulfilment === "delivery" && <div className="space-y-2 rounded-lg border p-3">
-            <Label htmlFor="delivery-address"><MapPin className="mr-1 inline h-4 w-4" /> Delivery location</Label>
-            <Input id="delivery-address" autoComplete="street-address" placeholder="Estate, building, road and area (e.g. Westlands, Nairobi)" value={deliveryAddress} onChange={(event) => { setDeliveryAddress(event.target.value); setQuote(null); }} maxLength={300} required />
+            <p className="flex items-center text-sm font-semibold"><MapPin className="mr-1 h-4 w-4" /> Delivery location</p>
+            <div className="space-y-1.5"><Label htmlFor="delivery-address">Delivery address *</Label>
+            <Input id="delivery-address" autoComplete="street-address" placeholder="Building, floor, house number or road" value={deliveryStreet} onChange={(event) => { setDeliveryStreet(event.target.value); setQuote(null); }} maxLength={180} required /></div>
+            <div className="space-y-1.5"><Label htmlFor="delivery-zone">Delivery zone / area *</Label>
+            <Input id="delivery-zone" autoComplete="address-level2" placeholder="e.g. Parklands, Westlands, Nairobi CBD" value={deliveryZone} onChange={(event) => { setDeliveryZone(event.target.value); setQuote(null); }} maxLength={100} required /></div>
             <Button type="button" variant="outline" onClick={() => void calculateQuote()} disabled={quoting || deliveryAddress.trim().length < 5} className="w-full">
               {quoting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <MapPin className="mr-2 h-4 w-4" />}
               {quoting ? "Calculating road distance…" : "Calculate delivery fee"}
