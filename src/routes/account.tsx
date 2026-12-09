@@ -258,8 +258,41 @@ function CustomerAccountPage() {
       )}
 
       {!sessionEmail && !loading && (
-        <div className="mx-auto mt-8 w-full max-w-xl">
-          <div className="overflow-hidden rounded-[2rem] border border-border/70 bg-card shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)]">
+        <div className="mx-auto mt-8 grid w-full max-w-5xl items-stretch gap-5 md:grid-cols-[0.92fr_1.08fr]">
+          <div className="relative flex min-h-[560px] flex-col overflow-hidden rounded-[2rem] border border-border/70 bg-gradient-to-br from-[#eef8f3] via-[#f8fbf9] to-[#e6f4ed] p-6 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.20)] dark:from-[#142a22] dark:via-[#17251f] dark:to-[#1b382b] sm:p-8">
+            <div className="flex items-center gap-3"><img src="/icon-512.png" alt="" className="h-11 w-11 rounded-xl object-cover" /><span className="text-sm font-extrabold tracking-tight text-foreground">NGARA TECH HUB</span></div>
+            <div className="relative mx-auto mt-8 flex w-full max-w-[390px] flex-1 items-center justify-center">
+              <div className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#35b779]/10 blur-2xl" />
+              <svg viewBox="0 0 420 390" role="img" aria-label="Friendly character waving while using a laptop" className="relative z-10 h-auto w-full max-w-[390px] drop-shadow-xl">
+                <ellipse cx="210" cy="352" rx="158" ry="18" fill="#183b2c" opacity=".10"/>
+                <path d="M83 303c-3-26 20-44 48-43l75 4 82-5c34-2 59 19 54 48l-8 35H91z" fill="#8fbca6"/>
+                <path d="M117 303c20-24 55-31 88-24 29 7 56 6 82-1 24-6 48 2 59 20l-12 28H112z" fill="#b6d2c3"/>
+                <path d="M130 314c-18 16-27 31-20 43 7 11 27 12 45 4l40-18-17-26zM254 315c18 16 28 31 21 43-7 11-27 12-45 4l-40-18 17-26z" fill="#26343a"/>
+                <path d="M116 350l42 9 20-12-17-13-45 5zM241 347l19 12 42-9-1-11-45-5z" fill="#f7f7f2"/>
+                <path d="M155 189c-26 9-42 39-39 72l7 62h82l-1-88c-1-32-21-54-49-46zM248 185c27 0 47 20 49 48l6 90h-91l-2-90c-1-28 12-48 38-48z" fill="#f4eee3"/>
+                <path d="M147 198c-14 8-22 24-21 43l5 53 28-2-2-50 14-34zM251 193c16 4 27 19 29 39l5 55-27 4-8-56-16-27z" fill="#e7dfd2"/>
+                <path d="M158 118c-1-38 22-65 57-65 35 0 59 25 58 62l-4 37c-3 29-23 48-54 48-30 0-51-20-54-48z" fill="#a96743"/>
+                <path d="M157 117c-2-42 20-71 59-71 28 0 48 15 55 42-15-10-30-12-43-8-18 5-31 18-47 17-8 0-16 8-24 20z" fill="#382a27"/>
+                <path d="M165 101c6-24 24-41 48-43 25-2 44 11 54 33-22-9-37-4-50 7-14 11-32 8-52 3z" fill="#49332d"/>
+                <ellipse cx="187" cy="128" rx="5" ry="7" fill="#2a2523"/><ellipse cx="235" cy="128" rx="5" ry="7" fill="#2a2523"/>
+                <path d="M197 154c9 8 20 8 29 0" fill="none" stroke="#743c32" strokeWidth="4" strokeLinecap="round"/>
+                <path d="M183 112c7-5 14-5 21-1M226 111c7-5 14-4 20 1" fill="none" stroke="#382a27" strokeWidth="4" strokeLinecap="round"/>
+                <path d="M275 207c10-20 12-44 9-65-2-11 3-18 10-17 8 1 9 11 9 21l-1 19c6-15 12-22 19-18 7 4 2 15-3 26 8-11 16-14 21-7 5 7-4 18-12 27-8 10-19 21-34 26z" fill="#a96743"/>
+                <path d="M275 211c-8 12-14 28-16 42l30 9c9-21 14-36 15-54z" fill="#f4eee3"/>
+                <path d="M114 250c-13 9-19 26-18 43l3 28 30-2-1-41z" fill="#a96743"/>
+                <rect x="145" y="245" width="158" height="91" rx="10" fill="#b9c5c7" transform="rotate(-5 145 245)"/>
+                <path d="M135 327l165-15 35 15c3 2 2 6-2 7l-168 16c-4 0-7-1-10-4z" fill="#dce4e3"/>
+                <path d="M173 338l111-10" stroke="#8b9a9b" strokeWidth="2" strokeLinecap="round"/>
+              </svg>
+            </div>
+            <div className="relative z-10 mt-4 text-center">
+              <h2 className="text-4xl font-black tracking-tight text-[#173d2d] dark:text-[#e5f6ec] sm:text-5xl">Hello!</h2>
+              <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-[#536d60] dark:text-[#c0d8ca]">Welcome to Ngara Tech Hub. Your place for printing, phone accessories and keeping track of every order.</p>
+              <div className="mt-6 flex flex-wrap justify-center gap-2"><span className="rounded-full bg-white/80 px-4 py-2 text-xs font-semibold text-[#2c654b] shadow-sm dark:bg-white/10 dark:text-[#d8f0e1]">Print services</span><span className="rounded-full bg-white/80 px-4 py-2 text-xs font-semibold text-[#2c654b] shadow-sm dark:bg-white/10 dark:text-[#d8f0e1]">Phone accessories</span></div>
+            </div>
+          </div>
+          <div className="min-w-0 overflow-hidden rounded-[2rem] border border-border/70 bg-card shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)]">
+            <div className="px-6 pb-8 pt-8 sm:px-10 sm:pt-10">
             <div className="px-6 pb-8 pt-8 sm:px-10 sm:pt-10">
               <div className="mb-7 flex items-center justify-between">
                 <Link to="/" aria-label="Ngara Tech Hub home" className="inline-flex items-center gap-3">
@@ -273,7 +306,7 @@ function CustomerAccountPage() {
                   {authMode === "signup" ? <Package className="h-6 w-6" /> : authMode === "forgot" ? <Mail className="h-6 w-6" /> : <ShieldCheck className="h-6 w-6" />}
                 </div>
                 <h2 className="text-3xl font-extrabold tracking-tight sm:text-[2.1rem]">
-                  {authMode === "signup" ? "Create Account" : authMode === "forgot" ? "Forgot Password?" : "Welcome Back"}
+                  {authMode === "signup" ? "Create Account" : authMode === "forgot" ? "Forgot Password?" : "Log in"}
                 </h2>
                 <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
                   {authMode === "signup" ? "Create an account to track your orders, print jobs and invoices." : authMode === "forgot" ? "Enter your email address and we'll send you a secure password reset link." : "Customers can view orders and print jobs here. Staff accounts are securely directed to the admin dashboard after sign-in."}
@@ -365,7 +398,7 @@ function CustomerAccountPage() {
               <p className="text-xs leading-5 text-muted-foreground">Your account gives you access to shop orders, print job updates and invoices. Guest checkout is always available.</p>
             </div>
           </div>
-          <p className="mt-5 text-center text-xs text-muted-foreground">Secure customer and staff access · Ngara Tech Hub, Nairobi</p>
+          <p className="mt-5 text-center text-xs text-muted-foreground md:col-span-2">Secure customer and staff access · Ngara Tech Hub, Nairobi</p>
         </div>
       )}
 
