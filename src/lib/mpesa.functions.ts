@@ -6,7 +6,24 @@ import { normalizeKenyanPhone } from "./mpesa";
 
 const itemSchema = z.array(z.object({ id: z.string().uuid(), qty: z.number().int().min(1).max(50), phoneModel: z.string().trim().max(100).optional().default(""), colour: z.string().trim().max(60).optional().default("") })).min(1).max(30);
 const fulfilmentSchema = z.enum(["pickup", "delivery"]);
-const deliveryInput = z.object({ address: z.string().trim().min(5).max(300) });
+const NAIROBI_DELIVERY_AREAS = [
+  "ngara", "parklands", "westlands", "nairobi", "cbd", "central business district", "upper hill",
+  "kilimani", "kileleshwa", "lavington", "hurlingham", "south b", "south c", "langata", "lang'ata",
+  "karen", "runda", "gigiri", "muthaiga", "kasarani", "roysambu", "kahawa", "embakasi",
+  "donholm", "umoja", "buruburu", "eastleigh", "pangani", "spring valley", "ridgeways",
+  "garden estate", "ruaka", "ruiru", "thome", "imara daima", "syokimau", "fedha", "pipeline",
+] as const;
+
+function isLikelyNairobiDeliveryAddress(value: string) {
+  const normalized = value.toLowerCase().replace(/[’']/g, " ");
+  const outsideNairobi = /\\b(mombasa|kisumu|nakuru|eldoret|nyeri|meru|nanyuki|malindi|diani|voi|kakamega|kitale|bungoma|kericho|naivasha|nairobi county outside)\\b/i;
+  return !outsideNairobi.test(normalized) && NAIROBI_DELIVERY_AREAS.some((area) => normalized.includes(area));
+}
+
+const deliveryInput = z.object({ address: z.string().trim().min(5).max(300) })
+  .refine(({ address }) => isLikelyNairobiDeliveryAddress(address), {
+    message: "Enter a Nairobi estate, building, road or neighbourhood for online delivery pricing.",
+  });
 const checkoutInput = z.object({
   verificationToken: z.string().min(20).max(2000),
   sessionId: z.string().uuid(),
@@ -103,7 +120,7 @@ export const sendCheckoutEmailCode = createServerFn({ method: "POST" })
       throw new Error("Email verification is temporarily unavailable. Please try again shortly.");
     }
     if (reserved !== true) {
-      throw new Error("A verification code was sent recently. Please wait 60 seconds before requesting another.");
+      throw new Error("A verification code was sent recently. Use the active code or wait for its 10-minute expiry before requesting another.");
     }
     try {
       await sendTemplateEmail("checkout_email_verification", email, {
@@ -264,7 +281,9 @@ async function calculateRoadDelivery(address: string) {
 
 async function getCachedRoadDelivery(supabaseAdmin: any, address: string) {
   const normalizedAddress = address.trim().toLowerCase().replace(/[^a-z0-9\s,-]/g, " ").replace(/\s+/g, " ").slice(0, 300);
-  if (normalizedAddress.length < 5) throw new Error("Enter a more specific Nairobi delivery location.");
+  if (normalizedAddress.length < 5 || !isLikelyNairobiDeliveryAddress(normalizedAddress)) {
+    throw new Error("Enter a Nairobi estate, building, road or neighbourhood for online delivery pricing.");
+  }
   const pepper = process.env["SUPABASE_SERVICE_ROLE_KEY"];
   const keyHash = pepper
     ? createHash("sha256").update(pepper).update(":delivery:").update(normalizedAddress).digest("hex")
@@ -308,6 +327,7 @@ export const getDeliveryQuote = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => deliveryInput.parse(input))
   .handler(async ({ data }) => {
     await enforcePublicRateLimit("delivery_quote", 5, 900);
+    await enforcePublicRateLimitForKey("delivery_quote_address", data.address.trim().toLowerCase(), 5, 900);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { distanceKm, deliveryFeeKes } = await getCachedRoadDelivery(supabaseAdmin, data.address);
     return { distanceKm, deliveryFeeKes };
@@ -384,6 +404,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     if (data.fulfilmentMethod === "delivery") {
       await enforcePublicRateLimit("delivery_checkout", 5, 900);
       normalizedAddress = data.deliveryAddress.trim();
+      await enforcePublicRateLimitForKey("delivery_checkout_address", normalizedAddress.toLowerCase(), 5, 900);
       if (normalizedAddress.length < 5) throw new Error("Enter a complete delivery location.");
       const quote = await getCachedRoadDelivery(supabaseAdmin, normalizedAddress);
       deliveryFeeKes = quote.deliveryFeeKes;
