@@ -24,6 +24,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [checkoutSessionId, setCheckoutSessionId] = useState("");
   const [emailCode, setEmailCode] = useState("");
   const [emailCodeSent, setEmailCodeSent] = useState(false);
   const [emailVerified, setEmailVerified] = useState(false);
@@ -41,6 +42,19 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   // State disables controls for feedback; refs close the same-tick double-click race.
   const quoteRequestInFlight = useRef(false);
   const emailRequestInFlight = useRef(false);
+
+  useEffect(() => {
+    try {
+      let sessionId = window.sessionStorage.getItem("nth-checkout-session");
+      if (!sessionId || !/^[0-9a-f-]{36}$/i.test(sessionId)) {
+        sessionId = window.crypto.randomUUID();
+        window.sessionStorage.setItem("nth-checkout-session", sessionId);
+      }
+      setCheckoutSessionId(sessionId);
+    } catch {
+      setCheckoutSessionId(window.crypto.randomUUID());
+    }
+  }, []);
 
   const applyOrderStatus = useCallback((status: string) => {
     if (status === "paid") {
@@ -119,14 +133,14 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     if (emailRequestInFlight.current) return;
     emailRequestInFlight.current = true;
     setVerifyingEmail(true); setMessage("");
-    try { await sendCheckoutEmailCode({ data: { email, phone } }); setEmailCodeSent(true); setEmailVerified(false); setVerificationToken(""); setMessage("Verification code sent. Check your inbox and spam folder."); }
+    try { await sendCheckoutEmailCode({ data: { email, phone, sessionId: checkoutSessionId } }); setEmailCodeSent(true); setEmailVerified(false); setVerificationToken(""); setMessage("Verification code sent. Check your inbox and spam folder."); }
     catch (error) { setMessage(error instanceof Error ? error.message : "Could not send verification code."); }
     finally { emailRequestInFlight.current = false; setVerifyingEmail(false); }
   };
 
   const confirmEmailCode = async () => {
     setVerifyingEmail(true); setMessage("");
-    try { const result = await verifyCheckoutEmailCode({ data: { email, phone, code: emailCode } }); setVerificationToken(result.verificationToken); setEmailVerified(true); setMessage("Email verified. You can now request your M-PESA payment prompt."); }
+    try { const result = await verifyCheckoutEmailCode({ data: { email, phone, sessionId: checkoutSessionId, code: emailCode } }); setVerificationToken(result.verificationToken); setEmailVerified(true); setMessage("Email verified. You can now request your M-PESA payment prompt."); }
     catch (error) { setMessage(error instanceof Error ? error.message : "Could not verify email."); }
     finally { setVerifyingEmail(false); }
   };
@@ -146,6 +160,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           customerName: name,
           customerEmail: email,
           verificationToken,
+          sessionId: checkoutSessionId,
           phone,
           items: items.map((item) => ({ id: cartProductId(item)!, qty: item.qty, phoneModel: item.details?.find((detail) => detail.startsWith("Phone model:"))?.slice("Phone model:".length).trim() ?? "", colour: item.details?.find((detail) => detail.startsWith("Colour:"))?.slice("Colour:".length).trim() ?? "" })),
           fulfilmentMethod: fulfilment,
@@ -250,7 +265,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             <div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold">Verify your email to protect M-PESA checkout</p>{emailVerified && <span className="text-xs font-semibold text-green-700">Verified</span>}</div>
             <p className="text-xs text-muted-foreground">A one-time code is required before we can send a payment prompt. If eligible, your 5% first-order discount is applied automatically.</p>
             {!emailVerified && <>
-              <Button type="button" variant="outline" onClick={() => void requestEmailCode()} disabled={verifyingEmail || !email.includes("@") || phone.trim().length < 10} className="w-full">
+              <Button type="button" variant="outline" onClick={() => void requestEmailCode()} disabled={verifyingEmail || !checkoutSessionId || !email.includes("@") || phone.trim().length < 10} className="w-full">
                 {verifyingEmail ? "Please wait…" : emailCodeSent ? "Resend verification code" : "Email me a verification code"}
               </Button>
               {emailCodeSent && <div className="flex gap-2">

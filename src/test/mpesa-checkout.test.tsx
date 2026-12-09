@@ -36,11 +36,18 @@ async function startPayment() {
   fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Continue to M-PESA" })); await Promise.resolve(); });
+  expect(mocks.sendCode).toHaveBeenCalledWith({
+    data: { email: "test@example.com", phone: "0712345678", sessionId: "123e4567-e89b-42d3-a456-426614174002" },
+  });
+  expect(mocks.verifyCode).toHaveBeenCalledWith({
+    data: { email: "test@example.com", phone: "0712345678", sessionId: "123e4567-e89b-42d3-a456-426614174002", code: "123456" },
+  });
   expect(mocks.initiate).toHaveBeenCalledWith({
     data: {
       customerName: "Test Customer",
       customerEmail: "test@example.com",
       verificationToken: "verified-token-for-test",
+      sessionId: "123e4567-e89b-42d3-a456-426614174002",
       phone: "0712345678",
       items: [{ id: items[0]!.id, qty: 1 }],
       fulfilmentMethod: "pickup",
@@ -51,6 +58,8 @@ async function startPayment() {
 
 beforeEach(() => {
   window.localStorage.clear();
+  window.sessionStorage.clear();
+  window.sessionStorage.setItem("nth-checkout-session", "123e4567-e89b-42d3-a456-426614174002");
   mocks.initiate.mockReset().mockResolvedValue(checkoutResult);
   mocks.sendCode.mockReset().mockResolvedValue({ sent: true });
   mocks.verifyCode.mockReset().mockResolvedValue({ verificationToken: "verified-token-for-test" });

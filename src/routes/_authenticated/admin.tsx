@@ -20,6 +20,19 @@ import { ProductBundlesAdmin } from "@/components/site/ProductBundlesAdmin";
 import { Bell, ChevronDown } from "lucide-react";
 import { CartesianGrid, Cell, Line, LineChart, Pie, PieChart, Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
+function productImageStoragePath(value: string | null | undefined) {
+  if (!value) return null;
+  if (/^https?:\/\//i.test(value)) {
+    try {
+      const pathname = new URL(value).pathname;
+      const marker = "/storage/v1/object/sign/product-images/";
+      const index = pathname.indexOf(marker);
+      return index >= 0 ? decodeURIComponent(pathname.slice(index + marker.length)) : null;
+    } catch { return null; }
+  }
+  return value.startsWith("/") ? null : value;
+}
+
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => privatePageHead("/admin", "Admin — Ngara Tech Hub", "Private administration for Ngara Tech Hub products and enquiries."),
   component: Admin,
@@ -34,6 +47,7 @@ function Admin() {
   const [orderOverviewFilter, setOrderOverviewFilter] = useState<"all" | "new" | "incomplete" | "completed" | "cancelled" | "refunds" | "processing" | "collection" | "dispatch">("all");
   const [editing, setEditing] = useState<Partial<Product> | null>(null);
   const [variantImageFiles, setVariantImageFiles] = useState<Record<string, File>>({});
+  const [adminImageUrls, setAdminImageUrls] = useState<Record<string, string>>({});
   const [pq, setPq] = useState("");
   const [orderSearch, setOrderSearch] = useState("");
   const [priceDrafts, setPriceDrafts] = useState<Record<string, string>>({});
@@ -130,6 +144,30 @@ function Admin() {
   }
   const topProducts = [...bestSellers.entries()].sort((a, b) => b[1].quantity - a[1].quantity).slice(0, 5);
 
+  useEffect(() => {
+    const values = new Set<string>();
+    const addProductImages = (product: any) => {
+      if (product?.image_url) values.add(String(product.image_url));
+      for (const value of Object.values(product?.colour_images ?? {})) if (typeof value === "string") values.add(value);
+      for (const images of Object.values(product?.variant_images ?? {})) {
+        if (images && typeof images === "object") {
+          for (const value of Object.values(images as Record<string, unknown>)) if (typeof value === "string") values.add(value);
+        }
+      }
+    };
+    for (const product of products.data ?? []) addProductImages(product);
+    let active = true;
+    void Promise.all([...values].map(async (value) => {
+      const path = productImageStoragePath(value);
+      if (!path) return [value, value] as const;
+      const { data } = await supabase.storage.from("product-images").createSignedUrl(path, 60 * 60);
+      return [value, data?.signedUrl ?? ""] as const;
+    })).then((entries) => {
+      if (active) setAdminImageUrls(Object.fromEntries(entries.filter(([, url]) => Boolean(url))));
+    });
+    return () => { active = false; };
+  }, [products.data]);
+
   // Print deposits are entered and saved by an admin; there is no automated print-payment
   // transaction field yet. Count only positive recorded deposits, never the full quotation.
   const recordedPrintDeposits = (printOrders.data ?? []).filter((order: any) =>
@@ -223,26 +261,23 @@ function Admin() {
   async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    let image_url = editing?.image_url ?? null;
+    let image_url = productImageStoragePath(editing?.image_url) ?? editing?.image_url ?? null;
     const file = fd.get("image") as File | null;
     if (file && file.size > 0) {
       const path = `${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9.]/g, "")}`;
       const up = await supabase.storage.from("product-images").upload(path, file);
       if (up.error) { toast.error(up.error.message); return; }
-      const signed = await supabase.storage.from("product-images").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
-      image_url = signed.data?.signedUrl ?? null;
+      image_url = path;
     }
     const variantImages: Record<string, Record<string, string>> = Object.fromEntries(
-      Object.entries(editing?.variant_images ?? {}).map(([model, images]) => [model, { ...images }]),
+      Object.entries(editing?.variant_images ?? {}).map(([model, images]) => [model, Object.fromEntries(Object.entries(images).map(([colour, value]) => [colour, productImageStoragePath(value) ?? value]))]),
     );
     for (const [key, variantFile] of Object.entries(variantImageFiles)) {
       const [model, colour] = JSON.parse(key) as [string, string];
       const path = `variants/${crypto.randomUUID()}-${variantFile.name.replace(/[^a-zA-Z0-9.]/g, "")}`;
       const uploaded = await supabase.storage.from("product-images").upload(path, variantFile, { upsert: false });
       if (uploaded.error) { toast.error(`Could not upload ${model} ${colour}: ${uploaded.error.message}`); return; }
-      const signed = await supabase.storage.from("product-images").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
-      if (!signed.data?.signedUrl) { toast.error(`Could not create an image URL for ${model} ${colour}`); return; }
-      variantImages[model] = { ...(variantImages[model] ?? {}), [colour]: signed.data.signedUrl };
+      variantImages[model] = { ...(variantImages[model] ?? {}), [colour]: path };
     }
     const priceRaw = String(fd.get("price") ?? "").trim();
     const row = {
@@ -681,7 +716,7 @@ function Admin() {
                             const selectedFile = variantImageFiles[key];
                             return <div key={key} className="flex min-w-0 items-center gap-3 rounded-md border bg-background p-2">
                               <div className="h-16 w-16 shrink-0 overflow-hidden rounded bg-muted">
-                                {currentImage ? <img src={currentImage} alt={`${model} ${colour} cover`} className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-[10px] text-muted-foreground">No photo</div>}
+                                {currentImage && adminImageUrls[currentImage] ? <img src={adminImageUrls[currentImage]} alt={`${model} ${colour} cover`} className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-[10px] text-muted-foreground">{currentImage ? "Photo saved" : "No photo"}</div>}
                               </div>
                               <div className="min-w-0 flex-1">
                                 <p className="text-sm font-medium">{colour}</p>
@@ -718,7 +753,7 @@ function Admin() {
           <ul className="mt-4 divide-y rounded-xl border border-[#e8edf3] bg-white">
             {(products.data ?? []).filter((p) => (pFilter === "all" || (pFilter === "out" ? !p.in_stock : !p.active)) && `${p.name} ${p.category} ${p.description ?? ""}`.toLowerCase().includes(pq.trim().toLowerCase())).map((p) => (
               <li key={p.id} className="flex items-center gap-4 p-4">
-                <div className="h-12 w-12 shrink-0 overflow-hidden rounded bg-surface">{p.image_url && <img src={p.image_url} alt="" className="h-full w-full object-cover" />}</div>
+                <div className="h-12 w-12 shrink-0 overflow-hidden rounded bg-surface">{p.image_url && adminImageUrls[p.image_url] && <img src={adminImageUrls[p.image_url]} alt="" className="h-full w-full object-cover" />}</div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{p.name}</p>
                   <p className="text-xs text-muted-foreground">{p.category} · {formatKES(p.price)}{p.compatible_models?.length ? ` · ${p.compatible_models.length} models` : ""}{p.available_colours?.length ? ` · ${p.available_colours.length} colours` : ""}{!p.active && " · hidden"}{!p.in_stock && " · out of stock"}</p>

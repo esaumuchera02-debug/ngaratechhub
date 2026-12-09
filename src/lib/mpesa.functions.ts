@@ -6,9 +6,30 @@ import { normalizeKenyanPhone } from "./mpesa";
 
 const itemSchema = z.array(z.object({ id: z.string().uuid(), qty: z.number().int().min(1).max(50), phoneModel: z.string().trim().max(100).optional().default(""), colour: z.string().trim().max(60).optional().default("") })).min(1).max(30);
 const fulfilmentSchema = z.enum(["pickup", "delivery"]);
-const deliveryInput = z.object({ address: z.string().trim().min(5).max(300) });
+const NAIROBI_DELIVERY_AREAS = [
+  "ngara", "parklands", "westlands", "nairobi", "highlands plaza", "qwetu", "cbd", "central business district", "upper hill",
+  "kilimani", "kileleshwa", "lavington", "hurlingham", "south b", "south c", "langata", "lang ata", "lang'ata",
+  "karen", "runda", "gigiri", "muthaiga", "kasarani", "roysambu", "kahawa", "embakasi",
+  "donholm", "umoja", "buruburu", "eastleigh", "pangani", "spring valley", "ridgeways",
+  "garden estate", "ruaka", "ruiru", "thome", "imara daima", "syokimau", "fedha", "pipeline",
+  "rongai", "ongata rongai", "ngong", "kikuyu", "kitengela", "kawangware", "dagoretti",
+  "kariobangi", "dandora", "mathare", "githurai", "kahawa west", "kahawa sukari", "juja",
+  "kiambu", "thika road", "mombasa road", "naivasha road",
+] as const;
+
+function isLikelyNairobiDeliveryAddress(value: string) {
+  const normalized = value.toLowerCase().replace(/[’']/g, " ");
+  const outsideNairobi = /\b(mombasa(?!\s+road)|kisumu|nakuru|eldoret|nyeri|meru|nanyuki|malindi|diani|voi|kakamega|kitale|bungoma|kericho|naivasha(?!\s+road))\b/i;
+  return !outsideNairobi.test(normalized) && NAIROBI_DELIVERY_AREAS.some((area) => normalized.includes(area));
+}
+
+const deliveryInput = z.object({ address: z.string().trim().min(5).max(300) })
+  .refine(({ address }) => isLikelyNairobiDeliveryAddress(address), {
+    message: "Enter a Nairobi estate, building, road or neighbourhood for online delivery pricing.",
+  });
 const checkoutInput = z.object({
   verificationToken: z.string().min(20).max(2000),
+  sessionId: z.string().uuid(),
   customerName: z.string().trim().min(1).max(100),
   customerEmail: z.string().trim().email().max(255),
   phone: z.string().trim().min(10).max(16),
@@ -25,15 +46,21 @@ const ONLINE_DISCOUNT_RATE = 0.05;
 const normalizeCheckoutEmail = (email: string) => email.trim().toLowerCase();
 const verificationSecret = () => process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? "";
 
-function signEmailVerification(email: string, phone: string, expiresAt: number) {
+function checkoutSessionHash(sessionId: string) {
   const secret = verificationSecret();
   if (!secret) throw new Error("Email verification is not configured.");
-  const payload = Buffer.from(JSON.stringify({ email, phone, exp: expiresAt })).toString("base64url");
+  return createHash("sha256").update(secret).update(":checkout-session:").update(sessionId).digest("hex");
+}
+
+function signEmailVerification(email: string, phone: string, sessionHash: string, expiresAt: number) {
+  const secret = verificationSecret();
+  if (!secret) throw new Error("Email verification is not configured.");
+  const payload = Buffer.from(JSON.stringify({ email, phone, sessionHash, exp: expiresAt })).toString("base64url");
   const signature = createHmac("sha256", secret).update(payload).digest("base64url");
   return `${payload}.${signature}`;
 }
 
-function validateEmailVerification(token: string, email: string, phone: string) {
+function validateEmailVerification(token: string, email: string, phone: string, sessionHash: string) {
   const secret = verificationSecret();
   const [payload, signature] = token.split(".");
   if (!secret || !payload || !signature) return false;
@@ -42,8 +69,8 @@ function validateEmailVerification(token: string, email: string, phone: string) 
   try { supplied = Buffer.from(signature, "base64url"); } catch { return false; }
   if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) return false;
   try {
-    const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { email?: string; phone?: string; exp?: number };
-    return decoded.email === email && decoded.phone === phone && typeof decoded.exp === "number" && decoded.exp > Date.now();
+    const decoded = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { email?: string; phone?: string; sessionHash?: string; exp?: number };
+    return decoded.email === email && decoded.phone === phone && decoded.sessionHash === sessionHash && typeof decoded.exp === "number" && decoded.exp > Date.now();
   } catch { return false; }
 }
 
@@ -51,11 +78,14 @@ export const sendCheckoutEmailCode = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({
     email: z.string().trim().email().max(255),
     phone: z.string().trim().min(10).max(16),
+    sessionId: z.string().uuid(),
   }).parse(input))
   .handler(async ({ data }) => {
     // A low per-IP cap blocks legitimate shoppers sharing mobile-carrier, office or home Wi-Fi NAT.\n    // Keep the stricter per-email limit below (3/hour) as the primary OTP abuse control.\n    await enforcePublicRateLimit("checkout_email_otp_ip", 15, 3600);
     const email = normalizeCheckoutEmail(data.email);
     const phone = normalizeKenyanPhone(data.phone);
+    const sessionHash = checkoutSessionHash(data.sessionId);
+    await enforcePublicRateLimitForKey("checkout_email_otp_session", sessionHash, 3, 3600);
     const emailHash = createHash("sha256").update(verificationSecret()).update(":").update(email).digest("hex");
     const [{ supabaseAdmin }, { sendTemplateEmail }] = await Promise.all([
       import("@/integrations/supabase/client.server"),
@@ -79,11 +109,12 @@ export const sendCheckoutEmailCode = createServerFn({ method: "POST" })
     }
 
     const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
-    const codeHash = createHash("sha256").update(verificationSecret()).update(":").update(email).update(":").update(phone).update(":").update(code).digest("hex");
+    const codeHash = createHash("sha256").update(verificationSecret()).update(":").update(email).update(":").update(phone).update(":").update(sessionHash).update(":").update(code).digest("hex");
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
     const { data: reserved, error } = await (supabaseAdmin as any).rpc("reserve_checkout_email_verification", {
       p_email: email,
       p_phone: phone,
+      p_session_hash: sessionHash,
       p_code_hash: codeHash,
       p_expires_at: expiresAt,
     });
@@ -92,7 +123,7 @@ export const sendCheckoutEmailCode = createServerFn({ method: "POST" })
       throw new Error("Email verification is temporarily unavailable. Please try again shortly.");
     }
     if (reserved !== true) {
-      throw new Error("A verification code was sent recently. Please wait 60 seconds before requesting another.");
+      throw new Error("A verification code was sent recently. A code is already active for this checkout session. Use it or wait for its 10-minute expiry before requesting another.");
     }
     try {
       await sendTemplateEmail("checkout_email_verification", email, {
@@ -100,7 +131,7 @@ export const sendCheckoutEmailCode = createServerFn({ method: "POST" })
         idempotencyKey: `checkout-email-code:${email}:${codeHash}`,
       });
     } catch (error) {
-      await (supabaseAdmin as any).from("checkout_email_verifications").delete().eq("email", email).eq("code_hash", codeHash);
+      await (supabaseAdmin as any).from("checkout_email_verifications").delete().eq("email", email).eq("session_hash", sessionHash).eq("code_hash", codeHash);
       console.error("[CHECKOUT] Verification email could not be sent", error instanceof Error ? error.message : "Unknown error");
       throw new Error("We couldn't send your verification code. Check your email address and try again.");
     }
@@ -111,28 +142,38 @@ export const verifyCheckoutEmailCode = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({
     email: z.string().trim().email().max(255),
     phone: z.string().trim().min(10).max(16),
+    sessionId: z.string().uuid(),
     code: z.string().regex(/^\d{6}$/),
   }).parse(input))
   .handler(async ({ data }) => {
     await enforcePublicRateLimit("checkout_email_verify_ip", 10, 3600);
     const email = normalizeCheckoutEmail(data.email);
     const phone = normalizeKenyanPhone(data.phone);
+    const sessionHash = checkoutSessionHash(data.sessionId);
     const [{ supabaseAdmin }] = await Promise.all([import("@/integrations/supabase/client.server")]);
     const { data: record, error } = await (supabaseAdmin as any).from("checkout_email_verifications")
-      .select("email,phone,code_hash,expires_at,attempts").eq("email", email).maybeSingle();
+      .select("email,phone,session_hash,code_hash,expires_at,attempts").eq("email", email).eq("session_hash", sessionHash).maybeSingle();
     if (error || !record || record.phone !== phone || new Date(record.expires_at).getTime() <= Date.now() || record.attempts >= 5) {
       throw new Error("That verification code is invalid or expired. Request a new code.");
     }
-    const codeHash = createHash("sha256").update(verificationSecret()).update(":").update(email).update(":").update(phone).update(":").update(data.code).digest("hex");
+    const codeHash = createHash("sha256").update(verificationSecret()).update(":").update(email).update(":").update(phone).update(":").update(sessionHash).update(":").update(data.code).digest("hex");
     if (codeHash !== record.code_hash) {
-      await (supabaseAdmin as any).from("checkout_email_verifications").update({ attempts: record.attempts + 1 }).eq("email", email).eq("code_hash", record.code_hash);
+      const { data: attempts } = await (supabaseAdmin as any).rpc("increment_checkout_email_attempt", {
+        p_email: email, p_session_hash: sessionHash, p_code_hash: record.code_hash,
+      });
+      if (attempts == null || attempts >= 5) {
+        throw new Error("Too many incorrect attempts for this checkout session. Request a new code after the current one expires.");
+      }
       throw new Error("That verification code is incorrect. Please try again.");
     }
-    await (supabaseAdmin as any).from("checkout_email_verifications").delete().eq("email", email).eq("code_hash", record.code_hash);
-    const verificationToken = signEmailVerification(email, phone, Date.now() + 15 * 60 * 1000);
+    const { data: consumedCode } = await (supabaseAdmin as any).from("checkout_email_verifications")
+      .delete().eq("email", email).eq("session_hash", sessionHash).eq("code_hash", record.code_hash)
+      .select("email").maybeSingle();
+    if (!consumedCode) throw new Error("That verification code was already used. Request a new code.");
+    const verificationToken = signEmailVerification(email, phone, sessionHash, Date.now() + 15 * 60 * 1000);
     const tokenHash = createHash("sha256").update(verificationToken).digest("hex");
     const { error: tokenError } = await (supabaseAdmin as any).from("checkout_email_verified_tokens").insert({
-      token_hash: tokenHash, email, phone, expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
+      token_hash: tokenHash, email, phone, session_hash: sessionHash, expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
     });
     if (tokenError) throw new Error("We couldn't complete email verification. Please request a new code.");
     return { verificationToken };
@@ -184,7 +225,56 @@ async function enforcePublicRateLimit(scope: string, limit: number, windowSecond
   await enforcePublicRateLimitForKey(scope, forwarded, limit, windowSeconds);
 }
 
-async function calculateRoadDelivery(address: string) {
+type GeoPoint = { lat: number; lng: number };
+
+async function getCachedGeocode(supabaseAdmin: any, address: string): Promise<GeoPoint> {
+  const apiKey = process.env["GOOGLE_MAPS_API_KEY"];
+  if (!apiKey) throw new Error("Online delivery location verification is not configured. Please contact Ngara Tech Hub on WhatsApp.");
+  const normalized = address.trim().toLowerCase().replace(/[^a-z0-9\s,-]/g, " ").replace(/\s+/g, " ").slice(0, 300);
+  const pepper = process.env["SUPABASE_SERVICE_ROLE_KEY"];
+  if (!pepper) throw new Error("Delivery location verification is temporarily unavailable.");
+  const keyHash = createHash("sha256").update(pepper).update(":delivery-geocode:").update(normalized).digest("hex");
+  const freshSince = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const { data: cached, error: cacheError } = await supabaseAdmin.from("delivery_geocode_cache")
+    .select("latitude,longitude").eq("key_hash", keyHash).gt("cached_at", freshSince).maybeSingle();
+  if (!cacheError && cached) {
+    const lat = Number(cached.latitude), lng = Number(cached.longitude);
+    if (Number.isFinite(lat) && Number.isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return { lat, lng };
+  }
+
+  const url = new URL("https://maps.googleapis.com/maps/api/geocode/json");
+  url.searchParams.set("address", address);
+  url.searchParams.set("components", "country:KE");
+  url.searchParams.set("key", apiKey);
+  const response = await fetch(url, { redirect: "manual" });
+  if (!response.ok) throw new Error("Delivery location verification is temporarily unavailable. Please contact us on WhatsApp.");
+  const result = await response.json() as {
+    status?: string;
+    results?: Array<{ geometry?: { location?: { lat?: number; lng?: number } }; address_components?: Array<{ short_name?: string; types?: string[] }> }>;
+  };
+  const first = result.results?.[0];
+  const location = first?.geometry?.location;
+  const isKenya = first?.address_components?.some((component) => component.types?.includes("country") && component.short_name === "KE");
+  if (result.status !== "OK" || !location || typeof location.lat !== "number" || typeof location.lng !== "number" || !isKenya) {
+    throw new Error("We couldn't verify that delivery location in Kenya. Enter a Nairobi estate, building or road.");
+  }
+  const point = { lat: location.lat, lng: location.lng };
+  const { error: cacheWriteError } = await supabaseAdmin.from("delivery_geocode_cache").upsert({
+    key_hash: keyHash, latitude: point.lat, longitude: point.lng, cached_at: new Date().toISOString(),
+  }, { onConflict: "key_hash" });
+  if (cacheWriteError) console.warn("[DELIVERY] Geocode cache write unavailable", { code: cacheWriteError.code ?? "unknown" });
+  return point;
+}
+
+function straightLineDistanceKm(a: GeoPoint, b: GeoPoint) {
+  const radians = (degrees: number) => degrees * Math.PI / 180;
+  const dLat = radians(b.lat - a.lat), dLng = radians(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2
+    + Math.cos(radians(a.lat)) * Math.cos(radians(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
+}
+
+async function calculateRoadDelivery(origin: GeoPoint, destination: GeoPoint) {
   const apiKey = process.env["GOOGLE_MAPS_API_KEY"];
   if (!apiKey) throw new Error("Online delivery pricing is not yet activated. Please contact Ngara Tech Hub on WhatsApp.");
   const response = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", {
@@ -195,8 +285,8 @@ async function calculateRoadDelivery(address: string) {
       "X-Goog-FieldMask": "routes.distanceMeters",
     },
     body: JSON.stringify({
-      origin: { address: DELIVERY_ORIGIN },
-      destination: { address: `${address}, Nairobi, Kenya` },
+      origin: { location: { latLng: { latitude: origin.lat, longitude: origin.lng } } },
+      destination: { location: { latLng: { latitude: destination.lat, longitude: destination.lng } } },
       travelMode: "DRIVE",
       routingPreference: "TRAFFIC_UNAWARE",
     }),
@@ -243,12 +333,25 @@ async function calculateRoadDelivery(address: string) {
 
 async function getCachedRoadDelivery(supabaseAdmin: any, address: string) {
   const normalizedAddress = address.trim().toLowerCase().replace(/[^a-z0-9\s,-]/g, " ").replace(/\s+/g, " ").slice(0, 300);
-  if (normalizedAddress.length < 5) throw new Error("Enter a more specific Nairobi delivery location.");
+  if (normalizedAddress.length < 5 || !isLikelyNairobiDeliveryAddress(normalizedAddress)) {
+    throw new Error("Enter a Nairobi estate, building, road or neighbourhood for online delivery pricing.");
+  }
   const pepper = process.env["SUPABASE_SERVICE_ROLE_KEY"];
   const keyHash = pepper
     ? createHash("sha256").update(pepper).update(":delivery:").update(normalizedAddress).digest("hex")
     : null;
   const freshSince = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+
+  // Resolve and validate coordinates before either returning a cached quote or
+  // making the billable Routes API call. This also validates older quote-cache rows.
+  const [originPoint, destinationPoint] = await Promise.all([
+    getCachedGeocode(supabaseAdmin, DELIVERY_ORIGIN),
+    getCachedGeocode(supabaseAdmin, `${normalizedAddress}, Nairobi, Kenya`),
+  ]);
+  const straightLineKm = straightLineDistanceKm(originPoint, destinationPoint);
+  if (!Number.isFinite(straightLineKm) || straightLineKm > 35) {
+    throw new Error("That location is outside our online Nairobi delivery radius. Please contact us on WhatsApp.");
+  }
 
   // The cache is an optimization only. Missing tables, schema-cache lag, or cache
   // outages must never prevent a fresh Google Routes quote from being calculated.
@@ -269,7 +372,7 @@ async function getCachedRoadDelivery(supabaseAdmin: any, address: string) {
     console.warn("[DELIVERY] Cache key unavailable; calculating a fresh route without caching");
   }
 
-  const quote = await calculateRoadDelivery(normalizedAddress);
+  const quote = await calculateRoadDelivery(originPoint, destinationPoint);
   if (keyHash) {
     const { error: cacheWriteError } = await (supabaseAdmin as any).from("delivery_quote_cache").upsert({
       key_hash: keyHash,
@@ -287,6 +390,7 @@ export const getDeliveryQuote = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => deliveryInput.parse(input))
   .handler(async ({ data }) => {
     await enforcePublicRateLimit("delivery_quote", 5, 900);
+    await enforcePublicRateLimitForKey("delivery_quote_address", data.address.trim().toLowerCase(), 5, 900);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { distanceKm, deliveryFeeKes } = await getCachedRoadDelivery(supabaseAdmin, data.address);
     return { distanceKm, deliveryFeeKes };
@@ -297,7 +401,8 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const phone = normalizeKenyanPhone(data.phone);
     const email = normalizeCheckoutEmail(data.customerEmail);
-    if (!validateEmailVerification(data.verificationToken, email, phone)) {
+    const sessionHash = checkoutSessionHash(data.sessionId);
+    if (!validateEmailVerification(data.verificationToken, email, phone, sessionHash)) {
       throw new Error("Your email verification is invalid or expired. Please verify your email again before checkout.");
     }
     // Limit each phone and source IP to three STK attempts in a fifteen-minute window.
@@ -362,6 +467,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     if (data.fulfilmentMethod === "delivery") {
       await enforcePublicRateLimit("delivery_checkout", 5, 900);
       normalizedAddress = data.deliveryAddress.trim();
+      await enforcePublicRateLimitForKey("delivery_checkout_address", normalizedAddress.toLowerCase(), 5, 900);
       if (normalizedAddress.length < 5) throw new Error("Enter a complete delivery location.");
       const quote = await getCachedRoadDelivery(supabaseAdmin, normalizedAddress);
       deliveryFeeKes = quote.deliveryFeeKes;
@@ -382,7 +488,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       const tokenHash = createHash("sha256").update(data.verificationToken).digest("hex");
       const { data: consumedToken, error: consumeError } = await (supabaseAdmin as any).from("checkout_email_verified_tokens")
         .update({ consumed_at: new Date().toISOString() })
-        .eq("token_hash", tokenHash).eq("email", email).eq("phone", phone)
+        .eq("token_hash", tokenHash).eq("email", email).eq("phone", phone).eq("session_hash", sessionHash)
         .is("consumed_at", null).gt("expires_at", new Date().toISOString())
         .select("token_hash").maybeSingle();
       if (consumeError || !consumedToken) {
