@@ -61,7 +61,7 @@ function Index() {
           </p>
           <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
             <Button asChild size="lg" className="h-12 w-full sm:h-11 sm:w-auto">
-              <a href={waLink("Hello, I'd like to send a PDF for printing. Please confirm the price and pickup time.")} target="_blank" rel="noreferrer"><WhatsAppIcon className="mr-1 h-4 w-4" /> Drop PDF on WhatsApp</a>
+              <Link to="/services">Explore Print Services <ArrowRight className="ml-1 h-4 w-4" /></Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="h-12 w-full bg-background/70 sm:h-11 sm:w-auto">
               <Link to="/shop">Browse Shop &amp; Accessories</Link>
