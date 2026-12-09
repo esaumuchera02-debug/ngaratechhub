@@ -176,26 +176,6 @@ function CustomerAccountPage() {
     }
   };
 
-  const resetPassword = async () => {
-    const normalized = email.trim().toLowerCase();
-    if (!normalized) {
-      toast.error("Enter your email address first.");
-      return;
-    }
-    setSending(true);
-    try {
-      const { error: authError } = await supabase.auth.resetPasswordForEmail(normalized, {
-        redirectTo: `${window.location.origin}/account`,
-      });
-      if (authError) throw authError;
-      toast.success("Password reset instructions sent. Check your email.");
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "We couldn't send the reset email.");
-    } finally {
-      setSending(false);
-    }
-  };
-
   const saveNewPassword = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (password.length < 8) {
@@ -224,10 +204,12 @@ function CustomerAccountPage() {
 
   return (
     <section className="container-site max-w-5xl py-10 md:py-16">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><p className="eyebrow">CUSTOMER SELF-SERVICE</p><h1 className="display mt-2 text-3xl md:text-4xl">My Orders & Files</h1><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Track print jobs, view shop orders and access your documents in one place.</p></div>
-        {sessionEmail && <button type="button" onClick={() => void signOut()} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold hover:bg-muted"><LogOut className="h-4 w-4" /> Sign out</button>}
-      </div>
+      {(sessionEmail || loading) && (
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div><p className="eyebrow">CUSTOMER SELF-SERVICE</p><h1 className="display mt-2 text-3xl md:text-4xl">My Orders & Files</h1><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Track print jobs, view shop orders and access your documents in one place.</p></div>
+          {sessionEmail && <button type="button" onClick={() => void signOut()} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold hover:bg-muted"><LogOut className="h-4 w-4" /> Sign out</button>}
+        </div>
+      )}
 
       {!sessionEmail && !loading && (
         <div className="mx-auto mt-8 w-full max-w-xl">
@@ -238,7 +220,7 @@ function CustomerAccountPage() {
                   <img src="/icon-512.png" alt="" className="h-11 w-11 rounded-xl object-cover" />
                   <span className="text-sm font-extrabold tracking-tight">NGARA TECH HUB</span>
                 </Link>
-                <span className="rounded-full bg-primary/5 px-3 py-1.5 text-[11px] font-bold text-primary">CUSTOMER PORTAL</span>
+                <span className="rounded-full bg-[#35b779]/10 px-3 py-1.5 text-[11px] font-bold text-[#269d68]">CUSTOMER PORTAL</span>
               </div>
               <div className="mx-auto mb-7 max-w-md text-center">
                 <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-primary/10 text-primary">
@@ -286,10 +268,10 @@ function CustomerAccountPage() {
                 )}
                 {authMode === "password" && (
                   <div className="flex items-center justify-end px-1">
-                    <button type="button" onClick={() => setAuthMode("forgot")} className="text-xs font-bold text-primary hover:underline">Forgot password?</button>
+                    <button type="button" onClick={() => setAuthMode("forgot")} className="text-xs font-bold text-[#269d68] hover:underline">Forgot password?</button>
                   </div>
                 )}
-                <button type="submit" disabled={sending} className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/15 transition hover:-translate-y-0.5 hover:opacity-95 hover:shadow-xl disabled:translate-y-0 disabled:opacity-60">
+                <button type="submit" disabled={sending} className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#35b779] px-6 text-sm font-bold text-white shadow-lg shadow-[#35b779]/20 transition hover:-translate-y-0.5 hover:bg-[#279e68] hover:shadow-xl disabled:translate-y-0 disabled:opacity-60">
                   {sending ? "Please wait…" : authMode === "signup" ? "Create Account" : authMode === "forgot" ? "Send Reset Link" : authMode === "otp" ? (otpSent ? "Verify Code & Sign In" : "Send One-Time Code") : authMode === "magic" ? "Email Me a Sign-in Link" : "Login"}
                   {!sending && <ShieldCheck size={17} />}
                 </button>
@@ -297,7 +279,7 @@ function CustomerAccountPage() {
               {authMode === "password" && (
                 <>
                   <p className="mt-6 text-center text-sm text-muted-foreground">Don't have an account?{" "}
-                    <button type="button" onClick={() => { setAuthMode("signup"); setPassword(""); setConfirmPassword(""); }} className="font-extrabold text-primary hover:underline">Sign up here</button>
+                    <button type="button" onClick={() => { setAuthMode("signup"); setPassword(""); setConfirmPassword(""); }} className="font-extrabold text-[#269d68] hover:underline">Sign up here</button>
                   </p>
                   <div className="my-7 flex items-center gap-4 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"><span className="h-px flex-1 bg-border" />Or continue with<span className="h-px flex-1 bg-border" /></div>
                   <button type="button" onClick={() => void signInWithGoogle()} disabled={sending} className="mx-auto flex h-12 w-full max-w-xs items-center justify-center gap-3 rounded-full border bg-background text-sm font-semibold transition hover:bg-muted disabled:opacity-60"><span className="text-lg font-extrabold text-[#4285F4]">G</span> Continue with Google</button>
