@@ -75,9 +75,10 @@ export const initiateWalkInMpesa = createServerFn({ method: "POST" })
           name: product.name,
           unit_price_kes: Number(product.price),
           quantity: item.quantity,
+          sale_type: "walk_in_inventory",
         };
       });
-      amountKes = snapshot.reduce((sum, item) => sum + item.unit_price_kes * item.quantity, 0);
+      amountKes = Math.round(snapshot.reduce((sum, item) => sum + item.unit_price_kes * item.quantity, 0));
     } else {
       amountKes = Number(data.customAmountKes);
       snapshot = [{
