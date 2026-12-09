@@ -14,63 +14,287 @@ export type Database = {
   }
   public: {
     Tables: {
+      abandoned_carts: {
+        Row: {
+          cart_items: NonNullable<Json>
+          consented_at: string
+          created_at: string
+          customer_email: string
+          customer_name: string | null
+          customer_phone: string
+          id: string
+          last_reminder_at: string | null
+          recovered_order_id: string | null
+          recovery_token_hash: string
+          status: string
+          subtotal_kes: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          cart_items: NonNullable<Json>
+          consented_at: string
+          created_at?: string
+          customer_email: string
+          customer_name?: string | null
+          customer_phone: string
+          id?: string
+          last_reminder_at?: string | null
+          recovered_order_id?: string | null
+          recovery_token_hash: string
+          status?: string
+          subtotal_kes: number
+          updated_at?: string
+        }
+        Update: {
+          cart_items?: NonNullable<Json>
+          consented_at?: string
+          created_at?: string
+          customer_email?: string
+          customer_name?: string | null
+          customer_phone?: string
+          id?: string
+          last_reminder_at?: string | null
+          recovered_order_id?: string | null
+          recovery_token_hash?: string
+          status?: string
+          subtotal_kes?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "abandoned_carts_recovered_order_id_fkey"
+            columns: ["recovered_order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      checkout_email_verifications: {
+        Row: {
+          attempts: number
+          code_hash: string
+          created_at: string
+          email: string
+          expires_at: string
+          phone: string
+          session_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          code_hash: string
+          created_at?: string
+          email: string
+          expires_at: string
+          phone: string
+          session_hash: string
+        }
+        Update: {
+          attempts?: number
+          code_hash?: string
+          created_at?: string
+          email?: string
+          expires_at?: string
+          phone?: string
+          session_hash?: string
+        }
+        Relationships: []
+      }
+      checkout_email_verified_tokens: {
+        Row: {
+          consumed_at: string | null
+          created_at: string
+          email: string
+          expires_at: string
+          phone: string
+          session_hash: string
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          consumed_at?: string | null
+          created_at?: string
+          email: string
+          expires_at: string
+          phone: string
+          session_hash: string
+          token_hash: string
+        }
+        Update: {
+          consumed_at?: string | null
+          created_at?: string
+          email?: string
+          expires_at?: string
+          phone?: string
+          session_hash?: string
+          token_hash?: string
+        }
+        Relationships: []
+      }
+      customer_preferences: {
+        Row: {
+          abandoned_cart_opt_in: boolean
+          email: string
+          id: string
+          marketing_opt_in: boolean
+          phone: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          abandoned_cart_opt_in?: boolean
+          email: string
+          id?: string
+          marketing_opt_in?: boolean
+          phone: string
+          updated_at?: string
+        }
+        Update: {
+          abandoned_cart_opt_in?: boolean
+          email?: string
+          id?: string
+          marketing_opt_in?: boolean
+          phone?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      delivery_geocode_cache: {
+        Row: {
+          cached_at: string
+          key_hash: string
+          latitude: number
+          longitude: number
+        }
+        ComputedFields: never
+        Insert: {
+          cached_at?: string
+          key_hash: string
+          latitude: number
+          longitude: number
+        }
+        Update: {
+          cached_at?: string
+          key_hash?: string
+          latitude?: number
+          longitude?: number
+        }
+        Relationships: []
+      }
+      delivery_quote_cache: {
+        Row: {
+          cached_at: string
+          delivery_fee_kes: number
+          distance_km: number
+          key_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          cached_at?: string
+          delivery_fee_kes: number
+          distance_km: number
+          key_hash: string
+        }
+        Update: {
+          cached_at?: string
+          delivery_fee_kes?: number
+          distance_km?: number
+          key_hash?: string
+        }
+        Relationships: []
+      }
       enquiries: {
         Row: {
-          attachments: Json
           created_at: string
+          deposit_kes: number
           email: string | null
           id: string
           kind: string
           message: string
           name: string
           phone: string
+          print_reference: string | null
+          print_status: string | null
+          print_updated_at: string | null
+          quote_kes: number | null
           service: string | null
           status: string
-          print_reference: string | null
           tracking_token_hash: string | null
-          print_status: string | null
-          quote_kes: number | null
-          deposit_kes: number
-          print_updated_at: string | null
         }
         ComputedFields: never
         Insert: {
-          attachments?: Json
           created_at?: string
+          deposit_kes?: number
           email?: string | null
           id?: string
           kind?: string
           message: string
           name: string
           phone: string
+          print_reference?: string | null
+          print_status?: string | null
+          print_updated_at?: string | null
+          quote_kes?: number | null
           service?: string | null
           status?: string
-          print_reference?: string | null
           tracking_token_hash?: string | null
-          print_status?: string | null
-          quote_kes?: number | null
-          deposit_kes?: number
-          print_updated_at?: string | null
         }
         Update: {
-          attachments?: Json
           created_at?: string
+          deposit_kes?: number
           email?: string | null
           id?: string
           kind?: string
           message?: string
           name?: string
           phone?: string
+          print_reference?: string | null
+          print_status?: string | null
+          print_updated_at?: string | null
+          quote_kes?: number | null
           service?: string | null
           status?: string
-          print_reference?: string | null
           tracking_token_hash?: string | null
-          print_status?: string | null
-          quote_kes?: number | null
-          deposit_kes?: number
-          print_updated_at?: string | null
         }
         Relationships: []
+      }
+      loyalty_points_ledger: {
+        Row: {
+          created_at: string
+          customer_email: string
+          id: string
+          order_id: string | null
+          points: number
+          reason: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          customer_email: string
+          id?: string
+          order_id?: string | null
+          points: number
+          reason: string
+        }
+        Update: {
+          created_at?: string
+          customer_email?: string
+          id?: string
+          order_id?: string | null
+          points?: number
+          reason?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "loyalty_points_ledger_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       mpesa_payments: {
         Row: {
@@ -135,6 +359,8 @@ export type Database = {
       orders: {
         Row: {
           amount_kes: number
+          cancellation_reason: string | null
+          completed_at: string | null
           created_at: string
           customer_email: string | null
           customer_name: string
@@ -149,11 +375,16 @@ export type Database = {
           paid_at: string | null
           payment_method: string | null
           payment_reference: string | null
+          refund_reference: string | null
+          refund_status: string | null
+          refunded_at: string | null
           status: string
         }
         ComputedFields: never
         Insert: {
           amount_kes: number
+          cancellation_reason?: string | null
+          completed_at?: string | null
           created_at?: string
           customer_email?: string | null
           customer_name: string
@@ -168,10 +399,15 @@ export type Database = {
           paid_at?: string | null
           payment_method?: string | null
           payment_reference?: string | null
+          refund_reference?: string | null
+          refund_status?: string | null
+          refunded_at?: string | null
           status?: string
         }
         Update: {
           amount_kes?: number
+          cancellation_reason?: string | null
+          completed_at?: string | null
           created_at?: string
           customer_email?: string | null
           customer_name?: string
@@ -186,47 +422,185 @@ export type Database = {
           paid_at?: string | null
           payment_method?: string | null
           payment_reference?: string | null
+          refund_reference?: string | null
+          refund_status?: string | null
+          refunded_at?: string | null
           status?: string
         }
         Relationships: []
       }
-      products: {
+      product_bundles: {
         Row: {
           active: boolean
-          category: string
+          bundle_price: number
           created_at: string
           description: string | null
+          ends_at: string | null
           id: string
-          image_url: string | null
-          in_stock: boolean
-          name: string
-          price: number | null
+          product_ids: string[]
+          starts_at: string | null
+          title: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           active?: boolean
-          category?: string
+          bundle_price: number
           created_at?: string
           description?: string | null
+          ends_at?: string | null
           id?: string
-          image_url?: string | null
-          in_stock?: boolean
-          name: string
-          price?: number | null
+          product_ids: string[]
+          starts_at?: string | null
+          title: string
           updated_at?: string
         }
         Update: {
           active?: boolean
+          bundle_price?: number
+          created_at?: string
+          description?: string | null
+          ends_at?: string | null
+          id?: string
+          product_ids?: string[]
+          starts_at?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      product_reviews: {
+        Row: {
+          created_at: string
+          customer_email: string
+          customer_name: string
+          customer_phone: string | null
+          id: string
+          order_id: string | null
+          product_id: string
+          rating: number
+          review_text: string
+          status: string
+          verified_purchase: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          customer_email: string
+          customer_name: string
+          customer_phone?: string | null
+          id?: string
+          order_id?: string | null
+          product_id: string
+          rating: number
+          review_text: string
+          status?: string
+          verified_purchase?: boolean
+        }
+        Update: {
+          created_at?: string
+          customer_email?: string
+          customer_name?: string
+          customer_phone?: string | null
+          id?: string
+          order_id?: string | null
+          product_id?: string
+          rating?: number
+          review_text?: string
+          status?: string
+          verified_purchase?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_reviews_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "product_reviews_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      products: {
+        Row: {
+          active: boolean
+          available_colours: string[]
+          category: string
+          colour_images: NonNullable<Json>
+          compatible_models: string[]
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string | null
+          in_stock: boolean
+          model_colours: NonNullable<Json>
+          name: string
+          price: number | null
+          updated_at: string
+          variant_images: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          available_colours?: string[]
           category?: string
+          colour_images?: NonNullable<Json>
+          compatible_models?: string[]
           created_at?: string
           description?: string | null
           id?: string
           image_url?: string | null
           in_stock?: boolean
+          model_colours?: NonNullable<Json>
+          name: string
+          price?: number | null
+          updated_at?: string
+          variant_images?: NonNullable<Json>
+        }
+        Update: {
+          active?: boolean
+          available_colours?: string[]
+          category?: string
+          colour_images?: NonNullable<Json>
+          compatible_models?: string[]
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          in_stock?: boolean
+          model_colours?: NonNullable<Json>
           name?: string
           price?: number | null
           updated_at?: string
+          variant_images?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      public_rate_limits: {
+        Row: {
+          key_hash: string
+          request_count: number
+          scope: string
+          window_started_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          key_hash: string
+          request_count?: number
+          scope: string
+          window_started_at: string
+        }
+        Update: {
+          key_hash?: string
+          request_count?: number
+          scope?: string
+          window_started_at?: string
         }
         Relationships: []
       }
@@ -254,10 +628,39 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      consume_public_rate_limit: {
+        Args: {
+          p_key_hash: string
+          p_limit: number
+          p_scope: string
+          p_window_seconds: number
+        }
+        Returns: boolean
+      }
+      get_frequently_bought_together: {
+        Args: { p_limit?: number; p_product_id: string }
+        Returns: {
+          product_id: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
+        }
+        Returns: boolean
+      }
+      increment_checkout_email_attempt: {
+        Args: { p_code_hash: string; p_email: string; p_session_hash: string }
+        Returns: number
+      }
+      reserve_checkout_email_verification: {
+        Args: {
+          p_code_hash: string
+          p_email: string
+          p_expires_at: string
+          p_phone: string
+          p_session_hash: string
         }
         Returns: boolean
       }
