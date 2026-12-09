@@ -2,15 +2,16 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import accessoriesAsset from "@/assets/phone-accessories.jpg.asset.json";
 const accessories = accessoriesAsset.url;
-import { ArrowRight, Search, X } from "lucide-react";
+import { ArrowRight, Calculator, Clock3, FileText, MapPin, Minus, Plus, Search, X } from "lucide-react";
 import { ACCESSORIES, SERVICE_SLUGS, SHOWCASE, type Service, type ShowcaseService } from "@/lib/services";
-import { SERVICE_DETAILS, cardPrice, priceList } from "@/lib/service-details";
+import { BULK_MIN_PAGES, SERVICE_DETAILS, cardPrice, priceList, unitPrice } from "@/lib/service-details";
+import { bulkEstimate, type BulkJob } from "@/lib/bulk-calculator";
 import { useReveal } from "@/hooks/use-reveal";
 import { ServicePopularBadge } from "@/components/site/ServicePopularBadge";
 import { PrintHelper } from "@/components/site/PrintHelper";
 import { HowItWorks } from "@/components/site/HowItWorks";
 import { useFlowReveal } from "@/hooks/use-flow-reveal";
-import { formatKES, waLink } from "@/lib/business";
+import { BUSINESS, formatKES, waLink } from "@/lib/business";
 import { pageHead, pexelsShare } from "@/lib/seo";
 import { StudentPrintShortcut } from "@/components/site/StudentPrintShortcut";
 import { PHOTOS } from "@/lib/photos";
@@ -26,17 +27,32 @@ function ServicesPage() {
   const flowRef = useFlowReveal<HTMLDivElement>();
   return (
     <div ref={flowRef}>
-      <section className="container-site pb-10 pt-16 md:pt-24">
-        <p className="eyebrow">Print online with Ngara Tech Hub</p>
-        <h1 className="display mt-3 max-w-3xl text-5xl md:text-6xl">Your print job, planned and priced in a few taps.</h1>
-        <p className="mt-4 max-w-2xl text-muted-foreground">From student notes and office documents to branded labels, business cards and campaign materials. Choose a service, configure your job and see an estimate before you order.</p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <a href="#printing" className="btn-lift inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">Explore print services <ArrowRight className="h-4 w-4" /></a>
-          <Link to="/services/printing/$slug" params={{ slug: "bulk-printing" }} className="inline-flex min-h-12 items-center justify-center rounded-md border bg-card px-5 py-3 text-sm font-semibold transition-colors hover:border-brand hover:text-brand">Calculate a bulk order</Link>
-        </div>
-        <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-          <a href="#prices" className="inline-flex items-center gap-1 hover:text-foreground">View price list <ArrowRight className="h-3.5 w-3.5" /></a>
-          <Link to="/construction-printing-nairobi" className="inline-flex items-center gap-1 hover:text-foreground">Construction printing <ArrowRight className="h-3.5 w-3.5" /></Link>
+      <section className="container-site pb-10 pt-8 md:pb-14 md:pt-16">
+        <div className="grid items-center gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12">
+          <div className="min-w-0">
+            <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full border bg-card px-3 py-2 text-xs font-semibold text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5 text-foreground"><span className="h-2 w-2 rounded-full bg-emerald-500" /> PRINTING &amp; BRANDING · NAIROBI</span>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1.5"><Clock3 className="h-3.5 w-3.5" /> {BUSINESS.hours.map((item) => item.time).join(" · ")}</span>
+            </div>
+            <h1 className="display mt-5 max-w-2xl text-4xl sm:text-5xl md:text-6xl">Your print job, planned and priced in a few taps.</h1>
+            <p className="mt-4 max-w-xl text-base text-muted-foreground">From student thesis bindings and office reports to stickers, business cards and campaign print runs. Get a quick estimate, send your file and collect in Ngara.</p>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+              <a href={waLink("Hello Ngara Tech Hub, I'd like to send a PDF/document for printing. I'll attach my file here. Please confirm the price and collection time.")} target="_blank" rel="noreferrer" className="btn-lift inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground"><FileText className="h-4 w-4" /> Drop PDF on WhatsApp <ArrowRight className="h-4 w-4" /></a>
+              <a href="#printing" className="inline-flex min-h-12 items-center justify-center rounded-md border bg-card px-5 py-3 text-sm font-semibold transition-colors hover:border-brand hover:text-brand">Explore services <ArrowRight className="h-4 w-4" /></a>
+            </div>
+            <div className="mt-7 grid gap-3 border-t pt-5 sm:grid-cols-2">
+              <div className="flex items-start gap-2 text-sm"><span className="mt-0.5 text-brand">✓</span><span><strong className="block">Small prints while you wait</strong><span className="text-xs text-muted-foreground">Subject to the shop queue</span></span></div>
+              <div className="flex items-start gap-2 text-sm"><span className="mt-0.5 text-brand">✓</span><span><strong className="block">Bulk B&amp;W from KES 2.50/page</strong><span className="text-xs text-muted-foreground">Double-sided · 200-page minimum</span></span></div>
+              <div className="flex items-start gap-2 text-sm"><span className="mt-0.5 text-brand">✓</span><span><strong className="block">M-PESA or card</strong><span className="text-xs text-muted-foreground">M-PESA Till {BUSINESS.mpesaTill}</span></span></div>
+              <div className="flex items-start gap-2 text-sm"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand" /><span><strong className="block">Pickup at Highlands Plaza</strong><span className="text-xs text-muted-foreground">Ground floor · opposite Qwetu Parklands</span></span></div>
+            </div>
+            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
+              <a href="#prices" className="inline-flex items-center gap-1 hover:text-foreground">View price list <ArrowRight className="h-3.5 w-3.5" /></a>
+              <Link to="/construction-printing-nairobi" className="inline-flex items-center gap-1 hover:text-foreground">A3 &amp; construction printing <ArrowRight className="h-3.5 w-3.5" /></Link>
+            </div>
+          </div>
+          <PrintHeroEstimator />
         </div>
       </section>
 
@@ -68,6 +84,94 @@ function ServicesPage() {
 
       <HowItWorks />
 
+    </div>
+  );
+}
+
+type HeroJobType = "document" | "bulk" | "cards";
+type HeroColour = "Black & white" | "Colour";
+
+/** Compact estimator for the services-page hero. All displayed rates come from the configured service and bulk pricing sources. */
+function PrintHeroEstimator() {
+  const [jobType, setJobType] = useState<HeroJobType>("document");
+  const [colour, setColour] = useState<HeroColour>("Black & white");
+  const [sides, setSides] = useState<1 | 2>(2);
+  const [quantity, setQuantity] = useState("25");
+  const minimum = jobType === "bulk" ? BULK_MIN_PAGES : 1;
+  const pages = Math.max(minimum, Math.floor(Number(quantity) || minimum));
+  const validQuantity = Number.isFinite(Number(quantity)) && Number.isInteger(Number(quantity)) && Number(quantity) >= minimum;
+  const bulkJob: BulkJob = {
+    documents: [{ pages, copies: 1 }],
+    colour: colour === "Colour" ? "colour" : "bw",
+    paper: "white80",
+    binding: "none",
+  };
+  const bulk = jobType === "bulk" ? bulkEstimate(bulkJob, sides) : null;
+  const documentRate = unitPrice(SERVICE_DETAILS["Document Printing"], { "Print colour": colour }) ?? 0;
+  const cardRate = unitPrice(SERVICE_DETAILS["Business Cards"], {}) ?? 0;
+  const rate = jobType === "document" ? documentRate : jobType === "cards" ? cardRate : (bulk && pages ? bulk.total / pages : 0);
+  const total = jobType === "bulk" ? (bulk?.total ?? 0) : rate * pages;
+  const unit = jobType === "cards" ? "cards" : "pages";
+  const service = jobType === "document" ? "Document Printing" : jobType === "bulk" ? "Bulk Printing" : "Business Cards";
+  const estimateMessage = [
+    "Hello Ngara Tech Hub, I'd like to place a print order.",
+    `Service: ${service}`,
+    jobType !== "cards" ? `Colour: ${colour}` : "Paper: Quality card stock",
+    jobType === "bulk" ? `Sides: ${sides === 1 ? "Single-sided" : "Double-sided"}` : null,
+    `Quantity: ${pages} ${unit}`,
+    `Estimated total: ${formatKES(total)}`,
+    "Please confirm the final price and collection time before printing.",
+  ].filter(Boolean).join("\n");
+  const adjust = (delta: number) => setQuantity(String(Math.max(minimum, pages + delta)));
+  return (
+    <div className="relative overflow-hidden rounded-2xl border bg-card p-5 shadow-lg shadow-black/5 sm:p-6">
+      <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand via-primary to-brand/40" />
+      <div className="flex items-center justify-between gap-3">
+        <div><p className="eyebrow inline-flex items-center gap-2"><Calculator className="h-4 w-4" /> Instant estimator</p><h2 className="mt-1 text-xl font-bold">Quick print &amp; bulk estimate</h2></div>
+        <span className="rounded-full bg-accent px-3 py-1 text-[11px] font-bold text-accent-foreground">KES · Live</span>
+      </div>
+      <div className="mt-5 grid grid-cols-3 gap-2" role="group" aria-label="Choose print service">
+        {([
+          ["document", "Documents"],
+          ["bulk", "Bulk 200+"],
+          ["cards", "Cards"],
+        ] as const).map(([value, label]) => (
+          <button key={value} type="button" aria-pressed={jobType === value} onClick={() => { setJobType(value); setQuantity(value === "bulk" ? String(BULK_MIN_PAGES) : value === "cards" ? "100" : "25"); }}
+            className={`min-h-11 rounded-lg border px-2 text-xs font-semibold transition-colors ${jobType === value ? "border-primary bg-primary text-primary-foreground shadow-sm" : "bg-background text-muted-foreground hover:border-brand hover:text-foreground"}`}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {jobType !== "cards" && (
+        <label className="mt-4 grid gap-1.5 text-sm font-semibold">Print colour
+          <select value={colour} onChange={(event) => setColour(event.target.value as HeroColour)} className="h-11 rounded-lg border bg-background px-3 font-normal">
+            <option value="Black & white">Black &amp; white</option><option value="Colour">Colour</option>
+          </select>
+        </label>
+      )}
+      {jobType === "bulk" && (
+        <div className="mt-4 grid grid-cols-2 gap-2" role="group" aria-label="Print sides">
+          <button type="button" aria-pressed={sides === 1} onClick={() => setSides(1)} className={`min-h-10 rounded-lg border text-xs font-semibold ${sides === 1 ? "border-brand bg-brand/10 text-brand" : "bg-background"}`}>Single-sided</button>
+          <button type="button" aria-pressed={sides === 2} onClick={() => setSides(2)} className={`min-h-10 rounded-lg border text-xs font-semibold ${sides === 2 ? "border-brand bg-brand/10 text-brand" : "bg-background"}`}>Double-sided</button>
+        </div>
+      )}
+      <div className="mt-4">
+        <label htmlFor="hero-print-quantity" className="mb-1.5 block text-sm font-semibold">{jobType === "cards" ? "Number of cards" : "Number of pages"}</label>
+        <div className="flex h-12 items-center overflow-hidden rounded-lg border bg-background">
+          <button type="button" onClick={() => adjust(-1)} disabled={pages <= minimum} aria-label="Decrease quantity" className="grid h-full w-12 shrink-0 place-items-center text-muted-foreground transition-colors hover:bg-secondary disabled:opacity-40"><Minus className="h-4 w-4" /></button>
+          <input id="hero-print-quantity" type="number" min={minimum} step="1" inputMode="numeric" value={quantity} onChange={(event) => setQuantity(event.target.value)} onBlur={() => setQuantity(String(pages))} className="h-full min-w-0 flex-1 border-x bg-transparent text-center text-base font-semibold tabular-nums outline-none" />
+          <button type="button" onClick={() => adjust(1)} aria-label="Increase quantity" className="grid h-full w-12 shrink-0 place-items-center text-muted-foreground transition-colors hover:bg-secondary"><Plus className="h-4 w-4" /></button>
+        </div>
+        {jobType === "bulk" && <p className="mt-1.5 text-xs text-muted-foreground">Minimum {BULK_MIN_PAGES} total pages · white 80gsm paper · no binding</p>}
+        {jobType === "document" && <p className="mt-1.5 text-xs text-muted-foreground">Small document jobs · usually ready while you wait</p>}
+        {jobType === "cards" && <p className="mt-1.5 text-xs text-muted-foreground">Quality card stock · design and finishing confirmed separately</p>}
+        {!validQuantity && <p role="alert" className="mt-1 text-xs text-destructive">Enter at least {minimum} {unit}.</p>}
+      </div>
+      <div className="mt-5 flex flex-wrap items-end justify-between gap-4 rounded-xl bg-accent/60 p-4">
+        <div className="min-w-0"><p className="text-xs font-medium text-muted-foreground">Estimated total · {pages.toLocaleString("en-KE")} {unit}</p><p className="mt-1 text-3xl font-extrabold tabular-nums text-brand">{formatKES(total)}</p><p className="text-xs text-muted-foreground">{formatKES(rate)} per {jobType === "cards" ? "card" : "page"}</p></div>
+        <a href={validQuantity ? waLink(estimateMessage) : undefined} target="_blank" rel="noreferrer" aria-disabled={!validQuantity} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 ${!validQuantity ? "pointer-events-none opacity-50" : ""}`}>Order this print <ArrowRight className="h-4 w-4" /></a>
+      </div>
+      <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">Estimates use configured rates. Bulk binding, premium paper, artwork, delivery and final turnaround are quoted separately where applicable.</p>
     </div>
   );
 }
@@ -107,10 +211,12 @@ function AccessoryGrid({ children }: { children: React.ReactNode }) {
 
 const FILTERS: Record<string, string[] | null> = {
   All: null,
-  "Bulk & Documents": ["Bulk Printing", "Bulk Photocopying", "Bulk Scanning", "Photocopying", "Document Printing", "A3 Printing", "Construction Printing & Document Protection", "Photo Printing", "Lamination"],
-  Stationery: ["Business Cards", "Envelopes", "Certificates", "Letterheads"],
-  "Marketing & Branding": ["Posters & Flyers", "Brochures", "Election & Campaign Printing", "Corporate Printing & Branding"],
+  Documents: ["Document Printing", "Photocopying", "Bulk Scanning"],
+  "Bulk & Thesis": ["Bulk Printing", "Bulk Photocopying"],
+  "Cards & Stationery": ["Business Cards", "Envelopes", "Certificates", "Letterheads"],
+  "Marketing & Flyers": ["Posters & Flyers", "Brochures", "Election & Campaign Printing", "Corporate Printing & Branding"],
   "Stickers & Labels": ["Stickers & Product Labels"],
+  "A3 & Architectural": ["A3 Printing", "Construction Printing & Document Protection", "Lamination"],
   "Phone Accessories": ["Phone Accessories"],
 };
 
