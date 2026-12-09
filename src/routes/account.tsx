@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowDownToLine, FileText, LogOut, Mail, Package, Printer, RefreshCw, ShieldCheck, Eye, EyeOff, CheckCircle2, Circle } from "lucide-react";
+import { ArrowDownToLine, FileText, LogOut, Mail, Package, Printer, RefreshCw, ShieldCheck, Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { getCustomerPortalData } from "@/lib/customer-portal.functions";
@@ -57,7 +57,7 @@ function CustomerAccountPage() {
   const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
   const [otpSent, setOtpSent] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);\n  const [recoveryMode, setRecoveryMode] = useState(false);
   const [error, setError] = useState("");
 
   const loadPortal = async (accessToken: string) => {
@@ -85,7 +85,7 @@ function CustomerAccountPage() {
       if (data.session) void loadPortal(data.session.access_token);
       else setLoading(false);
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {\n      if (event === "PASSWORD_RECOVERY") setRecoveryMode(true);
       if (!active) return;
       if (session) {
         void loadPortal(session.access_token);
@@ -173,6 +173,26 @@ function CustomerAccountPage() {
     }
   };
 
+  const saveNewPassword = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (password.length < 8) {
+      toast.error("Use a password with at least 8 characters.");
+      return;
+    }
+    setSending(true);
+    try {
+      const { error: updateError } = await supabase.auth.updateUser({ password });
+      if (updateError) throw updateError;
+      setRecoveryMode(false);
+      setPassword("");
+      toast.success("Your password has been updated.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "We couldn't update your password.");
+    } finally {
+      setSending(false);
+    }
+  };
+
   const signOut = async () => {
     const { error: signOutError } = await supabase.auth.signOut();
     if (signOutError) toast.error("Unable to sign out. Please try again.");
@@ -224,6 +244,16 @@ function CustomerAccountPage() {
 
       {loading && <div className="mt-8 rounded-xl border p-8 text-center text-sm text-muted-foreground"><RefreshCw className="mx-auto mb-3 h-5 w-5 animate-spin" />Loading your account…</div>}
       {error && <div className="mt-6 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm">{error}<button type="button" onClick={() => void supabase.auth.getSession().then(({data}) => data.session && loadPortal(data.session.access_token))} className="ml-2 font-bold underline">Try again</button></div>}
+
+      {recoveryMode && (
+        <form onSubmit={saveNewPassword} className="mt-8 max-w-lg rounded-2xl border bg-card p-6 shadow-sm">
+          <h2 className="text-xl font-bold">Choose a new password</h2>
+          <p className="mt-2 text-sm text-muted-foreground">Use at least 8 characters. Your password will replace the old one.</p>
+          <label htmlFor="recovery-password" className="mt-4 block text-sm font-semibold">New password</label>
+          <input id="recovery-password" type="password" minLength={8} required autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} className="mt-2 h-12 w-full rounded-lg border bg-background px-3 text-sm" />
+          <button type="submit" disabled={sending} className="mt-4 h-11 w-full rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-60">{sending ? "Saving…" : "Update password"}</button>
+        </form>
+      )}
 
       {sessionEmail && portal && !loading && (
         <>
