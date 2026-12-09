@@ -246,6 +246,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/account'
     | '/about'
     | '/auth'
     | '/cart'
@@ -267,6 +268,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/account'
     | '/about'
     | '/auth'
     | '/cart'
