@@ -7,7 +7,7 @@ import { useCart } from "@/lib/cart";
 
 const TABS = [
   { to: "/", label: "Home", Icon: Home },
-  { to: "/services", label: "Services", Icon: Printer },
+  { to: "/services", label: "Printing", Icon: Printer },
   { to: "/shop", label: "Shop", Icon: ShoppingBag },
 ] as const;
 

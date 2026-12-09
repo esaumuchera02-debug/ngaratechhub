@@ -31,7 +31,7 @@ export const Route = createFileRoute("/services/printing/$slug")({
           "@type": "BreadcrumbList",
           itemListElement: [
             { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-            { "@type": "ListItem", position: 2, name: "Services", item: `${SITE_URL}/services` },
+            { "@type": "ListItem", position: 2, name: "Printing", item: `${SITE_URL}/services` },
             { "@type": "ListItem", position: 3, name: service.name, item: `${SITE_URL}${path}` },
           ],
         }),
@@ -54,13 +54,13 @@ export const Route = createFileRoute("/services/printing/$slug")({
   notFoundComponent: () => (
     <div className="container-site py-24 text-center">
       <h1 className="display text-3xl">Service not found</h1>
-      <Link to="/services" className="mt-6 inline-block font-semibold text-brand hover:underline">← Back to Services</Link>
+      <Link to="/services" className="mt-6 inline-block font-semibold text-brand hover:underline">← Back to Printing</Link>
     </div>
   ),
   errorComponent: () => (
     <div className="container-site py-24 text-center">
       <h1 className="display text-3xl">Something went wrong</h1>
-      <Link to="/services" className="mt-6 inline-block font-semibold text-brand hover:underline">← Back to Services</Link>
+      <Link to="/services" className="mt-6 inline-block font-semibold text-brand hover:underline">← Back to Printing</Link>
     </div>
   ),
 });
@@ -74,12 +74,12 @@ function ServicePage() {
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
         <Link to="/" className="hover:text-foreground">Home</Link>
         <ChevronRight className="h-4 w-4" />
-        <Link to="/services" className="hover:text-foreground">Services</Link>
+        <Link to="/services" className="hover:text-foreground">Printing</Link>
         <ChevronRight className="h-4 w-4" />
         <span aria-current="page" className="font-medium text-foreground">{service.name}</span>
       </nav>
       <Link to="/services" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
-        <ArrowLeft className="h-4 w-4" /> Back to Services
+        <ArrowLeft className="h-4 w-4" /> Back to Printing
       </Link>
       <div className="mt-4 overflow-visible rounded-xl border bg-card">
         <ServiceOrderPage service={service} />
