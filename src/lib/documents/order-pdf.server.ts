@@ -47,6 +47,19 @@ const BLUE = "0.22 0.71 1";
 const BLACK = "0 0 0";
 const GREY = "0.38 0.42 0.46";
 const money = (v: number) => `KES ${Math.round(Number(v || 0)).toLocaleString("en-KE")}`;
+function formatDocumentDate(value?: string | null) {
+  const parsed = value ? new Date(value) : new Date();
+  const safeDate = Number.isNaN(parsed.getTime()) ? new Date() : parsed;
+  try {
+    return new Intl.DateTimeFormat("en-KE", {
+      timeZone: "Africa/Nairobi",
+      dateStyle: "medium",
+      timeStyle: "short",
+    }).format(safeDate);
+  } catch {
+    return safeDate.toISOString();
+  }
+}
 const clean = (s: unknown) => Array.from(String(s ?? "").normalize("NFKD")).map((ch) => {
   const code = ch.charCodeAt(0);
   return code >= 32 && code <= 126 ? ch : " ";
@@ -83,7 +96,7 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
   const isWalkIn = (order.items ?? []).some((item) => item.sale_type?.startsWith("walk_in"));
   c += text(42, 620, 10, `Order reference: ${isWalkIn ? "NTH-WI-" : ""}${order.id.slice(0, 8).toUpperCase()}`, GREY);
   const dateValue = kind === "receipt" ? payment?.transaction_date || order.created_at || new Date().toISOString() : order.created_at || new Date().toISOString();
-  c += text(42, 604, 10, `Date: ${new Intl.DateTimeFormat("en-KE", { timeZone: "Africa/Nairobi", dateStyle: "medium", timeStyle: "short" }).format(new Date(dateValue))}`, GREY);
+  c += text(42, 604, 10, `Date: ${formatDocumentDate(dateValue)}`, GREY);
   if (kind === "receipt" && payment) {
     c += rect(42, 540, 528, 48, BLACK);
     c += text(56, 569, 9, "AMOUNT RECEIVED", "0.7 0.75 0.8", true);
