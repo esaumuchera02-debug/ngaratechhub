@@ -675,7 +675,7 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
     ]);
     const { data: payment, error: paymentError } = await supabaseAdmin
       .from("mpesa_payments")
-      .select("id,order_id,status")
+      .select("id,order_id,status,mpesa_receipt_number")
       .eq("order_id", data.orderId)
       .eq("checkout_request_id", data.checkoutRequestId)
       .maybeSingle();
@@ -684,6 +684,28 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
     const { data: order, error } = await supabaseAdmin
       .from("orders").select("status,amount_kes").eq("id", data.orderId).maybeSingle();
     if (error || !order) throw new Error("Order not found.");
+
+    // Recover safely if the payment row was marked successful but the order update
+    // did not complete (for example, if the callback was interrupted between writes).
+    // A successful payment row is only written after Daraja verification.
+    if (order.status === "pending_payment" && payment.status === "success") {
+      const { error: reconcileError } = await supabaseAdmin.from("orders")
+        .update({
+          status: "paid",
+          paid_at: new Date().toISOString(),
+          payment_method: "mpesa",
+          payment_reference: payment.mpesa_receipt_number,
+        })
+        .eq("id", data.orderId)
+        .eq("status", "pending_payment");
+      if (reconcileError) {
+        console.error("[M-PESA] Could not reconcile an already-confirmed payment", {
+          orderId: data.orderId,
+          message: reconcileError.message,
+        });
+        throw new Error("Payment is confirmed, but the order update needs attention.");
+      }
+    }
 
     // Only query Safaricom while the matching local payment is still pending.
     // A provider-confirmed success for this exact CheckoutRequestID safely repairs a missed callback.
