@@ -26,6 +26,7 @@ export const Route = createFileRoute("/services/")({
 function ServicesPage() {
   const flowRef = useFlowReveal<HTMLDivElement>();
   const [serviceSearch, setServiceSearch] = useState("");
+  const [estimatorOpen, setEstimatorOpen] = useState(false);
   return (
     <div ref={flowRef}>
       <section className="container-site pb-8 pt-6 md:pb-10 md:pt-12">
@@ -39,19 +40,25 @@ function ServicesPage() {
             {serviceSearch && <button type="button" onClick={() => setServiceSearch("")} aria-label="Clear service search" className="rounded-full p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"><X className="h-4 w-4" /></button>}
           </label>
         </div>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:mt-8">
-          <QuickPrintTile name="Document Printing" price="From KES 10 / page" icon={FileText} description="PDF, Word & notes" />
-          <QuickPrintTile name="Bulk Printing" price="From KES 2.50 / page" icon={BookOpen} description="200-page minimum" />
-          <QuickPrintTile name="Stickers & Product Labels" price="Custom quote" icon={Scissors} description="Custom sizes & cuts" />
-          <QuickPrintTile name="Business Cards" price="From KES 10 / card" icon={CreditCard} description="Quality card stock" />
-          <QuickPrintTile name="Posters & Flyers" price="Flyers from KES 20" icon={ImageIcon} description="Events & promotions" />
-          <QuickPrintTile name="A3 Printing" price="From KES 20 / page" icon={Ruler} description="Drawings & large prints" />
-          <QuickPrintTile name="Lamination" price="From KES 50 / sheet" icon={ShieldCheck} description="ID, A4 & A3" />
-          <QuickPrintTile name="Bulk Photocopying" price="From KES 2.50 / copy" icon={Layers} description="Large document runs" />
-        </div>
-        <div className="mt-5 flex flex-col items-center justify-between gap-3 rounded-xl border bg-accent/40 px-4 py-3 text-center sm:flex-row sm:text-left">
-          <p className="text-sm"><strong>Have a ready PDF?</strong> Send it directly on WhatsApp and we'll confirm the price and collection time.</p>
-          <a href={waLink("Hello Ngara Tech Hub, I have a PDF ready for printing. I'll attach my file here. Please confirm the price and collection time.")} target="_blank" rel="noreferrer" className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90">Send file on WhatsApp <ArrowRight className="h-4 w-4" /></a>
+        <div className="mt-5 overflow-hidden rounded-xl border bg-card shadow-sm">
+          <button type="button" aria-expanded={estimatorOpen} aria-controls="services-quick-estimator"
+            onClick={() => setEstimatorOpen((open) => !open)}
+            className="flex min-h-[50px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring">
+            <span className="flex min-w-0 items-center gap-2.5">
+              <Calculator className="h-4 w-4 shrink-0 text-brand" />
+              <span className="truncate text-sm font-bold">Quick Print &amp; Bulk Calculator</span>
+            </span>
+            <span className="flex shrink-0 items-center gap-2">
+              <span className="rounded-full bg-accent px-2.5 py-1 text-[10px] font-bold text-accent-foreground">KES · Live</span>
+              <span className="text-xs font-semibold text-brand">{estimatorOpen ? "Collapse" : "Open"}</span>
+              <span aria-hidden="true" className="text-muted-foreground">{estimatorOpen ? "▴" : "▾"}</span>
+            </span>
+          </button>
+          {estimatorOpen && (
+            <div id="services-quick-estimator" className="border-t p-3 sm:p-5">
+              <PrintHeroEstimator />
+            </div>
+          )}
         </div>
       </section>
 
@@ -61,13 +68,6 @@ function ServicesPage() {
           <a href="#quick-estimator" className="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">Need a custom estimate? <ArrowRight className="h-4 w-4" /></a>
         </div>
         <ShowcaseGrid search={serviceSearch} onSearchChange={setServiceSearch} />
-      </section>
-
-      <section id="quick-estimator" className="container-site pb-12">
-        <div className="mx-auto grid max-w-5xl items-center gap-6 md:grid-cols-[0.8fr_1.2fr]">
-          <div><p className="eyebrow">Custom quantities</p><h2 className="display mt-2 text-2xl md:text-3xl">Need a more detailed estimate?</h2><p className="mt-2 text-sm text-muted-foreground">Calculate document, bulk or business-card quantities, then send the estimate straight to WhatsApp.</p></div>
-          <PrintHeroEstimator />
-        </div>
       </section>
 
       <PrintBundles />
