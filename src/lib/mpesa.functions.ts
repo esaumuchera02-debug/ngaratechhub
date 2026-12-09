@@ -278,7 +278,7 @@ function straightLineDistanceKm(a: GeoPoint, b: GeoPoint) {
   return 6371 * 2 * Math.atan2(Math.sqrt(h), Math.sqrt(1 - h));
 }
 
-async function calculateRoadDelivery(origin: GeoPoint, destination: GeoPoint) {
+async function calculateRoadDelivery(origin: string, destination: string) {
   const apiKey = process.env["GOOGLE_MAPS_API_KEY"];
   if (!apiKey) throw new Error("Online delivery pricing is not yet activated. Please contact Ngara Tech Hub on WhatsApp.");
   const response = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", {
@@ -289,8 +289,9 @@ async function calculateRoadDelivery(origin: GeoPoint, destination: GeoPoint) {
       "X-Goog-FieldMask": "routes.distanceMeters",
     },
     body: JSON.stringify({
-      origin: { location: { latLng: { latitude: origin.lat, longitude: origin.lng } } },
-      destination: { location: { latLng: { latitude: destination.lat, longitude: destination.lng } } },
+      origin: { address: origin },
+      destination: { address: destination },
+      regionCode: "KE",
       travelMode: "DRIVE",
       routingPreference: "TRAFFIC_UNAWARE",
     }),
@@ -346,16 +347,8 @@ async function getCachedRoadDelivery(supabaseAdmin: any, address: string) {
     : null;
   const freshSince = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 
-  // Resolve and validate coordinates before either returning a cached quote or
-  // making the billable Routes API call. This also validates older quote-cache rows.
-  const [originPoint, destinationPoint] = await Promise.all([
-    getCachedGeocode(supabaseAdmin, DELIVERY_ORIGIN),
-    getCachedGeocode(supabaseAdmin, `${normalizedAddress}, Nairobi, Kenya`),
-  ]);
-  const straightLineKm = straightLineDistanceKm(originPoint, destinationPoint);
-  if (!Number.isFinite(straightLineKm) || straightLineKm > 35) {
-    throw new Error("That location is outside our online Nairobi delivery radius. Please contact us on WhatsApp.");
-  }
+  // Routes API resolves addresses itself; the >35 km road-distance check below bounds the area.
+  const destinationAddress = `${normalizedAddress}, Nairobi, Kenya`;
 
   // The cache is an optimization only. Missing tables, schema-cache lag, or cache
   // outages must never prevent a fresh Google Routes quote from being calculated.
@@ -376,7 +369,7 @@ async function getCachedRoadDelivery(supabaseAdmin: any, address: string) {
     console.warn("[DELIVERY] Cache key unavailable; calculating a fresh route without caching");
   }
 
-  const quote = await calculateRoadDelivery(originPoint, destinationPoint);
+  const quote = await calculateRoadDelivery(DELIVERY_ORIGIN, destinationAddress);
   if (keyHash) {
     const { error: cacheWriteError } = await (supabaseAdmin as any).from("delivery_quote_cache").upsert({
       key_hash: keyHash,
