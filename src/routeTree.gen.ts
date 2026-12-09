@@ -12,9 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CartRouteImport } from './routes/cart'
+import { Route as ConstructionPrintingNairobiRouteImport } from './routes/construction-printing-nairobi'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -27,10 +28,12 @@ import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesBulkPrintingNgaraRouteImport } from './routes/services.bulk-printing-ngara'
 import { Route as ServicesPhotocopyingNgaraRouteImport } from './routes/services.photocopying-ngara'
 import { Route as ShopProductIdRouteImport } from './routes/shop_.$productId'
-import { Route as ServicesPrintingSlugRouteImport } from './routes/services.printing.$slug'
-import { Route as ApiPublicMpesaCallbackRouteImport } from './routes/api.public.mpesa.callback'
+import { Route as ApiAdminEnquiryFilesRouteImport } from './routes/api.admin.enquiry-files'
 import { Route as ApiAdminPrintFilesRouteImport } from './routes/api.admin.print-files'
 import { Route as PrintTrackTokenRouteImport } from './routes/print.track.$token'
+import { Route as ServicesPrintingSlugRouteImport } from './routes/services.printing.$slug'
+import { Route as ApiPublicDocumentsTokenRouteImport } from './routes/api.public.documents.$token'
+import { Route as ApiPublicMpesaCallbackRouteImport } from './routes/api.public.mpesa.callback'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
 const IndexRoute = IndexRouteImport.update({
@@ -62,6 +65,12 @@ const CartRoute = CartRouteImport.update({
   path: '/cart',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ConstructionPrintingNairobiRoute =
+  ConstructionPrintingNairobiRouteImport.update({
+    id: '/construction-printing-nairobi',
+    path: '/construction-printing-nairobi',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
@@ -124,14 +133,9 @@ const ShopProductIdRoute = ShopProductIdRouteImport.update({
   path: '/shop/$productId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ServicesPrintingSlugRoute = ServicesPrintingSlugRouteImport.update({
-  id: '/printing/$slug',
-  path: '/printing/$slug',
-  getParentRoute: () => ServicesRoute,
-} as any)
-const ApiPublicMpesaCallbackRoute = ApiPublicMpesaCallbackRouteImport.update({
-  id: '/api/public/mpesa/callback',
-  path: '/api/public/mpesa/callback',
+const ApiAdminEnquiryFilesRoute = ApiAdminEnquiryFilesRouteImport.update({
+  id: '/api/admin/enquiry-files',
+  path: '/api/admin/enquiry-files',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAdminPrintFilesRoute = ApiAdminPrintFilesRouteImport.update({
@@ -142,6 +146,21 @@ const ApiAdminPrintFilesRoute = ApiAdminPrintFilesRouteImport.update({
 const PrintTrackTokenRoute = PrintTrackTokenRouteImport.update({
   id: '/print/track/$token',
   path: '/print/track/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServicesPrintingSlugRoute = ServicesPrintingSlugRouteImport.update({
+  id: '/printing/$slug',
+  path: '/printing/$slug',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ApiPublicDocumentsTokenRoute = ApiPublicDocumentsTokenRouteImport.update({
+  id: '/api/public/documents/$token',
+  path: '/api/public/documents/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMpesaCallbackRoute = ApiPublicMpesaCallbackRouteImport.update({
+  id: '/api/public/mpesa/callback',
+  path: '/api/public/mpesa/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LovableEmailTransactionalPreviewRoute =
@@ -157,6 +176,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
+  '/construction-printing-nairobi': typeof ConstructionPrintingNairobiRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/privacy': typeof PrivacyRoute
@@ -169,10 +189,12 @@ export interface FileRoutesByFullPath {
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
   '/shop/$productId': typeof ShopProductIdRoute
   '/services/': typeof ServicesIndexRoute
-  '/services/printing/$slug': typeof ServicesPrintingSlugRoute
-  '/api/public/mpesa/callback': typeof ApiPublicMpesaCallbackRoute
+  '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
   '/api/admin/print-files': typeof ApiAdminPrintFilesRoute
   '/print/track/$token': typeof PrintTrackTokenRoute
+  '/services/printing/$slug': typeof ServicesPrintingSlugRoute
+  '/api/public/documents/$token': typeof ApiPublicDocumentsTokenRoute
+  '/api/public/mpesa/callback': typeof ApiPublicMpesaCallbackRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesByTo {
@@ -181,6 +203,7 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
+  '/construction-printing-nairobi': typeof ConstructionPrintingNairobiRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/privacy': typeof PrivacyRoute
@@ -192,7 +215,11 @@ export interface FileRoutesByTo {
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
   '/shop/$productId': typeof ShopProductIdRoute
   '/services': typeof ServicesIndexRoute
+  '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
+  '/api/admin/print-files': typeof ApiAdminPrintFilesRoute
+  '/print/track/$token': typeof PrintTrackTokenRoute
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
+  '/api/public/documents/$token': typeof ApiPublicDocumentsTokenRoute
   '/api/public/mpesa/callback': typeof ApiPublicMpesaCallbackRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -204,6 +231,7 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
   '/cart': typeof CartRoute
+  '/construction-printing-nairobi': typeof ConstructionPrintingNairobiRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
   '/privacy': typeof PrivacyRoute
@@ -216,7 +244,11 @@ export interface FileRoutesById {
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
   '/shop_/$productId': typeof ShopProductIdRoute
   '/services/': typeof ServicesIndexRoute
+  '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
+  '/api/admin/print-files': typeof ApiAdminPrintFilesRoute
+  '/print/track/$token': typeof PrintTrackTokenRoute
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
+  '/api/public/documents/$token': typeof ApiPublicDocumentsTokenRoute
   '/api/public/mpesa/callback': typeof ApiPublicMpesaCallbackRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -228,6 +260,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/auth'
     | '/cart'
+    | '/construction-printing-nairobi'
     | '/contact'
     | '/cookies'
     | '/privacy'
@@ -240,16 +273,21 @@ export interface FileRouteTypes {
     | '/services/photocopying-ngara'
     | '/shop/$productId'
     | '/services/'
+    | '/api/admin/enquiry-files'
+    | '/api/admin/print-files'
+    | '/print/track/$token'
     | '/services/printing/$slug'
+    | '/api/public/documents/$token'
     | '/api/public/mpesa/callback'
     | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/account'
     | '/about'
+    | '/account'
     | '/auth'
     | '/cart'
+    | '/construction-printing-nairobi'
     | '/contact'
     | '/cookies'
     | '/privacy'
@@ -261,17 +299,22 @@ export interface FileRouteTypes {
     | '/services/photocopying-ngara'
     | '/shop/$productId'
     | '/services'
+    | '/api/admin/enquiry-files'
+    | '/api/admin/print-files'
+    | '/print/track/$token'
     | '/services/printing/$slug'
+    | '/api/public/documents/$token'
     | '/api/public/mpesa/callback'
     | '/lovable/email/transactional/preview'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
-    | '/account'
     | '/about'
+    | '/account'
     | '/auth'
     | '/cart'
+    | '/construction-printing-nairobi'
     | '/contact'
     | '/cookies'
     | '/privacy'
@@ -284,7 +327,11 @@ export interface FileRouteTypes {
     | '/services/photocopying-ngara'
     | '/shop_/$productId'
     | '/services/'
+    | '/api/admin/enquiry-files'
+    | '/api/admin/print-files'
+    | '/print/track/$token'
     | '/services/printing/$slug'
+    | '/api/public/documents/$token'
     | '/api/public/mpesa/callback'
     | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
@@ -296,6 +343,7 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   AuthRoute: typeof AuthRoute
   CartRoute: typeof CartRoute
+  ConstructionPrintingNairobiRoute: typeof ConstructionPrintingNairobiRoute
   ContactRoute: typeof ContactRoute
   CookiesRoute: typeof CookiesRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -304,9 +352,11 @@ export interface RootRouteChildren {
   ShopRoute: typeof ShopRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   ShopProductIdRoute: typeof ShopProductIdRoute
-  ApiPublicMpesaCallbackRoute: typeof ApiPublicMpesaCallbackRoute
+  ApiAdminEnquiryFilesRoute: typeof ApiAdminEnquiryFilesRoute
   ApiAdminPrintFilesRoute: typeof ApiAdminPrintFilesRoute
   PrintTrackTokenRoute: typeof PrintTrackTokenRoute
+  ApiPublicDocumentsTokenRoute: typeof ApiPublicDocumentsTokenRoute
+  ApiPublicMpesaCallbackRoute: typeof ApiPublicMpesaCallbackRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
 
@@ -352,6 +402,13 @@ declare module '@tanstack/react-router' {
       path: '/cart'
       fullPath: '/cart'
       preLoaderRoute: typeof CartRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/construction-printing-nairobi': {
+      id: '/construction-printing-nairobi'
+      path: '/construction-printing-nairobi'
+      fullPath: '/construction-printing-nairobi'
+      preLoaderRoute: typeof ConstructionPrintingNairobiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -438,18 +495,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShopProductIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/services/printing/$slug': {
-      id: '/services/printing/$slug'
-      path: '/printing/$slug'
-      fullPath: '/services/printing/$slug'
-      preLoaderRoute: typeof ServicesPrintingSlugRouteImport
-      parentRoute: typeof ServicesRoute
-    }
-    '/api/public/mpesa/callback': {
-      id: '/api/public/mpesa/callback'
-      path: '/api/public/mpesa/callback'
-      fullPath: '/api/public/mpesa/callback'
-      preLoaderRoute: typeof ApiPublicMpesaCallbackRouteImport
+    '/api/admin/enquiry-files': {
+      id: '/api/admin/enquiry-files'
+      path: '/api/admin/enquiry-files'
+      fullPath: '/api/admin/enquiry-files'
+      preLoaderRoute: typeof ApiAdminEnquiryFilesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/admin/print-files': {
@@ -464,6 +514,27 @@ declare module '@tanstack/react-router' {
       path: '/print/track/$token'
       fullPath: '/print/track/$token'
       preLoaderRoute: typeof PrintTrackTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/services/printing/$slug': {
+      id: '/services/printing/$slug'
+      path: '/printing/$slug'
+      fullPath: '/services/printing/$slug'
+      preLoaderRoute: typeof ServicesPrintingSlugRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/api/public/documents/$token': {
+      id: '/api/public/documents/$token'
+      path: '/api/public/documents/$token'
+      fullPath: '/api/public/documents/$token'
+      preLoaderRoute: typeof ApiPublicDocumentsTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/mpesa/callback': {
+      id: '/api/public/mpesa/callback'
+      path: '/api/public/mpesa/callback'
+      fullPath: '/api/public/mpesa/callback'
+      preLoaderRoute: typeof ApiPublicMpesaCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lovable/email/transactional/preview': {
@@ -512,6 +583,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   AuthRoute: AuthRoute,
   CartRoute: CartRoute,
+  ConstructionPrintingNairobiRoute: ConstructionPrintingNairobiRoute,
   ContactRoute: ContactRoute,
   CookiesRoute: CookiesRoute,
   PrivacyRoute: PrivacyRoute,
@@ -520,9 +592,11 @@ const rootRouteChildren: RootRouteChildren = {
   ShopRoute: ShopRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   ShopProductIdRoute: ShopProductIdRoute,
-  ApiPublicMpesaCallbackRoute: ApiPublicMpesaCallbackRoute,
+  ApiAdminEnquiryFilesRoute: ApiAdminEnquiryFilesRoute,
   ApiAdminPrintFilesRoute: ApiAdminPrintFilesRoute,
   PrintTrackTokenRoute: PrintTrackTokenRoute,
+  ApiPublicDocumentsTokenRoute: ApiPublicDocumentsTokenRoute,
+  ApiPublicMpesaCallbackRoute: ApiPublicMpesaCallbackRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
 export const routeTree = rootRouteImport
