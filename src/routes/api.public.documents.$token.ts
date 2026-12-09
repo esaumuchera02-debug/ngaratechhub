@@ -10,19 +10,24 @@ export const Route = createFileRoute("/api/public/documents/$token")({
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { data: order, error } = await supabaseAdmin.from("orders")
-            .select("id,customer_name,customer_email,customer_phone,amount_kes,items,fulfilment_method,delivery_address,delivery_fee_kes,discount_kes,created_at")
+            .select("id,customer_name,customer_email,customer_phone,amount_kes,items,fulfilment_method,delivery_address,delivery_fee_kes,discount_kes,created_at,status,payment_method,payment_reference")
             .eq("id", claims.orderId).maybeSingle();
           if (error || !order) return new Response("Document not found.", { status: 404 });
 
           let payment: { amount_kes: number; mpesa_receipt_number?: string | null; transaction_date?: string | null; payment_method?: string | null; payment_reference?: string | null } | undefined;
           if (claims.type === "receipt") {
-            const { data, error: paymentError } = await supabaseAdmin.from("mpesa_payments")
-              .select("id,order_id,status,amount_kes,mpesa_receipt_number,transaction_date")
-              .eq("id", claims.paymentId).eq("order_id", claims.orderId).eq("status", "success").maybeSingle();
-            if (paymentError || !data?.mpesa_receipt_number) {
-              return new Response("The M-PESA receipt is not available until payment is verified.", { status: 404 });
+            if (claims.paymentId) {
+              const { data, error: paymentError } = await supabaseAdmin.from("mpesa_payments")
+                .select("id,order_id,status,amount_kes,mpesa_receipt_number,transaction_date")
+                .eq("id", claims.paymentId).eq("order_id", claims.orderId).eq("status", "success").maybeSingle();
+              if (paymentError || !data?.mpesa_receipt_number) return new Response("The M-PESA receipt is not available until payment is verified.", { status: 404 });
+              payment = { ...data, payment_method: "mpesa" };
+            } else {
+              if (order.status !== "paid" || !["cash", "direct_till"].includes(String(order.payment_method))) {
+                return new Response("The counter receipt is not available until payment is recorded.", { status: 404 });
+              }
+              payment = { amount_kes: Number(order.amount_kes), payment_method: order.payment_method, payment_reference: order.payment_reference };
             }
-            payment = data;
           }
 
           const bytes = createOrderPdf(order, claims.type, payment);
