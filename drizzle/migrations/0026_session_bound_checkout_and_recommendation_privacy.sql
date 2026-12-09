@@ -175,3 +175,18 @@ set variant_images = (
 where p.variant_images is not null;
 
 drop function public.nth_product_image_path(text);
+
+
+-- Cache only keyed geocodes, never raw customer addresses. This allows the
+-- server to verify a 35 km Nairobi radius before calling Google Routes.
+create table if not exists public.delivery_geocode_cache (
+  key_hash text primary key check (length(key_hash) = 64),
+  latitude double precision not null check (latitude between -90 and 90),
+  longitude double precision not null check (longitude between -180 and 180),
+  cached_at timestamptz not null default now()
+);
+alter table public.delivery_geocode_cache enable row level security;
+revoke all on public.delivery_geocode_cache from public, anon, authenticated;
+grant all on public.delivery_geocode_cache to service_role;
+create index if not exists delivery_geocode_cache_cached_at_idx
+  on public.delivery_geocode_cache(cached_at);
