@@ -15,7 +15,8 @@ const STEPS = [
   { id: "quoted", label: "Quotation ready", detail: "Your print quotation has been prepared." },
   { id: "awaiting_deposit", label: "Awaiting deposit", detail: "Your job is waiting for the agreed deposit." },
   { id: "approved", label: "Approved", detail: "Your job has been approved for production." },
-  { id: "in_production", label: "In production", detail: "We are working on your print job." },
+  { id: "in_production", label: "In print", detail: "We are printing your job." },
+  { id: "tape_binding", label: "Tape binding", detail: "Your pages are being bound and finished." },
   { id: "ready_for_collection", label: "Ready for collection", detail: "Your order is ready at Ngara Tech Hub." },
   { id: "completed", label: "Completed", detail: "Your print order has been completed." },
 ];
