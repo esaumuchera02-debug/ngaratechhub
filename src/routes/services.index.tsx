@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import accessoriesAsset from "@/assets/phone-accessories.jpg.asset.json";
 const accessories = accessoriesAsset.url;
-import { ArrowRight, Calculator, Clock3, FileText, MapPin, Minus, Plus, Search, X, BookOpen, CreditCard, Layers, Scissors, Image as ImageIcon, Ruler, ShieldCheck } from "lucide-react";
+import { ArrowRight, Calculator, FileText, Minus, Plus, Search, X, BookOpen, CreditCard, Layers, Scissors, Image as ImageIcon, Ruler, ShieldCheck } from "lucide-react";
 import { ACCESSORIES, SERVICE_SLUGS, SHOWCASE, type Service, type ShowcaseService } from "@/lib/services";
 import { BULK_MIN_PAGES, SERVICE_DETAILS, cardPrice, priceList, unitPrice } from "@/lib/service-details";
 import { bulkEstimate, type BulkJob } from "@/lib/bulk-calculator";
@@ -11,7 +11,7 @@ import { ServicePopularBadge } from "@/components/site/ServicePopularBadge";
 import { PrintHelper } from "@/components/site/PrintHelper";
 import { HowItWorks } from "@/components/site/HowItWorks";
 import { useFlowReveal } from "@/hooks/use-flow-reveal";
-import { BUSINESS, formatKES, waLink } from "@/lib/business";
+import { formatKES, waLink } from "@/lib/business";
 import { pageHead, pexelsShare } from "@/lib/seo";
 import { StudentPrintShortcut } from "@/components/site/StudentPrintShortcut";
 import { PHOTOS } from "@/lib/photos";
@@ -41,13 +41,13 @@ function ServicesPage() {
         </div>
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:mt-8">
           <QuickPrintTile name="Document Printing" price="From KES 10 / page" icon={FileText} description="PDF, Word & notes" />
-          <QuickPrintTile name="Bulk Printing" price="From KES 3 / page" icon={BookOpen} description="200-page minimum" />
+          <QuickPrintTile name="Bulk Printing" price="From KES 2.50 / page" icon={BookOpen} description="200-page minimum" />
           <QuickPrintTile name="Stickers & Product Labels" price="Custom quote" icon={Scissors} description="Custom sizes & cuts" />
           <QuickPrintTile name="Business Cards" price="From KES 10 / card" icon={CreditCard} description="Quality card stock" />
           <QuickPrintTile name="Posters & Flyers" price="Flyers from KES 20" icon={ImageIcon} description="Events & promotions" />
           <QuickPrintTile name="A3 Printing" price="From KES 20 / page" icon={Ruler} description="Drawings & large prints" />
           <QuickPrintTile name="Lamination" price="From KES 50 / sheet" icon={ShieldCheck} description="ID, A4 & A3" />
-          <QuickPrintTile name="Bulk Photocopying" price="From KES 3 / copy" icon={Layers} description="Large document runs" />
+          <QuickPrintTile name="Bulk Photocopying" price="From KES 2.50 / copy" icon={Layers} description="Large document runs" />
         </div>
         <div className="mt-5 flex flex-col items-center justify-between gap-3 rounded-xl border bg-accent/40 px-4 py-3 text-center sm:flex-row sm:text-left">
           <p className="text-sm"><strong>Have a ready PDF?</strong> Send it directly on WhatsApp and we'll confirm the price and collection time.</p>
@@ -235,13 +235,11 @@ function AccessoryGrid({ children }: { children: React.ReactNode }) {
 
 const FILTERS: Record<string, string[] | null> = {
   All: null,
-  Documents: ["Document Printing", "Photocopying", "Bulk Scanning"],
-  "Bulk & Thesis": ["Bulk Printing", "Bulk Photocopying"],
-  "Cards & Stationery": ["Business Cards", "Envelopes", "Certificates", "Letterheads"],
-  "Marketing & Flyers": ["Posters & Flyers", "Brochures", "Election & Campaign Printing", "Corporate Printing & Branding"],
-  "Stickers & Labels": ["Stickers & Product Labels"],
+  Documents: ["Document Printing", "Photocopying", "Bulk Scanning", "Bulk Printing", "Bulk Photocopying"],
+  Marketing: ["Posters & Flyers", "Brochures", "Election & Campaign Printing", "Corporate Printing & Branding"],
+  "Branding & Stickers": ["Business Cards", "Envelopes", "Certificates", "Letterheads", "Stickers & Product Labels"],
   "A3 & Architectural": ["A3 Printing", "Construction Printing & Document Protection", "Lamination"],
-  "Phone Accessories": ["Phone Accessories"],
+  "Other Services": ["Photo Printing", "Phone Accessories"],
 };
 
 function ShowcaseGrid({ search, onSearchChange }: { search: string; onSearchChange: (value: string) => void }) {
@@ -252,11 +250,6 @@ function ShowcaseGrid({ search, onSearchChange }: { search: string; onSearchChan
     .filter((s) => !query || (s.name + " " + s.desc).toLowerCase().includes(query));
   return (
     <>
-      <label className="mb-5 flex min-h-12 items-center gap-3 rounded-lg border bg-card px-4 transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
-        <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-        <input value={search} onChange={(e) => onSearchChange(e.target.value)} type="search" placeholder="Search printing, stickers, business cards…" aria-label="Search printing services" className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
-        {search && <button type="button" onClick={() => onSearchChange("")} aria-label="Clear service search" className="rounded-full p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"><X className="h-4 w-4" /></button>}
-      </label>
       <div className="-mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Filter services">
         {Object.keys(FILTERS).map((f) => (
           <button key={f} type="button" role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}
