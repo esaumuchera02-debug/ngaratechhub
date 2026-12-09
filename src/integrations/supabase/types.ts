@@ -138,7 +138,7 @@ export type Database = {
           created_at: string
           customer_email: string | null
           customer_name: string
-          customer_phone: string
+          customer_phone: string | null
           delivery_address: string | null
           delivery_distance_km: number | null
           delivery_fee_kes: number
