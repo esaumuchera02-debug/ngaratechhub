@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { draftEnquiryReply } from "@/lib/enquiry-reply.functions";
 import { updateShopOrderStatus } from "@/lib/order-status.functions";
 import { getAdminShopOrders } from "@/lib/admin-orders.functions";
-import { initiateWalkInMpesa } from "@/lib/walk-in-checkout.functions";
+import { createWalkInSale, getWalkInCounterStatus } from "@/lib/walk-in-checkout.functions";
 import { getAdminPrintOrders, updatePrintOrder } from "@/lib/print-orders.functions";
 import { containsPrice, customerWaLink, isPrintingEnquiry } from "@/lib/enquiry-reply";
 import { toast } from "sonner";
@@ -65,6 +65,10 @@ function Admin() {
   const [printEdits, setPrintEdits] = useState<Record<string, { quote: string; deposit: string }>>({});
   const [walkInMode, setWalkInMode] = useState<"products" | "custom">("products");
   const [walkInName, setWalkInName] = useState("");
+  const [walkInPaymentMethod, setWalkInPaymentMethod] = useState<"mpesa" | "cash" | "direct_till">("mpesa");
+  const [walkInDiscount, setWalkInDiscount] = useState("0");
+  const [walkInTillReference, setWalkInTillReference] = useState("");
+  const [walkInCounterOrderId, setWalkInCounterOrderId] = useState<string | null>(null);
   const [walkInPhone, setWalkInPhone] = useState("");
   const [walkInProductId, setWalkInProductId] = useState("");
   const [walkInItems, setWalkInItems] = useState<Record<string, number>>({});
@@ -75,7 +79,8 @@ function Admin() {
   const fetchAdminOrders = useServerFn(getAdminShopOrders);
   const fetchPrintOrders = useServerFn(getAdminPrintOrders);
   const savePrintOrder = useServerFn(updatePrintOrder);
-  const createWalkInPayment = useServerFn(initiateWalkInMpesa);
+  const createWalkInPayment = useServerFn(createWalkInSale);
+  const fetchWalkInCounterStatus = useServerFn(getWalkInCounterStatus);
 
   const role = useQuery({
     queryKey: ["is-admin"],
@@ -107,6 +112,12 @@ function Admin() {
     enabled: role.data === true,
     refetchInterval: 30_000,
     queryFn: () => fetchAdminOrders(),
+  });
+  const counterStatus = useQuery({
+    queryKey: ["walk-in-counter-status", walkInCounterOrderId],
+    enabled: role.data === true && Boolean(walkInCounterOrderId),
+    refetchInterval: (query) => query.state.data?.paid ? false : 2500,
+    queryFn: () => fetchWalkInCounterStatus({ data: { orderId: walkInCounterOrderId! } }),
   });
   const reviews = useQuery({
     queryKey: ["admin-product-reviews"],
@@ -264,21 +275,41 @@ function Admin() {
   }, [role.data, qc]);
 
   async function sendWalkInPayment() {
-    if (!walkInName.trim() || !walkInPhone.trim()) { toast.error("Enter the customer name and M-PESA number."); return; }
     const items = Object.entries(walkInItems).map(([id, quantity]) => ({ id, quantity }));
-    if (walkInMode === "products" && items.length === 0) { toast.error("Add at least one in-stock product."); return; }
+    const discountKes = Number(walkInDiscount || 0);
     const customAmountKes = Number(walkInAmount);
+    if (!Number.isSafeInteger(discountKes) || discountKes < 0) { toast.error("Enter a valid discount amount."); return; }
+    if (walkInPaymentMethod === "mpesa" && !walkInPhone.trim()) { toast.error("Enter the customer's M-PESA phone number."); return; }
+    if (walkInPaymentMethod === "direct_till" && walkInTillReference.trim().length < 4) { toast.error("Enter the M-PESA transaction code after confirming the Till payment."); return; }
+    if (walkInMode === "products" && items.length === 0) { toast.error("Add at least one in-stock product."); return; }
     if (walkInMode === "custom" && (!walkInDescription.trim() || !Number.isSafeInteger(customAmountKes) || customAmountKes < 1 || customAmountKes > 250000)) { toast.error("Enter a description and a valid amount between KES 1 and KES 250,000."); return; }
+    const subtotal = walkInMode === "products"
+      ? items.reduce((sum, item) => sum + Number((products.data ?? []).find((p) => p.id === item.id)?.price ?? 0) * item.quantity, 0)
+      : customAmountKes;
+    if (discountKes >= subtotal && discountKes > 0) { toast.error("Discount must be less than the subtotal."); return; }
     setWalkInSending(true);
     try {
-      const result = await createWalkInPayment({ data: { customerName: walkInName.trim(), phone: walkInPhone.trim(), mode: walkInMode, items, ...(walkInMode === "custom" ? { customAmountKes, description: walkInDescription.trim() } : {}) } });
-      toast.success("M-PESA prompt sent for " + formatKES(result.amountKes) + ". Ask the customer to enter their PIN.");
-      setWalkInName(""); setWalkInPhone(""); setWalkInItems({}); setWalkInAmount(""); setWalkInDescription("");
+      const result = await createWalkInPayment({ data: {
+        customerName: walkInName.trim() || "Walk-in Customer",
+        phone: walkInPhone.trim() || undefined,
+        mode: walkInMode, paymentMethod: walkInPaymentMethod, discountKes,
+        ...(walkInPaymentMethod === "direct_till" ? { tillReference: walkInTillReference.trim() } : {}),
+        items,
+        ...(walkInMode === "custom" ? { customAmountKes, description: walkInDescription.trim() } : {}),
+      } });
+      setWalkInCounterOrderId(result.orderId);
+      toast.success(result.status === "paid" ? "Sale recorded as paid." : "M-PESA prompt sent. Waiting for customer PIN.");
       await qc.invalidateQueries({ queryKey: ["admin-orders"] });
-      setTab("orders");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not send the M-PESA prompt.");
+      toast.error(error instanceof Error ? error.message : "Could not create the walk-in sale.");
     } finally { setWalkInSending(false); }
+  }
+
+  function resetWalkInCounter() {
+    setWalkInCounterOrderId(null);
+    setWalkInName(""); setWalkInPhone(""); setWalkInItems({}); setWalkInAmount("");
+    setWalkInDescription(""); setWalkInDiscount("0"); setWalkInTillReference("");
+    setWalkInPaymentMethod("mpesa"); setWalkInProductId(""); setWalkInMode("products");
   }
 
   async function signOut() {
