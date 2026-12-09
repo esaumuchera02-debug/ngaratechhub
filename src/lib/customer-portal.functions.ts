@@ -27,7 +27,8 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
       supabaseAdmin.from("enquiries")
         .select("id,name,service,message,attachments,print_reference,print_status,quote_kes,deposit_kes,created_at,print_updated_at")
         .eq("kind", "print_order")
-        .eq("email", email)
+        .ilike("email", email.replace(/[\\%_]/g, "\\\\.eq("kind", "print_order")
+        .eq("email", email)"))
         .order("created_at", { ascending: false })
         .limit(50),
     ]);
