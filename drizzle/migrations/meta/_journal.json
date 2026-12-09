@@ -183,6 +183,13 @@
       "when": 1796765000000,
       "tag": "0025_public_checkout_privacy",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796778000000,
+      "tag": "0026_session_bound_checkout_and_recommendation_privacy",
+      "breakpoints": true
     }
   ]
 }
