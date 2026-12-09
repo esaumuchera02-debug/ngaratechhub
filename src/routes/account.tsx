@@ -178,19 +178,6 @@ function CustomerAccountPage() {
     }
   };
 
-  const signInWithGoogle = async () => {
-    setSending(true);
-    try {
-      const { error: authError } = await supabase.auth.signInWithOAuth({
-        provider: "google",
-        options: { redirectTo: `${window.location.origin}/account` },
-      });
-      if (authError) throw authError;
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Google sign-in is not available yet.");
-      setSending(false);
-    }
-  };
 
   const saveNewPassword = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -297,8 +284,6 @@ function CustomerAccountPage() {
                   <p className="mt-6 text-center text-sm text-muted-foreground">Don't have an account?{" "}
                     <button type="button" onClick={() => { setAuthMode("signup"); setPassword(""); setConfirmPassword(""); }} className="font-extrabold text-[#269d68] hover:underline">Sign up here</button>
                   </p>
-                  <div className="my-7 flex items-center gap-4 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"><span className="h-px flex-1 bg-border" />Or continue with<span className="h-px flex-1 bg-border" /></div>
-                  <button type="button" onClick={() => void signInWithGoogle()} disabled={sending} className="mx-auto flex h-12 w-full max-w-xs items-center justify-center gap-3 rounded-full border bg-background text-sm font-semibold transition hover:bg-muted disabled:opacity-60"><span className="text-lg font-extrabold text-[#4285F4]">G</span> Continue with Google</button>
                   <div className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
                     <button type="button" onClick={() => setAuthMode("magic")} className="font-semibold hover:text-primary">Email sign-in link</button>
                     <button type="button" onClick={() => { setAuthMode("otp"); setOtpSent(false); setOtp(""); }} className="font-semibold hover:text-primary">One-time code</button>
