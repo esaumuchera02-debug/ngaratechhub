@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import accessoriesAsset from "@/assets/phone-accessories.jpg.asset.json";
 const accessories = accessoriesAsset.url;
-import { ArrowRight, Calculator, Clock3, FileText, MapPin, Minus, Plus, Search, X } from "lucide-react";
+import { ArrowRight, Calculator, Clock3, FileText, MapPin, Minus, Plus, Search, X, BookOpen, CreditCard, Layers, Scissors, Image as ImageIcon, Ruler, ShieldCheck } from "lucide-react";
 import { ACCESSORIES, SERVICE_SLUGS, SHOWCASE, type Service, type ShowcaseService } from "@/lib/services";
 import { BULK_MIN_PAGES, SERVICE_DETAILS, cardPrice, priceList, unitPrice } from "@/lib/service-details";
 import { bulkEstimate, type BulkJob } from "@/lib/bulk-calculator";
@@ -25,43 +25,50 @@ export const Route = createFileRoute("/services/")({
 
 function ServicesPage() {
   const flowRef = useFlowReveal<HTMLDivElement>();
+  const [serviceSearch, setServiceSearch] = useState("");
   return (
     <div ref={flowRef}>
-      <section className="container-site pb-10 pt-8 md:pb-14 md:pt-16">
-        <div className="grid items-center gap-8 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12">
-          <div className="min-w-0">
-            <div className="inline-flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full border bg-card px-3 py-2 text-xs font-semibold text-muted-foreground">
-              <span className="inline-flex items-center gap-1.5 text-foreground"><span className="h-2 w-2 rounded-full bg-emerald-500" /> PRINTING &amp; BRANDING · NAIROBI</span>
-              <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1.5"><Clock3 className="h-3.5 w-3.5" /> {BUSINESS.hours.map((item) => item.time).join(" · ")}</span>
-            </div>
-            <h1 className="display mt-5 max-w-2xl text-4xl sm:text-5xl md:text-6xl">Your print job, planned and priced in a few taps.</h1>
-            <p className="mt-4 max-w-xl text-base text-muted-foreground">From student thesis bindings and office reports to stickers, business cards and campaign print runs. Get a quick estimate, send your file and collect in Ngara.</p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-              <a href={waLink("Hello Ngara Tech Hub, I'd like to send a PDF/document for printing. I'll attach my file here. Please confirm the price and collection time.")} target="_blank" rel="noreferrer" className="btn-lift inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground"><FileText className="h-4 w-4" /> Drop PDF on WhatsApp <ArrowRight className="h-4 w-4" /></a>
-              <a href="#printing" className="inline-flex min-h-12 items-center justify-center rounded-md border bg-card px-5 py-3 text-sm font-semibold transition-colors hover:border-brand hover:text-brand">Explore services <ArrowRight className="h-4 w-4" /></a>
-            </div>
-            <div className="mt-7 grid gap-3 border-t pt-5 sm:grid-cols-2">
-              <div className="flex items-start gap-2 text-sm"><span className="mt-0.5 text-brand">✓</span><span><strong className="block">Small prints while you wait</strong><span className="text-xs text-muted-foreground">Subject to the shop queue</span></span></div>
-              <div className="flex items-start gap-2 text-sm"><span className="mt-0.5 text-brand">✓</span><span><strong className="block">Bulk B&amp;W from KES 2.50/page</strong><span className="text-xs text-muted-foreground">Double-sided · 200-page minimum</span></span></div>
-              <div className="flex items-start gap-2 text-sm"><span className="mt-0.5 text-brand">✓</span><span><strong className="block">M-PESA or card</strong><span className="text-xs text-muted-foreground">M-PESA Till {BUSINESS.mpesaTill}</span></span></div>
-              <div className="flex items-start gap-2 text-sm"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand" /><span><strong className="block">Pickup at Highlands Plaza</strong><span className="text-xs text-muted-foreground">Ground floor · opposite Qwetu Parklands</span></span></div>
-            </div>
-            <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-              <a href="#prices" className="inline-flex items-center gap-1 hover:text-foreground">View price list <ArrowRight className="h-3.5 w-3.5" /></a>
-              <Link to="/construction-printing-nairobi" className="inline-flex items-center gap-1 hover:text-foreground">A3 &amp; construction printing <ArrowRight className="h-3.5 w-3.5" /></Link>
-            </div>
-          </div>
-          <PrintHeroEstimator />
+      <section className="container-site pb-8 pt-6 md:pb-10 md:pt-12">
+        <div className="mx-auto max-w-4xl text-center">
+          <p className="eyebrow">PRINTING &amp; BRANDING · NGARA, NAIROBI</p>
+          <h1 className="display mt-3 text-3xl sm:text-4xl md:text-5xl">What would you like to print today?</h1>
+          <p className="mt-2 text-sm text-muted-foreground">Fast turnaround · Highlands Plaza ground floor · Delivery across Nairobi</p>
+          <label className="mx-auto mt-5 flex min-h-12 max-w-2xl items-center gap-3 rounded-xl border bg-card px-4 text-left shadow-sm transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
+            <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <input value={serviceSearch} onChange={(event) => setServiceSearch(event.target.value)} type="search" placeholder="Search documents, stickers, cards, flyers…" aria-label="Search printing services" className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
+            {serviceSearch && <button type="button" onClick={() => setServiceSearch("")} aria-label="Clear service search" className="rounded-full p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"><X className="h-4 w-4" /></button>}
+          </label>
+        </div>
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:mt-8">
+          <QuickPrintTile name="Document Printing" price="From KES 10 / page" icon={FileText} description="PDF, Word & notes" />
+          <QuickPrintTile name="Bulk Printing" price="From KES 3 / page" icon={BookOpen} description="200-page minimum" />
+          <QuickPrintTile name="Stickers & Product Labels" price="Custom quote" icon={Scissors} description="Custom sizes & cuts" />
+          <QuickPrintTile name="Business Cards" price="From KES 10 / card" icon={CreditCard} description="Quality card stock" />
+          <QuickPrintTile name="Posters & Flyers" price="Flyers from KES 20" icon={ImageIcon} description="Events & promotions" />
+          <QuickPrintTile name="A3 Printing" price="From KES 20 / page" icon={Ruler} description="Drawings & large prints" />
+          <QuickPrintTile name="Lamination" price="From KES 50 / sheet" icon={ShieldCheck} description="ID, A4 & A3" />
+          <QuickPrintTile name="Bulk Photocopying" price="From KES 3 / copy" icon={Layers} description="Large document runs" />
+        </div>
+        <div className="mt-5 flex flex-col items-center justify-between gap-3 rounded-xl border bg-accent/40 px-4 py-3 text-center sm:flex-row sm:text-left">
+          <p className="text-sm"><strong>Have a ready PDF?</strong> Send it directly on WhatsApp and we'll confirm the price and collection time.</p>
+          <a href={waLink("Hello Ngara Tech Hub, I have a PDF ready for printing. I'll attach my file here. Please confirm the price and collection time.")} target="_blank" rel="noreferrer" className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90">Send file on WhatsApp <ArrowRight className="h-4 w-4" /></a>
         </div>
       </section>
 
-
-      <section id="printing" className="flow-reveal container-site pb-12">
-        <h2 className="display mb-6 text-3xl md:text-4xl">Explore our printing services</h2>
-        <ShowcaseGrid />
+      <section id="printing" className="flow-reveal container-site pb-10">
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+          <div><p className="eyebrow">Browse and order</p><h2 className="display mt-2 text-2xl md:text-3xl">All printing services</h2></div>
+          <a href="#quick-estimator" className="inline-flex items-center gap-1 text-sm font-semibold text-brand hover:underline">Need a custom estimate? <ArrowRight className="h-4 w-4" /></a>
+        </div>
+        <ShowcaseGrid search={serviceSearch} onSearchChange={setServiceSearch} />
       </section>
 
+      <section id="quick-estimator" className="container-site pb-12">
+        <div className="mx-auto grid max-w-5xl items-center gap-6 md:grid-cols-[0.8fr_1.2fr]">
+          <div><p className="eyebrow">Custom quantities</p><h2 className="display mt-2 text-2xl md:text-3xl">Need a more detailed estimate?</h2><p className="mt-2 text-sm text-muted-foreground">Calculate document, bulk or business-card quantities, then send the estimate straight to WhatsApp.</p></div>
+          <PrintHeroEstimator />
+        </div>
+      </section>
 
       <PrintBundles />
       <PriceList />
@@ -79,12 +86,29 @@ function ServicesPage() {
           ))}
         </AccessoryGrid>
       </Block>
-
       <PrintHelper />
-
       <HowItWorks />
-
     </div>
+  );
+}
+
+function QuickPrintTile({ name, price, icon: Icon, description }: { name: string; price: string; icon: React.ElementType; description: string }) {
+  const slug = SERVICE_SLUGS[name];
+  const isConstruction = name === "Construction Printing & Document Protection";
+  if (!slug && !isConstruction) return null;
+  return (
+    <Link to={isConstruction ? "/construction-printing-nairobi" : "/services/printing/$slug"} params={isConstruction ? undefined : { slug }}
+      className="group flex min-h-[112px] flex-col justify-between rounded-xl border bg-card p-3 text-left shadow-sm transition-all hover:-translate-y-0.5 hover:border-brand/50 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-[124px] sm:p-4">
+      <span className="flex items-center justify-between gap-2">
+        <span className="grid h-9 w-9 place-items-center rounded-lg bg-accent text-accent-foreground"><Icon className="h-4 w-4" /></span>
+        <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-brand" />
+      </span>
+      <span className="mt-3 block min-w-0">
+        <span className="block text-sm font-bold leading-tight">{name}</span>
+        <span className="mt-1 block text-[11px] font-semibold text-brand">{price}</span>
+        <span className="mt-0.5 block text-[11px] text-muted-foreground">{description}</span>
+      </span>
+    </Link>
   );
 }
 
@@ -220,9 +244,8 @@ const FILTERS: Record<string, string[] | null> = {
   "Phone Accessories": ["Phone Accessories"],
 };
 
-function ShowcaseGrid() {
+function ShowcaseGrid({ search, onSearchChange }: { search: string; onSearchChange: (value: string) => void }) {
   const [filter, setFilter] = useState("All");
-  const [search, setSearch] = useState("");
   const allowed = FILTERS[filter];
   const query = search.trim().toLowerCase();
   const filtered = (allowed ? SHOWCASE.filter((s) => allowed.includes(s.name)) : SHOWCASE)
@@ -231,8 +254,8 @@ function ShowcaseGrid() {
     <>
       <label className="mb-5 flex min-h-12 items-center gap-3 rounded-lg border bg-card px-4 transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
         <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-        <input value={search} onChange={(e) => setSearch(e.target.value)} type="search" placeholder="Search printing, stickers, business cards…" aria-label="Search printing services" className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
-        {search && <button type="button" onClick={() => setSearch("")} aria-label="Clear service search" className="rounded-full p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"><X className="h-4 w-4" /></button>}
+        <input value={search} onChange={(e) => onSearchChange(e.target.value)} type="search" placeholder="Search printing, stickers, business cards…" aria-label="Search printing services" className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
+        {search && <button type="button" onClick={() => onSearchChange("")} aria-label="Clear service search" className="rounded-full p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"><X className="h-4 w-4" /></button>}
       </label>
       <div className="-mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Filter services">
         {Object.keys(FILTERS).map((f) => (
@@ -247,7 +270,7 @@ function ShowcaseGrid() {
           <div className="rounded-lg border border-dashed bg-card px-5 py-10 text-center">
             <p className="font-semibold">No matching services found</p>
             <p className="mt-1 text-sm text-muted-foreground">Try another search or clear the filters.</p>
-            <button type="button" onClick={() => { setSearch(""); setFilter("All"); }} className="mt-4 text-sm font-semibold text-brand hover:underline">Clear search and filters</button>
+            <button type="button" onClick={() => { onSearchChange(""); setFilter("All"); }} className="mt-4 text-sm font-semibold text-brand hover:underline">Clear search and filters</button>
           </div>
         )
       ) : <GroupedCards />}
