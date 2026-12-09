@@ -349,10 +349,6 @@ function CustomerAccountPage() {
                 )}
                 {authMode === "password" && (
                   <div className="flex items-center justify-between px-1">
-                    <label className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <input type="checkbox" className="h-4 w-4 rounded border-border accent-[#35b779]" />
-                      Remember me
-                    </label>
                     <button type="button" onClick={() => setAuthMode("forgot")} className="text-xs font-bold text-[#269d68] hover:underline">Forgot password?</button>
                   </div>
                 )}
@@ -366,8 +362,6 @@ function CustomerAccountPage() {
                   <p className="mt-6 text-center text-sm text-muted-foreground">Don't have an account?{" "}
                     <button type="button" onClick={() => { setAuthMode("signup"); setPassword(""); setConfirmPassword(""); setVerificationPending(false); }} className="font-extrabold text-[#269d68] hover:underline">Sign up here</button>
                   </p>
-                  <div className="my-6 flex items-center gap-4 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"><span className="h-px flex-1 bg-border" />Or continue with<span className="h-px flex-1 bg-border" /></div>
-                  <button type="button" onClick={() => void supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: window.location.origin + "/account" } }).then(({ error: authError }) => { if (authError) toast.error(authError.message); })} className="mx-auto flex h-12 w-full items-center justify-center gap-3 rounded-full border bg-background text-sm font-semibold transition hover:bg-muted"><span className="text-lg font-extrabold text-[#4285F4]">G</span> Continue with Google</button>
                   <div className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
                     <button type="button" onClick={() => setAuthMode("magic")} className="font-semibold hover:text-primary">Email sign-in link</button>
                     <button type="button" onClick={() => { setAuthMode("otp"); setOtpSent(false); setOtp(""); }} className="font-semibold hover:text-primary">One-time code</button>
