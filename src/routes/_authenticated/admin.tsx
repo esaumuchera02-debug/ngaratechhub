@@ -499,34 +499,88 @@ function Admin() {
         </div>
       </div>
       {tab === "walkin" ? (
-        <section className="mt-8 max-w-3xl space-y-5">
-          <div><h2 className="text-xl font-bold">Walk-in Quick Checkout</h2><p className="mt-1 text-sm text-muted-foreground">Create a shop-counter sale and send an M-PESA STK Push to the customer’s phone. Payment is confirmed automatically by Safaricom.</p></div>
-          <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
-            <div className="grid gap-1.5"><Label htmlFor="walkin-customer-name">Customer name</Label><Input id="walkin-customer-name" value={walkInName} onChange={(event) => setWalkInName(event.target.value)} placeholder="Customer name" maxLength={100} /></div>
-            <div className="grid gap-1.5"><Label htmlFor="walkin-customer-phone">M-PESA phone number</Label><Input id="walkin-customer-phone" value={walkInPhone} onChange={(event) => setWalkInPhone(event.target.value)} placeholder="07XX XXX XXX" inputMode="tel" maxLength={16} /></div>
-          </div>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Walk-in sale type">
-            <Button type="button" variant={walkInMode === "products" ? "default" : "outline"} onClick={() => setWalkInMode("products")}>Shop products</Button>
-            <Button type="button" variant={walkInMode === "custom" ? "default" : "outline"} onClick={() => setWalkInMode("custom")}>Custom amount</Button>
-          </div>
-          {walkInMode === "products" ? (
-            <div className="space-y-3 rounded-xl border bg-card p-4">
-              <div className="grid gap-1.5"><Label htmlFor="walkin-product">Add product from inventory</Label><select id="walkin-product" value={walkInProductId} onChange={(event) => setWalkInProductId(event.target.value)} className="h-10 rounded-md border bg-background px-3 text-sm"><option value="">Choose an in-stock product</option>{(products.data ?? []).filter((product) => product.active && product.in_stock && product.price != null && Number(product.price) > 0).map((product) => <option key={product.id} value={product.id}>{product.name} · {formatKES(Number(product.price))}</option>)}</select></div>
-              <Button type="button" variant="outline" disabled={!walkInProductId} onClick={() => { setWalkInItems((current) => ({ ...current, [walkInProductId]: Math.min(50, (current[walkInProductId] ?? 0) + 1) })); setWalkInProductId(""); }}>Add to sale</Button>
-              <div className="divide-y rounded-lg border">
-                {Object.entries(walkInItems).map(([id, quantity]) => { const product = (products.data ?? []).find((item) => item.id === id); if (!product) return null; return <div key={id} className="flex flex-wrap items-center justify-between gap-3 p-3"><div className="min-w-0"><p className="text-sm font-semibold">{product.name}</p><p className="text-xs text-muted-foreground">{formatKES(Number(product.price ?? 0))} each</p></div><div className="flex items-center gap-2"><Button type="button" size="icon" variant="outline" aria-label={"Decrease " + product.name} onClick={() => setWalkInItems((current) => { const next = { ...current }; if (next[id] <= 1) delete next[id]; else next[id] -= 1; return next; })}>−</Button><span className="w-6 text-center text-sm font-semibold">{quantity}</span><Button type="button" size="icon" variant="outline" aria-label={"Increase " + product.name} disabled={quantity >= 50} onClick={() => setWalkInItems((current) => ({ ...current, [id]: Math.min(50, current[id] + 1) }))}>+</Button><span className="w-24 text-right text-sm font-bold">{formatKES(Number(product.price ?? 0) * quantity)}</span></div></div>; })}
-                {Object.keys(walkInItems).length === 0 && <p className="p-4 text-sm text-muted-foreground">No products added yet.</p>}
+        <section className="mt-8 max-w-4xl space-y-5">
+          {walkInCounterOrderId ? (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div><h2 className="text-xl font-bold">Counter sale summary</h2><p className="text-sm text-muted-foreground">Reference NTH-WI-{walkInCounterOrderId.slice(0, 8).toUpperCase()}</p></div>
+                <Button type="button" variant="outline" onClick={() => void counterStatus.refetch()}>Refresh payment</Button>
               </div>
-              <div className="flex items-center justify-between border-t pt-3"><span className="text-sm font-semibold">Sale total</span><span className="text-xl font-extrabold">{formatKES(Object.entries(walkInItems).reduce((sum, [id, quantity]) => sum + Number((products.data ?? []).find((item) => item.id === id)?.price ?? 0) * quantity, 0))}</span></div>
+              {counterStatus.isLoading ? <div className="rounded-xl border p-6 text-sm text-muted-foreground">Loading sale details…</div> : counterStatus.data ? (
+                <>
+                  <div className={`rounded-xl border p-5 ${counterStatus.data.paid ? "border-emerald-500/40 bg-emerald-500/5" : "border-amber-500/40 bg-amber-500/5"}`}>
+                    <p className="text-lg font-bold">{counterStatus.data.paid ? "✓ Payment received" : counterStatus.data.status === "payment_failed" || counterStatus.data.status === "cancelled" ? "Payment not completed" : "Waiting for customer to enter PIN…"}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{counterStatus.data.customer_phone || "No phone recorded"} · {formatKES(counterStatus.data.amount_kes)}</p>
+                    {counterStatus.data.paid && <p className="mt-2 text-sm font-semibold">{counterStatus.data.payment?.mpesa_receipt_number ? `M-PESA Code: ${counterStatus.data.payment.mpesa_receipt_number}` : counterStatus.data.payment_reference ? `Till Reference: ${counterStatus.data.payment_reference}` : `Payment method: ${String(counterStatus.data.payment_method ?? "cash").replaceAll("_", " ")}`}</p>}
+                    {!counterStatus.data.paid && <p className="mt-2 text-xs text-muted-foreground">This screen checks payment status automatically. Do not release goods until payment is confirmed.</p>}
+                  </div>
+                  <div className="rounded-xl border bg-card p-4">
+                    <div className="mb-3 flex items-center justify-between"><h3 className="font-bold">Sale receipt</h3><span className="text-xs text-muted-foreground">{new Date(counterStatus.data.created_at).toLocaleString("en-KE")}</span></div>
+                    <div className="space-y-2">
+                      {(Array.isArray(counterStatus.data.items) ? counterStatus.data.items : []).map((item: any, index: number) => <div key={item.product_id ?? index} className="flex justify-between gap-3 text-sm"><span>{item.name} × {item.quantity}</span><span className="shrink-0">{formatKES(Number(item.unit_price_kes) * Number(item.quantity))}</span></div>)}
+                    </div>
+                    <div className="mt-3 space-y-1 border-t pt-3 text-sm">
+                      <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>{formatKES((Array.isArray(counterStatus.data.items) ? counterStatus.data.items : []).reduce((sum: number, item: any) => sum + Number(item.unit_price_kes) * Number(item.quantity), 0))}</span></div>
+                      {Number(counterStatus.data.discount_kes) > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Discount</span><span>−{formatKES(counterStatus.data.discount_kes)}</span></div>}
+                      <div className="flex justify-between text-base font-extrabold"><span>Total</span><span>{formatKES(counterStatus.data.amount_kes)}</span></div>
+                    </div>
+                  </div>
+                  {counterStatus.data.paid && <div className="flex flex-wrap gap-2">
+                    {counterStatus.data.receiptPdfUrl && <Button asChild><a href={counterStatus.data.receiptPdfUrl} target="_blank" rel="noreferrer">View / Print PDF Receipt</a></Button>}
+                    {counterStatus.data.customer_phone && <Button type="button" variant="outline" onClick={() => {
+                      const lines = (Array.isArray(counterStatus.data.items) ? counterStatus.data.items : []).map((item: any) => `• ${item.name} × ${item.quantity}: ${formatKES(Number(item.unit_price_kes) * Number(item.quantity))}`);
+                      const message = [`NGARA TECH HUB — PAYMENT RECEIPT`, `Reference: NTH-WI-${walkInCounterOrderId.slice(0, 8).toUpperCase()}`, ...lines, `Discount: ${formatKES(counterStatus.data.discount_kes)}`, `TOTAL PAID: ${formatKES(counterStatus.data.amount_kes)}`, `Payment: ${String(counterStatus.data.payment_method ?? "M-PESA").replaceAll("_", " ").toUpperCase()}`, counterStatus.data.payment?.mpesa_receipt_number ? `M-PESA Code: ${counterStatus.data.payment.mpesa_receipt_number}` : counterStatus.data.payment_reference ? `Till Ref: ${counterStatus.data.payment_reference}` : "", counterStatus.data.receiptPdfUrl ? `PDF receipt: ${counterStatus.data.receiptPdfUrl}` : "", "Thank you for shopping with Ngara Tech Hub."].filter(Boolean).join("\n");
+                      window.open(`https://wa.me/${String(counterStatus.data.customer_phone).replace(/\D/g, "")}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+                    }}>Send Receipt via WhatsApp</Button>}
+                  </div>}
+                  <Button type="button" className="w-full sm:w-auto" onClick={resetWalkInCounter}>Next Customer</Button>
+                </>
+              ) : <div className="rounded-xl border p-5 text-sm text-muted-foreground">Could not load this counter sale. Refresh to try again.</div>}
             </div>
           ) : (
-            <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
-              <div className="grid gap-1.5 sm:col-span-2"><Label htmlFor="walkin-description">Sale description</Label><Input id="walkin-description" value={walkInDescription} onChange={(event) => setWalkInDescription(event.target.value)} placeholder="e.g. Phone repair, printing, accessories" maxLength={160} /></div>
-              <div className="grid gap-1.5"><Label htmlFor="walkin-amount">Amount (KES)</Label><Input id="walkin-amount" type="number" min="1" max="250000" step="1" inputMode="numeric" value={walkInAmount} onChange={(event) => setWalkInAmount(event.target.value)} placeholder="e.g. 1500" /></div>
-              <div className="flex items-end"><p className="text-xs text-muted-foreground">Enter the agreed amount. Custom sales are recorded in Orders.</p></div>
-            </div>
+            <>
+              <div><h2 className="text-xl font-bold">Walk-in Quick Checkout</h2><p className="mt-1 text-sm text-muted-foreground">Fast counter sales for accessories, printing and other services. Customer name is optional.</p></div>
+              <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
+                <div className="grid gap-1.5"><Label htmlFor="walkin-customer-name">Customer name (optional)</Label><Input id="walkin-customer-name" value={walkInName} onChange={(event) => setWalkInName(event.target.value)} placeholder="Walk-in Customer" maxLength={100} /></div>
+                <div className="grid gap-1.5"><Label htmlFor="walkin-customer-phone">{walkInPaymentMethod === "mpesa" ? "M-PESA phone number (required)" : "Customer WhatsApp / phone (optional)"}</Label><Input id="walkin-customer-phone" value={walkInPhone} onChange={(event) => setWalkInPhone(event.target.value)} placeholder="07XX XXX XXX" inputMode="tel" maxLength={16} /></div>
+              </div>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Walk-in sale type">
+                <Button type="button" variant={walkInMode === "products" ? "default" : "outline"} onClick={() => setWalkInMode("products")}>Shop products</Button>
+                <Button type="button" variant={walkInMode === "custom" ? "default" : "outline"} onClick={() => setWalkInMode("custom")}>Custom amount</Button>
+              </div>
+              {walkInMode === "products" ? (
+                <div className="space-y-3 rounded-xl border bg-card p-4">
+                  <div className="grid gap-1.5"><Label htmlFor="walkin-product">Add product from inventory</Label><select id="walkin-product" value={walkInProductId} onChange={(event) => setWalkInProductId(event.target.value)} className="h-10 rounded-md border bg-background px-3 text-sm"><option value="">Choose an in-stock product</option>{(products.data ?? []).filter((product) => product.active && product.in_stock && product.price != null && Number(product.price) > 0).map((product) => <option key={product.id} value={product.id}>{product.name} · {formatKES(Number(product.price))}</option>)}</select></div>
+                  <Button type="button" variant="outline" disabled={!walkInProductId} onClick={() => { setWalkInItems((current) => ({ ...current, [walkInProductId]: Math.min(50, (current[walkInProductId] ?? 0) + 1) })); setWalkInProductId(""); }}>Add to sale</Button>
+                  <div className="divide-y rounded-lg border">
+                    {Object.entries(walkInItems).map(([id, quantity]) => { const product = (products.data ?? []).find((item) => item.id === id); if (!product) return null; return <div key={id} className="flex flex-wrap items-center justify-between gap-3 p-3"><div className="min-w-0"><p className="text-sm font-semibold">{product.name}</p><p className="text-xs text-muted-foreground">{formatKES(Number(product.price ?? 0))} each</p></div><div className="flex items-center gap-2"><Button type="button" size="icon" variant="outline" aria-label={"Decrease " + product.name} onClick={() => setWalkInItems((current) => { const next = { ...current }; if (next[id] <= 1) delete next[id]; else next[id] -= 1; return next; })}>−</Button><span className="w-6 text-center text-sm font-semibold">{quantity}</span><Button type="button" size="icon" variant="outline" aria-label={"Increase " + product.name} disabled={quantity >= 50} onClick={() => setWalkInItems((current) => ({ ...current, [id]: Math.min(50, current[id] + 1) }))}>+</Button><span className="w-24 text-right text-sm font-bold">{formatKES(Number(product.price ?? 0) * quantity)}</span></div></div>; })}
+                    {Object.keys(walkInItems).length === 0 && <p className="p-4 text-sm text-muted-foreground">No products added yet.</p>}
+                  </div>
+                </div>
+              ) : (
+                <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
+                  <div className="grid gap-1.5 sm:col-span-2"><Label htmlFor="walkin-description">Sale description</Label><Input id="walkin-description" value={walkInDescription} onChange={(event) => setWalkInDescription(event.target.value)} placeholder="e.g. Document printing, phone repair" maxLength={160} /></div>
+                  <div className="grid gap-1.5"><Label htmlFor="walkin-amount">Amount before discount (KES)</Label><Input id="walkin-amount" type="number" min="1" max="250000" step="1" inputMode="numeric" value={walkInAmount} onChange={(event) => setWalkInAmount(event.target.value)} placeholder="e.g. 1500" /></div>
+                </div>
+              )}
+              <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
+                <div className="grid gap-1.5"><Label htmlFor="walkin-discount">Discount (KES)</Label><Input id="walkin-discount" type="number" min="0" max="250000" step="1" inputMode="numeric" value={walkInDiscount} onChange={(event) => setWalkInDiscount(event.target.value)} /></div>
+                <div className="flex flex-col justify-end text-sm"><span className="text-muted-foreground">Total to collect</span><strong className="text-2xl">{formatKES(Math.max(0, (walkInMode === "products" ? Object.entries(walkInItems).reduce((sum, [id, qty]) => sum + Number((products.data ?? []).find((p) => p.id === id)?.price ?? 0) * qty, 0) : Number(walkInAmount || 0)) - Number(walkInDiscount || 0))}</strong></div>
+              </div>
+              <div className="space-y-3 rounded-xl border bg-card p-4">
+                <p className="font-semibold">Payment method</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" variant={walkInPaymentMethod === "mpesa" ? "default" : "outline"} onClick={() => setWalkInPaymentMethod("mpesa")}>M-PESA STK Push</Button>
+                  <Button type="button" variant={walkInPaymentMethod === "cash" ? "default" : "outline"} onClick={() => setWalkInPaymentMethod("cash")}>Cash</Button>
+                  <Button type="button" variant={walkInPaymentMethod === "direct_till" ? "default" : "outline"} onClick={() => setWalkInPaymentMethod("direct_till")}>Direct Till · 3393370</Button>
+                </div>
+                {walkInPaymentMethod === "direct_till" && <div className="grid gap-1.5"><Label htmlFor="walkin-till-reference">M-PESA transaction code</Label><Input id="walkin-till-reference" value={walkInTillReference} onChange={(event) => setWalkInTillReference(event.target.value.toUpperCase())} placeholder="e.g. SHG5492KLA" maxLength={40} /><p className="text-xs text-muted-foreground">Confirm the payment in your M-PESA Till statement before recording this sale as paid.</p></div>}
+                {walkInPaymentMethod === "mpesa" && <p className="text-xs text-muted-foreground">An STK Push will be sent to the customer's phone. The sale remains pending until Safaricom verifies payment.</p>}
+                {walkInPaymentMethod === "cash" && <p className="text-xs text-muted-foreground">Record cash received at the counter. The sale will be marked paid immediately.</p>}
+                <Button className="w-full sm:w-auto" disabled={walkInSending || (walkInMode === "products" ? Object.keys(walkInItems).length === 0 : !walkInAmount || !walkInDescription.trim())} onClick={() => void sendWalkInPayment()}>{walkInSending ? "Processing sale…" : walkInPaymentMethod === "mpesa" ? "Send M-PESA Prompt" : "Record Paid Sale"}</Button>
+              </div>
+            </>
           )}
-          <div className="rounded-xl border border-primary/20 bg-primary/5 p-4"><p className="text-sm font-semibold">Payment safety</p><p className="mt-1 text-xs text-muted-foreground">The order stays pending until Safaricom confirms payment. Never hand over goods based only on the prompt being sent. Duplicate prompts are blocked while a recent request is pending.</p><Button className="mt-4 w-full sm:w-auto" disabled={walkInSending || (walkInMode === "products" ? Object.keys(walkInItems).length === 0 : !walkInAmount || !walkInDescription.trim())} onClick={() => void sendWalkInPayment()}>{walkInSending ? "Sending M-PESA prompt…" : "Send M-PESA Prompt"}</Button></div>
         </section>
       ) : tab === "orders" ? (
         <div className="mt-8">
