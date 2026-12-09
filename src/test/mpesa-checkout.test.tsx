@@ -41,6 +41,7 @@ async function startPayment() {
       customerName: "Test Customer",
       customerEmail: "test@example.com",
       verificationToken: "verified-token-for-test",
+      sessionId: "123e4567-e89b-42d3-a456-426614174002",
       phone: "0712345678",
       items: [{ id: items[0]!.id, qty: 1 }],
       fulfilmentMethod: "pickup",
@@ -51,6 +52,8 @@ async function startPayment() {
 
 beforeEach(() => {
   window.localStorage.clear();
+  window.sessionStorage.clear();
+  window.sessionStorage.setItem("nth-checkout-session", "123e4567-e89b-42d3-a456-426614174002");
   mocks.initiate.mockReset().mockResolvedValue(checkoutResult);
   mocks.sendCode.mockReset().mockResolvedValue({ sent: true });
   mocks.verifyCode.mockReset().mockResolvedValue({ verificationToken: "verified-token-for-test" });
