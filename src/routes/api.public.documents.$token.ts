@@ -37,7 +37,7 @@ export const Route = createFileRoute("/api/public/documents/$token")({
             status: 200,
             headers: {
               "Content-Type": "application/pdf",
-              "Content-Disposition": `attachment; filename="${filename}"`,
+              "Content-Disposition": `${claims.type === "receipt" ? "inline" : "attachment"}; filename="${filename}"`,
               "Cache-Control": "private, no-store, max-age=0",
               "X-Content-Type-Options": "nosniff",
             },
