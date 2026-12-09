@@ -1,0 +1,115 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+const EMPTY_INPUT = z.object({});
+
+export const getCustomerPortalData = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => EMPTY_INPUT.parse(input))
+  .handler(async ({ context }) => {
+    const { data: authResult, error: authError } = await context.supabase.auth.getUser();
+    const user = authResult?.user;
+    const email = user?.email?.trim().toLowerCase();
+    if (authError || !user || !email || !user.email_confirmed_at) {
+      throw new Error("Please verify your email address before opening your orders.");
+    }
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const paidStatuses = ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed", "cancelled"];
+    const [{ data: shopOrders, error: shopError }, { data: printOrders, error: printError }] = await Promise.all([
+      supabaseAdmin.from("orders")
+        .select("id,customer_name,status,amount_kes,items,fulfilment_method,created_at")
+        .eq("customer_email", email)
+        .in("status", paidStatuses)
+        .order("created_at", { ascending: false })
+        .limit(50),
+      supabaseAdmin.from("enquiries")
+        .select("id,name,service,message,attachments,print_reference,print_status,quote_kes,deposit_kes,created_at,print_updated_at")
+        .eq("kind", "print_order")
+        .ilike("email", email.replace(/[\\%_]/g, "\\$&"))
+        .order("created_at", { ascending: false })
+        .limit(50),
+    ]);
+    if (shopError || printError) {
+      console.error("[CUSTOMER PORTAL] Order lookup failed", { shopCode: shopError?.code, printCode: printError?.code });
+      throw new Error("We couldn't load your orders right now. Please try again.");
+    }
+
+    const historicalItems = (shopOrders ?? []).flatMap((order) =>
+      (Array.isArray(order.items) ? order.items as Array<{ product_id?: string }> : [])
+        .map((item) => item.product_id)
+        .filter((id): id is string => Boolean(id)),
+    );
+    const productIds = [...new Set(historicalItems)];
+    const { data: currentProducts } = productIds.length
+      ? await supabaseAdmin.from("products").select("id,name,price,in_stock,active").in("id", productIds)
+      : { data: [] as Array<{id:string;name:string;price:number|null;in_stock:boolean;active:boolean}> };
+    const currentProductById = new Map((currentProducts ?? []).map((product) => [product.id, product]));
+
+    const orders = await Promise.all((shopOrders ?? []).map(async (order) => {
+      const { createDocumentUrl } = await import("@/lib/documents/order-pdf.server");
+      const { data: payments, error: paymentError } = await supabaseAdmin.from("mpesa_payments")
+        .select("id,mpesa_receipt_number")
+        .eq("order_id", order.id)
+        .eq("status", "success")
+        .not("mpesa_receipt_number", "is", null)
+        .order("created_at", { ascending: false })
+        .limit(10);
+      if (paymentError) console.error("[CUSTOMER PORTAL] Receipt lookup failed", { orderId: order.id, code: paymentError.code });
+      return {
+        id: order.id,
+        reference: order.id.slice(0, 8).toUpperCase(),
+        status: order.status,
+        amountKes: order.amount_kes,
+        items: Array.isArray(order.items) ? order.items : [],
+        reorderItems: (Array.isArray(order.items) ? order.items as Array<{product_id?:string;name?:string;quantity?:number;phone_model?:string;colour?:string}> : []).flatMap((item) => {
+          const product = item.product_id ? currentProductById.get(item.product_id) : null;
+          if (!product || !product.active || !product.in_stock || product.price === null) return [];
+          const details = [
+            ...(item.phone_model ? [`Phone model: ${item.phone_model}`] : []),
+            ...(item.colour ? [`Colour: ${item.colour}`] : []),
+          ];
+          return [{
+            id: `${product.id}-again-${item.phone_model || ""}-${item.colour || ""}`,
+            productId: product.id,
+            name: product.name,
+            price: product.price,
+            qty: Math.max(1, Number(item.quantity) || 1),
+            ...(details.length ? { details } : {}),
+          }];
+        }),
+        fulfilmentMethod: order.fulfilment_method,
+        createdAt: order.created_at,
+        invoiceUrl: createDocumentUrl({ type: "invoice", orderId: order.id }),
+        receiptUrls: (payments ?? []).map((payment) => ({
+          receipt: payment.mpesa_receipt_number,
+          url: createDocumentUrl({ type: "receipt", orderId: order.id, paymentId: payment.id }),
+        })),
+      };
+    }));
+
+    const jobs = await Promise.all((printOrders ?? []).map(async (job) => {
+      const rawAttachments = Array.isArray(job.attachments) ? job.attachments as Array<{path?: string;name?: string;size?: number;type?: string}> : [];
+      const attachments = await Promise.all(rawAttachments.slice(0, 5).map(async (file) => {
+        if (!file.path || !file.path.startsWith("incoming/") || file.path.split("/").length !== 3) return null;
+        const { data } = await supabaseAdmin.storage.from("print-order-files").createSignedUrl(file.path, 5 * 60);
+        if (!data?.signedUrl) return null;
+        return { name: file.name || "Artwork file", size: file.size ?? null, url: data.signedUrl };
+      }));
+      return {
+        id: job.id,
+        reference: job.print_reference,
+        service: job.service,
+        details: job.message,
+        status: job.print_status || "received",
+        quoteKes: job.quote_kes,
+        depositKes: job.deposit_kes,
+        createdAt: job.created_at,
+        updatedAt: job.print_updated_at,
+        attachments: attachments.filter((file): file is NonNullable<typeof file> => Boolean(file)),
+      };
+    }));
+
+    return { email, orders, printJobs: jobs };
+  });

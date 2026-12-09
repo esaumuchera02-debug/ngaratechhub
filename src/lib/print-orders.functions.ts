@@ -112,7 +112,7 @@ export const getPrintOrderStatus = createServerFn({ method: "GET" })
 
 const printStatusSchema = z.enum([
   "received","reviewing","quoted","awaiting_deposit","approved",
-  "in_production","ready_for_collection","completed","cancelled",
+  "in_production","tape_binding","ready_for_collection","completed","cancelled",
 ]);
 export const updatePrintOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
