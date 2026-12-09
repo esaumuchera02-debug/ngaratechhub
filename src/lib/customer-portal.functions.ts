@@ -19,7 +19,7 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
     const paidStatuses = ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed", "cancelled"];
     const [{ data: shopOrders, error: shopError }, { data: printOrders, error: printError }] = await Promise.all([
       supabaseAdmin.from("orders")
-        .select("id,customer_name,status,amount_kes,items,fulfilment_method,delivery_address,created_at,paid_at")
+        .select("id,customer_name,status,amount_kes,items,fulfilment_method,created_at")
         .eq("customer_email", email)
         .in("status", paidStatuses)
         .order("created_at", { ascending: false })
@@ -80,9 +80,7 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
           }];
         }),
         fulfilmentMethod: order.fulfilment_method,
-        deliveryAddress: order.delivery_address,
         createdAt: order.created_at,
-        paidAt: order.paid_at,
         invoiceUrl: createDocumentUrl({ type: "invoice", orderId: order.id }),
         receiptUrls: (payments ?? []).map((payment) => ({
           receipt: payment.mpesa_receipt_number,
