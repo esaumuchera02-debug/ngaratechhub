@@ -28,7 +28,7 @@ export function verifyDocumentToken(token: string): DocumentClaims | null {
     if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
     const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as DocumentClaims;
     if (!claims.orderId || !Number.isInteger(claims.exp) || claims.exp < Math.floor(Date.now() / 1000)) return null;
-    if (claims.type === "receipt" && !claims.paymentId) return null;
+
     if (claims.type !== "invoice" && claims.type !== "receipt") return null;
     return claims;
   } catch {
@@ -42,7 +42,7 @@ type PdfOrder = {
   fulfilment_method?: string | null; delivery_address?: string | null; delivery_fee_kes?: number | null;
   discount_kes?: number | null; created_at?: string | null;
 };
-type PdfPayment = { amount_kes: number; mpesa_receipt_number: string; transaction_date?: string | null };
+type PdfPayment = { amount_kes: number; mpesa_receipt_number?: string | null; transaction_date?: string | null; payment_method?: string | null; payment_reference?: string | null };
 const BLUE = "0.22 0.71 1";
 const BLACK = "0 0 0";
 const GREY = "0.38 0.42 0.46";
@@ -124,7 +124,7 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
   if (Number(order.delivery_fee_kes || 0) > 0) { c += text(360, y, 9, `Delivery: ${money(Number(order.delivery_fee_kes))}`, GREY); y -= 16; }
   c += rect(350, y - 20, 220, 42, BLACK);
   c += text(362, y + 5, 9, kind === "receipt" ? "AMOUNT PAID" : "TOTAL DUE", "1 1 1", true);
-  c += text(455, y - 11, 14, money(kind === "receipt" ? payment?.amount_kes || order.amount_kes : order.amount_kes), BLUE, true);
+  c += text(455, y - 11, 14, money(kind === "receipt" ? order.amount_kes : order.amount_kes), BLUE, true);
   c += text(42, 70, 9, "NGARA TECH HUB  |  Highlands Plaza, Ngara, Nairobi, Kenya", BLUE, true);
   c += text(42, 54, 9, "www.ngaratech.co.ke  |  Thank you for shopping with us!", GREY);
   c += text(42, 35, 8, "This document was generated electronically by Ngara Tech Hub.", GREY);
