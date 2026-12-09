@@ -14,7 +14,8 @@ import {
   cardPrice, quoteOrder, turnaroundAllowed, documentPages, bulkOrderValid, type BulkDocument, type ArtworkMode, type ServiceDetail, type TurnaroundId,
 } from "@/lib/service-details";
 import type { ShowcaseService } from "@/lib/services";
-import { formatKES, waLink } from "@/lib/business";
+import { BUSINESS, formatKES, waLink } from "@/lib/business";
+import { bulkCalculatorRates } from "@/lib/bulk-prices";
 import { useCart } from "@/lib/cart";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { BulkCalculator } from "./BulkCalculator";
@@ -74,7 +75,34 @@ function BulkPrintingCalculatorPage({ service }: { service: ShowcaseService }) {
     </section>
     <BulkSavingsComparison />
     <BulkCalculator service={service.name} />
+    <BulkOrderingGuide isPhotocopy={isPhotocopy} />
   </>;
+}
+
+function BulkOrderingGuide({ isPhotocopy }: { isPhotocopy: boolean }) {
+  const r = bulkCalculatorRates;
+  const noun = isPhotocopy ? "copy" : "print";
+  const steps = [
+    { title: "Count your pages", text: `Bulk rates start at ${r.minimumPages} pages in total, combined across all your documents and copies.` },
+    { title: "Pick colour and sides", text: `Black & white is KES ${r.blackWhite.single} single-sided or KES ${r.blackWhite.double.toFixed(2)} double-sided per page; colour is KES ${r.colour.single} or KES ${r.colour.double}.` },
+    { title: "Send your file on WhatsApp", text: `Share your PDF or document and the estimate above. We confirm the final price and pickup time before we ${noun}.` },
+    { title: "Pick up in Ngara", text: `Collect your job at ${BUSINESS.location}. We are open ${BUSINESS.hours.map((h) => `${h.days.toLowerCase()}, ${h.time}`).join("; ")}.` },
+  ];
+  return (
+    <section aria-labelledby="bulk-guide-title" className="container-site py-10">
+      <h2 id="bulk-guide-title" className="display text-2xl md:text-3xl">How {isPhotocopy ? "bulk photocopying" : "bulk printing"} orders work</h2>
+      <ol className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map((step, i) => (
+          <li key={step.title} className="rounded-lg border bg-card p-5">
+            <p className="text-xs font-semibold text-brand">Step {i + 1}</p>
+            <h3 className="mt-1 font-bold">{step.title}</h3>
+            <p className="mt-1.5 text-sm text-muted-foreground">{step.text}</p>
+          </li>
+        ))}
+      </ol>
+      <a href={waLink(`Hello, I'd like a bulk ${noun} order. I'll send my file for a price and pickup time.`)} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex items-center rounded-md bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground hover:opacity-90">Send your file on WhatsApp</a>
+    </section>
+  );
 }
 
 function BulkScanningPage() {

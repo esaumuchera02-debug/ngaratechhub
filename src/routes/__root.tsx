@@ -72,12 +72,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Printing, Photocopying & Phone Accessories in Ngara, Nairobi | Ngara Tech Hub" },
       { name: "description", content: "Ngara Tech Hub offers printing, bulk photocopying, document services, stickers, bottle labels and phone accessories in Ngara, Nairobi. Send a print enquiry or shop accessories." },
-      { property: "og:title", content: "Printing, Photocopying & Phone Accessories in Ngara, Nairobi | Ngara Tech Hub" },
-      { property: "og:description", content: "Printing, bulk photocopying, document services, stickers, bottle labels and phone accessories in Ngara, Nairobi. Send a print enquiry or shop accessories." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Printing, Photocopying & Phone Accessories in Ngara, Nairobi | Ngara Tech Hub" },
-      { name: "twitter:description", content: "Printing, bulk photocopying, document services, stickers, bottle labels and phone accessories in Ngara, Nairobi." },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

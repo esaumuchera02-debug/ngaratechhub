@@ -1,3 +1,4 @@
+import { privatePageHead } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { ArrowDownToLine, FileText, LogOut, Mail, Package, Printer, RefreshCw, ShieldCheck, Eye, EyeOff } from "lucide-react";
@@ -13,7 +14,7 @@ type PortalOrder = PortalData["orders"][number];
 type PrintJob = PortalData["printJobs"][number];
 
 export const Route = createFileRoute("/account")({
-  head: () => ({ meta: [{ title: "My Orders & Files | Ngara Tech Hub" }, { name: "robots", content: "noindex,nofollow" }] }),
+  head: () => privatePageHead("/account", "My Orders & Files | Ngara Tech Hub", "Sign in to track your Ngara Tech Hub shop orders, print jobs and receipts."),
   component: CustomerAccountPage,
 });
 

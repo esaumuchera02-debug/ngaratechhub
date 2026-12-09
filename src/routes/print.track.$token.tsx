@@ -5,7 +5,7 @@ import { getPrintOrderStatus } from "@/lib/print-orders.functions";
 
 export const Route = createFileRoute("/print/track/$token")({
   loader: ({ params }) => getPrintOrderStatus({ data: { token: params.token } }),
-  head: () => ({ meta: [{ title: "Track your print order | Ngara Tech Hub" }, { name: "robots", content: "noindex,nofollow" }] }),
+  head: () => ({ meta: [{ title: "Track your print order | Ngara Tech Hub" }, { name: "description", content: "Check the status of your Ngara Tech Hub print order." }, { property: "og:title", content: "Track your print order | Ngara Tech Hub" }, { property: "og:description", content: "Check the status of your Ngara Tech Hub print order." }, { name: "robots", content: "noindex,nofollow" }] }),
   component: PrintTrackingPage,
 });
 
