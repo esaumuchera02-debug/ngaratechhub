@@ -1,7 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
-import { createDocumentUrl } from "@/lib/documents/order-pdf.server";
 import { z } from "zod";
 import { createHash } from "node:crypto";
 
@@ -85,7 +84,7 @@ export const createWalkInSale = createServerFn({ method: "POST" })
     const paidImmediately = data.paymentMethod !== "mpesa";
     const { data: order, error: orderError } = await supabaseAdmin.from("orders").insert({
       customer_name: data.customerName?.trim() || "Walk-in Customer",
-      customer_email: null, customer_phone: phone, items: snapshot, amount_kes: amountKes,
+      customer_email: null, customer_phone: phone || null, items: snapshot, amount_kes: amountKes,
       status: paidImmediately ? "paid" : "pending_payment",
       paid_at: paidImmediately ? new Date().toISOString() : null,
       payment_method: data.paymentMethod,
@@ -155,6 +154,7 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
       .eq("order_id", order.id).order("created_at", { ascending: false }).limit(1);
     const payment = payments?.[0] ?? null;
     const paid = order.status === "paid" || ["processing", "ready_for_collection", "completed"].includes(order.status);
+    const { createDocumentUrl } = await import("@/lib/documents/order-pdf.server");
     const receiptPdfUrl = paid ? createDocumentUrl({
       type: "receipt", orderId: order.id, ...(payment?.status === "success" ? { paymentId: payment.id } : {}),
     }) : null;
