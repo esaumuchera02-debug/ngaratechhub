@@ -27,9 +27,9 @@ export const getFrequentlyBoughtTogether = createServerFn({ method: "GET" })
       .select("id,name,price,image_url,category,compatible_models,available_colours").in("id", productIds).eq("active", true).eq("in_stock", true);
     if (productsError) throw new Error("Recommendations are temporarily unavailable.");
     const byId = new Map((products ?? []).map((product: { id: string }) => [product.id, product]));
-    return (ids ?? []).flatMap((row: { product_id: string; co_purchase_count: number }) => {
-      const product = byId.get(row.product_id);
-      return product ? [{ ...product, coPurchaseCount: Number(row.co_purchase_count) }] : [];
+    return productIds.flatMap((productId: string) => {
+      const product = byId.get(productId);
+      return product ? [product] : [];
     });
   });
 
