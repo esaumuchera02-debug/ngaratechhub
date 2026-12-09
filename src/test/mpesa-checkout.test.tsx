@@ -36,6 +36,12 @@ async function startPayment() {
   fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Continue to M-PESA" })); await Promise.resolve(); });
+  expect(mocks.sendCode).toHaveBeenCalledWith({
+    data: { email: "test@example.com", phone: "0712345678", sessionId: "123e4567-e89b-42d3-a456-426614174002" },
+  });
+  expect(mocks.verifyCode).toHaveBeenCalledWith({
+    data: { email: "test@example.com", phone: "0712345678", sessionId: "123e4567-e89b-42d3-a456-426614174002", code: "123456" },
+  });
   expect(mocks.initiate).toHaveBeenCalledWith({
     data: {
       customerName: "Test Customer",
