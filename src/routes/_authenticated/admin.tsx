@@ -349,9 +349,9 @@ function Admin() {
   }
   function resetWalkInCounter() {
     setWalkInCounterOrderId(null);
-    setWalkInName(""); setWalkInPhone(""); setWalkInItems({}); setWalkInAmount("");
+    setWalkInName(""); setWalkInPhone(""); setWalkInItems({}); setWalkInCustomItems([{ description: "", quantity: "1", unitPrice: "" }]);
     setWalkInIssueInvoice(false); setWalkInCompanyName(""); setWalkInKraPin(""); setWalkInContactPerson(""); setWalkInBillingEmail(""); setWalkInBillingAddress("");
-    setWalkInDescription(""); setWalkInDiscount("0"); setWalkInTillReference("");
+    setWalkInDiscount("0"); setWalkInTillReference("");
     setWalkInPaymentMethod("mpesa"); setWalkInProductId(""); setWalkInMode("products");
   }
 
