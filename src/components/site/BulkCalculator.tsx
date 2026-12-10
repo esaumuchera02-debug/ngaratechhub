@@ -42,6 +42,22 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
       </nav>
       {step === 0 && <div className="space-y-5"><h3 className="text-lg font-semibold">{isPhotocopy ? "How many pages would you like to photocopy?" : "How many pages would you like to print?"}</h3>
         <p className="text-sm text-muted-foreground">Minimum order: {rates.minimumPages} total {unitLabel}, including all document copies.</p>
+        <div className="rounded-xl border border-border bg-muted/25 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label htmlFor="bulk-volume-slider" className="text-sm font-semibold">Bulk volume progress</label>
+            <span className={pageCount !== null && pageCount >= rates.minimumPages ? "rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-400" : "rounded-full bg-muted px-2.5 py-1 text-xs font-bold text-muted-foreground"}>{pageCount !== null && pageCount >= rates.minimumPages ? "Bulk rate unlocked" : "Minimum not reached"}</span>
+          </div>
+          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-muted">
+            <div className="h-full rounded-full bg-emerald-500 transition-all duration-300" style={{ width: `${Math.min(100, Math.max(0, (pageCount ?? 0) / rates.minimumPages * 100))}%` }} />
+          </div>
+          <div className="mt-2 flex items-center justify-between gap-3 text-xs text-muted-foreground">
+            <span>{pageCount !== null && pageCount >= rates.minimumPages ? `${pageCount.toLocaleString("en-KE")} pages counted` : `Add ${(rates.minimumPages - (pageCount ?? 0)).toLocaleString("en-KE")} more pages`}</span>
+            <span>{rates.minimumPages.toLocaleString("en-KE")} page minimum</span>
+          </div>
+          <label htmlFor="bulk-volume-slider" className="mt-4 block text-xs font-semibold">Quick volume adjustment · first document</label>
+          <input id="bulk-volume-slider" type="range" min={1} max={2000} step={1} value={job.documents[0]?.pages ?? 1} onChange={(event) => changeDocument(0, "pages", Number(event.target.value))} className="mt-2 w-full accent-emerald-600" />
+          <p className="mt-1 text-[11px] text-muted-foreground">Drag to adjust pages per copy. Your total updates across all documents and copies.</p>
+        </div>
         {job.documents.map((document, index) => <div key={index} className="border-b border-border pb-5">
           <div className="mb-3 flex items-center justify-between"><h4 className="text-sm font-semibold">{job.documents.length === 1 ? "Your document" : `Document ${index + 1}`}</h4>
             {job.documents.length > 1 && <Button variant="ghost" size="icon" title="Remove document" aria-label={`Remove document ${index + 1}`} onClick={() => setJob(prev => ({ ...prev, documents: prev.documents.filter((_, i) => i !== index) }))}><X className="h-4 w-4" /></Button>}</div>
