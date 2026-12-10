@@ -53,7 +53,7 @@ export function PrintJobBuilder() {
   const [laminateSheets, setLaminateSheets] = useState("1");
   const [notes, setNotes] = useState("");
   const pages = Math.max(200, Math.floor(Number(qty) || 200));
-  const valid = /^\\d+$/.test(qty) && Number(qty) >= 200 && Number.isSafeInteger(Number(qty));
+  const valid = /^\d+$/.test(qty) && Number(qty) >= 200 && Number.isSafeInteger(Number(qty));
   const laminateFee = lamination === "ID size" ? LAMINATION_FEES.id : lamination === "A4" ? LAMINATION_FEES.a4 : lamination === "A3" ? LAMINATION_FEES.a3 : 0;
   const laminateCount = Math.max(1, Math.floor(Number(laminateSheets) || 1));
   const laminateTotal = laminateFee * laminateCount;
