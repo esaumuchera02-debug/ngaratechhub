@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { draftEnquiryReply } from "@/lib/enquiry-reply.functions";
 import { updateShopOrderStatus } from "@/lib/order-status.functions";
 import { getAdminShopOrders } from "@/lib/admin-orders.functions";
-import { createWalkInSale, getWalkInCounterStatus } from "@/lib/walk-in-checkout.functions";
+import { createWalkInSale, getWalkInCounterStatus, recordWalkInInvoicePayment } from "@/lib/walk-in-checkout.functions";
 import { getAdminPrintOrders, updatePrintOrder } from "@/lib/print-orders.functions";
 import { containsPrice, customerWaLink, isPrintingEnquiry } from "@/lib/enquiry-reply";
 import { toast } from "sonner";
@@ -53,6 +53,15 @@ function Admin() {
   const [printEdits, setPrintEdits] = useState<Record<string, { quote: string; deposit: string }>>({});
   const [walkInMode, setWalkInMode] = useState<"products" | "custom">("products");
   const [walkInName, setWalkInName] = useState("");
+  const [walkInIssueInvoice, setWalkInIssueInvoice] = useState(false);
+  const [walkInCompanyName, setWalkInCompanyName] = useState("");
+  const [walkInKraPin, setWalkInKraPin] = useState("");
+  const [walkInContactPerson, setWalkInContactPerson] = useState("");
+  const [walkInBillingEmail, setWalkInBillingEmail] = useState("");
+  const [walkInBillingAddress, setWalkInBillingAddress] = useState("");
+  const [invoicePaymentReference, setInvoicePaymentReference] = useState("");
+  const [invoicePaymentMethod, setInvoicePaymentMethod] = useState<"cash" | "direct_till">("direct_till");
+  const [recordingInvoicePayment, setRecordingInvoicePayment] = useState(false);
   const [walkInPaymentMethod, setWalkInPaymentMethod] = useState<"mpesa" | "cash" | "direct_till">("mpesa");
   const [walkInDiscount, setWalkInDiscount] = useState("0");
   const [walkInTillReference, setWalkInTillReference] = useState("");
@@ -68,6 +77,7 @@ function Admin() {
   const fetchPrintOrders = useServerFn(getAdminPrintOrders);
   const savePrintOrder = useServerFn(updatePrintOrder);
   const createWalkInPayment = useServerFn(createWalkInSale);
+  const recordInvoicePayment = useServerFn(recordWalkInInvoicePayment);
   const fetchWalkInCounterStatus = useServerFn(getWalkInCounterStatus);
 
   const role = useQuery({
@@ -280,8 +290,8 @@ function Admin() {
     const discountKes = Number(walkInDiscount || 0);
     const customAmountKes = Number(walkInAmount);
     if (!Number.isSafeInteger(discountKes) || discountKes < 0) { toast.error("Enter a valid discount amount."); return; }
-    if (walkInPaymentMethod === "mpesa" && !walkInPhone.trim()) { toast.error("Enter the customer's M-PESA phone number."); return; }
-    if (walkInPaymentMethod === "direct_till" && walkInTillReference.trim().length < 4) { toast.error("Enter the M-PESA transaction code after confirming the Till payment."); return; }
+    if (!walkInIssueInvoice && walkInPaymentMethod === "mpesa" && !walkInPhone.trim()) { toast.error("Enter the customer's M-PESA phone number."); return; }
+    if (!walkInIssueInvoice && walkInPaymentMethod === "direct_till" && walkInTillReference.trim().length < 4) { toast.error("Enter the M-PESA transaction code after confirming the Till payment."); return; }
     if (walkInMode === "products" && items.length === 0) { toast.error("Add at least one in-stock product."); return; }
     if (walkInMode === "custom" && (!walkInDescription.trim() || !Number.isSafeInteger(customAmountKes) || customAmountKes < 1 || customAmountKes > 250000)) { toast.error("Enter a description and a valid amount between KES 1 and KES 250,000."); return; }
     const subtotal = walkInMode === "products"
@@ -292,6 +302,12 @@ function Admin() {
     try {
       const result = await createWalkInPayment({ data: {
         customerName: walkInName.trim() || "Walk-in Customer",
+        issueInvoice: walkInIssueInvoice,
+        companyName: walkInCompanyName.trim() || undefined,
+        kraPin: walkInKraPin.trim() || undefined,
+        contactPerson: walkInContactPerson.trim() || undefined,
+        billingEmail: walkInBillingEmail.trim() || undefined,
+        billingAddress: walkInBillingAddress.trim() || undefined,
         phone: walkInPhone.trim() || undefined,
         mode: walkInMode, paymentMethod: walkInPaymentMethod, discountKes,
         ...(walkInPaymentMethod === "direct_till" ? { tillReference: walkInTillReference.trim() } : {}),
@@ -299,16 +315,30 @@ function Admin() {
         ...(walkInMode === "custom" ? { customAmountKes, description: walkInDescription.trim() } : {}),
       } });
       setWalkInCounterOrderId(result.orderId);
-      toast.success(result.status === "paid" ? "Sale recorded as paid." : "M-PESA prompt sent. Waiting for customer PIN.");
+      toast.success(result.issuedInvoice ? "Proforma invoice issued. Payment is still pending." : result.status === "paid" ? "Sale recorded as paid." : "M-PESA prompt sent. Waiting for customer PIN.");
       await qc.invalidateQueries({ queryKey: ["admin-orders"] });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not create the walk-in sale.");
     } finally { setWalkInSending(false); }
   }
 
+  async function markWalkInInvoicePaid() {
+    if (!walkInCounterOrderId) return;
+    if (invoicePaymentMethod === "direct_till" && invoicePaymentReference.trim().length < 4) { toast.error("Enter the M-PESA Till transaction code."); return; }
+    setRecordingInvoicePayment(true);
+    try {
+      await recordInvoicePayment({ data: { orderId: walkInCounterOrderId, paymentMethod: invoicePaymentMethod, ...(invoicePaymentMethod === "direct_till" ? { tillReference: invoicePaymentReference.trim() } : {}) } });
+      toast.success("Invoice payment recorded against the existing order.");
+      setInvoicePaymentReference("");
+      await qc.invalidateQueries({ queryKey: ["admin-orders"] });
+      await counterStatus.refetch();
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Could not record invoice payment."); }
+    finally { setRecordingInvoicePayment(false); }
+  }
   function resetWalkInCounter() {
     setWalkInCounterOrderId(null);
     setWalkInName(""); setWalkInPhone(""); setWalkInItems({}); setWalkInAmount("");
+    setWalkInIssueInvoice(false); setWalkInCompanyName(""); setWalkInKraPin(""); setWalkInContactPerson(""); setWalkInBillingEmail(""); setWalkInBillingAddress("");
     setWalkInDescription(""); setWalkInDiscount("0"); setWalkInTillReference("");
     setWalkInPaymentMethod("mpesa"); setWalkInProductId(""); setWalkInMode("products");
   }
@@ -511,7 +541,7 @@ function Admin() {
               {counterStatus.isLoading ? <div className="rounded-xl border p-6 text-sm text-muted-foreground">Loading sale details…</div> : counterStatus.data ? (
                 <>
                   <div className={`rounded-xl border p-5 ${counterStatus.data.paid ? "border-emerald-500/40 bg-emerald-500/5" : "border-amber-500/40 bg-amber-500/5"}`}>
-                    <p className="text-lg font-bold">{counterStatus.data.paid ? "✓ Payment received" : counterStatus.data.status === "payment_failed" || counterStatus.data.status === "cancelled" ? "Payment not completed" : "Waiting for customer to enter PIN…"}</p>
+                    <p className="text-lg font-bold">{counterStatus.data.paid ? "✓ Payment received" : counterStatus.data.status === "payment_failed" || counterStatus.data.status === "cancelled" ? "Payment not completed" : !counterStatus.data.payment_method ? "Proforma invoice issued — payment pending" : "Waiting for customer to enter PIN…"}</p>
                     <p className="mt-1 text-sm text-muted-foreground">{counterStatus.data.customer_phone || "No phone recorded"} · {formatKES(counterStatus.data.amount_kes)}</p>
                     {counterStatus.data.paid && <p className="mt-2 text-sm font-semibold">{counterStatus.data.payment?.mpesa_receipt_number ? `M-PESA Code: ${counterStatus.data.payment.mpesa_receipt_number}` : counterStatus.data.payment_reference ? `Till Reference: ${counterStatus.data.payment_reference}` : `Payment method: ${String(counterStatus.data.payment_method ?? "cash").replaceAll("_", " ")}`}</p>}
                     {!counterStatus.data.paid && <p className="mt-2 text-xs text-muted-foreground">This screen checks payment status automatically. Do not release goods until payment is confirmed.</p>}
@@ -527,15 +557,22 @@ function Admin() {
                       <div className="flex justify-between text-base font-extrabold"><span>Total</span><span>{formatKES(counterStatus.data.amount_kes)}</span></div>
                     </div>
                   </div>
-                  {counterStatus.data.paid && <div className="flex flex-wrap gap-2">
-                    {counterStatus.data.receiptPdfUrl && <Button asChild><a href={counterStatus.data.receiptPdfUrl} target="_blank" rel="noreferrer">View / Print PDF Receipt</a></Button>}
-                    {counterStatus.data.receiptThermalPdfUrl && <Button asChild variant="outline"><a href={counterStatus.data.receiptThermalPdfUrl} target="_blank" rel="noreferrer">80mm Counter Slip</a></Button>}
-                    {counterStatus.data.customer_phone && <Button type="button" variant="outline" onClick={() => {
+                  <div className="flex flex-wrap gap-2">
+                    {counterStatus.data.invoicePdfUrl && <Button asChild variant="outline"><a href={counterStatus.data.invoicePdfUrl} target="_blank" rel="noreferrer">View / Print Invoice</a></Button>}
+                    {!counterStatus.data.paid && counterStatus.data.customer_phone && counterStatus.data.invoicePdfUrl && <Button type="button" variant="outline" onClick={() => { const msg = "NGARA TECH HUB — PROFORMA INVOICE\nAmount due: " + formatKES(counterStatus.data.amount_kes) + "\nInvoice: " + counterStatus.data.invoicePdfUrl + "\nPay via M-PESA Till 3393370 using the invoice reference."; window.open("https://wa.me/" + String(counterStatus.data.customer_phone).replace(/\\D/g, "") + "?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer"); }}>Send Invoice via WhatsApp</Button>}
+                    {!counterStatus.data.paid && !counterStatus.data.payment_method && counterStatus.data.status === "pending_payment" && <div className="flex flex-wrap items-end gap-2 rounded-lg border p-3">
+                      <div className="grid gap-1"><Label htmlFor="invoice-payment-method">Payment received by</Label><select id="invoice-payment-method" value={invoicePaymentMethod} onChange={(event) => setInvoicePaymentMethod(event.target.value as "cash" | "direct_till")} className="h-9 rounded-md border bg-background px-2 text-sm"><option value="direct_till">M-PESA Till 3393370</option><option value="cash">Cash</option></select></div>
+                      {invoicePaymentMethod === "direct_till" && <div className="grid min-w-40 flex-1 gap-1"><Label htmlFor="invoice-payment-reference">Till transaction code</Label><Input id="invoice-payment-reference" value={invoicePaymentReference} onChange={(event) => setInvoicePaymentReference(event.target.value.toUpperCase())} placeholder="M-PESA code" maxLength={40} /></div>}
+                      <Button type="button" disabled={recordingInvoicePayment} onClick={() => void markWalkInInvoicePaid()}>{recordingInvoicePayment ? "Saving…" : "Mark invoice paid"}</Button>
+                    </div>}
+                    {counterStatus.data.paid && counterStatus.data.receiptPdfUrl && <Button asChild><a href={counterStatus.data.receiptPdfUrl} target="_blank" rel="noreferrer">View / Print PDF Receipt</a></Button>}
+                    {counterStatus.data.paid && counterStatus.data.receiptThermalPdfUrl && <Button asChild variant="outline"><a href={counterStatus.data.receiptThermalPdfUrl} target="_blank" rel="noreferrer">80mm Counter Slip</a></Button>}
+                    {counterStatus.data.paid && counterStatus.data.customer_phone && <Button type="button" variant="outline" onClick={() => {
                       const lines = (Array.isArray(counterStatus.data.items) ? counterStatus.data.items : []).map((item: any) => `• ${item.name} × ${item.quantity}: ${formatKES(Number(item.unit_price_kes) * Number(item.quantity))}`);
                       const message = [`NGARA TECH HUB — PAYMENT RECEIPT`, `Reference: NTH-WI-${walkInCounterOrderId.slice(0, 8).toUpperCase()}`, ...lines, `Discount: ${formatKES(counterStatus.data.discount_kes)}`, `TOTAL PAID: ${formatKES(counterStatus.data.amount_kes)}`, `Payment: ${String(counterStatus.data.payment_method ?? "M-PESA").replaceAll("_", " ").toUpperCase()}`, counterStatus.data.payment?.mpesa_receipt_number ? `M-PESA Code: ${counterStatus.data.payment.mpesa_receipt_number}` : counterStatus.data.payment_reference ? `Till Ref: ${counterStatus.data.payment_reference}` : "", counterStatus.data.receiptPdfUrl ? `PDF receipt: ${counterStatus.data.receiptPdfUrl}` : "", "Thank you for shopping with Ngara Tech Hub."].filter(Boolean).join("\n");
                       window.open(`https://wa.me/${String(counterStatus.data.customer_phone).replace(/\D/g, "")}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
                     }}>Send Receipt via WhatsApp</Button>}
-                  </div>}
+                  </div>
                   <Button type="button" className="w-full sm:w-auto" onClick={resetWalkInCounter}>Next Customer</Button>
                 </>
               ) : <div className="rounded-xl border p-5 text-sm text-muted-foreground">Could not load this counter sale. Refresh to try again.</div>}
@@ -566,6 +603,20 @@ function Admin() {
                   <div className="grid gap-1.5"><Label htmlFor="walkin-amount">Amount before discount (KES)</Label><Input id="walkin-amount" type="number" min="1" max="250000" step="1" inputMode="numeric" value={walkInAmount} onChange={(event) => setWalkInAmount(event.target.value)} placeholder="e.g. 1500" /></div>
                 </div>
               )}
+              <div className="rounded-xl border bg-card p-4 space-y-3">
+                <label className="flex items-center gap-2 text-sm font-semibold">
+                  <input type="checkbox" checked={walkInIssueInvoice} onChange={(event) => setWalkInIssueInvoice(event.target.checked)} />
+                  Issue proforma invoice (payment pending)
+                </label>
+                <p className="text-xs text-muted-foreground">Creates an order and secure A4 invoice without charging the customer or marking the sale as paid.</p>
+                {walkInIssueInvoice && <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid gap-1.5"><Label htmlFor="walkin-company">Company / Institution (optional)</Label><Input id="walkin-company" value={walkInCompanyName} onChange={(event) => setWalkInCompanyName(event.target.value)} maxLength={160} placeholder="Company, school or NGO" /></div>
+                  <div className="grid gap-1.5"><Label htmlFor="walkin-kra">KRA PIN (optional)</Label><Input id="walkin-kra" value={walkInKraPin} onChange={(event) => setWalkInKraPin(event.target.value.toUpperCase())} maxLength={20} placeholder="PXXXXXXXXX" /></div>
+                  <div className="grid gap-1.5"><Label htmlFor="walkin-contact">Contact person (optional)</Label><Input id="walkin-contact" value={walkInContactPerson} onChange={(event) => setWalkInContactPerson(event.target.value)} maxLength={100} /></div>
+                  <div className="grid gap-1.5"><Label htmlFor="walkin-billing-email">Billing email (optional)</Label><Input id="walkin-billing-email" type="email" value={walkInBillingEmail} onChange={(event) => setWalkInBillingEmail(event.target.value)} maxLength={254} /></div>
+                  <div className="grid gap-1.5 sm:col-span-2"><Label htmlFor="walkin-billing-address">Billing address (optional)</Label><Input id="walkin-billing-address" value={walkInBillingAddress} onChange={(event) => setWalkInBillingAddress(event.target.value)} maxLength={300} /></div>
+                </div>}
+              </div>
               <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
                 <div className="grid gap-1.5"><Label htmlFor="walkin-discount">Discount (KES)</Label><Input id="walkin-discount" type="number" min="0" max="250000" step="1" inputMode="numeric" value={walkInDiscount} onChange={(event) => setWalkInDiscount(event.target.value)} /></div>
                 <div className="flex flex-col justify-end text-sm"><span className="text-muted-foreground">Total to collect</span><strong className="text-2xl">{formatKES(Math.max(0, (walkInMode === "products" ? Object.entries(walkInItems).reduce((sum, [id, qty]) => sum + Number((products.data ?? []).find((p) => p.id === id)?.price ?? 0) * qty, 0) : Number(walkInAmount || 0)) - Number(walkInDiscount || 0)))}</strong></div>
@@ -580,7 +631,7 @@ function Admin() {
                 {walkInPaymentMethod === "direct_till" && <div className="grid gap-1.5"><Label htmlFor="walkin-till-reference">M-PESA transaction code</Label><Input id="walkin-till-reference" value={walkInTillReference} onChange={(event) => setWalkInTillReference(event.target.value.toUpperCase())} placeholder="e.g. SHG5492KLA" maxLength={40} /><p className="text-xs text-muted-foreground">Confirm the payment in your M-PESA Till statement before recording this sale as paid.</p></div>}
                 {walkInPaymentMethod === "mpesa" && <p className="text-xs text-muted-foreground">An STK Push will be sent to the customer's phone. The sale remains pending until Safaricom verifies payment.</p>}
                 {walkInPaymentMethod === "cash" && <p className="text-xs text-muted-foreground">Record cash received at the counter. The sale will be marked paid immediately.</p>}
-                <Button className="w-full sm:w-auto" disabled={walkInSending || (walkInMode === "products" ? Object.keys(walkInItems).length === 0 : !walkInAmount || !walkInDescription.trim())} onClick={() => void sendWalkInPayment()}>{walkInSending ? "Processing sale…" : walkInPaymentMethod === "mpesa" ? "Send M-PESA Prompt" : "Record Paid Sale"}</Button>
+                <Button className="w-full sm:w-auto" disabled={walkInSending || (walkInMode === "products" ? Object.keys(walkInItems).length === 0 : !walkInAmount || !walkInDescription.trim())} onClick={() => void sendWalkInPayment()}>{walkInSending ? "Processing…" : walkInIssueInvoice ? "Issue Proforma Invoice" : walkInPaymentMethod === "mpesa" ? "Send M-PESA Prompt" : "Record Paid Sale"}</Button>
               </div>
             </>
           )}
