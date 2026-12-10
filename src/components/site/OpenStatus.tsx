@@ -8,21 +8,20 @@ export function getOpenStatus(now: Date = new Date()) {
 }
 
 export function OpenStatus({ className = "" }: { className?: string }) {
-  const [status, setStatus] = useState<ReturnType<typeof getOpenStatus> | null>(null);
+  const [status, setStatus] = useState<ReturnType<typeof getOpenStatus>>(getOpenStatus);
   useEffect(() => {
     const tick = () => setStatus(getOpenStatus());
     tick();
     const id = setInterval(tick, 60_000);
     return () => clearInterval(id);
   }, []);
-  if (!status) return null;
   return (
-    <span className={`inline-flex items-center gap-1.5 ${className}`} aria-live="polite">
+    <span className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap ${className}`} aria-live="polite">
       <span className="relative flex h-2 w-2">
         {status.open && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-whatsapp opacity-60 motion-reduce:hidden" />}
         <span className={`relative inline-flex h-2 w-2 rounded-full ${status.open ? "bg-whatsapp" : "bg-destructive"}`} />
       </span>
-      {status.label}
+      <span className="hidden sm:inline">{status.label}</span><span className="sm:hidden">{status.open ? "Open · Closes 7 PM" : "Closed · Opens 9 AM"}</span>
     </span>
   );
 }
