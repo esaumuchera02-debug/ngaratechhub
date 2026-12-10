@@ -14,6 +14,7 @@ import { useFlowReveal } from "@/hooks/use-flow-reveal";
 import { formatKES, waLink } from "@/lib/business";
 import { pageHead, pexelsShare } from "@/lib/seo";
 import { StudentPrintShortcut } from "@/components/site/StudentPrintShortcut";
+import { StudentProjectPackager } from "@/components/site/StudentProjectPackager";
 import { PHOTOS } from "@/lib/photos";
 
 export const Route = createFileRoute("/services/")({
@@ -73,6 +74,7 @@ function ServicesPage() {
       <PrintBundles />
       <PriceList />
       <StudentPrintShortcut />
+      <StudentProjectPackager />
 
       <Block id="accessories" img={accessories} eyebrow="Phone accessories" title="Accessories that keep you connected.">
         <AccessoryGrid>
