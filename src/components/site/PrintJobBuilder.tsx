@@ -23,7 +23,7 @@ export function buildJobMessage(j: { qty: number; type: string; sides: string; f
     j.lamination !== "No lamination" ? `• Lamination: ${j.lamination} × ${j.laminateSheets} sheet(s) — lamination estimate ${formatKES(laminateFee * j.laminateSheets)}` : "",
     j.notes.trim() ? `• Notes: ${j.notes.trim()}` : "",
     "Please confirm the complete printing, finishing and collection price before production.",
-  ].filter(Boolean).join("\\n");
+  ].filter(Boolean).join("\n");
 }
 
 function Pills({ label, options, value, onChange }: { label: string; options: string[]; value: string; onChange: (v: string) => void }) {
