@@ -1,7 +1,7 @@
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ImageOff, ShoppingBag, MessageCircle, X, ZoomIn, Truck, CreditCard, MapPin, Smartphone } from "lucide-react";
+import { ImageOff, ShoppingBag, MessageCircle, X, ZoomIn, Truck, CreditCard, MapPin } from "lucide-react";
 import { productQuery, productsQuery, productSlug } from "@/lib/products";
 import { formatKES, waLink } from "@/lib/business";
 import { useCart } from "@/lib/cart";
@@ -15,6 +15,7 @@ import { ProductReviews } from "@/components/site/ProductReviews";
 import { FrequentlyBoughtTogether } from "@/components/site/FrequentlyBoughtTogether";
 import { supabase } from "@/integrations/supabase/client";
 import { ProductRating } from "@/components/site/ProductRating";
+import { MpesaTillCopy } from "@/components/site/MpesaTillCopy";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -191,7 +192,7 @@ function ProductPage() {
           <div className="mt-2"><ProductRating productId={p.id} onClick={() => document.getElementById("product-reviews")?.scrollIntoView({ behavior: "smooth", block: "start" })} /></div>
           <p className="mt-3 text-sm text-muted-foreground">{productBenefit(p)}</p>
           <div className="mt-4 flex flex-wrap items-center gap-2"><p className="text-2xl font-bold">{p.price != null ? formatKES(p.price) : "Price on request"}</p>{p.price != null && <span className="rounded-full border border-primary/25 bg-primary/5 px-2.5 py-1 text-xs font-semibold text-primary">KES {Math.round(p.price * 0.95).toLocaleString("en-KE")} with eligible first-order offer</span>}</div>
-          <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-muted-foreground"><span className="inline-flex items-center gap-1 rounded-md border px-2 py-1"><Smartphone className="h-3.5 w-3.5" /> M-PESA Till 3393370</span><span className="inline-flex items-center gap-1 rounded-md border px-2 py-1"><CreditCard className="h-3.5 w-3.5" /> Card</span><span className="rounded-md border px-2 py-1">Cash on pickup</span></div>
+          <div className="mt-2 flex flex-wrap gap-2 text-[11px] text-muted-foreground"><MpesaTillCopy /><span className="inline-flex items-center gap-1 rounded-md border px-2 py-1"><CreditCard className="h-3.5 w-3.5" /> Card</span><span className="rounded-md border px-2 py-1">Cash on pickup</span></div>
           <p className={`mt-1 text-sm ${p.in_stock ? "text-whatsapp" : "text-muted-foreground"}`}>{p.in_stock ? "In stock" : "Out of stock"}</p>
           <div className="mt-3 grid gap-2 rounded-lg border bg-secondary/30 p-3"><div className="flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><div><p className="text-sm font-semibold">Free shop pickup · Ngara</p><p className="text-xs text-muted-foreground">Highlands Plaza, Ground Floor, opposite Qwetu Parklands. Same-day collection subject to stock and confirmation.</p></div></div><div className="flex items-start gap-2 border-t pt-2"><Truck className="mt-0.5 h-4 w-4 shrink-0 text-primary" /><div><p className="text-sm font-semibold">Nairobi rider delivery available</p><p className="text-xs text-muted-foreground">Delivery fee is calculated at checkout. Same-day timing is confirmed with our team before dispatch.</p></div></div></div>
           <div className="mt-3 flex flex-wrap gap-2">{connectorLabels(p).map((label) => <span key={label} className="rounded-sm border px-2 py-1 text-xs text-muted-foreground">{label}</span>)}{p.compatible_models?.map((model) => <span key={model} className="rounded-sm border border-primary/20 bg-primary/5 px-2 py-1 text-xs text-muted-foreground">{model}</span>)}</div>
