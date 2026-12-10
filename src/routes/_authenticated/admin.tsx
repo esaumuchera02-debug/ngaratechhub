@@ -53,6 +53,12 @@ function Admin() {
   const [printEdits, setPrintEdits] = useState<Record<string, { quote: string; deposit: string }>>({});
   const [walkInMode, setWalkInMode] = useState<"products" | "custom">("products");
   const [walkInName, setWalkInName] = useState("");
+  const [walkInIssueInvoice, setWalkInIssueInvoice] = useState(false);
+  const [walkInCompanyName, setWalkInCompanyName] = useState("");
+  const [walkInKraPin, setWalkInKraPin] = useState("");
+  const [walkInContactPerson, setWalkInContactPerson] = useState("");
+  const [walkInBillingEmail, setWalkInBillingEmail] = useState("");
+  const [walkInBillingAddress, setWalkInBillingAddress] = useState("");
   const [walkInPaymentMethod, setWalkInPaymentMethod] = useState<"mpesa" | "cash" | "direct_till">("mpesa");
   const [walkInDiscount, setWalkInDiscount] = useState("0");
   const [walkInTillReference, setWalkInTillReference] = useState("");
@@ -280,8 +286,8 @@ function Admin() {
     const discountKes = Number(walkInDiscount || 0);
     const customAmountKes = Number(walkInAmount);
     if (!Number.isSafeInteger(discountKes) || discountKes < 0) { toast.error("Enter a valid discount amount."); return; }
-    if (walkInPaymentMethod === "mpesa" && !walkInPhone.trim()) { toast.error("Enter the customer's M-PESA phone number."); return; }
-    if (walkInPaymentMethod === "direct_till" && walkInTillReference.trim().length < 4) { toast.error("Enter the M-PESA transaction code after confirming the Till payment."); return; }
+    if (!walkInIssueInvoice && walkInPaymentMethod === "mpesa" && !walkInPhone.trim()) { toast.error("Enter the customer's M-PESA phone number."); return; }
+    if (!walkInIssueInvoice && walkInPaymentMethod === "direct_till" && walkInTillReference.trim().length < 4) { toast.error("Enter the M-PESA transaction code after confirming the Till payment."); return; }
     if (walkInMode === "products" && items.length === 0) { toast.error("Add at least one in-stock product."); return; }
     if (walkInMode === "custom" && (!walkInDescription.trim() || !Number.isSafeInteger(customAmountKes) || customAmountKes < 1 || customAmountKes > 250000)) { toast.error("Enter a description and a valid amount between KES 1 and KES 250,000."); return; }
     const subtotal = walkInMode === "products"
@@ -292,6 +298,12 @@ function Admin() {
     try {
       const result = await createWalkInPayment({ data: {
         customerName: walkInName.trim() || "Walk-in Customer",
+        issueInvoice: walkInIssueInvoice,
+        companyName: walkInCompanyName.trim() || undefined,
+        kraPin: walkInKraPin.trim() || undefined,
+        contactPerson: walkInContactPerson.trim() || undefined,
+        billingEmail: walkInBillingEmail.trim() || undefined,
+        billingAddress: walkInBillingAddress.trim() || undefined,
         phone: walkInPhone.trim() || undefined,
         mode: walkInMode, paymentMethod: walkInPaymentMethod, discountKes,
         ...(walkInPaymentMethod === "direct_till" ? { tillReference: walkInTillReference.trim() } : {}),
@@ -299,7 +311,7 @@ function Admin() {
         ...(walkInMode === "custom" ? { customAmountKes, description: walkInDescription.trim() } : {}),
       } });
       setWalkInCounterOrderId(result.orderId);
-      toast.success(result.status === "paid" ? "Sale recorded as paid." : "M-PESA prompt sent. Waiting for customer PIN.");
+      toast.success(result.issuedInvoice ? "Proforma invoice issued. Payment is still pending." : result.status === "paid" ? "Sale recorded as paid." : "M-PESA prompt sent. Waiting for customer PIN.");
       await qc.invalidateQueries({ queryKey: ["admin-orders"] });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not create the walk-in sale.");
@@ -309,6 +321,7 @@ function Admin() {
   function resetWalkInCounter() {
     setWalkInCounterOrderId(null);
     setWalkInName(""); setWalkInPhone(""); setWalkInItems({}); setWalkInAmount("");
+    setWalkInIssueInvoice(false); setWalkInCompanyName(""); setWalkInKraPin(""); setWalkInContactPerson(""); setWalkInBillingEmail(""); setWalkInBillingAddress("");
     setWalkInDescription(""); setWalkInDiscount("0"); setWalkInTillReference("");
     setWalkInPaymentMethod("mpesa"); setWalkInProductId(""); setWalkInMode("products");
   }
