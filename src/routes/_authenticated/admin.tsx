@@ -5,7 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { draftEnquiryReply } from "@/lib/enquiry-reply.functions";
 import { updateShopOrderStatus } from "@/lib/order-status.functions";
 import { getAdminShopOrders } from "@/lib/admin-orders.functions";
-import { createWalkInSale, getWalkInCounterStatus } from "@/lib/walk-in-checkout.functions";
+import { createWalkInSale, getWalkInCounterStatus, recordWalkInInvoicePayment } from "@/lib/walk-in-checkout.functions";
 import { getAdminPrintOrders, updatePrintOrder } from "@/lib/print-orders.functions";
 import { containsPrice, customerWaLink, isPrintingEnquiry } from "@/lib/enquiry-reply";
 import { toast } from "sonner";
@@ -59,6 +59,9 @@ function Admin() {
   const [walkInContactPerson, setWalkInContactPerson] = useState("");
   const [walkInBillingEmail, setWalkInBillingEmail] = useState("");
   const [walkInBillingAddress, setWalkInBillingAddress] = useState("");
+  const [invoicePaymentReference, setInvoicePaymentReference] = useState("");
+  const [invoicePaymentMethod, setInvoicePaymentMethod] = useState<"cash" | "direct_till">("direct_till");
+  const [recordingInvoicePayment, setRecordingInvoicePayment] = useState(false);
   const [walkInPaymentMethod, setWalkInPaymentMethod] = useState<"mpesa" | "cash" | "direct_till">("mpesa");
   const [walkInDiscount, setWalkInDiscount] = useState("0");
   const [walkInTillReference, setWalkInTillReference] = useState("");
@@ -74,6 +77,7 @@ function Admin() {
   const fetchPrintOrders = useServerFn(getAdminPrintOrders);
   const savePrintOrder = useServerFn(updatePrintOrder);
   const createWalkInPayment = useServerFn(createWalkInSale);
+  const recordInvoicePayment = useServerFn(recordWalkInInvoicePayment);
   const fetchWalkInCounterStatus = useServerFn(getWalkInCounterStatus);
 
   const role = useQuery({
@@ -318,6 +322,19 @@ function Admin() {
     } finally { setWalkInSending(false); }
   }
 
+  async function markWalkInInvoicePaid() {
+    if (!walkInCounterOrderId) return;
+    if (invoicePaymentMethod === "direct_till" && invoicePaymentReference.trim().length < 4) { toast.error("Enter the M-PESA Till transaction code."); return; }
+    setRecordingInvoicePayment(true);
+    try {
+      await recordInvoicePayment({ data: { orderId: walkInCounterOrderId, paymentMethod: invoicePaymentMethod, ...(invoicePaymentMethod === "direct_till" ? { tillReference: invoicePaymentReference.trim() } : {}) } });
+      toast.success("Invoice payment recorded against the existing order.");
+      setInvoicePaymentReference("");
+      await qc.invalidateQueries({ queryKey: ["admin-orders"] });
+      await counterStatus.refetch();
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Could not record invoice payment."); }
+    finally { setRecordingInvoicePayment(false); }
+  }
   function resetWalkInCounter() {
     setWalkInCounterOrderId(null);
     setWalkInName(""); setWalkInPhone(""); setWalkInItems({}); setWalkInAmount("");
@@ -543,6 +560,11 @@ function Admin() {
                   <div className="flex flex-wrap gap-2">
                     {counterStatus.data.invoicePdfUrl && <Button asChild variant="outline"><a href={counterStatus.data.invoicePdfUrl} target="_blank" rel="noreferrer">View / Print Invoice</a></Button>}
                     {!counterStatus.data.paid && counterStatus.data.customer_phone && counterStatus.data.invoicePdfUrl && <Button type="button" variant="outline" onClick={() => { const msg = "NGARA TECH HUB — PROFORMA INVOICE\nAmount due: " + formatKES(counterStatus.data.amount_kes) + "\nInvoice: " + counterStatus.data.invoicePdfUrl + "\nPay via M-PESA Till 3393370 using the invoice reference."; window.open("https://wa.me/" + String(counterStatus.data.customer_phone).replace(/\\D/g, "") + "?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer"); }}>Send Invoice via WhatsApp</Button>}
+                    {!counterStatus.data.paid && !counterStatus.data.payment_method && counterStatus.data.status === "pending_payment" && <div className="flex flex-wrap items-end gap-2 rounded-lg border p-3">
+                      <div className="grid gap-1"><Label htmlFor="invoice-payment-method">Payment received by</Label><select id="invoice-payment-method" value={invoicePaymentMethod} onChange={(event) => setInvoicePaymentMethod(event.target.value as "cash" | "direct_till")} className="h-9 rounded-md border bg-background px-2 text-sm"><option value="direct_till">M-PESA Till 3393370</option><option value="cash">Cash</option></select></div>
+                      {invoicePaymentMethod === "direct_till" && <div className="grid min-w-40 flex-1 gap-1"><Label htmlFor="invoice-payment-reference">Till transaction code</Label><Input id="invoice-payment-reference" value={invoicePaymentReference} onChange={(event) => setInvoicePaymentReference(event.target.value.toUpperCase())} placeholder="M-PESA code" maxLength={40} /></div>}
+                      <Button type="button" disabled={recordingInvoicePayment} onClick={() => void markWalkInInvoicePaid()}>{recordingInvoicePayment ? "Saving…" : "Mark invoice paid"}</Button>
+                    </div>}
                     {counterStatus.data.paid && counterStatus.data.receiptPdfUrl && <Button asChild><a href={counterStatus.data.receiptPdfUrl} target="_blank" rel="noreferrer">View / Print PDF Receipt</a></Button>}
                     {counterStatus.data.paid && counterStatus.data.receiptThermalPdfUrl && <Button asChild variant="outline"><a href={counterStatus.data.receiptThermalPdfUrl} target="_blank" rel="noreferrer">80mm Counter Slip</a></Button>}
                     {counterStatus.data.paid && counterStatus.data.customer_phone && <Button type="button" variant="outline" onClick={() => {
