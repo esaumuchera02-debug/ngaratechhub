@@ -70,6 +70,7 @@ function Admin() {
   const [walkInProductId, setWalkInProductId] = useState("");
   const [walkInItems, setWalkInItems] = useState<Record<string, number>>({});
   const [walkInAmount, setWalkInAmount] = useState("");
+  const [walkInQuantity, setWalkInQuantity] = useState("1");
   const [walkInDescription, setWalkInDescription] = useState("");
   const [walkInSending, setWalkInSending] = useState(false);
   const updateOrderStatus = useServerFn(updateShopOrderStatus);
@@ -288,12 +289,14 @@ function Admin() {
   async function sendWalkInPayment() {
     const items = Object.entries(walkInItems).map(([id, quantity]) => ({ id, quantity }));
     const discountKes = Number(walkInDiscount || 0);
-    const customAmountKes = Number(walkInAmount);
+    const customQuantity = Number(walkInQuantity);
+    const customUnitPriceKes = Number(walkInAmount);
+    const customAmountKes = customQuantity * customUnitPriceKes;
     if (!Number.isSafeInteger(discountKes) || discountKes < 0) { toast.error("Enter a valid discount amount."); return; }
     if (!walkInIssueInvoice && walkInPaymentMethod === "mpesa" && !walkInPhone.trim()) { toast.error("Enter the customer's M-PESA phone number."); return; }
     if (!walkInIssueInvoice && walkInPaymentMethod === "direct_till" && walkInTillReference.trim().length < 4) { toast.error("Enter the M-PESA transaction code after confirming the Till payment."); return; }
     if (walkInMode === "products" && items.length === 0) { toast.error("Add at least one in-stock product."); return; }
-    if (walkInMode === "custom" && (!walkInDescription.trim() || !Number.isSafeInteger(customAmountKes) || customAmountKes < 1 || customAmountKes > 250000)) { toast.error("Enter a description and a valid amount between KES 1 and KES 250,000."); return; }
+    if (walkInMode === "custom" && (!walkInDescription.trim() || !Number.isSafeInteger(customQuantity) || customQuantity < 1 || customQuantity > 10000 || !Number.isSafeInteger(customUnitPriceKes) || customUnitPriceKes < 1 || customAmountKes > 250000)) { toast.error("Enter a description, quantity and valid unit price. The row total must not exceed KES 250,000."); return; }
     const subtotal = walkInMode === "products"
       ? items.reduce((sum, item) => sum + Number((products.data ?? []).find((p) => p.id === item.id)?.price ?? 0) * item.quantity, 0)
       : customAmountKes;
@@ -312,7 +315,7 @@ function Admin() {
         mode: walkInMode, paymentMethod: walkInPaymentMethod, discountKes,
         ...(walkInPaymentMethod === "direct_till" ? { tillReference: walkInTillReference.trim() } : {}),
         items,
-        ...(walkInMode === "custom" ? { customAmountKes, description: walkInDescription.trim() } : {}),
+        ...(walkInMode === "custom" ? { customAmountKes, customQuantity, customUnitPriceKes, description: walkInDescription.trim() } : {}),
       } });
       setWalkInCounterOrderId(result.orderId);
       toast.success(result.issuedInvoice ? "Proforma invoice issued. Payment is still pending." : result.status === "paid" ? "Sale recorded as paid." : "M-PESA prompt sent. Waiting for customer PIN.");
@@ -599,8 +602,13 @@ function Admin() {
                 </div>
               ) : (
                 <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
-                  <div className="grid gap-1.5 sm:col-span-2"><Label htmlFor="walkin-description">Sale description</Label><Input id="walkin-description" value={walkInDescription} onChange={(event) => setWalkInDescription(event.target.value)} placeholder="e.g. Document printing, phone repair" maxLength={160} /></div>
-                  <div className="grid gap-1.5"><Label htmlFor="walkin-amount">Amount before discount (KES)</Label><Input id="walkin-amount" type="number" min="1" max="250000" step="1" inputMode="numeric" value={walkInAmount} onChange={(event) => setWalkInAmount(event.target.value)} placeholder="e.g. 1500" /></div>
+                  <div className="grid grid-cols-12 gap-2 text-xs font-semibold text-muted-foreground sm:col-span-2"><span className="col-span-5">Description</span><span className="col-span-2">Qty</span><span className="col-span-2">Unit price</span><span className="col-span-3 text-right">Row total</span></div>
+                  <div className="grid grid-cols-12 items-end gap-2 sm:col-span-2">
+                    <div className="col-span-5 grid gap-1.5"><Label htmlFor="walkin-description" className="sr-only">Description</Label><Input id="walkin-description" value={walkInDescription} onChange={(event) => setWalkInDescription(event.target.value)} placeholder="e.g. Document printing" maxLength={160} /></div>
+                    <div className="col-span-2 grid gap-1.5"><Label htmlFor="walkin-quantity" className="sr-only">Quantity</Label><Input id="walkin-quantity" type="number" min="1" max="10000" step="1" inputMode="numeric" value={walkInQuantity} onChange={(event) => setWalkInQuantity(event.target.value)} /></div>
+                    <div className="col-span-2 grid gap-1.5"><Label htmlFor="walkin-amount" className="sr-only">Unit price</Label><Input id="walkin-amount" type="number" min="1" max="250000" step="1" inputMode="numeric" value={walkInAmount} onChange={(event) => setWalkInAmount(event.target.value)} placeholder="KES" /></div>
+                    <div className="col-span-3 pb-2 text-right text-sm font-bold tabular-nums">{formatKES(Math.max(0, Number(walkInQuantity || 0) * Number(walkInAmount || 0)))}</div>
+                  </div>
                 </div>
               )}
               <div className="rounded-xl border bg-card p-4 space-y-3">
@@ -619,7 +627,7 @@ function Admin() {
               </div>
               <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
                 <div className="grid gap-1.5"><Label htmlFor="walkin-discount">Discount (KES)</Label><Input id="walkin-discount" type="number" min="0" max="250000" step="1" inputMode="numeric" value={walkInDiscount} onChange={(event) => setWalkInDiscount(event.target.value)} /></div>
-                <div className="flex flex-col justify-end text-sm"><span className="text-muted-foreground">Total to collect</span><strong className="text-2xl">{formatKES(Math.max(0, (walkInMode === "products" ? Object.entries(walkInItems).reduce((sum, [id, qty]) => sum + Number((products.data ?? []).find((p) => p.id === id)?.price ?? 0) * qty, 0) : Number(walkInAmount || 0)) - Number(walkInDiscount || 0)))}</strong></div>
+                <div className="flex flex-col justify-end text-sm"><span className="text-muted-foreground">Total to collect</span><strong className="text-2xl">{formatKES(Math.max(0, (walkInMode === "products" ? Object.entries(walkInItems).reduce((sum, [id, qty]) => sum + Number((products.data ?? []).find((p) => p.id === id)?.price ?? 0) * qty, 0) : Number(walkInQuantity || 0) * Number(walkInAmount || 0)) - Number(walkInDiscount || 0)))}</strong></div>
               </div>
               <div className="space-y-3 rounded-xl border bg-card p-4">
                 <p className="font-semibold">Payment method</p>
@@ -631,7 +639,7 @@ function Admin() {
                 {walkInPaymentMethod === "direct_till" && <div className="grid gap-1.5"><Label htmlFor="walkin-till-reference">M-PESA transaction code</Label><Input id="walkin-till-reference" value={walkInTillReference} onChange={(event) => setWalkInTillReference(event.target.value.toUpperCase())} placeholder="e.g. SHG5492KLA" maxLength={40} /><p className="text-xs text-muted-foreground">Confirm the payment in your M-PESA Till statement before recording this sale as paid.</p></div>}
                 {walkInPaymentMethod === "mpesa" && <p className="text-xs text-muted-foreground">An STK Push will be sent to the customer's phone. The sale remains pending until Safaricom verifies payment.</p>}
                 {walkInPaymentMethod === "cash" && <p className="text-xs text-muted-foreground">Record cash received at the counter. The sale will be marked paid immediately.</p>}
-                <Button className="w-full sm:w-auto" disabled={walkInSending || (walkInMode === "products" ? Object.keys(walkInItems).length === 0 : !walkInAmount || !walkInDescription.trim())} onClick={() => void sendWalkInPayment()}>{walkInSending ? "Processing…" : walkInIssueInvoice ? "Issue Proforma Invoice" : walkInPaymentMethod === "mpesa" ? "Send M-PESA Prompt" : "Record Paid Sale"}</Button>
+                <Button className="w-full sm:w-auto" disabled={walkInSending || (walkInMode === "products" ? Object.keys(walkInItems).length === 0 : !walkInAmount || !walkInDescription.trim() || !walkInQuantity)} onClick={() => void sendWalkInPayment()}>{walkInSending ? "Processing…" : walkInIssueInvoice ? "Issue Proforma Invoice" : walkInPaymentMethod === "mpesa" ? "Send M-PESA Prompt" : "Record Paid Sale"}</Button>
               </div>
             </>
           )}
