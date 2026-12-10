@@ -194,13 +194,6 @@
     {
       "idx": 27,
       "version": "7",
-      "when": 1796910000000,
-      "tag": "0027_walk_in_invoice_billing",
-      "breakpoints": true
-    },
-    {
-      "idx": 28,
-      "version": "7",
       "when": 1796911000000,
       "tag": "0028_ngara_rewards_redemption",
       "breakpoints": true
