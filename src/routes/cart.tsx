@@ -86,8 +86,7 @@ function CartPage() {
       )}
 
       <OrderAgain />
-      </section>}
-    </div>
+    </section>
   );
 }
 
@@ -119,6 +118,7 @@ function OrderAgain() {
           </li>
         ))}
       </ul>
-    </section>
+      </section>}
+    </div>
   );
 }
