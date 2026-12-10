@@ -21,6 +21,7 @@ const cartProductId = (item: CartItem) => item.productId ?? item.id.match(PRODUC
 
 export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const { clear } = useCart();
+  const [checkoutStep, setCheckoutStep] = useState<1 | 2>(1);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -195,7 +196,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const resetPayment = () => { setOrder(null); setPaymentState("idle"); setMessage(""); };
 
   return (
-    <section className="mt-4 rounded-xl border bg-card p-4" aria-label="Online checkout with M-PESA">
+    <section className="mt-4 rounded-none border-0 bg-transparent p-0 sm:rounded-xl sm:border sm:bg-card sm:p-4>
       <div className="flex items-center gap-2">
         <Smartphone className="h-5 w-5 text-primary" />
         <h3 className="font-semibold">Order online · Pay with M-PESA</h3>
@@ -233,7 +234,12 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
         </div>
       ) : (
         <form onSubmit={startPayment} className="mt-4 space-y-3">
-          <fieldset className="space-y-2 rounded-lg border p-3">
+          <div className="grid grid-cols-2 gap-2" aria-label="Checkout steps">
+            <button type="button" onClick={() => setCheckoutStep(1)} aria-current={checkoutStep === 1 ? "step" : undefined} className={`rounded-lg px-3 py-2 text-left text-xs font-semibold ${checkoutStep === 1 ? "bg-primary/10 text-primary ring-1 ring-primary/30" : "bg-secondary/50 text-muted-foreground"}`}><span className="block">STEP 1</span> Pickup or delivery</button>
+            <button type="button" onClick={() => setCheckoutStep(2)} aria-current={checkoutStep === 2 ? "step" : undefined} className={`rounded-lg px-3 py-2 text-left text-xs font-semibold ${checkoutStep === 2 ? "bg-primary/10 text-primary ring-1 ring-primary/30" : "bg-secondary/50 text-muted-foreground"}`}><span className="block">STEP 2</span> Details & payment</button>
+          </div>
+          {checkoutStep === 1 && <div className="space-y-3">
+          <fieldset className="space-y-2 border-0 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <legend className="px-1 text-sm font-semibold">1. Fulfilment</legend>
             <p className="text-xs text-muted-foreground">Choose free shop pickup or delivery priced by road distance.</p>
             <div className="grid grid-cols-2 gap-2">
@@ -245,7 +251,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               </button>
             </div>
           </fieldset>
-          {fulfilment === "delivery" && <div className="space-y-2 rounded-lg border p-3">
+          {fulfilment === "delivery" && <div className="space-y-2 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <p className="flex items-center text-sm font-semibold"><MapPin className="mr-1 h-4 w-4" /> Delivery location</p>
             <div className="space-y-1.5"><Label htmlFor="delivery-address">Delivery address *</Label>
             <Input id="delivery-address" autoComplete="street-address" placeholder="Building, floor, house number or road" value={deliveryStreet} onChange={(event) => { setDeliveryStreet(event.target.value); setQuote(null); }} maxLength={180} required /></div>
@@ -265,7 +271,14 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             <p className="text-xs text-muted-foreground">Delivery is calculated using driving distance from Ngara Tech Hub. Minimum delivery fee: KSh 150.</p>
             <p className="text-[10px] text-muted-foreground">Powered by Google, ©2026 Google</p>
           </div>}
-          <fieldset className="space-y-3 rounded-lg border p-3">
+          <Button type="button" onClick={() => setCheckoutStep(2)} disabled={fulfilment === "delivery" && !quote} className="w-full">Continue to customer details</Button>
+          </div>}
+          {checkoutStep === 2 && <div className="space-y-3">
+          <div className="flex items-center justify-between border-t pt-3">
+            <p className="text-sm font-semibold">Pickup / delivery selected: {fulfilment === "pickup" ? "Shop pickup" : "Delivery"}</p>
+            <button type="button" onClick={() => setCheckoutStep(1)} className="text-xs font-semibold text-primary">Change</button>
+          </div>
+          <fieldset className="space-y-3 border-0 p-0 sm:rounded-lg sm:border sm:p-3">
           <legend className="px-1 text-sm font-semibold">2. Contact details</legend>
           <div className="space-y-1.5"><Label htmlFor="mpesa-customer-name">Your name</Label><Input id="mpesa-customer-name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required /></div>
           <div className="space-y-1.5"><Label htmlFor="mpesa-customer-email">Email address (for your order invoice and receipt)</Label><Input id="mpesa-customer-email" type="email" autoComplete="email" value={email} onChange={(event) => { setEmail(event.target.value); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); }} maxLength={255} required /></div>
@@ -322,6 +335,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             {busy ? "Sending STK Push…" : "Pay " + formatKES(merchandiseSubtotal + (fulfilment === "delivery" ? quote?.deliveryFeeKes ?? 0 : 0)) + " via M-PESA STK"}
           </Button>
           <p className="text-xs text-muted-foreground">The server rechecks product prices, stock and delivery distance before requesting payment. Your order is marked paid only after Safaricom verifies the transaction.</p>
+          </div>
         </form>
       )}
     </section>
