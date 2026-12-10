@@ -510,7 +510,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       order_id: order.id, phone_number: phone, amount_kes: amountKes, status: "initiated",
     }).select("id").single();
     if (paymentError || !payment) {
-      await supabaseAdmin.from("orders").delete().eq("id", order.id);
+      await supabaseAdmin.from("orders").update({ status: "payment_failed" }).eq("id", order.id).eq("status", "pending_payment");
       throw new Error("We couldn't prepare the payment. Please try again.");
     }
 
