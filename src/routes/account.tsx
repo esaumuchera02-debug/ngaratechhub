@@ -74,6 +74,7 @@ function CustomerAccountPage() {
   const [whatsAppPhone, setWhatsAppPhone] = useState("");
   const [whatsAppOptIn, setWhatsAppOptIn] = useState(false);
   const [whatsAppSaving, setWhatsAppSaving] = useState(false);
+  const [accountTab, setAccountTab] = useState<"orders" | "prints" | "rewards" | "settings">("orders");
 
   const loadPortal = async (accessToken: string) => {
     setLoading(true);
@@ -451,7 +452,7 @@ function CustomerAccountPage() {
                 <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-black text-primary">{(sessionEmail.split("@")[0]?.[0] || "C").toUpperCase()}</div>
                 <div className="min-w-0"><p className="text-sm font-bold">My account</p><p className="truncate text-xs text-muted-foreground">{sessionEmail}</p></div>
               </div>
-              <nav aria-label="Customer account navigation" className="mt-3 grid gap-1 text-sm">
+              <nav aria-label="Customer account navigation" className="mt-3 hidden gap-1 text-sm lg:grid">
                 <a href="#account-overview" className="rounded-lg bg-primary/10 px-3 py-2.5 font-bold text-primary">Overview</a>
                 <a href="#shop-orders" className="rounded-lg px-3 py-2.5 font-medium text-muted-foreground hover:bg-muted hover:text-foreground">Shop orders</a>
                 <a href="#print-jobs" className="rounded-lg px-3 py-2.5 font-medium text-muted-foreground hover:bg-muted hover:text-foreground">Printing jobs</a>
@@ -459,6 +460,9 @@ function CustomerAccountPage() {
                 <a href="#account-preferences" className="rounded-lg px-3 py-2.5 font-medium text-muted-foreground hover:bg-muted hover:text-foreground">Preferences</a>
                 <Link to="/contact" className="rounded-lg px-3 py-2.5 font-medium text-muted-foreground hover:bg-muted hover:text-foreground">Help & support</Link>
               </nav>
+              <div className="sticky top-2 z-20 -mx-1 flex gap-2 overflow-x-auto rounded-xl border bg-card/95 p-2 shadow-sm backdrop-blur lg:hidden">
+                {([{id:"orders",label:"Orders",count:portal.orders.length},{id:"prints",label:"Print jobs",count:portal.printJobs.length},{id:"rewards",label:"Points",count:portal.loyalty.available?portal.loyalty.balance:null},{id:"settings",label:"Settings",count:null}] as const).map((tab) => <button key={tab.id} type="button" onClick={() => setAccountTab(tab.id)} aria-pressed={accountTab===tab.id} className={`shrink-0 rounded-full px-3 py-2 text-xs font-bold transition ${accountTab===tab.id?"bg-primary text-primary-foreground":"bg-muted text-muted-foreground"}`}>{tab.label}{tab.count!==null? ` (${tab.count})`:""}</button>)}
+              </div>
               <div className="mt-4 border-t pt-3"><Link to="/shop" className="flex items-center justify-center rounded-xl bg-primary px-3 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-90">Continue shopping</Link></div>
             </aside>
             <div className="min-w-0 space-y-5">
@@ -472,6 +476,17 @@ function CustomerAccountPage() {
                   <div className="rounded-xl border bg-muted/25 p-4"><p className="text-2xl font-black tabular-nums">{portal.orders.filter((order) => ["delivered","completed"].includes(order.status)).length + portal.printJobs.filter((job) => job.status === "completed").length}</p><p className="mt-1 text-xs text-muted-foreground">Completed</p></div>
                 </div>
               </section>
+          <div className="grid gap-5 xl:grid-cols-2">
+            <section id="shop-orders" className="min-w-0 rounded-2xl border bg-card p-4 sm:p-5">
+              <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">Shop orders</h2><span className="text-xs text-muted-foreground">{portal.orders.length} found</span></div>
+              {portal.orders.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">No shop orders yet. <Link to="/shop" className="ml-1 font-bold text-primary underline">Browse phone accessories</Link> to find chargers, cases and screen protectors.</div> : <div className="space-y-4">{portal.orders.map((order: PortalOrder) => <ShopOrderCard key={order.id} order={order} />)}</div>}
+            </section>
+            <section id="print-jobs" className="min-w-0 rounded-2xl border bg-card p-4 sm:p-5">
+              <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">Print jobs</h2><span className="text-xs text-muted-foreground">{portal.printJobs.length} found</span></div>
+              {portal.printJobs.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">No print jobs yet. <Link to="/printing" className="ml-1 font-bold text-primary underline">Explore printing services</Link> or <a href={waLink("Hello Ngara Tech Hub, I would like help placing a print order.")} target="_blank" rel="noreferrer" className="font-bold text-primary underline">message us on WhatsApp</a>.</div> : <div className="space-y-4">{portal.printJobs.map((job: PrintJob) => <PrintJobCard key={job.id} job={job} />)}</div>}
+            </section>
+            </div>
+
           <div className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary/5 px-4 py-3 text-sm"><span className="font-semibold">{sessionEmail}</span><span className="text-xs text-muted-foreground">Verified customer access</span></div>
           <section id="rewards" className="rounded-2xl border bg-card p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -504,16 +519,7 @@ function CustomerAccountPage() {
             {whatsAppOptIn && <label className="mt-3 block text-sm font-medium">WhatsApp mobile number<input type="tel" value={whatsAppPhone} onChange={(event) => setWhatsAppPhone(event.target.value)} placeholder="0712 345 678" className="mt-1.5 h-11 w-full max-w-sm rounded-lg border bg-background px-3" /></label>}
             <button type="button" disabled={whatsAppSaving} onClick={async () => { setWhatsAppSaving(true); try { const session = await supabase.auth.getSession(); const accessToken = session.data.session?.access_token; if (!accessToken) throw new Error("Please sign in again."); const saved = await saveMyWhatsAppConsent({ data: { optedIn: whatsAppOptIn, phone: whatsAppPhone }, headers: { Authorization: "Bearer " + accessToken } }); setWhatsAppPhone(saved.phone); setWhatsAppOptIn(saved.optedIn); toast.success(saved.optedIn ? "WhatsApp marketing consent saved." : "WhatsApp marketing messages turned off."); } catch (cause) { toast.error(cause instanceof Error ? cause.message : "Could not save your preference."); } finally { setWhatsAppSaving(false); } }} className="mt-4 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-60">{whatsAppSaving ? "Saving…" : "Save WhatsApp preference"}</button>
           </section>
-          <div className="grid gap-5 xl:grid-cols-2">
-            <section id="shop-orders" className="min-w-0 rounded-2xl border bg-card p-4 sm:p-5">
-              <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">Shop orders</h2><span className="text-xs text-muted-foreground">{portal.orders.length} found</span></div>
-              {portal.orders.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">No paid shop orders were found for this email yet.</div> : <div className="space-y-4">{portal.orders.map((order: PortalOrder) => <ShopOrderCard key={order.id} order={order} />)}</div>}
-            </section>
-            <section id="print-jobs" className="min-w-0 rounded-2xl border bg-card p-4 sm:p-5">
-              <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">Print jobs</h2><span className="text-xs text-muted-foreground">{portal.printJobs.length} found</span></div>
-              {portal.printJobs.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">No print jobs were found for this email yet.</div> : <div className="space-y-4">{portal.printJobs.map((job: PrintJob) => <PrintJobCard key={job.id} job={job} />)}</div>}
-            </section>
-            </div>
+
           </div>
         </div>
         </>
@@ -538,7 +544,7 @@ function ShopOrderCard({ order }: { order: PortalOrder }) {
     <div className="mt-4 flex flex-wrap gap-2 border-t pt-3">
       <a href={order.invoiceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted"><ArrowDownToLine className="h-3.5 w-3.5" /> Invoice PDF</a>
       {order.receiptUrls.map((receipt, index) => <a key={receipt.receipt || index} href={receipt.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted"><ArrowDownToLine className="h-3.5 w-3.5" /> M-PESA receipt</a>)}
-      <Link to="/contact" className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted">Warranty / order help</Link>
+      <a href={waLink(`Hello Ngara Tech Hub, I need help with shop order ${order.reference}. Please assist.`)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted">Warranty / order help</a>
       {order.reorderItems.length > 0 ? <button type="button" onClick={() => { order.reorderItems.forEach(({ qty, ...item }) => add(item, qty)); setOpen(true); toast.success("Available items added to your cart."); }} className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90">Add again ({order.reorderItems.length})</button> : <Link to="/shop" className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90">Browse shop</Link>}
     </div>
   </article>;
@@ -548,10 +554,10 @@ function PrintJobCard({ job }: { job: PrintJob }) {
   return <article className="rounded-xl border bg-card p-4">
     <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="text-xs text-muted-foreground">Print reference {job.reference}</p><p className="mt-1 font-bold">{job.service}</p></div><span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">{printStatusLabel[job.status] || job.status}</span></div>
     <p className="mt-2 text-xs text-muted-foreground">Submitted {date(job.createdAt)} · Updated {date(job.updatedAt || job.createdAt)}</p>
-    <div className="mt-3 rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground">Job progress: <strong className="text-foreground">{printStatusLabel[job.status] || job.status}</strong></div>
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground"><span>Job progress:</span><span className="rounded-full bg-primary/10 px-2.5 py-1 font-bold text-primary"> <strong className="text-foreground">{printStatusLabel[job.status] || job.status}</strong></span></div>
     {job.details && <p className="mt-3 whitespace-pre-wrap text-sm text-muted-foreground">{job.details}</p>}
     {job.quoteKes !== null && job.quoteKes !== undefined && <div className="mt-3 rounded-lg bg-muted/50 p-3 text-sm"><div className="flex justify-between"><span className="text-muted-foreground">Quote</span><strong>{money(job.quoteKes)}</strong></div><div className="mt-1 flex justify-between"><span className="text-muted-foreground">Deposit recorded</span><strong>{money(job.depositKes)}</strong></div><div className="mt-1 flex justify-between"><span className="text-muted-foreground">Balance</span><strong>{money(Math.max(0, job.quoteKes - (job.depositKes || 0)))}</strong></div></div>}
     {job.attachments.length > 0 && <div className="mt-3 border-t pt-3"><p className="mb-2 text-xs font-bold">Your artwork</p><div className="space-y-2">{job.attachments.map((file, index) => <a key={index} href={file.url} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-2 text-xs font-medium text-primary hover:underline"><span className="truncate">{file.name}</span><ArrowDownToLine className="h-4 w-4 shrink-0" /></a>)}</div><p className="mt-2 text-[11px] text-muted-foreground">Private download links expire after five minutes.</p></div>}
-    <div className="mt-4 flex flex-wrap gap-2 border-t pt-3"><Link to="/contact" className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted">Ask about this job</Link><a href={waLink(`Hello Ngara Tech Hub, I would like to repeat print job ${job.reference} (${job.service}). Please confirm the current price and timeline. I can re-send the artwork if needed.`)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90">Repeat this print job</a></div>
+    <div className="mt-4 flex flex-wrap gap-2 border-t pt-3"><a href={waLink(`Hello Ngara Tech Hub, I have a question about print job ${job.reference} (${job.service}). Please assist.`)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted">Ask about this job</a><a href={waLink(`Hello Ngara Tech Hub, I would like to repeat print job ${job.reference} (${job.service}). Please confirm the current price and timeline. I can re-send the artwork if needed.`)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90">Repeat this print job</a></div>
   </article>;
 }
