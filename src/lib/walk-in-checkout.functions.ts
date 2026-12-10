@@ -6,6 +6,12 @@ import { createHash } from "node:crypto";
 
 const walkInInput = z.object({
   customerName: z.string().trim().max(100).optional(),
+  issueInvoice: z.boolean().optional().default(false),
+  companyName: z.string().trim().max(160).optional(),
+  kraPin: z.string().trim().max(20).optional(),
+  contactPerson: z.string().trim().max(100).optional(),
+  billingEmail: z.string().trim().email().max(254).optional().or(z.literal("")),
+  billingAddress: z.string().trim().max(300).optional(),
   phone: z.string().trim().max(16).optional(),
   mode: z.enum(["products", "custom"]),
   paymentMethod: z.enum(["mpesa", "cash", "direct_till"]),
@@ -15,10 +21,10 @@ const walkInInput = z.object({
   customAmountKes: z.number().int().min(1).max(250000).optional(),
   description: z.string().trim().max(160).optional(),
 }).superRefine((value, ctx) => {
-  if (value.paymentMethod === "mpesa" && (!value.phone || value.phone.length < 10)) {
+  if (!value.issueInvoice && value.paymentMethod === "mpesa" && (!value.phone || value.phone.length < 10)) {
     ctx.addIssue({ code: "custom", message: "Enter the customer's M-PESA phone number." });
   }
-  if (value.paymentMethod === "direct_till" && (!value.tillReference || value.tillReference.length < 4)) {
+  if (!value.issueInvoice && value.paymentMethod === "direct_till" && (!value.tillReference || value.tillReference.length < 4)) {
     ctx.addIssue({ code: "custom", message: "Enter the M-PESA transaction code after confirming the Till payment." });
   }
   if (value.mode === "products" && value.items.length === 0) {
@@ -66,7 +72,7 @@ export const createWalkInSale = createServerFn({ method: "POST" })
     const amountKes = subtotalKes - data.discountKes;
     if (amountKes < 1) throw new Error("The amount to collect must be at least KES 1.");
 
-    if (data.paymentMethod === "mpesa") {
+    if (!data.issueInvoice && data.paymentMethod === "mpesa") {
       const recentSince = new Date(Date.now() - 5 * 60 * 1000).toISOString();
       const { data: activeOrders, error } = await supabaseAdmin.from("orders").select("id")
         .eq("customer_phone", phone).eq("status", "pending_payment").gte("created_at", recentSince).limit(1);
@@ -81,14 +87,19 @@ export const createWalkInSale = createServerFn({ method: "POST" })
       if (rateError || allowed !== true) throw new Error("Too many walk-in payment prompts. Please wait before trying again.");
     }
 
-    const paidImmediately = data.paymentMethod !== "mpesa";
+    const paidImmediately = !data.issueInvoice && data.paymentMethod !== "mpesa";
     const { data: order, error: orderError } = await supabaseAdmin.from("orders").insert({
       customer_name: data.customerName?.trim() || "Walk-in Customer",
       customer_email: null, customer_phone: phone || null, items: snapshot, amount_kes: amountKes,
       status: paidImmediately ? "paid" : "pending_payment",
       paid_at: paidImmediately ? new Date().toISOString() : null,
-      payment_method: data.paymentMethod,
-      payment_reference: data.paymentMethod === "direct_till" ? data.tillReference!.toUpperCase() : null,
+      payment_method: data.issueInvoice ? null : data.paymentMethod,
+      payment_reference: !data.issueInvoice && data.paymentMethod === "direct_till" ? data.tillReference!.toUpperCase() : null,
+      company_name: data.companyName?.trim() || null,
+      kra_pin: data.kraPin?.trim().toUpperCase() || null,
+      billing_contact_person: data.contactPerson?.trim() || null,
+      billing_email: data.billingEmail?.trim() || null,
+      billing_address: data.billingAddress?.trim() || null,
       fulfilment_method: "pickup", delivery_address: null, delivery_distance_km: null,
       delivery_fee_kes: 0, discount_kes: data.discountKes,
     }).select("id,created_at").single();
@@ -100,6 +111,10 @@ export const createWalkInSale = createServerFn({ method: "POST" })
         hint: orderError?.hint ?? null,
       });
       throw new Error(`Could not create the walk-in sale: ${orderError?.message ?? "No order row returned"}`);
+    }
+
+    if (data.issueInvoice) {
+      return { orderId: order.id, amountKes, subtotalKes, discountKes: data.discountKes, paymentMethod: "invoice" as const, status: "pending" as const, issuedInvoice: true };
     }
 
     if (paidImmediately) {
@@ -154,7 +169,7 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order, error } = await supabaseAdmin.from("orders")
-      .select("id,customer_name,customer_phone,items,amount_kes,discount_kes,status,created_at,paid_at,payment_method,payment_reference")
+      .select("id,customer_name,customer_phone,items,amount_kes,discount_kes,status,created_at,paid_at,payment_method,payment_reference,company_name,kra_pin,billing_contact_person,billing_email,billing_address")
       .eq("id", data.orderId).maybeSingle();
     if (error || !order) throw new Error("Walk-in sale not found.");
     const { data: payments } = await supabaseAdmin.from("mpesa_payments")
@@ -164,7 +179,8 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
     const paid = order.status === "paid" || ["processing", "ready_for_collection", "completed"].includes(order.status);
     const { createDocumentUrl } = await import("@/lib/documents/order-pdf.server");
     const receiptClaims = { type: "receipt" as const, orderId: order.id, ...(payment?.status === "success" ? { paymentId: payment.id } : {}) };
+    const invoicePdfUrl = createDocumentUrl({ type: "invoice", orderId: order.id });
     const receiptPdfUrl = paid ? createDocumentUrl({ ...receiptClaims, paper: "a4" }) : null;
     const receiptThermalPdfUrl = paid ? createDocumentUrl({ ...receiptClaims, paper: "thermal" }) : null;
-    return { ...order, payment, paid, receiptPdfUrl, receiptThermalPdfUrl };
+    return { ...order, payment, paid, invoicePdfUrl, receiptPdfUrl, receiptThermalPdfUrl };
   });
