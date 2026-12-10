@@ -134,17 +134,17 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
   wrap(address, 42).slice(0, 3).forEach((l, i) => { c += text(325, shipY - i * 13, 9, l, GREY); });
   const tableY = startY - (kind === "invoice" ? 172 : 120);
   c += line(42, tableY, 570, tableY, BLUE);
-  c += text(42, tableY - 17, 9, "ITEM", GREY, true);
-  c += text(370, tableY - 17, 9, "QTY", GREY, true);
-  c += text(430, tableY - 17, 9, "UNIT", GREY, true);
-  c += text(510, tableY - 17, 9, "TOTAL", GREY, true);
+  c += text(42, tableY - 17, 8, "DESCRIPTION", GREY, true);
+  c += text(325, tableY - 17, 8, "QTY", GREY, true);
+  c += text(370, tableY - 17, 8, "UNIT PRICE", GREY, true);
+  c += text(475, tableY - 17, 8, "ROW TOTAL", GREY, true);
   let y = tableY - 38;
   const items = Array.isArray(order.items) ? order.items : [];
   for (const item of items.slice(0, 12)) {
-    c += text(42, y, 9, clean(item.name).slice(0, 48), BLACK);
-    c += text(375, y, 9, String(item.quantity), BLACK);
-    c += text(430, y, 9, money(item.unit_price_kes), BLACK);
-    c += text(510, y, 9, money(item.quantity * item.unit_price_kes), BLACK);
+    c += text(42, y, 9, clean(item.name).slice(0, 42), BLACK);
+    c += text(325, y, 9, String(item.quantity), BLACK);
+    c += text(370, y, 8, money(item.unit_price_kes), BLACK);
+    c += text(475, y, 8, money(item.quantity * item.unit_price_kes), BLACK);
     if (item.phone_model) c += text(42, y - 11, 7, `Model: ${clean(item.phone_model)}`, GREY);
     if (item.colour) c += text(42, y - (item.phone_model ? 20 : 11), 7, `Colour: ${clean(item.colour)}`, GREY);
     y -= item.phone_model && item.colour ? 34 : (item.phone_model || item.colour ? 28 : 22);
@@ -193,9 +193,12 @@ function buildThermalPage(order: PdfOrder, payment: PdfPayment) {
   put(`Customer: ${order.customer_name || "Walk-in Customer"}`, 7);
   if (order.customer_phone) put(`Phone: ${order.customer_phone}`, 7);
   rule();
+  put("Description", 7, true);
+  put("Qty | Unit price | Row total", 7, true);
   for (const item of items) {
     for (const nameLine of wrap(item.name, 30)) put(nameLine, 8, true);
-    put(`${item.quantity} x ${money(item.unit_price_kes)}   ${money(item.quantity * item.unit_price_kes)}`, 7);
+    put(`Qty: ${item.quantity} | Unit: ${money(item.unit_price_kes)}`, 7);
+    put(`Row total: ${money(item.quantity * item.unit_price_kes)}`, 7, true);
   }
   rule();
   const subtotal = items.reduce((sum, item) => sum + Number(item.unit_price_kes) * Number(item.quantity), 0);
