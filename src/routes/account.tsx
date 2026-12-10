@@ -137,8 +137,8 @@ function CustomerAccountPage() {
   const [accountTab, setAccountTab] = useState<"orders" | "prints" | "invoices" | "rewards" | "settings">("orders");
   const [shopFilter, setShopFilter] = useState<"all" | "active" | "ready" | "completed">("all");
 
-  const loadPortal = async (accessToken: string) => {
-    setLoading(true);
+  const loadPortal = async (accessToken: string, quiet = false) => {
+    if (!quiet) setLoading(true);
     setError("");
     try {
       // The shared login portal serves customers and staff. Route admins to their dashboard
@@ -205,7 +205,7 @@ function CustomerAccountPage() {
       setPortal(null);
       setError(err instanceof Error ? err.message : "We couldn't load your account.");
     } finally {
-      setLoading(false);
+      if (!quiet) setLoading(false);
     }
   };
 
@@ -229,6 +229,43 @@ function CustomerAccountPage() {
     });
     return () => { active = false; listener.subscription.unsubscribe(); };
   }, []);
+
+  // Keep customer tracking current when staff updates a shop order or print job.
+  // Realtime is the fast path; periodic refresh is the fallback if the browser
+  // connection or database realtime publication is unavailable.
+  useEffect(() => {
+    if (!sessionEmail) return;
+    let active = true;
+    let refreshInProgress = false;
+    const refresh = async () => {
+      if (refreshInProgress) return;
+      refreshInProgress = true;
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (active && data.session) await loadPortal(data.session.access_token, true);
+      } catch (refreshError) {
+        console.warn("[CUSTOMER PORTAL] Background order refresh failed", refreshError);
+      } finally {
+        refreshInProgress = false;
+      }
+    };
+    const channel = supabase.channel(`customer-order-tracking-${sessionEmail}`)
+      .on("postgres_changes", {
+        event: "UPDATE", schema: "public", table: "orders",
+        filter: `customer_email=eq.${sessionEmail}`,
+      }, () => { void refresh(); })
+      .on("postgres_changes", {
+        event: "UPDATE", schema: "public", table: "enquiries",
+        filter: `email=eq.${sessionEmail}`,
+      }, () => { void refresh(); })
+      .subscribe();
+    const fallback = window.setInterval(() => { void refresh(); }, 30_000);
+    return () => {
+      active = false;
+      window.clearInterval(fallback);
+      void supabase.removeChannel(channel);
+    };
+  }, [sessionEmail]);
 
   const handleAuth = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
