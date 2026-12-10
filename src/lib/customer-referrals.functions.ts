@@ -38,7 +38,7 @@ export const applyReferralCode = createServerFn({ method: "POST" })
     if (authError || !email || !auth.user?.email_confirmed_at) throw new Error("Verify your email before applying a referral.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: referral, error: lookupError } = await supabaseAdmin.from("customer_referrals")
-      .select("id,referrer_email,status,created_at").eq("referral_code", data.code.toUpperCase()).maybeSingle();
+      .select("id,referrer_email,status,created_at").eq("referral_code", data.code.toUpperCase()).is("referred_email", null).maybeSingle();
     if (lookupError) throw new Error("We couldn't verify that referral code.");
     if (!referral || referral.status !== "available") throw new Error("That referral link is invalid or has already been used.");
     const accountCreatedAt = new Date(auth.user.created_at).getTime();
@@ -50,9 +50,14 @@ export const applyReferralCode = createServerFn({ method: "POST" })
       .select("id").eq("referred_email", email).maybeSingle();
     if (existingError) throw new Error("We couldn't check your referral status.");
     if (existing) return { applied: false, message: "A referral has already been applied to this account." };
-    const { error } = await supabaseAdmin.from("customer_referrals").update({
-      referred_email: email, status: "pending", attributed_at: new Date().toISOString(),
-    }).eq("id", referral.id).eq("status", "available").is("referred_email", null);
-    if (error) throw new Error("This referral link could not be applied. It may already have been used.");
+    const { error } = await supabaseAdmin.from("customer_referrals").insert({
+      referrer_email: referral.referrer_email,
+      referral_code: data.code.toUpperCase(),
+      referred_email: email,
+      status: "pending",
+      attributed_at: new Date().toISOString(),
+    });
+    if (error?.code === "23505") return { applied: false, message: "A referral has already been applied to this account." };
+    if (error) throw new Error("This referral link could not be applied. Please try again.");
     return { applied: true, message: "Referral applied. Your bonus points will be added after your first qualifying paid order of KES 500 or more." };
   });
