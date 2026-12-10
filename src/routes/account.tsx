@@ -477,18 +477,18 @@ function CustomerAccountPage() {
                 </div>
               </section>
           <div className="grid gap-5 xl:grid-cols-2">
-            <section id="shop-orders" className="min-w-0 rounded-2xl border bg-card p-4 sm:p-5">
+            <section id="shop-orders" className={`min-w-0 rounded-2xl border bg-card p-4 sm:p-5 ${accountTab === "orders" ? "block" : "hidden"} lg:block`}>
               <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">Shop orders</h2><span className="text-xs text-muted-foreground">{portal.orders.length} found</span></div>
               {portal.orders.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">No shop orders yet. <Link to="/shop" className="ml-1 font-bold text-primary underline">Browse phone accessories</Link> to find chargers, cases and screen protectors.</div> : <div className="space-y-4">{portal.orders.map((order: PortalOrder) => <ShopOrderCard key={order.id} order={order} />)}</div>}
             </section>
-            <section id="print-jobs" className="min-w-0 rounded-2xl border bg-card p-4 sm:p-5">
+            <section id="print-jobs" className={`min-w-0 rounded-2xl border bg-card p-4 sm:p-5 ${accountTab === "prints" ? "block" : "hidden"} lg:block`}>
               <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">Print jobs</h2><span className="text-xs text-muted-foreground">{portal.printJobs.length} found</span></div>
               {portal.printJobs.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">No print jobs yet. <Link to="/printing" className="ml-1 font-bold text-primary underline">Explore printing services</Link> or <a href={waLink("Hello Ngara Tech Hub, I would like help placing a print order.")} target="_blank" rel="noreferrer" className="font-bold text-primary underline">message us on WhatsApp</a>.</div> : <div className="space-y-4">{portal.printJobs.map((job: PrintJob) => <PrintJobCard key={job.id} job={job} />)}</div>}
             </section>
             </div>
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary/5 px-4 py-3 text-sm"><span className="font-semibold">{sessionEmail}</span><span className="text-xs text-muted-foreground">Verified customer access</span></div>
-          <section id="rewards" className="rounded-2xl border bg-card p-5 sm:p-6">
+          <section id="rewards" className={`rounded-2xl border bg-card p-5 sm:p-6 ${accountTab === "rewards" ? "block" : "hidden"} lg:block`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div><p className="eyebrow">NGARA REWARDS</p><h2 className="mt-1 text-xl font-extrabold">Your loyalty points</h2><p className="mt-1 text-sm text-muted-foreground">Earn 1 point for every KES 100 spent on paid shop orders. 1 point = KES 1 off your next eligible checkout.</p></div>
 {portal.loyalty.available ? (
@@ -500,7 +500,7 @@ function CustomerAccountPage() {
             {portal.loyalty.history.length > 0 && <div className="mt-5 border-t pt-4"><h3 className="text-sm font-bold">Recent rewards activity</h3><ul className="mt-2 divide-y">{portal.loyalty.history.slice(0, 8).map((entry: LoyaltyEntry, index: number) => <li key={entry.orderReference ?? entry.createdAt + index} className="flex items-center justify-between gap-3 py-2 text-sm"><div><p className="font-medium">{entry.reason === "paid_order_earn" ? "Points earned" : entry.reason === "checkout_redeem" ? "Points redeemed" : entry.reason === "checkout_redeem_refund" ? "Points returned" : "Rewards adjustment"}</p><p className="text-xs text-muted-foreground">{date(entry.createdAt)}{entry.orderReference ? " · Order " + entry.orderReference : ""}</p></div><span className={entry.points > 0 ? "font-bold text-emerald-700" : "font-bold text-foreground"}>{entry.points > 0 ? "+" : ""}{entry.points} pts</span></li>)}</ul></div>}
             <p className="mt-3 text-xs text-muted-foreground">Points are added after payment is confirmed. Redeemed points are returned automatically if an eligible checkout fails or is cancelled.</p>
           </section>
-          <section className="rounded-2xl border bg-card p-5 sm:p-6">
+          <section className={`rounded-2xl border bg-card p-5 sm:p-6 ${accountTab === "settings" ? "block" : "hidden"} lg:block`}>
             <p className="eyebrow">SHARE THE LOVE</p>
             <h2 className="mt-1 text-xl font-extrabold">Invite a friend to Ngara Tech Hub</h2>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Share your personal link. When a friend creates an account through it and makes their first qualifying paid shop purchase of KES 500 or more, you receive 100 points and they receive 50 points.</p>
@@ -511,7 +511,7 @@ function CustomerAccountPage() {
             </div> : <p className="mt-3 text-sm text-muted-foreground">Your referral link is being prepared…</p>}
             {referralNotice && <p role="status" className="mt-3 rounded-lg bg-primary/5 p-3 text-sm">{referralNotice}</p>}
           </section>
-          <section id="account-preferences" className="rounded-2xl border bg-card p-5 sm:p-6">
+          <section id="account-preferences" className={`rounded-2xl border bg-card p-5 sm:p-6 ${accountTab === "settings" ? "block" : "hidden"} lg:block`}>
             <p className="eyebrow">WHATSAPP UPDATES</p>
             <h2 className="mt-1 text-xl font-extrabold">Choose whether we can send you offers</h2>
             <p className="mt-2 text-sm text-muted-foreground">Opt in to occasional product offers and relevant shop updates from Ngara Tech Hub on WhatsApp. This is optional and separate from order and delivery messages.</p>
