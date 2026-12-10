@@ -29,6 +29,7 @@ const deliveryInput = z.object({ address: z.string().trim().min(5).max(300) })
   });
 const checkoutInput = z.object({
   requestFirstOrderDiscount: z.boolean().default(false),
+  pointsToRedeem: z.number().int().min(0).max(250000).default(0),
   verificationToken: z.string().min(20).max(2000).optional(),
   sessionId: z.string().uuid().optional(),
   customerName: z.string().trim().min(1).max(100),
@@ -349,10 +350,11 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const phone = normalizeKenyanPhone(data.phone);
     const email = normalizeCheckoutEmail(data.customerEmail);
-    const sessionHash = data.requestFirstOrderDiscount && data.sessionId
+    const needsEmailVerification = data.requestFirstOrderDiscount || data.pointsToRedeem > 0;
+    const sessionHash = needsEmailVerification && data.sessionId
       ? checkoutSessionHash(data.sessionId)
       : "";
-    if (data.requestFirstOrderDiscount) {
+    if (needsEmailVerification) {
       if (!data.sessionId || !data.verificationToken ||
           !validateEmailVerification(data.verificationToken, email, phone, sessionHash)) {
         throw new Error("Verify your email to claim the optional first-order discount, or continue without the discount.");
@@ -440,7 +442,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       throw new Error("The order total is outside the supported M-PESA payment range.");
     }
 
-    if (data.requestFirstOrderDiscount) {
+    if (needsEmailVerification) {
       const tokenHash = createHash("sha256").update(data.verificationToken!).digest("hex");
       const { data: consumedToken, error: consumeError } = await (supabaseAdmin as any).from("checkout_email_verified_tokens")
         .update({ consumed_at: new Date().toISOString() })
@@ -483,6 +485,25 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         hint: orderError?.hint ?? null,
       });
       throw new Error("We couldn't create your order. Please try again.");
+    }
+
+    let loyaltyPointsRedeemed = 0;
+    if (data.pointsToRedeem > 0) {
+      try {
+        const { data: redeemed, error: redemptionError } = await (supabaseAdmin as any).rpc("redeem_shop_loyalty_points", {
+          p_order_id: order.id,
+          p_customer_email: email,
+          p_requested_points: data.pointsToRedeem,
+          p_max_discount_kes: Math.max(0, Math.round(subtotal) - discountKes),
+        });
+        if (redemptionError) throw redemptionError;
+        loyaltyPointsRedeemed = Math.max(0, Number(redeemed ?? 0));
+        amountKes -= loyaltyPointsRedeemed;
+      } catch (error) {
+        await supabaseAdmin.from("orders").delete().eq("id", order.id).eq("status", "pending_payment");
+        console.error("[LOYALTY] Checkout redemption failed", { code: (error as any)?.code ?? "unknown" });
+        throw new Error("We couldn't apply your loyalty points. Please refresh and try checkout again.");
+      }
     }
 
     const { data: payment, error: paymentError } = await supabaseAdmin.from("mpesa_payments").insert({
@@ -552,6 +573,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
             email,
             invoicePdfUrl: createDocumentUrl({ type: "invoice", orderId: order.id }),
             discountKes,
+            loyaltyPointsRedeemed,
             deliveryFeeKes,
           },
           idempotencyKey: `order-confirmation:${order.id}`,
@@ -587,7 +609,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
           message: emailError instanceof Error ? emailError.message : "Unknown error",
         });
       }
-      return { orderId: order.id, checkoutRequestId: result.CheckoutRequestID, amountKes, deliveryFeeKes, discountKes, distanceKm };
+      return { orderId: order.id, checkoutRequestId: result.CheckoutRequestID, amountKes, deliveryFeeKes, discountKes, loyaltyPointsRedeemed, distanceKm };
     } catch (error) {
       const providerMessage = error instanceof Error ? error.message : "Unknown error";
       console.error("[M-PESA] STK checkout failed", {
