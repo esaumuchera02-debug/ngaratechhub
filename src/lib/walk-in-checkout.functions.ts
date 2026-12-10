@@ -90,7 +90,7 @@ export const createWalkInSale = createServerFn({ method: "POST" })
     const paidImmediately = !data.issueInvoice && data.paymentMethod !== "mpesa";
     const { data: order, error: orderError } = await supabaseAdmin.from("orders").insert({
       customer_name: data.customerName?.trim() || "Walk-in Customer",
-      customer_email: null, customer_phone: phone || null, items: snapshot, amount_kes: amountKes,
+      customer_email: data.billingEmail?.trim().toLowerCase() || null, customer_phone: phone || null, items: snapshot, amount_kes: amountKes,
       status: paidImmediately ? "paid" : "pending_payment",
       paid_at: paidImmediately ? new Date().toISOString() : null,
       payment_method: data.issueInvoice ? null : data.paymentMethod,
