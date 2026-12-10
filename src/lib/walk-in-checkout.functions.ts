@@ -184,3 +184,37 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
     const receiptThermalPdfUrl = paid ? createDocumentUrl({ ...receiptClaims, paper: "thermal" }) : null;
     return { ...order, payment, paid, invoicePdfUrl, receiptPdfUrl, receiptThermalPdfUrl };
   });
+
+
+export const recordWalkInInvoicePayment = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({
+    orderId: z.string().uuid(),
+    paymentMethod: z.enum(["cash", "direct_till"]),
+    tillReference: z.string().trim().max(40).optional(),
+  }).superRefine((value, ctx) => {
+    if (value.paymentMethod === "direct_till" && (!value.tillReference || value.tillReference.length < 4)) {
+      ctx.addIssue({ code: "custom", message: "Enter the M-PESA Till transaction code." });
+    }
+  }).parse(input))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: order, error: loadError } = await supabaseAdmin.from("orders")
+      .select("id,status,payment_method,items")
+      .eq("id", data.orderId).maybeSingle();
+    if (loadError || !order) throw new Error("Invoice order not found.");
+    if (order.status !== "pending_payment" || order.payment_method !== null) {
+      throw new Error("This invoice is no longer awaiting manual payment. Refresh the counter.");
+    }
+    const isWalkIn = Array.isArray(order.items) && order.items.some((item: any) => String(item?.sale_type ?? "").startsWith("walk_in"));
+    if (!isWalkIn) throw new Error("Only walk-in invoice orders can be marked paid here.");
+    const { error } = await supabaseAdmin.from("orders").update({
+      status: "paid",
+      paid_at: new Date().toISOString(),
+      payment_method: data.paymentMethod,
+      payment_reference: data.paymentMethod === "direct_till" ? data.tillReference!.trim().toUpperCase() : null,
+    }).eq("id", data.orderId).eq("status", "pending_payment").is("payment_method", null);
+    if (error) throw new Error("Could not record invoice payment. Refresh and check the order status.");
+    return { updated: true };
+  });
