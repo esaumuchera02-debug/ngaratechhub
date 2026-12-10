@@ -29,23 +29,29 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    // Rewards are an optional portal feature. A missing ledger table or RPC must
+    // never prevent customers from seeing their shop orders and print jobs.
     const [{ data: loyaltyRows, error: loyaltyError }, { data: loyaltyBalance, error: loyaltyBalanceError }] = await Promise.all([
       supabaseAdmin.from("loyalty_points_ledger").select("points,reason,created_at,order_id")
         .eq("customer_email", email).order("created_at", { ascending: false }).limit(50),
       (supabaseAdmin as any).rpc("get_shop_loyalty_balance", { p_customer_email: email }),
     ]);
-    if (loyaltyError || loyaltyBalanceError) {
-      console.error("[CUSTOMER PORTAL] Loyalty lookup failed", { ledgerCode: loyaltyError?.code, balanceCode: loyaltyBalanceError?.code });
-      throw new Error("We couldn't load your rewards balance right now. Please try again.");
+    const loyaltyAvailable = !loyaltyError && !loyaltyBalanceError;
+    if (!loyaltyAvailable) {
+      console.error("[CUSTOMER PORTAL] Loyalty lookup failed; continuing without rewards", {
+        ledgerCode: loyaltyError?.code,
+        balanceCode: loyaltyBalanceError?.code,
+      });
     }
     const loyalty = {
-      balance: Math.max(0, Number(loyaltyBalance ?? 0)),
-      history: (loyaltyRows ?? []).map((entry) => ({
+      available: loyaltyAvailable,
+      balance: loyaltyAvailable ? Math.max(0, Number(loyaltyBalance ?? 0)) : 0,
+      history: loyaltyAvailable ? (loyaltyRows ?? []).map((entry) => ({
         points: Number(entry.points),
         reason: entry.reason,
         createdAt: entry.created_at,
         orderReference: entry.order_id ? String(entry.order_id).slice(0, 8).toUpperCase() : null,
-      })),
+      })) : [],
     };
     const paidStatuses = ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed", "cancelled"];
     const printFields = "id,name,service,message,print_reference,print_status,quote_kes,deposit_kes,created_at,print_updated_at";
