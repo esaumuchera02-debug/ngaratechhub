@@ -166,7 +166,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           customerEmail: email,
           requestFirstOrderDiscount,
           pointsToRedeem: redeemLoyalty ? Math.max(0, Math.floor(Number(pointsToRedeem) || 0)) : 0,
-          ...(requestFirstOrderDiscount ? { verificationToken, sessionId: checkoutSessionId } : {}),
+          ...((requestFirstOrderDiscount || redeemLoyalty) ? { verificationToken, sessionId: checkoutSessionId } : {}),
           phone,
           items: items.map((item) => ({ id: cartProductId(item)!, qty: item.qty, phoneModel: item.details?.find((detail) => detail.startsWith("Phone model:"))?.slice("Phone model:".length).trim() ?? "", colour: item.details?.find((detail) => detail.startsWith("Colour:"))?.slice("Colour:".length).trim() ?? "" })),
           fulfilmentMethod: fulfilment,
