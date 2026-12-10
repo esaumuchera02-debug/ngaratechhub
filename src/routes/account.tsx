@@ -176,11 +176,13 @@ function CustomerAccountPage() {
           toast.error("Your passwords do not match.");
           return;
         }
+        const emailRedirect = new URL("/account", window.location.origin);
+        if (referralFromUrl && /^[A-Za-z0-9]{8}$/.test(referralFromUrl)) emailRedirect.searchParams.set("ref", referralFromUrl);
         const { error: authError } = await supabase.auth.signUp({
           email: normalized,
           password,
           options: {
-            emailRedirectTo: `${window.location.origin}/account`,
+            emailRedirectTo: emailRedirect.toString(),
             data: { full_name: fullName.trim() },
           },
         });
