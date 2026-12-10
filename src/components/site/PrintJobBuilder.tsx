@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { LAMINATION_FEES } from "@/lib/service-details";
 import { waLink, formatKES } from "@/lib/business";
 import { WhatsAppIcon } from "./WhatsAppIcon";
+import { PrintFinishPreview } from "./PrintFinishPreview";
 
 const TYPES = ["Black & white", "Full colour"];
 const SIDES = ["Single-sided", "Double-sided"];
@@ -88,6 +89,7 @@ export function PrintJobBuilder() {
           </label>}
           {lamination !== "No lamination" && <p className="text-sm text-muted-foreground sm:col-span-2">Lamination estimate: <strong className="text-foreground">{formatKES(laminateTotal)}</strong> · Printing is charged separately.</p>}
         </div>
+        <div className="mt-6"><PrintFinishPreview size={size} paper={paper} finish={finish} lamination={lamination} sides={sides} /></div>
         <label className="mt-6 block text-sm font-semibold">Anything else? (optional)
           <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={300} rows={2}
             className="mt-2 w-full rounded-md border bg-background p-3 text-sm font-normal" placeholder="e.g. Separate into 4 sets, staple each set" />
