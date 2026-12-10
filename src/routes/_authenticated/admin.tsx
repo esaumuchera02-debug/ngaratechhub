@@ -550,7 +550,7 @@ function Admin() {
                       const message = [`NGARA TECH HUB — PAYMENT RECEIPT`, `Reference: NTH-WI-${walkInCounterOrderId.slice(0, 8).toUpperCase()}`, ...lines, `Discount: ${formatKES(counterStatus.data.discount_kes)}`, `TOTAL PAID: ${formatKES(counterStatus.data.amount_kes)}`, `Payment: ${String(counterStatus.data.payment_method ?? "M-PESA").replaceAll("_", " ").toUpperCase()}`, counterStatus.data.payment?.mpesa_receipt_number ? `M-PESA Code: ${counterStatus.data.payment.mpesa_receipt_number}` : counterStatus.data.payment_reference ? `Till Ref: ${counterStatus.data.payment_reference}` : "", counterStatus.data.receiptPdfUrl ? `PDF receipt: ${counterStatus.data.receiptPdfUrl}` : "", "Thank you for shopping with Ngara Tech Hub."].filter(Boolean).join("\n");
                       window.open(`https://wa.me/${String(counterStatus.data.customer_phone).replace(/\D/g, "")}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
                     }}>Send Receipt via WhatsApp</Button>}
-                  </div>}
+                  </div>
                   <Button type="button" className="w-full sm:w-auto" onClick={resetWalkInCounter}>Next Customer</Button>
                 </>
               ) : <div className="rounded-xl border p-5 text-sm text-muted-foreground">Could not load this counter sale. Refresh to try again.</div>}
