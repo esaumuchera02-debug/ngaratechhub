@@ -32,7 +32,7 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
     const [{ data: loyaltyRows, error: loyaltyError }, { data: loyaltyBalance, error: loyaltyBalanceError }] = await Promise.all([
       supabaseAdmin.from("loyalty_points_ledger").select("points,reason,created_at,order_id")
         .eq("customer_email", email).order("created_at", { ascending: false }).limit(50),
-      supabaseAdmin.rpc("get_shop_loyalty_balance", { p_customer_email: email }),
+      (supabaseAdmin as any).rpc("get_shop_loyalty_balance", { p_customer_email: email }),
     ]);
     if (loyaltyError || loyaltyBalanceError) {
       console.error("[CUSTOMER PORTAL] Loyalty lookup failed", { ledgerCode: loyaltyError?.code, balanceCode: loyaltyBalanceError?.code });
