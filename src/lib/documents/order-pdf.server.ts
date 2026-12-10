@@ -171,7 +171,7 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
 function buildThermalPage(order: PdfOrder, payment: PdfPayment) {
   const width = 226.77;
   const items = Array.isArray(order.items) ? order.items : [];
-  const linesPerItem = items.reduce((sum, item) => sum + wrap(item.name, 30).length + 2, 0);
+  const linesPerItem = items.reduce((sum, item) => sum + wrap(item.name, 30).length + 3, 0);
   const height = Math.max(500, 470 + linesPerItem * 11);
   const logoWidth = 96;
   const logoHeight = logoWidth * THERMAL_LOGO.height / THERMAL_LOGO.width;
