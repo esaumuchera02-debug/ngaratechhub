@@ -70,6 +70,12 @@ function ServicesPage() {
         <ShowcaseGrid search={serviceSearch} onSearchChange={setServiceSearch} />
       </section>
 
+      <section className="container-site pb-10">
+        <div className="flex flex-col gap-4 rounded-2xl border bg-card p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div><p className="eyebrow">New service</p><h2 className="display mt-2 text-2xl">Book printing &amp; binding</h2><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Print books, manuals, theses and church publications in flexible quantities. Request a specification-based quote.</p></div>
+          <a href="/book-printing" className="btn-lift inline-flex min-h-11 shrink-0 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground">Explore book printing →</a>
+        </div>
+      </section>
       <PrintBundles />
       <PriceList />
       <StudentPrintShortcut />
