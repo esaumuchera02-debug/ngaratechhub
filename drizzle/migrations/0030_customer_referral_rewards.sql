@@ -12,6 +12,8 @@ create table if not exists public.customer_referrals (
   rewarded_at timestamptz
 );
 create index if not exists customer_referrals_code_lookup_idx on public.customer_referrals(referral_code);
+create unique index if not exists customer_referrals_unique_seed_code_idx
+  on public.customer_referrals(referral_code) where referred_email is null;
 create unique index if not exists customer_referrals_one_available_code_per_referrer_idx
   on public.customer_referrals(lower(referrer_email)) where referred_email is null;
 create index if not exists customer_referrals_referrer_idx
