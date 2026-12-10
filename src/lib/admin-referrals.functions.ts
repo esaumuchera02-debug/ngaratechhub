@@ -9,7 +9,7 @@ export const getAdminReferralSummary = createServerFn({ method: "GET" })
     });
     if (roleError || !isAdmin) throw new Error("Not authorized to view referrals.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin.from("customer_referrals")
+    const { data, error } = await (supabaseAdmin as any).from("customer_referrals")
       .select("referrer_email,referred_email,status,created_at").order("created_at", { ascending: false }).limit(500);
     if (error) throw new Error("Referral report unavailable.");
     return data ?? [];
