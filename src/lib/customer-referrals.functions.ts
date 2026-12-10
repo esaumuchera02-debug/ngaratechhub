@@ -14,13 +14,13 @@ export const getMyReferralCode = createServerFn({ method: "GET" })
     const email = auth.user?.email?.trim().toLowerCase();
     if (authError || !email || !auth.user?.email_confirmed_at) throw new Error("Verify your email to access referrals.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const existing = await supabaseAdmin.from("customer_referrals")
+    const existing = await (supabaseAdmin as any).from("customer_referrals")
       .select("referral_code").eq("referrer_email", email).is("referred_email", null).maybeSingle();
     if (existing.error) throw new Error("Referral details are temporarily unavailable.");
     if (existing.data?.referral_code) return { code: existing.data.referral_code };
     for (let attempt = 0; attempt < 4; attempt++) {
       const code = randomBytes(4).toString("hex").toUpperCase();
-      const created = await supabaseAdmin.from("customer_referrals")
+      const created = await (supabaseAdmin as any).from("customer_referrals")
         .insert({ referrer_email: email, referral_code: code, status: "available" })
         .select("referral_code").single();
       if (!created.error && created.data) return { code: created.data.referral_code };
@@ -37,7 +37,7 @@ export const applyReferralCode = createServerFn({ method: "POST" })
     const email = auth.user?.email?.trim().toLowerCase();
     if (authError || !email || !auth.user?.email_confirmed_at) throw new Error("Verify your email before applying a referral.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: referral, error: lookupError } = await supabaseAdmin.from("customer_referrals")
+    const { data: referral, error: lookupError } = await (supabaseAdmin as any).from("customer_referrals")
       .select("id,referrer_email,status,created_at").eq("referral_code", data.code.toUpperCase()).is("referred_email", null).maybeSingle();
     if (lookupError) throw new Error("We couldn't verify that referral code.");
     if (!referral || referral.status !== "available") throw new Error("That referral link is invalid or has already been used.");
@@ -46,11 +46,11 @@ export const applyReferralCode = createServerFn({ method: "POST" })
       throw new Error("Referral links are available to newly created customer accounts only.");
     }
     if (referral.referrer_email.toLowerCase() === email) throw new Error("You cannot use your own referral code.");
-    const { data: existing, error: existingError } = await supabaseAdmin.from("customer_referrals")
+    const { data: existing, error: existingError } = await (supabaseAdmin as any).from("customer_referrals")
       .select("id").eq("referred_email", email).maybeSingle();
     if (existingError) throw new Error("We couldn't check your referral status.");
     if (existing) return { applied: false, message: "A referral has already been applied to this account." };
-    const { error } = await supabaseAdmin.from("customer_referrals").insert({
+    const { error } = await (supabaseAdmin as any).from("customer_referrals").insert({
       referrer_email: referral.referrer_email,
       referral_code: data.code.toUpperCase(),
       referred_email: email,
