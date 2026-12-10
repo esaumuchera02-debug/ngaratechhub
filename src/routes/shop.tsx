@@ -2,9 +2,9 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useCart } from "@/lib/cart";
-import { Search, X, Zap, Headphones, ShieldCheck, Smartphone, Cable, Package, ArrowUpDown, ShoppingCart, SlidersHorizontal } from "lucide-react";
+import { Search, X, Zap, Headphones, ShieldCheck, Smartphone, Cable, Package, ArrowUpDown, SlidersHorizontal } from "lucide-react";
 import { productsQuery } from "@/lib/products";
-import { waLink, formatKES } from "@/lib/business";
+import { waLink } from "@/lib/business";
 import { Input } from "@/components/ui/input";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { pageHead } from "@/lib/seo";
@@ -52,7 +52,7 @@ function ShopPage() {
   const deviceModels = availableModels.filter((model) => deviceBrand === "All brands" || (deviceBrand === "Apple" ? /^(iphone|apple)\b/i.test(model) : model.toLowerCase().startsWith(deviceBrand.toLowerCase())));
   const [inStockOnly, setInStockOnly] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
-  const { count: cartCount, total: cartTotal, setOpen: setCartOpen } = useCart();
+  const { count: cartCount } = useCart();
   const { category } = Route.useSearch();
   const cat = category ?? "All";
   const navigate = useNavigate();
@@ -109,7 +109,7 @@ function ShopPage() {
         </div>
 
         <div className="mt-4"><p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Shop by category</p><div className="grid grid-cols-3 gap-2 sm:grid-cols-6">{SHOP_CATEGORIES.map((c) => { const Icon = categoryIcons[c]; return <button key={c} type="button" onClick={() => chooseCategory(c)} aria-pressed={cat === c} className={"flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-3 text-center text-[11px] font-semibold transition hover:border-primary/50 hover:bg-primary/5 " + (cat === c ? "border-primary bg-primary/10 text-primary" : "bg-card")}><Icon className="h-5 w-5" />{c}</button>; })}</div></div>
-        <div className="mt-5 rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 via-card to-secondary/30 p-4 sm:p-5">
+        <div id="device-finder" className="mt-5 scroll-mt-28 rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 via-card to-secondary/30 p-4 sm:p-5">
           <div className="flex items-start gap-3">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Smartphone className="h-5 w-5" /></span>
             <div className="min-w-0"><p className="text-sm font-bold">Find accessories for your exact phone</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Choose your phone brand and a model configured in our catalogue. We’ll show products explicitly marked as compatible.</p></div>
@@ -161,7 +161,6 @@ function ShopPage() {
         <a href={waLink("Hello Ngara Tech Hub, please help me find an accessory compatible with my phone. My phone model is: ")} target="_blank" rel="noreferrer" className="btn-lift inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-whatsapp px-5 py-3 text-sm font-semibold text-whatsapp-foreground"><WhatsAppIcon /> Chat with us</a>
       </div>
       <section className="mt-12 rounded-xl border bg-card p-4 sm:p-5"><p className="text-xs font-extrabold uppercase tracking-wide text-primary">ALSO AT NGARA TECH HUB</p><div className="mt-1 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><h2 className="font-bold">Need printing for campus, work or your business?</h2><p className="mt-1 text-sm text-muted-foreground">Document printing, photocopying, stickers and business stationery.</p></div><Link to="/services" className="inline-flex shrink-0 items-center justify-center rounded-md border px-4 py-2.5 text-sm font-semibold hover:bg-secondary">Explore printing</Link></div></section>
-      {cartCount > 0 && <button type="button" onClick={() => setCartOpen(true)} className="fixed bottom-24 right-4 z-40 flex items-center gap-3 rounded-full bg-primary px-4 py-3 text-sm font-bold text-primary-foreground shadow-xl transition hover:brightness-110 md:bottom-6"><span className="relative"><ShoppingCart className="h-5 w-5" /><span className="absolute -right-2 -top-2 grid min-w-4 place-items-center rounded-full bg-background px-1 text-[10px] leading-4 text-foreground">{cartCount}</span></span><span>{cartCount} {cartCount === 1 ? "item" : "items"} · {formatKES(cartTotal)}</span><span aria-hidden>→</span></button>}
     </section>
   );
 }
