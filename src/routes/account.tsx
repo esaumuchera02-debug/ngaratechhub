@@ -103,12 +103,18 @@ function CustomerAccountPage() {
       try {
         const referralHeaders = { Authorization: "Bearer " + accessToken };
         const incomingUrl = new URL(window.location.href);
-        const incomingCode = incomingUrl.searchParams.get("ref");
+        const incomingCode = incomingUrl.searchParams.get("ref") || window.localStorage.getItem("nth_referral_code");
         if (incomingCode && /^[A-Za-z0-9]{8}$/.test(incomingCode)) {
-          const applied = await applyReferralCode({ data: { code: incomingCode }, headers: referralHeaders });
-          setReferralNotice(applied.message);
-          incomingUrl.searchParams.delete("ref");
-          window.history.replaceState({}, "", incomingUrl.toString());
+          try {
+            const applied = await applyReferralCode({ data: { code: incomingCode }, headers: referralHeaders });
+            setReferralNotice(applied.message);
+          } catch (applyError) {
+            setReferralNotice(applyError instanceof Error ? applyError.message : "Referral could not be applied.");
+          } finally {
+            window.localStorage.removeItem("nth_referral_code");
+            incomingUrl.searchParams.delete("ref");
+            window.history.replaceState({}, "", incomingUrl.toString());
+          }
         }
         const referral = await getMyReferralCode({ data: {}, headers: referralHeaders });
         setReferralCode(referral.code);
@@ -162,6 +168,10 @@ function CustomerAccountPage() {
         setAuthMode("password");
         return;
       } else if (authMode === "signup") {
+        const referralFromUrl = new URL(window.location.href).searchParams.get("ref");
+        if (referralFromUrl && /^[A-Za-z0-9]{8}$/.test(referralFromUrl)) {
+          window.localStorage.setItem("nth_referral_code", referralFromUrl);
+        }
         if (password !== confirmPassword) {
           toast.error("Your passwords do not match.");
           return;
