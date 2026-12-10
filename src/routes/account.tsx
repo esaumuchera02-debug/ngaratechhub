@@ -8,6 +8,7 @@ import { lovable } from "@/integrations/lovable";
 import { getCustomerPortalData } from "@/lib/customer-portal.functions";
 import { useCart } from "@/lib/cart";
 import { waLink } from "@/lib/business";
+import { applyReferralCode, getMyReferralCode } from "@/lib/customer-referrals.functions";
 
 type PortalData = Awaited<ReturnType<typeof getCustomerPortalData>>;
 type PortalOrder = PortalData["orders"][number];
@@ -67,6 +68,8 @@ function CustomerAccountPage() {
   const [recoveryMode, setRecoveryMode] = useState(false);
   const [verificationPending, setVerificationPending] = useState(false);
   const [error, setError] = useState("");
+  const [referralCode, setReferralCode] = useState("");
+  const [referralNotice, setReferralNotice] = useState("");
 
   const loadPortal = async (accessToken: string) => {
     setLoading(true);
@@ -93,6 +96,21 @@ function CustomerAccountPage() {
       });
       setPortal(result);
       setSessionEmail(result.email);
+      try {
+        const referralHeaders = { Authorization: "Bearer " + accessToken };
+        const incomingUrl = new URL(window.location.href);
+        const incomingCode = incomingUrl.searchParams.get("ref");
+        if (incomingCode && /^[A-Za-z0-9]{8}$/.test(incomingCode)) {
+          const applied = await applyReferralCode({ data: { code: incomingCode }, headers: referralHeaders });
+          setReferralNotice(applied.message);
+          incomingUrl.searchParams.delete("ref");
+          window.history.replaceState({}, "", incomingUrl.toString());
+        }
+        const referral = await getMyReferralCode({ data: {}, headers: referralHeaders });
+        setReferralCode(referral.code);
+      } catch (referralError) {
+        console.error("[CUSTOMER PORTAL] Referral setup unavailable", referralError);
+      }
     } catch (err) {
       setPortal(null);
       setError(err instanceof Error ? err.message : "We couldn't load your account.");
@@ -417,7 +435,18 @@ function CustomerAccountPage() {
             {portal.loyalty.history.length > 0 && <div className="mt-5 border-t pt-4"><h3 className="text-sm font-bold">Recent rewards activity</h3><ul className="mt-2 divide-y">{portal.loyalty.history.slice(0, 8).map((entry: LoyaltyEntry, index: number) => <li key={entry.orderReference ?? entry.createdAt + index} className="flex items-center justify-between gap-3 py-2 text-sm"><div><p className="font-medium">{entry.reason === "paid_order_earn" ? "Points earned" : entry.reason === "checkout_redeem" ? "Points redeemed" : entry.reason === "checkout_redeem_refund" ? "Points returned" : "Rewards adjustment"}</p><p className="text-xs text-muted-foreground">{date(entry.createdAt)}{entry.orderReference ? " · Order " + entry.orderReference : ""}</p></div><span className={entry.points > 0 ? "font-bold text-emerald-700" : "font-bold text-foreground"}>{entry.points > 0 ? "+" : ""}{entry.points} pts</span></li>)}</ul></div>}
             <p className="mt-3 text-xs text-muted-foreground">Points are added after payment is confirmed. Redeemed points are returned automatically if an eligible checkout fails or is cancelled.</p>
           </section>
-          <div className="mt-8 grid gap-8 lg:grid-cols-2">
+          <section className="mt-5 rounded-2xl border bg-card p-5 sm:p-6">
+            <p className="eyebrow">SHARE THE LOVE</p>
+            <h2 className="mt-1 text-xl font-extrabold">Invite a friend to Ngara Tech Hub</h2>
+            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Share your personal link. When a friend creates an account through it and makes their first qualifying paid shop purchase of KES 500 or more, you receive 100 points and they receive 50 points.</p>
+            {referralCode ? <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+              <input readOnly aria-label="Your referral link" value={"https://www.ngaratech.co.ke/account?ref=" + referralCode} className="h-11 min-w-0 flex-1 rounded-lg border bg-muted/30 px-3 text-sm" />
+              <button type="button" onClick={async () => { const link = "https://www.ngaratech.co.ke/account?ref=" + referralCode; try { await navigator.clipboard.writeText(link); toast.success("Referral link copied."); } catch { toast.error("Could not copy the link. Please copy it manually."); } }} className="h-11 rounded-lg border px-4 text-sm font-semibold hover:bg-muted">Copy link</button>
+              <a href={"https://wa.me/?text=" + encodeURIComponent("Join me at Ngara Tech Hub and shop phone accessories or printing. Create your account here: https://www.ngaratech.co.ke/account?ref=" + referralCode)} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center justify-center rounded-lg bg-[#25D366] px-4 text-sm font-bold text-white">Share on WhatsApp</a>
+            </div> : <p className="mt-3 text-sm text-muted-foreground">Your referral link is being prepared…</p>}
+            {referralNotice && <p role="status" className="mt-3 rounded-lg bg-primary/5 p-3 text-sm">{referralNotice}</p>}
+          </section>
+          <div className="mt-8 grid gap-8 lg:grid-cols-2>
             <section>
               <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">Shop orders</h2><span className="text-xs text-muted-foreground">{portal.orders.length} found</span></div>
               {portal.orders.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">No paid shop orders were found for this email yet.</div> : <div className="space-y-4">{portal.orders.map((order: PortalOrder) => <ShopOrderCard key={order.id} order={order} />)}</div>}
