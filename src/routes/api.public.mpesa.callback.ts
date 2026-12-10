@@ -87,15 +87,47 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
           // A verified success callback may only complete an order that is still awaiting payment.
           // Duplicate callbacks must never resurrect cancelled, refunded or otherwise closed orders.
           if (payment.status === "success") {
+            let receiptPayment = payment;
+            // A status query can confirm payment before the asynchronous callback arrives.
+            // In that case the payment row may be successful without callback metadata.
+            // Recover the receipt from this independently verified successful callback.
+            if (!payment.mpesa_receipt_number && callbackOutcome(callback.ResultCode) === "success") {
+              const details = validateSuccessfulCallback(callback, {
+                amountKes: payment.amount_kes,
+                phone: payment.phone_number,
+                merchantRequestId: payment.merchant_request_id,
+              });
+              const { data: enrichedPayment, error: enrichmentError } = await supabaseAdmin.from("mpesa_payments")
+                .update({
+                  mpesa_receipt_number: details.receipt,
+                  transaction_date: details.transactionDate,
+                  result_code: callback.ResultCode,
+                  result_description: callback.ResultDesc ?? "Success",
+                  callback_payload: callbackPayload,
+                  updated_at: now,
+                })
+                .eq("id", payment.id).eq("status", "success").is("mpesa_receipt_number", null)
+                .select("id,order_id,amount_kes,mpesa_receipt_number,transaction_date").maybeSingle();
+              if (enrichmentError) throw new Error("Could not save the confirmed M-PESA receipt details.");
+              if (enrichedPayment) {
+                receiptPayment = { ...payment, ...enrichedPayment };
+              } else {
+                const { data: latestPayment, error: latestPaymentError } = await supabaseAdmin.from("mpesa_payments")
+                  .select("id,order_id,amount_kes,mpesa_receipt_number,transaction_date")
+                  .eq("id", payment.id).maybeSingle();
+                if (latestPaymentError || !latestPayment) throw new Error("Could not reload the confirmed payment details.");
+                receiptPayment = { ...payment, ...latestPayment };
+              }
+            }
             let orderIsPaid = currentOrder.status === "paid";
             if (currentOrder.status === "pending_payment") {
               const { data: updatedOrder, error: orderError } = await supabaseAdmin.from("orders")
-                .update({ status: "paid", paid_at: now, payment_method: "mpesa", payment_reference: payment.mpesa_receipt_number }).eq("id", payment.order_id).eq("status", "pending_payment")
+                .update({ status: "paid", paid_at: now, payment_method: "mpesa", payment_reference: receiptPayment.mpesa_receipt_number }).eq("id", payment.order_id).eq("status", "pending_payment")
                 .select("id").maybeSingle();
               if (orderError) throw new Error("Could not complete the pending order.");
               orderIsPaid = Boolean(updatedOrder);
             }
-            if (orderIsPaid) await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
+            if (orderIsPaid && receiptPayment.mpesa_receipt_number) await sendConfirmedPaymentReceipt(supabaseAdmin, receiptPayment);
             return callbackResponse(0, "Accepted");
           }
 
