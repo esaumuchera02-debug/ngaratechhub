@@ -5,7 +5,7 @@ const offers = [
   { title: "Protect your phone", description: "Browse cases, screen protectors and other everyday phone protection essentials.", icon: ShieldCheck, href: "/shop", action: "Shop accessories" },
   { title: "Power through campus", description: "Find chargers, cables and power accessories for classes, study sessions and commutes.", icon: Headphones, href: "/shop", action: "Browse tech" },
   { title: "Print your coursework", description: "Print assignments, notes and reports, with bulk options for larger sets.", icon: BookOpen, href: "/services", action: "Explore printing" },
-];
+] as const;
 
 export function CampusEssentials() {
   return <section className="border-y bg-primary/[0.035]">
