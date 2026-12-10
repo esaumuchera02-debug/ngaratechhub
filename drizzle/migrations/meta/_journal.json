@@ -204,6 +204,20 @@
       "when": 1796912000000,
       "tag": "0029_product_review_verification_security",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796925000000,
+      "tag": "0030_customer_referral_rewards",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796926000000,
+      "tag": "0031_whatsapp_marketing_consent",
+      "breakpoints": true
     }
   ]
 }
