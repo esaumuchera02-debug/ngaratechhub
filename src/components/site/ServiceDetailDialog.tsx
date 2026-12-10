@@ -73,7 +73,6 @@ function BulkPrintingCalculatorPage({ service }: { service: ShowcaseService }) {
         {isPhotocopy ? "Plan a high-volume photocopying job in a few steps. Add one or more documents, choose your colour, paper and binding, then see your estimated price before ordering." : "Plan a high-volume print job in a few steps. Add one or more documents, choose your colour, paper and binding, then compare your single-sided and double-sided prices before ordering."}
       </p>
     </section>
-    <BulkSavingsComparison />
     <BulkCalculator service={service.name} />
     <BulkOrderingGuide isPhotocopy={isPhotocopy} />
   </>;
