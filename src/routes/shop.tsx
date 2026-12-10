@@ -85,7 +85,7 @@ function ShopPage() {
 
       <div id="catalogue" className="scroll-mt-24 mt-3">
         <div className="flex flex-col gap-4 border-b pb-5 md:flex-row md:items-end md:justify-between">
-          <div><p className="eyebrow">THE CATALOGUE</p><h2 className="display mt-2 text-2xl md:text-3xl">{cat === "All" ? "Find your accessory" : cat}</h2><p className="mt-1 text-sm text-muted-foreground">{filtered.length} {filtered.length === 1 ? "product" : "products"} found</p></div>
+          <div><p className="eyebrow">THE CATALOGUE</p><h1 className="display mt-2 text-2xl md:text-3xl">Phone Accessories in Ngara, Nairobi</h1><p className="mt-1 text-sm text-muted-foreground">Shop phone cases, chargers, cables, screen protectors, earbuds and more at Ngara Tech Hub.</p><h2 className="mt-3 text-base font-semibold">{cat === "All" ? "Find your accessory" : cat}</h2><p className="mt-1 text-sm text-muted-foreground">{filtered.length} {filtered.length === 1 ? "product" : "products"} found</p></div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <div className="relative w-full sm:w-64">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
