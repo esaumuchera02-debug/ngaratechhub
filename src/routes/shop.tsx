@@ -42,10 +42,13 @@ function ShopPage() {
   const { data } = useSuspenseQuery(productsQuery);
   const availablePhoneFilters = PHONE_FILTERS.filter((filter) => filter === "All phones" || data.some((p) => filter === "Oraimo" ? productBrand(p) === "Oraimo" : filter === "Other" ? productBrand(p) === "Other" : productCompatibility(p).some((x) => x.toLowerCase() === filter.toLowerCase()) || p.name.toLowerCase().includes(filter.toLowerCase()) || (p.description ?? "").toLowerCase().includes(filter.toLowerCase())));
   const availableModels = availablePhoneModels(data);
+  const deviceBrands = ["Apple", "Samsung", "Tecno", "Infinix", "itel", "Xiaomi", "Redmi", "Oppo", "Vivo", "Huawei"] as const;
   const [q, setQ] = useState("");
   const [sort, setSort] = useState("newest");
   const [phoneFilter, setPhoneFilter] = useState<(typeof PHONE_FILTERS)[number]>("All phones");
   const [modelFilter, setModelFilter] = useState("All models");
+  const [deviceBrand, setDeviceBrand] = useState("All brands");
+  const deviceModels = availableModels.filter((model) => deviceBrand === "All brands" || (deviceBrand === "Apple" ? /^(iphone|apple)\b/i.test(model) : model.toLowerCase().startsWith(deviceBrand.toLowerCase())));
   const [inStockOnly, setInStockOnly] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
   const { count: cartCount, total: cartTotal, setOpen: setCartOpen } = useCart();
@@ -62,8 +65,9 @@ function ShopPage() {
       const textMatches = productMatchesSearch(p, s);
       const brand = productBrand(p);
       const phoneMatches = phoneFilter === "All phones" || (phoneFilter === "Other" ? brand === "Other" : phoneFilter === "Oraimo" ? brand === "Oraimo" : productCompatibility(p).some((x) => x.toLowerCase() === phoneFilter.toLowerCase()) || name.toLowerCase().includes(phoneFilter.toLowerCase()) || desc.toLowerCase().includes(phoneFilter.toLowerCase()));
+      const deviceBrandMatches = deviceBrand === "All brands" || (p.compatible_models ?? []).some((model) => deviceBrand === "Apple" ? /^(iphone|apple)\b/i.test(model) : model.toLowerCase().startsWith(deviceBrand.toLowerCase())) || Object.keys(p.model_colours ?? {}).some((model) => deviceBrand === "Apple" ? /^(iphone|apple)\b/i.test(model) : model.toLowerCase().startsWith(deviceBrand.toLowerCase()));
       const modelMatches = modelFilter === "All models" || (p.compatible_models ?? []).includes(modelFilter) || Object.prototype.hasOwnProperty.call(p.model_colours ?? {}, modelFilter);
-      return categoryMatches && textMatches && phoneMatches && modelMatches && (!inStockOnly || p.in_stock);
+      return categoryMatches && textMatches && phoneMatches && deviceBrandMatches && modelMatches && (!inStockOnly || p.in_stock);
     });
     return [...matches].sort((a, b) => {
       if (a.in_stock !== b.in_stock) return a.in_stock ? -1 : 1;
@@ -71,13 +75,13 @@ function ShopPage() {
       if (sort === "price-high") return (b.price ?? -1) - (a.price ?? -1);
       return 0;
     });
-  }, [data, q, cat, sort, phoneFilter, modelFilter, inStockOnly]);
+  }, [data, q, cat, sort, phoneFilter, deviceBrand, modelFilter, inStockOnly]);
 
   const chooseCategory = (c: string) => {
     void navigate({ to: "/shop", search: c === "All" ? {} : { category: c }, replace: true, resetScroll: false });
   };
 
-  const resetFilters = () => { setQ(""); setPhoneFilter("All phones"); setModelFilter("All models"); setInStockOnly(false); chooseCategory("All"); };
+  const resetFilters = () => { setQ(""); setPhoneFilter("All phones"); setDeviceBrand("All brands"); setModelFilter("All models"); setInStockOnly(false); chooseCategory("All"); };
 
   return (
     <section className="container-site pb-16 pt-8 md:pt-10">
@@ -104,16 +108,37 @@ function ShopPage() {
         </div>
 
         <div className="mt-4"><p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Shop by category</p><div className="grid grid-cols-3 gap-2 sm:grid-cols-6">{SHOP_CATEGORIES.map((c) => { const Icon = categoryIcons[c]; return <button key={c} type="button" onClick={() => chooseCategory(c)} aria-pressed={cat === c} className={"flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-3 text-center text-[11px] font-semibold transition hover:border-primary/50 hover:bg-primary/5 " + (cat === c ? "border-primary bg-primary/10 text-primary" : "bg-card")}><Icon className="h-5 w-5" />{c}</button>; })}</div></div>
+        <div className="mt-5 rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 via-card to-secondary/30 p-4 sm:p-5">
+          <div className="flex items-start gap-3">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Smartphone className="h-5 w-5" /></span>
+            <div className="min-w-0"><p className="text-sm font-bold">Find accessories for your exact phone</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Choose your phone brand and a model configured in our catalogue. We’ll show products explicitly marked as compatible.</p></div>
+          </div>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <label className="text-xs font-semibold text-muted-foreground">1. Phone brand
+              <select value={deviceBrand} onChange={(e) => { setDeviceBrand(e.target.value); setModelFilter("All models"); setPhoneFilter("All phones"); }} className="mt-1.5 h-11 w-full rounded-lg border bg-background px-3 text-sm font-medium text-foreground">
+                <option value="All brands">Choose a brand</option>
+                {deviceBrands.filter((brand) => availableModels.some((model) => brand === "Apple" ? /^(iphone|apple)\b/i.test(model) : model.toLowerCase().startsWith(brand.toLowerCase()))).map((brand) => <option key={brand} value={brand}>{brand}</option>)}
+              </select>
+            </label>
+            <label className="text-xs font-semibold text-muted-foreground">2. Exact phone model
+              <select value={modelFilter} onChange={(e) => setModelFilter(e.target.value)} disabled={deviceBrand === "All brands"} className="mt-1.5 h-11 w-full rounded-lg border bg-background px-3 text-sm font-medium text-foreground disabled:opacity-60">
+                <option value="All models">{deviceBrand === "All brands" ? "Choose a brand first" : "All compatible models"}</option>
+                {deviceModels.map((model) => <option key={model} value={model}>{model}</option>)}
+              </select>
+            </label>
+          </div>
+          {deviceBrand !== "All brands" && deviceModels.length === 0 && <p className="mt-3 text-xs text-muted-foreground">We haven’t configured exact models for this brand yet. Ask us to confirm compatibility before ordering.</p>}
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p className="text-[11px] text-muted-foreground">{modelFilter !== "All models" ? `Showing catalogue items listed for ${modelFilter}.` : deviceBrand !== "All brands" ? `Choose a model to narrow results for ${deviceBrand}.` : "Model choices come from products configured by our shop team."}</p><button type="button" onClick={() => { setDeviceBrand("All brands"); setModelFilter("All models"); }} className="text-xs font-bold text-primary underline underline-offset-2">Reset device</button></div>
+        </div>
         <div className="mt-4"><p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Find accessories for your device</p><div className="flex gap-2 overflow-x-auto pb-1">{availablePhoneFilters.filter((v) => v !== "All phones").map((v) => <button key={v} type="button" onClick={() => setPhoneFilter(phoneFilter === v ? "All phones" : v as (typeof PHONE_FILTERS)[number])} aria-pressed={phoneFilter === v} className={"shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition " + (phoneFilter === v ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary/50")}>{v}</button>)}</div></div>
         <div className="mt-4 flex flex-col gap-3 rounded-xl border bg-secondary/30 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
           <div className="flex min-w-0 items-center gap-2"><SlidersHorizontal className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Refine</span></div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            {availableModels.length > 0 && <label className="flex items-center gap-2 text-sm"><span className="whitespace-nowrap text-muted-foreground">Exact model</span><select value={modelFilter} onChange={(e) => setModelFilter(e.target.value)} aria-label="Filter by exact phone model" className="h-10 min-w-0 max-w-44 rounded-md border bg-background px-2 text-sm font-medium"><option value="All models">All models</option>{availableModels.map((model) => <option key={model} value={model}>{model}</option>)}</select></label>}
             <label className="inline-flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={inStockOnly} onChange={(e) => setInStockOnly(e.target.checked)} className="h-4 w-4 accent-primary" /> In stock only</label>
           </div>
         </div>
 
-        {(cat !== "All" || phoneFilter !== "All phones" || modelFilter !== "All models" || inStockOnly || q.trim()) && <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-xs font-semibold text-muted-foreground">Active:</span>{q.trim() && <button onClick={() => setQ("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{q} ×</button>}{cat !== "All" && <button onClick={() => chooseCategory("All")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{cat} ×</button>}{phoneFilter !== "All phones" && <button onClick={() => setPhoneFilter("All phones")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{phoneFilter} ×</button>}{modelFilter !== "All models" && <button onClick={() => setModelFilter("All models")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{modelFilter} ×</button>}{inStockOnly && <button onClick={() => setInStockOnly(false)} className="rounded-full bg-secondary px-2.5 py-1 text-xs">In stock ×</button>}<button onClick={resetFilters} className="px-2 py-1 text-xs font-bold text-primary underline underline-offset-2">Clear all</button></div>}
+        {(cat !== "All" || phoneFilter !== "All phones" || deviceBrand !== "All brands" || modelFilter !== "All models" || inStockOnly || q.trim()) && <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-xs font-semibold text-muted-foreground">Active:</span>{q.trim() && <button onClick={() => setQ("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{q} ×</button>}{cat !== "All" && <button onClick={() => chooseCategory("All")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{cat} ×</button>}{phoneFilter !== "All phones" && <button onClick={() => setPhoneFilter("All phones")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{phoneFilter} ×</button>}{deviceBrand !== "All brands" && <button onClick={() => { setDeviceBrand("All brands"); setModelFilter("All models"); }} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{deviceBrand} ×</button>}{modelFilter !== "All models" && <button onClick={() => setModelFilter("All models")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{modelFilter} ×</button>}{inStockOnly && <button onClick={() => setInStockOnly(false)} className="rounded-full bg-secondary px-2.5 py-1 text-xs">In stock ×</button>}<button onClick={resetFilters} className="px-2 py-1 text-xs font-bold text-primary underline underline-offset-2">Clear all</button></div>}
         {filtered.length === 0 ? (
           <div className="mt-8 rounded-xl border border-dashed bg-card px-6 py-14 text-center">
             <Package className="mx-auto h-9 w-9 text-muted-foreground" />
