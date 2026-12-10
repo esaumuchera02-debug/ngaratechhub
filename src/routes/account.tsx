@@ -48,7 +48,7 @@ function MilestoneStepper({ steps, currentIndex, selectedStep, onSelect, label }
   return <div className="mt-5">
     <div className="relative px-2">
       <div className="absolute left-5 right-5 top-4 h-1 rounded-full bg-muted" />
-      <div className="absolute left-5 top-4 h-1 rounded-full bg-emerald-500 transition-all duration-500" style={{ transform: `scaleX(${progress / 100})`, transformOrigin: "left center" }} />
+      <div className="absolute left-5 right-5 top-4 h-1 rounded-full bg-emerald-500 transition-all duration-500" style={{ transform: `scaleX(${progress / 100})`, transformOrigin: "left center" }} />
       <ol aria-label={label} className="relative grid gap-1" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
         {steps.map((step, index) => {
           const complete = index <= currentIndex;
