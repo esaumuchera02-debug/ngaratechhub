@@ -38,7 +38,7 @@ begin
     and jsonb_typeof(o.items) = 'array'
     and exists (
       select 1
-      from jsonb_array_elements(o.items) as line
+      from jsonb_array_elements(case when jsonb_typeof(o.items) = 'array' then o.items else '[]'::jsonb end) as line
       where line->>'product_id' = v_review.product_id::text
     )
   order by coalesce(o.paid_at, o.created_at) desc
