@@ -579,6 +579,20 @@ function Admin() {
                   <div className="grid gap-1.5"><Label htmlFor="walkin-amount">Amount before discount (KES)</Label><Input id="walkin-amount" type="number" min="1" max="250000" step="1" inputMode="numeric" value={walkInAmount} onChange={(event) => setWalkInAmount(event.target.value)} placeholder="e.g. 1500" /></div>
                 </div>
               )}
+              <div className="rounded-xl border bg-card p-4 space-y-3">
+                <label className="flex items-center gap-2 text-sm font-semibold">
+                  <input type="checkbox" checked={walkInIssueInvoice} onChange={(event) => setWalkInIssueInvoice(event.target.checked)} />
+                  Issue proforma invoice (payment pending)
+                </label>
+                <p className="text-xs text-muted-foreground">Creates an order and secure A4 invoice without charging the customer or marking the sale as paid.</p>
+                {walkInIssueInvoice && <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid gap-1.5"><Label htmlFor="walkin-company">Company / Institution (optional)</Label><Input id="walkin-company" value={walkInCompanyName} onChange={(event) => setWalkInCompanyName(event.target.value)} maxLength={160} placeholder="Company, school or NGO" /></div>
+                  <div className="grid gap-1.5"><Label htmlFor="walkin-kra">KRA PIN (optional)</Label><Input id="walkin-kra" value={walkInKraPin} onChange={(event) => setWalkInKraPin(event.target.value.toUpperCase())} maxLength={20} placeholder="PXXXXXXXXX" /></div>
+                  <div className="grid gap-1.5"><Label htmlFor="walkin-contact">Contact person (optional)</Label><Input id="walkin-contact" value={walkInContactPerson} onChange={(event) => setWalkInContactPerson(event.target.value)} maxLength={100} /></div>
+                  <div className="grid gap-1.5"><Label htmlFor="walkin-billing-email">Billing email (optional)</Label><Input id="walkin-billing-email" type="email" value={walkInBillingEmail} onChange={(event) => setWalkInBillingEmail(event.target.value)} maxLength={254} /></div>
+                  <div className="grid gap-1.5 sm:col-span-2"><Label htmlFor="walkin-billing-address">Billing address (optional)</Label><Input id="walkin-billing-address" value={walkInBillingAddress} onChange={(event) => setWalkInBillingAddress(event.target.value)} maxLength={300} /></div>
+                </div>}
+              </div>
               <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
                 <div className="grid gap-1.5"><Label htmlFor="walkin-discount">Discount (KES)</Label><Input id="walkin-discount" type="number" min="0" max="250000" step="1" inputMode="numeric" value={walkInDiscount} onChange={(event) => setWalkInDiscount(event.target.value)} /></div>
                 <div className="flex flex-col justify-end text-sm"><span className="text-muted-foreground">Total to collect</span><strong className="text-2xl">{formatKES(Math.max(0, (walkInMode === "products" ? Object.entries(walkInItems).reduce((sum, [id, qty]) => sum + Number((products.data ?? []).find((p) => p.id === id)?.price ?? 0) * qty, 0) : Number(walkInAmount || 0)) - Number(walkInDiscount || 0)))}</strong></div>
@@ -593,7 +607,7 @@ function Admin() {
                 {walkInPaymentMethod === "direct_till" && <div className="grid gap-1.5"><Label htmlFor="walkin-till-reference">M-PESA transaction code</Label><Input id="walkin-till-reference" value={walkInTillReference} onChange={(event) => setWalkInTillReference(event.target.value.toUpperCase())} placeholder="e.g. SHG5492KLA" maxLength={40} /><p className="text-xs text-muted-foreground">Confirm the payment in your M-PESA Till statement before recording this sale as paid.</p></div>}
                 {walkInPaymentMethod === "mpesa" && <p className="text-xs text-muted-foreground">An STK Push will be sent to the customer's phone. The sale remains pending until Safaricom verifies payment.</p>}
                 {walkInPaymentMethod === "cash" && <p className="text-xs text-muted-foreground">Record cash received at the counter. The sale will be marked paid immediately.</p>}
-                <Button className="w-full sm:w-auto" disabled={walkInSending || (walkInMode === "products" ? Object.keys(walkInItems).length === 0 : !walkInAmount || !walkInDescription.trim())} onClick={() => void sendWalkInPayment()}>{walkInSending ? "Processing sale…" : walkInPaymentMethod === "mpesa" ? "Send M-PESA Prompt" : "Record Paid Sale"}</Button>
+                <Button className="w-full sm:w-auto" disabled={walkInSending || (walkInMode === "products" ? Object.keys(walkInItems).length === 0 : !walkInAmount || !walkInDescription.trim())} onClick={() => void sendWalkInPayment()}>{walkInSending ? "Processing…" : walkInIssueInvoice ? "Issue Proforma Invoice" : walkInPaymentMethod === "mpesa" ? "Send M-PESA Prompt" : "Record Paid Sale"}</Button>
               </div>
             </>
           )}
