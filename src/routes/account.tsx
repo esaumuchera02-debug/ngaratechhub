@@ -46,8 +46,8 @@ function OrderProgress({ status, delivery }: { status: string; delivery: boolean
   const activeIndex = current >= 0 ? current : status === "completed" ? steps.length - 1 : -1;
   return <ol aria-label="Order progress" className="mt-4 grid gap-2" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
     {labels.map((label, index) => <li key={label} className="min-w-0">
-      <div className={`h-1.5 rounded-full ${index <= activeIndex ? "bg-primary" : "bg-muted"}`} />
-      <p className={`mt-1 text-[10px] leading-tight ${index <= activeIndex ? "font-bold text-foreground" : "text-muted-foreground"}`}>{label}</p>
+      <div className={`relative h-1.5 overflow-visible rounded-full ${index < activeIndex ? "bg-emerald-500" : index === activeIndex ? "bg-emerald-500 shadow-[0_0_9px_rgba(16,185,129,0.45)] after:absolute after:right-0 after:top-1/2 after:h-2.5 after:w-2.5 after:-translate-y-1/2 after:rounded-full after:bg-emerald-500 after:ring-2 after:ring-background after:animate-pulse" : "bg-muted"}`} />
+      <p className={`mt-1 text-[10px] leading-tight ${index < activeIndex ? "font-bold text-emerald-700 dark:text-emerald-400" : index === activeIndex ? "font-extrabold text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}`}>{label}</p>
     </li>)}
   </ol>;
 }
