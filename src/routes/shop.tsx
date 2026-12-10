@@ -1,7 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { useCart } from "@/lib/cart";
 import { Search, X, Zap, Headphones, ShieldCheck, Smartphone, Cable, Package, ArrowUpDown, SlidersHorizontal } from "lucide-react";
 import { productsQuery } from "@/lib/products";
 import { waLink } from "@/lib/business";
@@ -52,7 +51,6 @@ function ShopPage() {
   const deviceModels = availableModels.filter((model) => deviceBrand === "All brands" || (deviceBrand === "Apple" ? /^(iphone|apple)\b/i.test(model) : model.toLowerCase().startsWith(deviceBrand.toLowerCase())));
   const [inStockOnly, setInStockOnly] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
-  const { count: cartCount } = useCart();
   const { category } = Route.useSearch();
   const cat = category ?? "All";
   const navigate = useNavigate();
