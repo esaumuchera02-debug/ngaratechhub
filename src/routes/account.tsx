@@ -34,72 +34,79 @@ const printStatusLabel: Record<string, string> = {
 const money = (value: number | null | undefined) => `KSh ${Number(value || 0).toLocaleString("en-KE")}`;
 const date = (value: string | null | undefined) => value ? new Date(value).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" }) : "—";
 
+type Milestone = { key: string; label: string; detail: string };
+
+function MilestoneStepper({ steps, currentIndex, selectedStep, onSelect, label }: {
+  steps: Milestone[];
+  currentIndex: number;
+  selectedStep: number | null;
+  onSelect: (index: number) => void;
+  label: string;
+}) {
+  const detailIndex = selectedStep ?? Math.max(0, currentIndex);
+  const progress = steps.length > 1 ? Math.max(0, currentIndex) / (steps.length - 1) * 100 : 0;
+  return <div className="mt-5">
+    <div className="relative px-2">
+      <div className="absolute left-5 right-5 top-4 h-1 rounded-full bg-muted" />
+      <div className="absolute left-5 top-4 h-1 rounded-full bg-emerald-500 transition-all duration-500" style={{ width: `calc((100% - 2.5rem) * ${progress / 100})` }} />
+      <ol aria-label={label} className="relative grid gap-1" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+        {steps.map((step, index) => {
+          const complete = index <= currentIndex;
+          const current = index === currentIndex;
+          return <li key={step.key} className="min-w-0">
+            <button type="button" onClick={() => onSelect(index)} aria-pressed={detailIndex === index} className="group flex w-full flex-col items-center text-center">
+              <span className={`grid h-8 w-8 place-items-center rounded-full border-2 text-xs font-extrabold transition-all duration-300 ${complete ? "border-emerald-500 bg-emerald-500 text-white shadow-sm shadow-emerald-500/25" : "border-muted-foreground/30 bg-card text-muted-foreground"} ${current ? "ring-4 ring-emerald-500/15" : ""}`}>
+                {complete ? <span aria-hidden="true">✓</span> : index + 1}
+              </span>
+              <span className={`mt-2 block text-[10px] leading-tight sm:text-xs ${current ? "font-extrabold text-emerald-700 dark:text-emerald-400" : complete ? "font-bold text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"} group-hover:text-foreground`}>{step.label}</span>
+            </button>
+          </li>;
+        })}
+      </ol>
+    </div>
+    <div className="mt-4 rounded-xl border border-emerald-500/15 bg-emerald-500/5 px-3.5 py-3" aria-live="polite">
+      <p className="text-xs font-bold text-emerald-800 dark:text-emerald-300">{steps[detailIndex]?.label}{detailIndex === currentIndex ? " · Current milestone" : detailIndex < currentIndex ? " · Completed" : " · Next step"}</p>
+      <p className="mt-1 text-xs leading-5 text-muted-foreground">{steps[detailIndex]?.detail}</p>
+    </div>
+  </div>;
+}
+
 function OrderProgress({ status, delivery }: { status: string; delivery: boolean }) {
   const [selectedStep, setSelectedStep] = useState<number | null>(null);
-  const steps = delivery
+  const steps: Milestone[] = delivery
     ? [
         { key: "paid", label: "Paid", detail: "Your payment has been confirmed. Your order is now in our fulfilment queue." },
         { key: "processing", label: "Preparing", detail: "Our team is checking and preparing your items before dispatch." },
-        { key: "ready_for_dispatch", label: "Dispatch ready", detail: "Your order is packed and ready to be handed to the delivery rider." },
+        { key: "ready_for_dispatch", label: "Packed", detail: "Your order is packed and ready to be handed to the delivery rider." },
         { key: "shipped", label: "Shipped", detail: "Your order has left the shop and is on its way to your delivery address." },
         { key: "delivered", label: "Delivered", detail: "Your order has been marked as delivered." },
       ]
     : [
         { key: "paid", label: "Paid", detail: "Your payment has been confirmed and your order is in our fulfilment queue." },
         { key: "processing", label: "Preparing", detail: "Our team is picking and preparing your items for collection." },
-        { key: "ready_for_collection", label: "Ready for pickup", detail: "Your order is ready. Visit Ngara Tech Hub at Highlands Plaza, Ngara, opposite Qwetu Parklands." },
+        { key: "ready_for_collection", label: "Ready", detail: "Your order is ready. Visit Ngara Tech Hub at Highlands Plaza, Ngara, opposite Qwetu Parklands." },
         { key: "completed", label: "Collected", detail: "Your order has been collected. Thank you for shopping with Ngara Tech Hub." },
       ];
   if (status === "cancelled") return <p className="mt-3 text-xs font-semibold text-destructive">This order was cancelled.</p>;
   const activeIndex = steps.findIndex((step) => step.key === status);
   const currentIndex = activeIndex >= 0 ? activeIndex : status === "delivered" ? steps.length - 1 : -1;
-  const detailIndex = selectedStep ?? Math.max(0, currentIndex);
-  return <div className="mt-4">
-    <ol aria-label="Order progress. Select a milestone for details." className="grid gap-2" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
-      {steps.map((step, index) => <li key={step.key} className="min-w-0">
-        <button type="button" onClick={() => setSelectedStep(selectedStep === index ? null : index)} aria-expanded={detailIndex === index && selectedStep !== null} className="group block w-full min-w-0 text-left">
-          <span className={`relative block h-1.5 rounded-full transition-colors ${index <= currentIndex ? "bg-emerald-500" : "bg-muted"}`}>
-            {index === currentIndex && <span className="absolute right-0 top-1/2 h-2.5 w-2.5 -translate-y-1/2 animate-pulse rounded-full bg-emerald-500 ring-2 ring-background" />}
-          </span>
-          <span className={`mt-1 block text-[10px] leading-tight ${index < currentIndex ? "font-bold text-emerald-700 dark:text-emerald-400" : index === currentIndex ? "font-extrabold text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"} group-hover:text-foreground`}>{step.label}</span>
-        </button>
-      </li>)}
-    </ol>
-    <div className="mt-2 rounded-lg bg-muted/40 px-3 py-2">
-      <p className="text-[11px] font-bold">{steps[detailIndex]?.label}{detailIndex === currentIndex ? " · Current status" : detailIndex < currentIndex ? " · Completed" : " · Upcoming"}</p>
-      <p className="mt-0.5 text-xs leading-5 text-muted-foreground">{steps[detailIndex]?.detail}</p>
-    </div>
-  </div>;
+  return <MilestoneStepper steps={steps} currentIndex={currentIndex} selectedStep={selectedStep} onSelect={(index) => setSelectedStep(selectedStep === index ? null : index)} label="Shop order progress. Select a milestone for details." />;
 }
 
 function PrintJobProgress({ status }: { status: string }) {
   const [selectedStep, setSelectedStep] = useState<number | null>(null);
-  const steps = [
-    { keys: ["received"], label: "Received", detail: "Your print request has been received by our team." },
-    { keys: ["reviewing"], label: "Review", detail: "We are checking your files, specifications and print requirements." },
-    { keys: ["quoted", "awaiting_deposit"], label: "Quote", detail: status === "awaiting_deposit" ? "Your quote is ready. The job is waiting for the required deposit." : "Your print quote is ready for review." },
-    { keys: ["approved"], label: "Approved", detail: "Your specifications and quote have been approved. Production can proceed." },
-    { keys: ["in_production", "tape_binding"], label: "Production", detail: status === "tape_binding" ? "Your documents are being tape bound." : "Your documents are currently being printed and finished." },
-    { keys: ["ready_for_collection"], label: "Ready", detail: "Your print job is ready for collection at Ngara Tech Hub, Highlands Plaza, Ngara." },
-    { keys: ["completed"], label: "Collected", detail: "Your print job has been completed. Thank you for choosing Ngara Tech Hub." },
+  const steps: Milestone[] = [
+    { key: "received", label: "Received", detail: "Your print request has been received by our team." },
+    { key: "reviewing", label: "Review", detail: "We are checking your files, specifications and print requirements." },
+    { key: "quoted", label: "Quote", detail: status === "awaiting_deposit" ? "Your quote is ready. The job is waiting for the required deposit." : "Your print quote is ready for review." },
+    { key: "approved", label: "Approved", detail: "Your specifications and quote have been approved. Production can proceed." },
+    { key: "in_production", label: "Production", detail: status === "tape_binding" ? "Your documents are being tape bound." : "Your documents are currently being printed and finished." },
+    { key: "ready_for_collection", label: "Ready", detail: "Your print job is ready for collection at Ngara Tech Hub, Highlands Plaza, Ngara." },
+    { key: "completed", label: "Collected", detail: "Your print job has been completed. Thank you for choosing Ngara Tech Hub." },
   ];
   if (status === "cancelled") return <p className="mt-3 text-xs font-semibold text-destructive">This print job was cancelled.</p>;
-  const currentIndex = steps.findIndex((step) => step.keys.includes(status));
-  const detailIndex = selectedStep ?? Math.max(0, currentIndex);
-  return <div className="mt-4">
-    <ol aria-label="Print job progress. Select a milestone for details." className="grid grid-cols-4 gap-x-2 gap-y-3 sm:grid-cols-7">
-      {steps.map((step, index) => <li key={step.label} className="min-w-0">
-        <button type="button" onClick={() => setSelectedStep(selectedStep === index ? null : index)} aria-expanded={detailIndex === index && selectedStep !== null} className="group block w-full text-left">
-          <span className={`block h-1.5 rounded-full transition-colors ${index <= currentIndex ? "bg-emerald-500" : "bg-muted"}`} />
-          <span className={`mt-1 block text-[10px] leading-tight ${index === currentIndex ? "font-extrabold text-emerald-700 dark:text-emerald-400" : index < currentIndex ? "font-bold text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"} group-hover:text-foreground`}>{step.label}</span>
-        </button>
-      </li>)}
-    </ol>
-    <div className="mt-3 rounded-lg bg-muted/40 px-3 py-2">
-      <p className="text-[11px] font-bold">{steps[detailIndex]?.label}{detailIndex === currentIndex ? " · Current status" : detailIndex < currentIndex ? " · Completed" : " · Upcoming"}</p>
-      <p className="mt-0.5 text-xs leading-5 text-muted-foreground">{steps[detailIndex]?.detail}</p>
-    </div>
-  </div>;
+  const currentIndex = steps.findIndex((step) => step.key === status || (step.key === "quoted" && status === "awaiting_deposit") || (step.key === "in_production" && status === "tape_binding"));
+  return <MilestoneStepper steps={steps} currentIndex={currentIndex} selectedStep={selectedStep} onSelect={(index) => setSelectedStep(selectedStep === index ? null : index)} label="Print job progress. Select a milestone for details." />;
 }
 
 function CustomerAccountPage() {
