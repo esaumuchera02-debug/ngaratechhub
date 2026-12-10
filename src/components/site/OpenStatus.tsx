@@ -21,7 +21,7 @@ export function OpenStatus({ className = "" }: { className?: string }) {
         {status.open && <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-whatsapp opacity-60 motion-reduce:hidden" />}
         <span className={`relative inline-flex h-2 w-2 rounded-full ${status.open ? "bg-whatsapp" : "bg-destructive"}`} />
       </span>
-      {status.label}
+      <span className="hidden sm:inline">{status.label}</span><span className="sm:hidden">{status.open ? "Open · Closes 7 PM" : "Closed · Opens 9 AM"}</span>
     </span>
   );
 }
