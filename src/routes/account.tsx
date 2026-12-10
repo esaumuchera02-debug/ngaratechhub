@@ -35,21 +35,71 @@ const money = (value: number | null | undefined) => `KSh ${Number(value || 0).to
 const date = (value: string | null | undefined) => value ? new Date(value).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" }) : "—";
 
 function OrderProgress({ status, delivery }: { status: string; delivery: boolean }) {
+  const [selectedStep, setSelectedStep] = useState<number | null>(null);
   const steps = delivery
-    ? ["paid", "processing", "ready_for_dispatch", "shipped", "delivered"]
-    : ["paid", "processing", "ready_for_collection", "completed"];
-  const labels = delivery
-    ? ["Paid", "Preparing", "Dispatch ready", "Shipped", "Delivered"]
-    : ["Paid", "Preparing", "Ready for pickup", "Collected"];
-  const current = steps.indexOf(status);
+    ? [
+        { key: "paid", label: "Paid", detail: "Your payment has been confirmed. Your order is now in our fulfilment queue." },
+        { key: "processing", label: "Preparing", detail: "Our team is checking and preparing your items before dispatch." },
+        { key: "ready_for_dispatch", label: "Dispatch ready", detail: "Your order is packed and ready to be handed to the delivery rider." },
+        { key: "shipped", label: "Shipped", detail: "Your order has left the shop and is on its way to your delivery address." },
+        { key: "delivered", label: "Delivered", detail: "Your order has been marked as delivered." },
+      ]
+    : [
+        { key: "paid", label: "Paid", detail: "Your payment has been confirmed and your order is in our fulfilment queue." },
+        { key: "processing", label: "Preparing", detail: "Our team is picking and preparing your items for collection." },
+        { key: "ready_for_collection", label: "Ready for pickup", detail: "Your order is ready. Visit Ngara Tech Hub at Highlands Plaza, Ngara, opposite Qwetu Parklands." },
+        { key: "completed", label: "Collected", detail: "Your order has been collected. Thank you for shopping with Ngara Tech Hub." },
+      ];
   if (status === "cancelled") return <p className="mt-3 text-xs font-semibold text-destructive">This order was cancelled.</p>;
-  const activeIndex = current >= 0 ? current : status === "completed" ? steps.length - 1 : -1;
-  return <ol aria-label="Order progress" className="mt-4 grid gap-2" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
-    {labels.map((label, index) => <li key={label} className="min-w-0">
-      <div className={`relative h-1.5 overflow-visible rounded-full ${index < activeIndex ? "bg-emerald-500" : index === activeIndex ? "bg-emerald-500 shadow-[0_0_9px_rgba(16,185,129,0.45)] after:absolute after:right-0 after:top-1/2 after:h-2.5 after:w-2.5 after:-translate-y-1/2 after:rounded-full after:bg-emerald-500 after:ring-2 after:ring-background after:animate-pulse" : "bg-muted"}`} />
-      <p className={`mt-1 text-[10px] leading-tight ${index < activeIndex ? "font-bold text-emerald-700 dark:text-emerald-400" : index === activeIndex ? "font-extrabold text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"}`}>{label}</p>
-    </li>)}
-  </ol>;
+  const activeIndex = steps.findIndex((step) => step.key === status);
+  const currentIndex = activeIndex >= 0 ? activeIndex : status === "delivered" ? steps.length - 1 : -1;
+  const detailIndex = selectedStep ?? Math.max(0, currentIndex);
+  return <div className="mt-4">
+    <ol aria-label="Order progress. Select a milestone for details." className="grid gap-2" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+      {steps.map((step, index) => <li key={step.key} className="min-w-0">
+        <button type="button" onClick={() => setSelectedStep(selectedStep === index ? null : index)} aria-expanded={detailIndex === index && selectedStep !== null} className="group block w-full min-w-0 text-left">
+          <span className={`relative block h-1.5 rounded-full transition-colors ${index <= currentIndex ? "bg-emerald-500" : "bg-muted"}`}>
+            {index === currentIndex && <span className="absolute right-0 top-1/2 h-2.5 w-2.5 -translate-y-1/2 animate-pulse rounded-full bg-emerald-500 ring-2 ring-background" />}
+          </span>
+          <span className={`mt-1 block text-[10px] leading-tight ${index < currentIndex ? "font-bold text-emerald-700 dark:text-emerald-400" : index === currentIndex ? "font-extrabold text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"} group-hover:text-foreground`}>{step.label}</span>
+        </button>
+      </li>)}
+    </ol>
+    <div className="mt-2 rounded-lg bg-muted/40 px-3 py-2">
+      <p className="text-[11px] font-bold">{steps[detailIndex]?.label}{detailIndex === currentIndex ? " · Current status" : detailIndex < currentIndex ? " · Completed" : " · Upcoming"}</p>
+      <p className="mt-0.5 text-xs leading-5 text-muted-foreground">{steps[detailIndex]?.detail}</p>
+    </div>
+  </div>;
+}
+
+function PrintJobProgress({ status }: { status: string }) {
+  const [selectedStep, setSelectedStep] = useState<number | null>(null);
+  const steps = [
+    { keys: ["received"], label: "Received", detail: "Your print request has been received by our team." },
+    { keys: ["reviewing"], label: "Review", detail: "We are checking your files, specifications and print requirements." },
+    { keys: ["quoted", "awaiting_deposit"], label: "Quote", detail: status === "awaiting_deposit" ? "Your quote is ready. The job is waiting for the required deposit." : "Your print quote is ready for review." },
+    { keys: ["approved"], label: "Approved", detail: "Your specifications and quote have been approved. Production can proceed." },
+    { keys: ["in_production", "tape_binding"], label: "Production", detail: status === "tape_binding" ? "Your documents are being tape bound." : "Your documents are currently being printed and finished." },
+    { keys: ["ready_for_collection"], label: "Ready", detail: "Your print job is ready for collection at Ngara Tech Hub, Highlands Plaza, Ngara." },
+    { keys: ["completed"], label: "Collected", detail: "Your print job has been completed. Thank you for choosing Ngara Tech Hub." },
+  ];
+  if (status === "cancelled") return <p className="mt-3 text-xs font-semibold text-destructive">This print job was cancelled.</p>;
+  const currentIndex = steps.findIndex((step) => step.keys.includes(status));
+  const detailIndex = selectedStep ?? Math.max(0, currentIndex);
+  return <div className="mt-4">
+    <ol aria-label="Print job progress. Select a milestone for details." className="grid grid-cols-4 gap-x-2 gap-y-3 sm:grid-cols-7">
+      {steps.map((step, index) => <li key={step.label} className="min-w-0">
+        <button type="button" onClick={() => setSelectedStep(selectedStep === index ? null : index)} aria-expanded={detailIndex === index && selectedStep !== null} className="group block w-full text-left">
+          <span className={`block h-1.5 rounded-full transition-colors ${index <= currentIndex ? "bg-emerald-500" : "bg-muted"}`} />
+          <span className={`mt-1 block text-[10px] leading-tight ${index === currentIndex ? "font-extrabold text-emerald-700 dark:text-emerald-400" : index < currentIndex ? "font-bold text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"} group-hover:text-foreground`}>{step.label}</span>
+        </button>
+      </li>)}
+    </ol>
+    <div className="mt-3 rounded-lg bg-muted/40 px-3 py-2">
+      <p className="text-[11px] font-bold">{steps[detailIndex]?.label}{detailIndex === currentIndex ? " · Current status" : detailIndex < currentIndex ? " · Completed" : " · Upcoming"}</p>
+      <p className="mt-0.5 text-xs leading-5 text-muted-foreground">{steps[detailIndex]?.detail}</p>
+    </div>
+  </div>;
 }
 
 function CustomerAccountPage() {
@@ -78,7 +128,7 @@ function CustomerAccountPage() {
   const [whatsAppOptIn, setWhatsAppOptIn] = useState(false);
   const [whatsAppSaving, setWhatsAppSaving] = useState(false);
   const [accountTab, setAccountTab] = useState<"orders" | "prints" | "invoices" | "rewards" | "settings">("orders");
-  const [shopFilter, setShopFilter] = useState<"all" | "active" | "completed">("all");
+  const [shopFilter, setShopFilter] = useState<"all" | "active" | "ready" | "completed">("all");
 
   const loadPortal = async (accessToken: string) => {
     setLoading(true);
@@ -465,6 +515,7 @@ function CustomerAccountPage() {
 
       {sessionEmail && portal && !loading && (
         <>
+          <style>{`@keyframes accountPanelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } } .account-tab-panel:not(.hidden) { animation: accountPanelIn 220ms ease-out both; } @media (prefers-reduced-motion: reduce) { .account-tab-panel:not(.hidden) { animation: none; } }`}</style>
           <div className="mt-6 grid gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
             <aside className="h-fit rounded-2xl border bg-card p-3 lg:sticky lg:top-6">
               <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-3">
@@ -493,22 +544,22 @@ function CustomerAccountPage() {
                 </div>
               </section>
           <div className="grid gap-5 xl:grid-cols-2">
-            <section id="shop-orders" className={`min-w-0 rounded-2xl border bg-card p-4 sm:p-5 ${accountTab === "orders" ? "block" : "hidden"}`}>
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">Shop orders</h2><div className="flex gap-1 rounded-full bg-muted p-1" aria-label="Filter shop orders"><button type="button" onClick={() => setShopFilter("all")} aria-pressed={shopFilter === "all"} className={shopFilter === "all" ? "rounded-full bg-background px-3 py-1.5 text-xs font-bold shadow-sm" : "rounded-full px-3 py-1.5 text-xs font-semibold text-muted-foreground"}>All</button><button type="button" onClick={() => setShopFilter("active")} aria-pressed={shopFilter === "active"} className={shopFilter === "active" ? "rounded-full bg-background px-3 py-1.5 text-xs font-bold shadow-sm" : "rounded-full px-3 py-1.5 text-xs font-semibold text-muted-foreground"}>Active</button><button type="button" onClick={() => setShopFilter("completed")} aria-pressed={shopFilter === "completed"} className={shopFilter === "completed" ? "rounded-full bg-background px-3 py-1.5 text-xs font-bold shadow-sm" : "rounded-full px-3 py-1.5 text-xs font-semibold text-muted-foreground"}>Completed</button></div></div>
-              {portal.orders.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">No shop orders yet. <Link to="/shop" className="ml-1 font-bold text-primary underline">Browse phone accessories</Link> to find chargers, cases and screen protectors.</div> : <div className="space-y-4">{portal.orders.filter((order) => shopFilter === "all" || (shopFilter === "completed" ? ["delivered","completed","cancelled"].includes(order.status) : ["paid","processing","ready_for_collection","ready_for_dispatch","shipped"].includes(order.status))).length > 0 ? portal.orders.filter((order) => shopFilter === "all" || (shopFilter === "completed" ? ["delivered","completed","cancelled"].includes(order.status) : ["paid","processing","ready_for_collection","ready_for_dispatch","shipped"].includes(order.status))).map((order: PortalOrder) => <ShopOrderCard key={order.id} order={order} />) : <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">No {shopFilter} orders to show.</p>}</div>}
+            <section id="shop-orders" className={`account-tab-panel min-w-0 rounded-2xl border bg-card p-4 sm:p-5 ${accountTab === "orders" ? "block" : "hidden"}`}>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">Shop orders</h2><div className="flex flex-wrap gap-1 rounded-xl bg-muted p-1" aria-label="Filter shop orders">{([{id:"all",label:"All"},{id:"active",label:"In progress"},{id:"ready",label:"Ready for pickup"},{id:"completed",label:"Completed"}] as const).map((filter) => <button key={filter.id} type="button" onClick={() => setShopFilter(filter.id)} aria-pressed={shopFilter === filter.id} className={shopFilter === filter.id ? "rounded-lg bg-background px-3 py-1.5 text-xs font-bold shadow-sm" : "rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"}>{filter.label}<span className="ml-1 tabular-nums">{portal.orders.filter((order) => filter.id === "all" || (filter.id === "ready" ? ["ready_for_collection","ready_for_dispatch"].includes(order.status) : filter.id === "completed" ? ["delivered","completed","cancelled"].includes(order.status) : ["pending_payment","paid","processing","shipped"].includes(order.status))).length}</span></button>)}</div></div>
+              {portal.orders.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">No shop orders yet. <Link to="/shop" className="ml-1 font-bold text-primary underline">Browse phone accessories</Link> to find chargers, cases and screen protectors.</div> : <div className="space-y-4">{portal.orders.filter((order) => shopFilter === "all" || (shopFilter === "ready" ? ["ready_for_collection","ready_for_dispatch"].includes(order.status) : shopFilter === "completed" ? ["delivered","completed","cancelled"].includes(order.status) : ["pending_payment","paid","processing","shipped"].includes(order.status))).length > 0 ? portal.orders.filter((order) => shopFilter === "all" || (shopFilter === "ready" ? ["ready_for_collection","ready_for_dispatch"].includes(order.status) : shopFilter === "completed" ? ["delivered","completed","cancelled"].includes(order.status) : ["pending_payment","paid","processing","shipped"].includes(order.status))).map((order: PortalOrder) => <ShopOrderCard key={order.id} order={order} />) : <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">No {shopFilter === "active" ? "in progress" : shopFilter === "ready" ? "ready for pickup" : shopFilter} orders to show.</p>}</div>}
             </section>
-            <section id="print-jobs" className={`min-w-0 rounded-2xl border bg-card p-4 sm:p-5 ${accountTab === "prints" ? "block" : "hidden"}`}>
+            <section id="print-jobs" className={`account-tab-panel min-w-0 rounded-2xl border bg-card p-4 sm:p-5 ${accountTab === "prints" ? "block" : "hidden"}`}>
               <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">Print jobs</h2><span className="text-xs text-muted-foreground">{portal.printJobs.length} found</span></div>
               {portal.printJobs.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">No print jobs yet. <Link to="/printing" className="ml-1 font-bold text-primary underline">Explore printing services</Link> or <a href={waLink("Hello Ngara Tech Hub, I would like help placing a print order.")} target="_blank" rel="noreferrer" className="font-bold text-primary underline">message us on WhatsApp</a>.</div> : <div className="space-y-4">{portal.printJobs.map((job: PrintJob) => <PrintJobCard key={job.id} job={job} />)}</div>}
             </section>
             </div>
 
           <div className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary/5 px-4 py-3 text-sm"><span className="font-semibold">{sessionEmail}</span><span className="text-xs text-muted-foreground">Verified customer access</span></div>
-          <section id="invoices" className={`rounded-2xl border bg-card p-5 sm:p-6 ${accountTab === "invoices" ? "block" : "hidden"}`}>
+          <section id="invoices" className={`account-tab-panel rounded-2xl border bg-card p-5 sm:p-6 ${accountTab === "invoices" ? "block" : "hidden"}`}>
             <div className="mb-4"><p className="eyebrow">YOUR DOCUMENTS</p><h2 className="mt-1 text-xl font-extrabold">Invoices & receipts</h2><p className="mt-1 text-sm text-muted-foreground">Find and download invoices and M-PESA receipts for your shop orders.</p></div>
-            {portal.orders.filter((order) => Boolean(order.invoiceUrl) || order.receiptUrls.length > 0).length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">Your invoices and payment receipts will appear here when they are available for an order.</div> : <div className="divide-y rounded-xl border">{portal.orders.filter((order) => Boolean(order.invoiceUrl) || order.receiptUrls.length > 0).map((order) => <div key={order.id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div className="min-w-0"><p className="text-sm font-bold">Order {order.reference}</p><p className="mt-1 text-xs text-muted-foreground">{date(order.createdAt)} · {money(order.amountKes)}</p></div><div className="flex flex-wrap gap-2">{order.invoiceUrl && <a href={order.invoiceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground"><FileText className="h-3.5 w-3.5" /> Invoice PDF</a>}{order.receiptUrls.map((receipt, index) => <a key={receipt.receipt || index} href={receipt.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted"><ArrowDownToLine className="h-3.5 w-3.5" /> M-PESA receipt</a>)}</div></div>)}</div>}
+            {portal.orders.filter((order) => Boolean(order.invoiceUrl) || order.receiptUrls.length > 0).length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">Your invoices and payment receipts will appear here when they are available for an order.</div> : <div className="divide-y rounded-xl border">{portal.orders.filter((order) => Boolean(order.invoiceUrl) || order.receiptUrls.length > 0).map((order) => <div key={order.id} className="flex flex-wrap items-center justify-between gap-3 p-4"><div className="min-w-0"><p className="text-sm font-bold">Order {order.reference}</p><p className="mt-1 text-xs text-muted-foreground">{date(order.createdAt)} · {money(order.amountKes)}</p></div><div className="flex flex-wrap gap-2">{order.invoiceUrl && <a href={order.invoiceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground"><FileText className="h-3.5 w-3.5" /> Invoice PDF</a>}{order.receiptUrls.map((receipt, index) => <a key={receipt.receipt || index} href={receipt.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted"><ArrowDownToLine className="h-3.5 w-3.5" /> M-PESA receipt</a>)}<a href={waLink("Hello Ngara Tech Hub, please help me with the invoice or payment receipt for order " + order.reference + ".")} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted">WhatsApp help</a></div></div>)}</div>}
           </section>
-          <section id="rewards" className={`rounded-2xl border bg-card p-5 sm:p-6 ${accountTab === "rewards" ? "block" : "hidden"}`}>
+          <section id="rewards" className={`account-tab-panel rounded-2xl border bg-card p-5 sm:p-6 ${accountTab === "rewards" ? "block" : "hidden"}`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div><p className="eyebrow">NGARA REWARDS</p><h2 className="mt-1 text-xl font-extrabold">Your loyalty points</h2><p className="mt-1 text-sm text-muted-foreground">Earn 1 point for every KES 100 spent on paid shop orders. 1 point = KES 1 off your next eligible checkout.</p></div>
 {portal.loyalty.available ? (
@@ -520,7 +571,7 @@ function CustomerAccountPage() {
             {portal.loyalty.history.length > 0 && <div className="mt-5 border-t pt-4"><h3 className="text-sm font-bold">Recent rewards activity</h3><ul className="mt-2 divide-y">{portal.loyalty.history.slice(0, 8).map((entry: LoyaltyEntry, index: number) => <li key={entry.orderReference ?? entry.createdAt + index} className="flex items-center justify-between gap-3 py-2 text-sm"><div><p className="font-medium">{entry.reason === "paid_order_earn" ? "Points earned" : entry.reason === "checkout_redeem" ? "Points redeemed" : entry.reason === "checkout_redeem_refund" ? "Points returned" : "Rewards adjustment"}</p><p className="text-xs text-muted-foreground">{date(entry.createdAt)}{entry.orderReference ? " · Order " + entry.orderReference : ""}</p></div><span className={entry.points > 0 ? "font-bold text-emerald-700" : "font-bold text-foreground"}>{entry.points > 0 ? "+" : ""}{entry.points} pts</span></li>)}</ul></div>}
             <p className="mt-3 text-xs text-muted-foreground">Points are added after payment is confirmed. Redeemed points are returned automatically if an eligible checkout fails or is cancelled.</p>
           </section>
-          <section className={`rounded-2xl border bg-card p-5 sm:p-6 ${accountTab === "settings" ? "block" : "hidden"}`}>
+          <section className={`account-tab-panel rounded-2xl border bg-card p-5 sm:p-6 ${accountTab === "settings" ? "block" : "hidden"}`}>
             <p className="eyebrow">SHARE THE LOVE</p>
             <h2 className="mt-1 text-xl font-extrabold">Invite a friend to Ngara Tech Hub</h2>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Share your personal link. When a friend creates an account through it and makes their first qualifying paid shop purchase of KES 500 or more, you receive 100 points and they receive 50 points.</p>
@@ -574,7 +625,7 @@ function PrintJobCard({ job }: { job: PrintJob }) {
   return <article className="rounded-xl border bg-card p-4">
     <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="text-xs text-muted-foreground">Print reference {job.reference}</p><p className="mt-1 font-bold">{job.service}</p></div><span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">{printStatusLabel[job.status] || job.status}</span></div>
     <p className="mt-2 text-xs text-muted-foreground">Submitted {date(job.createdAt)} · Updated {date(job.updatedAt || job.createdAt)}</p>
-    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/40 px-3 py-2 text-xs text-muted-foreground"><span>Job progress:</span><span className="rounded-full bg-primary/10 px-2.5 py-1 font-bold text-primary"> <strong className="text-foreground">{printStatusLabel[job.status] || job.status}</strong></span></div>
+    <PrintJobProgress status={job.status} />
     {job.details && <p className="mt-3 whitespace-pre-wrap text-sm text-muted-foreground">{job.details}</p>}
     {job.quoteKes !== null && job.quoteKes !== undefined && <div className="mt-3 rounded-lg bg-muted/50 p-3 text-sm"><div className="flex justify-between"><span className="text-muted-foreground">Quote</span><strong>{money(job.quoteKes)}</strong></div><div className="mt-1 flex justify-between"><span className="text-muted-foreground">Deposit recorded</span><strong>{money(job.depositKes)}</strong></div><div className="mt-1 flex justify-between"><span className="text-muted-foreground">Balance</span><strong>{money(Math.max(0, job.quoteKes - (job.depositKes || 0)))}</strong></div></div>}
     {job.attachments.length > 0 && <div className="mt-3 border-t pt-3"><p className="mb-2 text-xs font-bold">Your artwork</p><div className="space-y-2">{job.attachments.map((file, index) => <a key={index} href={file.url} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-2 text-xs font-medium text-primary hover:underline"><span className="truncate">{file.name}</span><ArrowDownToLine className="h-4 w-4 shrink-0" /></a>)}</div><p className="mt-2 text-[11px] text-muted-foreground">Private download links expire after five minutes.</p></div>}
