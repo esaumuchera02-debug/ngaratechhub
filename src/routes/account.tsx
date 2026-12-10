@@ -445,8 +445,35 @@ function CustomerAccountPage() {
 
       {sessionEmail && portal && !loading && (
         <>
+          <div className="mt-6 grid gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
+            <aside className="h-fit rounded-2xl border bg-card p-3 lg:sticky lg:top-6">
+              <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-3">
+                <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-black text-primary">{(sessionEmail.split("@")[0]?.[0] || "C").toUpperCase()}</div>
+                <div className="min-w-0"><p className="text-sm font-bold">My account</p><p className="truncate text-xs text-muted-foreground">{sessionEmail}</p></div>
+              </div>
+              <nav aria-label="Customer account navigation" className="mt-3 grid gap-1 text-sm">
+                <a href="#account-overview" className="rounded-lg bg-primary/10 px-3 py-2.5 font-bold text-primary">Overview</a>
+                <a href="#shop-orders" className="rounded-lg px-3 py-2.5 font-medium text-muted-foreground hover:bg-muted hover:text-foreground">Shop orders</a>
+                <a href="#print-jobs" className="rounded-lg px-3 py-2.5 font-medium text-muted-foreground hover:bg-muted hover:text-foreground">Printing jobs</a>
+                <a href="#rewards" className="rounded-lg px-3 py-2.5 font-medium text-muted-foreground hover:bg-muted hover:text-foreground">Rewards</a>
+                <a href="#account-preferences" className="rounded-lg px-3 py-2.5 font-medium text-muted-foreground hover:bg-muted hover:text-foreground">Preferences</a>
+                <Link to="/contact" className="rounded-lg px-3 py-2.5 font-medium text-muted-foreground hover:bg-muted hover:text-foreground">Help & support</Link>
+              </nav>
+              <div className="mt-4 border-t pt-3"><Link to="/shop" className="flex items-center justify-center rounded-xl bg-primary px-3 py-2.5 text-sm font-bold text-primary-foreground hover:opacity-90">Continue shopping</Link></div>
+            </aside>
+            <div className="min-w-0 space-y-5">
+              <section id="account-overview" className="rounded-2xl border bg-card p-5 sm:p-6">
+                <p className="eyebrow">CUSTOMER WORKSPACE</p>
+                <div className="mt-1 flex flex-wrap items-end justify-between gap-3"><div><h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Welcome back</h2><p className="mt-1 text-sm text-muted-foreground">Your shop orders, print jobs and account updates in one place.</p></div><span className="rounded-full bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-700">Account verified</span></div>
+                <div className="mt-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
+                  <div className="rounded-xl border bg-muted/25 p-4"><p className="text-2xl font-black tabular-nums">{portal.orders.length}</p><p className="mt-1 text-xs text-muted-foreground">Shop orders</p></div>
+                  <div className="rounded-xl border bg-muted/25 p-4"><p className="text-2xl font-black tabular-nums">{portal.printJobs.length}</p><p className="mt-1 text-xs text-muted-foreground">Print jobs</p></div>
+                  <div className="rounded-xl border bg-muted/25 p-4"><p className="text-2xl font-black tabular-nums">{portal.orders.filter((order) => ["paid","processing","ready_for_collection","ready_for_dispatch","shipped"].includes(order.status)).length + portal.printJobs.filter((job) => !["completed","cancelled"].includes(job.status)).length}</p><p className="mt-1 text-xs text-muted-foreground">In progress</p></div>
+                  <div className="rounded-xl border bg-muted/25 p-4"><p className="text-2xl font-black tabular-nums">{portal.orders.filter((order) => ["delivered","completed"].includes(order.status)).length + portal.printJobs.filter((job) => job.status === "completed").length}</p><p className="mt-1 text-xs text-muted-foreground">Completed</p></div>
+                </div>
+              </section>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary/5 px-4 py-3 text-sm"><span className="font-semibold">{sessionEmail}</span><span className="text-xs text-muted-foreground">Verified customer access</span></div>
-          <section className="mt-6 rounded-2xl border border-primary/20 bg-primary/[0.04] p-5 sm:p-6">
+          <section id="rewards" className="rounded-2xl border bg-card p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div><p className="eyebrow">NGARA REWARDS</p><h2 className="mt-1 text-xl font-extrabold">Your loyalty points</h2><p className="mt-1 text-sm text-muted-foreground">Earn 1 point for every KES 100 spent on paid shop orders. 1 point = KES 1 off your next eligible checkout.</p></div>
 {portal.loyalty.available ? (
@@ -458,7 +485,7 @@ function CustomerAccountPage() {
             {portal.loyalty.history.length > 0 && <div className="mt-5 border-t pt-4"><h3 className="text-sm font-bold">Recent rewards activity</h3><ul className="mt-2 divide-y">{portal.loyalty.history.slice(0, 8).map((entry: LoyaltyEntry, index: number) => <li key={entry.orderReference ?? entry.createdAt + index} className="flex items-center justify-between gap-3 py-2 text-sm"><div><p className="font-medium">{entry.reason === "paid_order_earn" ? "Points earned" : entry.reason === "checkout_redeem" ? "Points redeemed" : entry.reason === "checkout_redeem_refund" ? "Points returned" : "Rewards adjustment"}</p><p className="text-xs text-muted-foreground">{date(entry.createdAt)}{entry.orderReference ? " · Order " + entry.orderReference : ""}</p></div><span className={entry.points > 0 ? "font-bold text-emerald-700" : "font-bold text-foreground"}>{entry.points > 0 ? "+" : ""}{entry.points} pts</span></li>)}</ul></div>}
             <p className="mt-3 text-xs text-muted-foreground">Points are added after payment is confirmed. Redeemed points are returned automatically if an eligible checkout fails or is cancelled.</p>
           </section>
-          <section className="mt-5 rounded-2xl border bg-card p-5 sm:p-6">
+          <section className="rounded-2xl border bg-card p-5 sm:p-6">
             <p className="eyebrow">SHARE THE LOVE</p>
             <h2 className="mt-1 text-xl font-extrabold">Invite a friend to Ngara Tech Hub</h2>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Share your personal link. When a friend creates an account through it and makes their first qualifying paid shop purchase of KES 500 or more, you receive 100 points and they receive 50 points.</p>
@@ -469,7 +496,7 @@ function CustomerAccountPage() {
             </div> : <p className="mt-3 text-sm text-muted-foreground">Your referral link is being prepared…</p>}
             {referralNotice && <p role="status" className="mt-3 rounded-lg bg-primary/5 p-3 text-sm">{referralNotice}</p>}
           </section>
-          <section className="mt-5 rounded-2xl border bg-card p-5 sm:p-6">
+          <section id="account-preferences" className="rounded-2xl border bg-card p-5 sm:p-6">
             <p className="eyebrow">WHATSAPP UPDATES</p>
             <h2 className="mt-1 text-xl font-extrabold">Choose whether we can send you offers</h2>
             <p className="mt-2 text-sm text-muted-foreground">Opt in to occasional product offers and relevant shop updates from Ngara Tech Hub on WhatsApp. This is optional and separate from order and delivery messages.</p>
@@ -477,15 +504,16 @@ function CustomerAccountPage() {
             {whatsAppOptIn && <label className="mt-3 block text-sm font-medium">WhatsApp mobile number<input type="tel" value={whatsAppPhone} onChange={(event) => setWhatsAppPhone(event.target.value)} placeholder="0712 345 678" className="mt-1.5 h-11 w-full max-w-sm rounded-lg border bg-background px-3" /></label>}
             <button type="button" disabled={whatsAppSaving} onClick={async () => { setWhatsAppSaving(true); try { const session = await supabase.auth.getSession(); const accessToken = session.data.session?.access_token; if (!accessToken) throw new Error("Please sign in again."); const saved = await saveMyWhatsAppConsent({ data: { optedIn: whatsAppOptIn, phone: whatsAppPhone }, headers: { Authorization: "Bearer " + accessToken } }); setWhatsAppPhone(saved.phone); setWhatsAppOptIn(saved.optedIn); toast.success(saved.optedIn ? "WhatsApp marketing consent saved." : "WhatsApp marketing messages turned off."); } catch (cause) { toast.error(cause instanceof Error ? cause.message : "Could not save your preference."); } finally { setWhatsAppSaving(false); } }} className="mt-4 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-60">{whatsAppSaving ? "Saving…" : "Save WhatsApp preference"}</button>
           </section>
-          <div className="mt-8 grid gap-8 lg:grid-cols-2">
-            <section>
+          <div className="grid gap-5 xl:grid-cols-2">
+            <section id="shop-orders" className="min-w-0 rounded-2xl border bg-card p-4 sm:p-5">
               <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">Shop orders</h2><span className="text-xs text-muted-foreground">{portal.orders.length} found</span></div>
               {portal.orders.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">No paid shop orders were found for this email yet.</div> : <div className="space-y-4">{portal.orders.map((order: PortalOrder) => <ShopOrderCard key={order.id} order={order} />)}</div>}
             </section>
-            <section>
+            <section id="print-jobs" className="min-w-0 rounded-2xl border bg-card p-4 sm:p-5">
               <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">Print jobs</h2><span className="text-xs text-muted-foreground">{portal.printJobs.length} found</span></div>
               {portal.printJobs.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">No print jobs were found for this email yet.</div> : <div className="space-y-4">{portal.printJobs.map((job: PrintJob) => <PrintJobCard key={job.id} job={job} />)}</div>}
             </section>
+            </div>
           </div>
         </>
       )}
