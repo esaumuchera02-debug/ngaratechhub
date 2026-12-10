@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, FileText, GraduationCap, Palette, Wallet } from "lucide-react";
 import { PHOTOS } from "@/lib/photos";
 import { Button } from "@/components/ui/button";
@@ -20,11 +20,15 @@ import { HeroPrices, PopularServices, FeaturedProducts } from "@/components/site
 import { productsQuery } from "@/lib/products";
 
 export const Route = createFileRoute("/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(productsQuery),
-  head: () => ({
-    ...pageHead('/', 'Bulk Printing, Photocopy & Phone Accessories in Ngara, Nairobi | Ngara Tech Hub', 'Bulk printing and photocopying in Ngara, Nairobi: documents, campaign printing, stickers, bottle labels, business cards, posters and branding — plus phone accessories. Chat on WhatsApp.', pexelsShare(9550363)),
+  head: () => {
+    const head = pageHead('/', 'Bulk Printing, Photocopy & Phone Accessories in Ngara, Nairobi | Ngara Tech Hub', 'Bulk printing and photocopying in Ngara, Nairobi: documents, campaign printing, stickers, bottle labels, business cards, posters and branding — plus phone accessories. Chat on WhatsApp.', pexelsShare(9550363));
+    return { ...head, links: [...(head.links ?? []),
+      { rel: "preload", as: "image", href: PHOTOS.heroDesktop, type: "image/jpeg", fetchPriority: "high", media: "(min-width: 768px)" },
+      { rel: "preload", as: "image", href: PHOTOS.heroMobile, type: "image/jpeg", fetchPriority: "high", media: "(max-width: 767px)" },
+    ],
     scripts: [{ type: "application/ld+json", children: JSON.stringify(localBusinessJsonLd) }],
-  }),
+    };
+  },
   component: Index,
   errorComponent: HomeError,
   notFoundComponent: () => <section className="container-site py-16"><h1 className="text-2xl font-bold">Page not found</h1><Button asChild className="mt-4"><Link to="/">Back to home</Link></Button></section>,
@@ -36,7 +40,7 @@ function HomeError() {
 }
 
 function Index() {
-  const { data: products } = useSuspenseQuery(productsQuery);
+  const { data: products = [] } = useQuery(productsQuery);
   const flowRef = useFlowReveal<HTMLDivElement>();
   return (
     <div ref={flowRef}>
