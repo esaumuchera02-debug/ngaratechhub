@@ -190,6 +190,13 @@
       "when": 1796778000000,
       "tag": "0026_session_bound_checkout_and_recommendation_privacy",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796911000000,
+      "tag": "0028_ngara_rewards_redemption",
+      "breakpoints": true
     }
   ]
 }
