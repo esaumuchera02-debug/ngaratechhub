@@ -86,7 +86,8 @@ function CartPage() {
       )}
 
       <OrderAgain />
-    </section>
+      </section>}
+    </div>
   );
 }
 
@@ -96,9 +97,9 @@ function OrderAgain() {
   const [history, setHistory] = useState<PastOrder[]>([]);
   const [added, setAdded] = useState<number | null>(null);
   useEffect(() => setHistory(readOrderHistory()), []);
-  if (!history.length) return null;
   return (
-    <section className="mt-12" aria-labelledby="order-again">
+    <div className="mt-12 min-h-48">
+      {history.length > 0 && <section aria-labelledby="order-again">
       <h2 id="order-again" className="text-xl font-bold">Order again</h2>
       <p className="mt-1 text-sm text-muted-foreground">Orders you sent from this phone or computer. Prices shown are from when you first ordered; we confirm the final price on WhatsApp.</p>
       <ul className="mt-4 grid gap-3 md:grid-cols-2">
