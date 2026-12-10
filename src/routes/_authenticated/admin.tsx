@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { draftEnquiryReply } from "@/lib/enquiry-reply.functions";
 import { updateShopOrderStatus } from "@/lib/order-status.functions";
 import { getAdminShopOrders } from "@/lib/admin-orders.functions";
+import { getAdminLoyaltySummary } from "@/lib/admin-loyalty.functions";
 import { createWalkInSale, getWalkInCounterStatus, recordWalkInInvoicePayment } from "@/lib/walk-in-checkout.functions";
 import { getAdminPrintOrders, updatePrintOrder } from "@/lib/print-orders.functions";
 import { containsPrice, customerWaLink, isPrintingEnquiry } from "@/lib/enquiry-reply";
@@ -30,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 function Admin() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const [tab, setTab] = useState<"products" | "orders" | "print" | "enquiries" | "analytics" | "reviews" | "bundles" | "walkin">("products");
+  const [tab, setTab] = useState<"products" | "orders" | "print" | "enquiries" | "analytics" | "reviews" | "bundles" | "walkin" | "loyalty">("products");
   const [salesRange, setSalesRange] = useState<"7d" | "30d" | "month">("7d");
   const [reviewFilter, setReviewFilter] = useState<"pending" | "approved" | "rejected">("pending");
   const [orderOverviewFilter, setOrderOverviewFilter] = useState<"all" | "new" | "incomplete" | "completed" | "cancelled" | "refunds" | "processing" | "collection" | "dispatch">("all");
@@ -74,6 +75,7 @@ function Admin() {
   const [walkInSending, setWalkInSending] = useState(false);
   const updateOrderStatus = useServerFn(updateShopOrderStatus);
   const fetchAdminOrders = useServerFn(getAdminShopOrders);
+  const fetchLoyaltySummary = useServerFn(getAdminLoyaltySummary);
   const fetchPrintOrders = useServerFn(getAdminPrintOrders);
   const savePrintOrder = useServerFn(updatePrintOrder);
   const createWalkInPayment = useServerFn(createWalkInSale);
@@ -116,6 +118,12 @@ function Admin() {
     enabled: role.data === true && Boolean(walkInCounterOrderId),
     refetchInterval: (query) => query.state.data && query.state.data.status !== "pending_payment" ? false : 2500,
     queryFn: () => fetchWalkInCounterStatus({ data: { orderId: walkInCounterOrderId! } }),
+  });
+  const loyaltyCustomers = useQuery({
+    queryKey: ["admin-loyalty-summary"],
+    enabled: role.data === true,
+    refetchInterval: 60_000,
+    queryFn: () => fetchLoyaltySummary(),
   });
   const reviews = useQuery({
     queryKey: ["admin-product-reviews"],
@@ -478,6 +486,7 @@ function Admin() {
             {([
               ["analytics", "Sales insights", "↗"],
               ["reviews", "Product reviews", "★"],
+              ["loyalty", "Ngara Rewards", "✦"],
               ["bundles", "Product bundles", "▣"],
               ["products", "Products", "▦"],
               ["orders", "Orders", "▤"],
@@ -840,6 +849,27 @@ function Admin() {
               <p className="mt-4 text-xs leading-relaxed text-muted-foreground">These figures are based on paid orders currently loaded in the admin dashboard. They do not include WhatsApp orders that were never entered into online checkout.</p>
             </article>
           </div>
+        </section>
+      ) : tab === "loyalty" ? (
+        <section className="mt-8 space-y-5">
+          <div><h2 className="text-xl font-bold">Ngara Rewards</h2><p className="mt-1 text-sm text-muted-foreground">Customer loyalty balances from the private points ledger. 1 point = KES 1 redemption value; points are earned on paid orders.</p></div>
+          {(() => {
+            const rows = loyaltyCustomers.data ?? [];
+            const totalPoints = rows.reduce((sum, customer) => sum + customer.balance, 0);
+            const totalEarned = rows.reduce((sum, customer) => sum + customer.earned, 0);
+            const totalRedeemed = rows.reduce((sum, customer) => sum + customer.redeemed, 0);
+            return <>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <div className="rounded-xl border bg-card p-4"><p className="text-xs text-muted-foreground">Rewards members</p><p className="mt-1 text-2xl font-black">{rows.length}</p></div>
+                <div className="rounded-xl border bg-card p-4"><p className="text-xs text-muted-foreground">Outstanding points</p><p className="mt-1 text-2xl font-black">{totalPoints.toLocaleString("en-KE")}</p><p className="text-xs text-muted-foreground">KES {totalPoints.toLocaleString("en-KE")} potential value</p></div>
+                <div className="rounded-xl border bg-card p-4"><p className="text-xs text-muted-foreground">Lifetime redeemed</p><p className="mt-1 text-2xl font-black">{totalRedeemed.toLocaleString("en-KE")}</p><p className="text-xs text-muted-foreground">{totalEarned.toLocaleString("en-KE")} points earned in total</p></div>
+              </div>
+              <div className="overflow-hidden rounded-xl border bg-card">
+                <div className="border-b px-4 py-3"><h3 className="font-bold">Customer rewards balances</h3></div>
+                {loyaltyCustomers.isLoading ? <p className="p-5 text-sm text-muted-foreground">Loading rewards…</p> : rows.length ? <div className="overflow-x-auto"><table className="w-full min-w-[680px] text-left text-sm"><thead className="bg-muted/50 text-xs text-muted-foreground"><tr><th className="px-4 py-3">Customer email</th><th className="px-4 py-3 text-right">Available</th><th className="px-4 py-3 text-right">Earned</th><th className="px-4 py-3 text-right">Redeemed</th><th className="px-4 py-3">Last activity</th></tr></thead><tbody className="divide-y">{rows.map((customer) => <tr key={customer.email}><td className="px-4 py-3 font-medium">{customer.email}</td><td className="px-4 py-3 text-right font-bold text-primary">{customer.balance.toLocaleString("en-KE")} pts</td><td className="px-4 py-3 text-right">{customer.earned.toLocaleString("en-KE")}</td><td className="px-4 py-3 text-right">{customer.redeemed.toLocaleString("en-KE")}</td><td className="px-4 py-3 text-muted-foreground">{new Date(customer.lastActivity).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}</td></tr>)}</tbody></table></div> : <p className="p-5 text-sm text-muted-foreground">No loyalty activity yet. Customers will appear after earning or redeeming points.</p>}
+              </div>
+            </>;
+          })()}
         </section>
       ) : tab === "bundles" ? (
         <ProductBundlesAdmin />
