@@ -46,7 +46,7 @@ export const createWalkInSale = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const phone = data.paymentMethod === "mpesa" ? normalizeKenyanPhone(data.phone!) : (data.phone ? normalizeKenyanPhone(data.phone) : "");
+    const phone = data.issueInvoice ? (data.phone ? normalizeKenyanPhone(data.phone) : "") : data.paymentMethod === "mpesa" ? normalizeKenyanPhone(data.phone!) : (data.phone ? normalizeKenyanPhone(data.phone) : "");
     let snapshot: Array<{ product_id?: string; name: string; unit_price_kes: number; quantity: number; sale_type?: string }>;
     let subtotalKes: number;
     if (data.mode === "products") {
