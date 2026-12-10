@@ -197,6 +197,13 @@
       "when": 1796911000000,
       "tag": "0028_ngara_rewards_redemption",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796912000000,
+      "tag": "0029_product_review_verification_security",
+      "breakpoints": true
     }
   ]
 }
