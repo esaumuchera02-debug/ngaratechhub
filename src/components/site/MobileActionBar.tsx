@@ -26,7 +26,7 @@ export function MobileActionBar() {
     <div className="pointer-events-none fixed inset-x-0 z-40 flex justify-center px-3 md:hidden" style={{ bottom: "calc(0.65rem + env(safe-area-inset-bottom))" }}>
       <nav aria-label="Shop quick actions" className="glass-tabbar pointer-events-auto grid w-full max-w-md grid-cols-4 gap-1 rounded-full border border-border/70 bg-background/90 p-1.5 shadow-xl backdrop-blur-xl">
         <button type="button" onClick={() => document.getElementById("device-finder")?.scrollIntoView({ behavior: "smooth", block: "center" })} className={item + " text-muted-foreground hover:text-primary"}><SlidersHorizontal className="h-5 w-5" /><span>Brand</span></button>
-        <Link to="/shop#catalogue" className={item + " text-muted-foreground hover:text-primary"}><ShoppingBag className="h-5 w-5" /><span>All products</span></Link>
+        <Link to="/shop" hash="catalogue" className={item + " text-muted-foreground hover:text-primary"}><ShoppingBag className="h-5 w-5" /><span>All products</span></Link>
         <Link to="/cart" className={item + " text-muted-foreground hover:text-primary"}><span className="relative"><ShoppingCart className="h-5 w-5" />{count > 0 && <span className="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] text-primary-foreground">{count}</span>}</span><span>Cart ({count})</span></Link>
         <a href={waLink("Hello Ngara Tech Hub! I am browsing phone accessories on your website. Please help me with a product.")} target="_blank" rel="noreferrer" className={item + " bg-whatsapp text-whatsapp-foreground"}><WhatsAppIcon /><span>Ask</span></a>
       </nav>
