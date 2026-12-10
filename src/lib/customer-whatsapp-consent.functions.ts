@@ -20,7 +20,7 @@ export const getMyWhatsAppConsent = createServerFn({ method: "GET" })
     const { data: auth, error } = await context.supabase.auth.getUser();
     if (error || !auth.user?.email || !auth.user.email_confirmed_at) throw new Error("Verify your email to manage preferences.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error: lookupError } = await supabaseAdmin.from("customer_whatsapp_consents")
+    const { data, error: lookupError } = await (supabaseAdmin as any).from("customer_whatsapp_consents")
       .select("phone,opted_in").eq("user_id", auth.user.id).maybeSingle();
     if (lookupError) throw new Error("WhatsApp preferences are temporarily unavailable.");
     return { optedIn: Boolean(data?.opted_in), phone: data?.phone ?? "" };
@@ -37,7 +37,7 @@ export const saveMyWhatsAppConsent = createServerFn({ method: "POST" })
     if (data.optedIn && !phone) throw new Error("Enter a valid Kenyan mobile number, such as 0712 345 678.");
     const now = new Date().toISOString();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error: saveError } = await supabaseAdmin.from("customer_whatsapp_consents").upsert({
+    const { error: saveError } = await (supabaseAdmin as any).from("customer_whatsapp_consents").upsert({
       user_id: user.id,
       email: user.email.trim().toLowerCase(),
       phone,
