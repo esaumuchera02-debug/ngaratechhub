@@ -524,7 +524,7 @@ function Admin() {
               {counterStatus.isLoading ? <div className="rounded-xl border p-6 text-sm text-muted-foreground">Loading sale details…</div> : counterStatus.data ? (
                 <>
                   <div className={`rounded-xl border p-5 ${counterStatus.data.paid ? "border-emerald-500/40 bg-emerald-500/5" : "border-amber-500/40 bg-amber-500/5"}`}>
-                    <p className="text-lg font-bold">{counterStatus.data.paid ? "✓ Payment received" : counterStatus.data.status === "payment_failed" || counterStatus.data.status === "cancelled" ? "Payment not completed" : "Waiting for customer to enter PIN…"}</p>
+                    <p className="text-lg font-bold">{counterStatus.data.paid ? "✓ Payment received" : counterStatus.data.status === "payment_failed" || counterStatus.data.status === "cancelled" ? "Payment not completed" : !counterStatus.data.payment_method ? "Proforma invoice issued — payment pending" : "Waiting for customer to enter PIN…"}</p>
                     <p className="mt-1 text-sm text-muted-foreground">{counterStatus.data.customer_phone || "No phone recorded"} · {formatKES(counterStatus.data.amount_kes)}</p>
                     {counterStatus.data.paid && <p className="mt-2 text-sm font-semibold">{counterStatus.data.payment?.mpesa_receipt_number ? `M-PESA Code: ${counterStatus.data.payment.mpesa_receipt_number}` : counterStatus.data.payment_reference ? `Till Reference: ${counterStatus.data.payment_reference}` : `Payment method: ${String(counterStatus.data.payment_method ?? "cash").replaceAll("_", " ")}`}</p>}
                     {!counterStatus.data.paid && <p className="mt-2 text-xs text-muted-foreground">This screen checks payment status automatically. Do not release goods until payment is confirmed.</p>}
@@ -542,6 +542,7 @@ function Admin() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {counterStatus.data.invoicePdfUrl && <Button asChild variant="outline"><a href={counterStatus.data.invoicePdfUrl} target="_blank" rel="noreferrer">View / Print Invoice</a></Button>}
+                    {!counterStatus.data.paid && counterStatus.data.customer_phone && counterStatus.data.invoicePdfUrl && <Button type="button" variant="outline" onClick={() => { const msg = "NGARA TECH HUB — PROFORMA INVOICE\nAmount due: " + formatKES(counterStatus.data.amount_kes) + "\nInvoice: " + counterStatus.data.invoicePdfUrl + "\nPay via M-PESA Till 3393370 using the invoice reference."; window.open("https://wa.me/" + String(counterStatus.data.customer_phone).replace(/\\D/g, "") + "?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer"); }}>Send Invoice via WhatsApp</Button>}
                     {counterStatus.data.paid && counterStatus.data.receiptPdfUrl && <Button asChild><a href={counterStatus.data.receiptPdfUrl} target="_blank" rel="noreferrer">View / Print PDF Receipt</a></Button>}
                     {counterStatus.data.paid && counterStatus.data.receiptThermalPdfUrl && <Button asChild variant="outline"><a href={counterStatus.data.receiptThermalPdfUrl} target="_blank" rel="noreferrer">80mm Counter Slip</a></Button>}
                     {counterStatus.data.paid && counterStatus.data.customer_phone && <Button type="button" variant="outline" onClick={() => {
