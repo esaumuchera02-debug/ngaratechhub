@@ -18,8 +18,11 @@ const walkInInput = z.object({
   tillReference: z.string().trim().max(40).optional(),
   discountKes: z.number().int().min(0).max(250000).default(0),
   items: z.array(z.object({ id: z.string().uuid(), quantity: z.number().int().min(1).max(50) })).max(30).default([]),
-  customAmountKes: z.number().int().min(1).max(250000).optional(),
-  description: z.string().trim().max(160).optional(),
+  customItems: z.array(z.object({
+    description: z.string().trim().min(1).max(160),
+    quantity: z.number().int().min(1).max(10000),
+    unitPriceKes: z.number().int().min(1).max(250000),
+  })).min(1).max(30).optional(),
 }).superRefine((value, ctx) => {
   if (!value.issueInvoice && value.paymentMethod === "mpesa" && (!value.phone || value.phone.length < 10)) {
     ctx.addIssue({ code: "custom", message: "Enter the customer's M-PESA phone number." });
@@ -30,8 +33,8 @@ const walkInInput = z.object({
   if (value.mode === "products" && value.items.length === 0) {
     ctx.addIssue({ code: "custom", message: "Add at least one in-stock product." });
   }
-  if (value.mode === "custom" && (!value.customAmountKes || !value.description?.trim())) {
-    ctx.addIssue({ code: "custom", message: "Enter a sale description and a valid amount." });
+  if (value.mode === "custom" && (!value.customItems?.length || value.customItems.some((item) => !item.description.trim()))) {
+    ctx.addIssue({ code: "custom", message: "Add at least one custom item with a description, quantity and unit price." });
   }
 });
 
@@ -64,8 +67,13 @@ export const createWalkInSale = createServerFn({ method: "POST" })
       });
       subtotalKes = Math.round(snapshot.reduce((sum, item) => sum + item.unit_price_kes * item.quantity, 0));
     } else {
-      subtotalKes = Number(data.customAmountKes);
-      snapshot = [{ name: data.description!.trim(), unit_price_kes: subtotalKes, quantity: 1, sale_type: "walk_in_custom" }];
+      snapshot = (data.customItems ?? []).map((item) => ({
+        name: item.description,
+        unit_price_kes: item.unitPriceKes,
+        quantity: item.quantity,
+        sale_type: "walk_in_custom",
+      }));
+      subtotalKes = Math.round(snapshot.reduce((sum, item) => sum + item.unit_price_kes * item.quantity, 0));
     }
     if (!Number.isSafeInteger(subtotalKes) || subtotalKes < 1 || subtotalKes > 250000) throw new Error("The subtotal must be between KES 1 and KES 250,000.");
     if (data.discountKes >= subtotalKes && data.discountKes !== 0) throw new Error("Discount must be less than the sale subtotal.");
