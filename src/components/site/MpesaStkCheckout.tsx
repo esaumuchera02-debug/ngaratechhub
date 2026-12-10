@@ -9,7 +9,7 @@ import { formatKES } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
 
-type CheckoutState = { orderId: string; checkoutRequestId: string; amountKes: number; deliveryFeeKes: number; discountKes: number; distanceKm: number | null } | null;
+type CheckoutState = { orderId: string; checkoutRequestId: string; amountKes: number; deliveryFeeKes: number; discountKes: number; loyaltyPointsRedeemed: number; distanceKm: number | null } | null;
 type PaymentState = "idle" | "pending" | "paid" | "failed" | "cancelled";
 type Fulfilment = "pickup" | "delivery";
 type DeliveryQuote = { distanceKm: number; deliveryFeeKes: number };
@@ -26,6 +26,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const [phone, setPhone] = useState("");
   const [checkoutSessionId, setCheckoutSessionId] = useState("");
   const [requestFirstOrderDiscount, setRequestFirstOrderDiscount] = useState(false);
+  const [redeemLoyalty, setRedeemLoyalty] = useState(false);
+  const [pointsToRedeem, setPointsToRedeem] = useState("0");
   const [emailCode, setEmailCode] = useState("");
   const [emailCodeSent, setEmailCodeSent] = useState(false);
   const [emailVerified, setEmailVerified] = useState(false);
@@ -150,7 +152,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
 
   const startPayment = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (requestFirstOrderDiscount && (!emailVerified || !verificationToken)) { setMessage("Verify your email to claim the 5% first-order discount, or untick the discount option to continue at the regular price."); return; }
+    if ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) { setMessage("Verify your email to use Ngara Rewards or claim the first-order discount."); return; }
     if (fulfilment === "delivery" && !quote) {
       setMessage("Calculate the delivery fee before continuing to payment.");
       return;
@@ -163,6 +165,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           customerName: name,
           customerEmail: email,
           requestFirstOrderDiscount,
+          pointsToRedeem: redeemLoyalty ? Math.max(0, Math.floor(Number(pointsToRedeem) || 0)) : 0,
           ...(requestFirstOrderDiscount ? { verificationToken, sessionId: checkoutSessionId } : {}),
           phone,
           items: items.map((item) => ({ id: cartProductId(item)!, qty: item.qty, phoneModel: item.details?.find((detail) => detail.startsWith("Phone model:"))?.slice("Phone model:".length).trim() ?? "", colour: item.details?.find((detail) => detail.startsWith("Colour:"))?.slice("Colour:".length).trim() ?? "" })),
@@ -170,7 +173,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           deliveryAddress: fulfilment === "delivery" ? deliveryAddress.trim() : "",
         },
       });
-      setOrder({ orderId: result.orderId, checkoutRequestId: result.checkoutRequestId, amountKes: result.amountKes, deliveryFeeKes: result.deliveryFeeKes, discountKes: result.discountKes, distanceKm: result.distanceKm });
+      setOrder({ orderId: result.orderId, checkoutRequestId: result.checkoutRequestId, amountKes: result.amountKes, deliveryFeeKes: result.deliveryFeeKes, discountKes: result.discountKes, loyaltyPointsRedeemed: result.loyaltyPointsRedeemed ?? 0, distanceKm: result.distanceKm });
       setPaymentState("pending");
       setMessage("STK Push sent. Check your phone and enter your M-PESA PIN to approve the payment.");
     } catch (error) {
@@ -202,6 +205,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
         <div className="mt-3 space-y-3">
           <div className="rounded-lg bg-secondary/50 p-3 text-sm">
             {order.discountKes > 0 && <div className="flex justify-between"><span>First-order discount (5%)</span><strong className="text-primary">−{formatKES(order.discountKes)}</strong></div>}
+            {order.loyaltyPointsRedeemed > 0 && <div className="flex justify-between"><span>Ngara Rewards ({order.loyaltyPointsRedeemed} points)</span><strong className="text-primary">−{formatKES(order.loyaltyPointsRedeemed)}</strong></div>}
             <div className="flex justify-between"><span>Delivery</span><strong>{formatKES(order.deliveryFeeKes)}</strong></div>
             {order.distanceKm != null && <p className="mt-1 text-xs text-muted-foreground">Road distance: {order.distanceKm.toFixed(1)} km</p>}
             <div className="mt-2 flex justify-between border-t pt-2"><span className="font-semibold">Total charged</span><strong>{formatKES(order.amountKes)}</strong></div>
@@ -287,8 +291,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
                 <span className="mt-1 block text-xs text-muted-foreground">Save 5% on eligible first orders. Email verification is only needed if you choose this offer.</span>
               </span>
             </label>
-            {requestFirstOrderDiscount && <div className="space-y-2 border-t pt-3">
-              <div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold">Verify your email for the discount</p>{emailVerified && <span className="text-xs font-semibold text-green-700">Verified</span>}</div>
+            {(requestFirstOrderDiscount || redeemLoyalty) && <div className="space-y-2 border-t pt-3">
+              <div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold">Verify your email for rewards</p>{emailVerified && <span className="text-xs font-semibold text-green-700">Verified</span>}</div>
               {!emailVerified && <>
                 <Button type="button" variant="outline" onClick={() => void requestEmailCode()} disabled={verifyingEmail || !checkoutSessionId || !email.includes("@") || phone.trim().length < 10} className="w-full">
                   {verifyingEmail ? "Please wait…" : emailCodeSent ? "Resend verification code" : "Email me a verification code"}
@@ -301,12 +305,19 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               <p className="text-xs text-muted-foreground">The code expires after 10 minutes and is linked to your email and M-PESA number.</p>
             </div>}
           </div>
+          <div className="space-y-3 rounded-lg border border-primary/20 bg-primary/[0.035] p-3">
+            <label className="flex cursor-pointer items-start gap-3">
+              <input type="checkbox" checked={redeemLoyalty} onChange={(event) => { setRedeemLoyalty(event.target.checked); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setEmailCode(""); setMessage(""); }} className="mt-1 h-4 w-4 accent-primary" />
+              <span><span className="block text-sm font-semibold">Use my Ngara Rewards points</span><span className="mt-1 block text-xs text-muted-foreground">1 point = KES 1 off. Verify your email to protect your rewards balance. Your available balance is checked securely before payment.</span></span>
+            </label>
+            {redeemLoyalty && <div className="space-y-1.5"><Label htmlFor="loyalty-points">Points to redeem</Label><Input id="loyalty-points" type="number" min="1" max="250000" step="1" inputMode="numeric" value={pointsToRedeem} onChange={(event) => setPointsToRedeem(event.target.value.replace(/\D/g, "").slice(0, 6))} /><p className="text-xs text-muted-foreground">Enter the number of points you want to use. The server checks your real balance and caps the discount at your eligible order subtotal.</p></div>}
+          </div>
           <section className="space-y-2 rounded-lg border p-3">
             <h4 className="text-sm font-semibold">3. Pay with M-PESA</h4>
             <div className="space-y-1 text-sm"><div className="flex justify-between"><span>Subtotal</span><strong>{formatKES(merchandiseSubtotal)}</strong></div>{fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery</span><strong>{quote ? formatKES(quote.deliveryFeeKes) : "Calculate first"}</strong></div>}<div className="flex justify-between border-t pt-2 font-semibold"><span>Estimated total</span><strong>{formatKES(merchandiseSubtotal + (fulfilment === "delivery" ? quote?.deliveryFeeKes ?? 0 : 0))}</strong></div></div>
           </section>
           {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
-          <Button type="submit" disabled={busy || (requestFirstOrderDiscount && (!emailVerified || !verificationToken)) || (fulfilment === "delivery" && !quote)} className="w-full bg-green-600 text-white hover:bg-green-700">
+          <Button type="submit" disabled={busy || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && !quote)} className="w-full bg-green-600 text-white hover:bg-green-700">
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Smartphone className="mr-2 h-4 w-4" />}
             {busy ? "Sending STK Push…" : "Pay " + formatKES(merchandiseSubtotal + (fulfilment === "delivery" ? quote?.deliveryFeeKes ?? 0 : 0)) + " via M-PESA STK"}
           </Button>
