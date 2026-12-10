@@ -12,6 +12,7 @@ import { waLink } from "@/lib/business";
 type PortalData = Awaited<ReturnType<typeof getCustomerPortalData>>;
 type PortalOrder = PortalData["orders"][number];
 type PrintJob = PortalData["printJobs"][number];
+type LoyaltyEntry = PortalData["loyalty"]["history"][number];
 
 export const Route = createFileRoute("/account")({
   head: () => privatePageHead("/account", "My Orders & Files | Ngara Tech Hub", "Sign in to track your Ngara Tech Hub shop orders, print jobs and receipts."),
@@ -408,6 +409,14 @@ function CustomerAccountPage() {
       {sessionEmail && portal && !loading && (
         <>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary/5 px-4 py-3 text-sm"><span className="font-semibold">{sessionEmail}</span><span className="text-xs text-muted-foreground">Verified customer access</span></div>
+          <section className="mt-6 rounded-2xl border border-primary/20 bg-primary/[0.04] p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div><p className="eyebrow">NGARA REWARDS</p><h2 className="mt-1 text-xl font-extrabold">Your loyalty points</h2><p className="mt-1 text-sm text-muted-foreground">Earn 1 point for every KES 100 spent on paid shop orders. 1 point = KES 1 off your next eligible checkout.</p></div>
+              <div className="rounded-xl bg-card px-5 py-3 text-right shadow-sm"><p className="text-xs font-semibold text-muted-foreground">Available balance</p><p className="text-3xl font-black text-primary">{portal.loyalty.balance.toLocaleString("en-KE")} <span className="text-sm">pts</span></p></div>
+            </div>
+            {portal.loyalty.history.length > 0 && <div className="mt-5 border-t pt-4"><h3 className="text-sm font-bold">Recent rewards activity</h3><ul className="mt-2 divide-y">{portal.loyalty.history.slice(0, 8).map((entry: LoyaltyEntry, index: number) => <li key={entry.orderReference ?? entry.createdAt + index} className="flex items-center justify-between gap-3 py-2 text-sm"><div><p className="font-medium">{entry.reason === "paid_order_earn" ? "Points earned" : entry.reason === "checkout_redeem" ? "Points redeemed" : entry.reason === "checkout_redeem_refund" ? "Points returned" : "Rewards adjustment"}</p><p className="text-xs text-muted-foreground">{date(entry.createdAt)}{entry.orderReference ? " · Order " + entry.orderReference : ""}</p></div><span className={entry.points > 0 ? "font-bold text-emerald-700" : "font-bold text-foreground"}>{entry.points > 0 ? "+" : ""}{entry.points} pts</span></li>)}</ul></div>}
+            <p className="mt-3 text-xs text-muted-foreground">Points are added after payment is confirmed. Redeemed points are returned automatically if an eligible checkout fails or is cancelled.</p>
+          </section>
           <div className="mt-8 grid gap-8 lg:grid-cols-2">
             <section>
               <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">Shop orders</h2><span className="text-xs text-muted-foreground">{portal.orders.length} found</span></div>
