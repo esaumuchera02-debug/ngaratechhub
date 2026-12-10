@@ -44,8 +44,8 @@ export function MobileActionBar() {
 
 export function AnnouncementBar() {
   return (
-    <div className="bg-primary text-primary-foreground">
-      <div className="container-site flex items-center justify-center gap-2 py-2 text-center text-xs font-medium sm:text-sm">
+    <div className="min-h-10 bg-primary text-primary-foreground">
+      <div className="container-site flex min-h-10 flex-nowrap items-center justify-center gap-2 overflow-hidden py-2 text-center text-[11px] font-medium sm:text-sm">
         <OpenStatus />
         <span aria-hidden className="hidden opacity-50 sm:inline">·</span>
         <span className="hidden sm:inline">Ngara, Nairobi</span>
