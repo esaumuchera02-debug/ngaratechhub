@@ -19,7 +19,7 @@ export const getMyReferralCode = createServerFn({ method: "GET" })
     if (existing.error) throw new Error("Referral details are temporarily unavailable.");
     if (existing.data?.referral_code) return { code: existing.data.referral_code };
     for (let attempt = 0; attempt < 4; attempt++) {
-      const code = randomBytes(5).toString("hex").slice(0, 8).toUpperCase();
+      const code = randomBytes(4).toString("hex").toUpperCase();
       const created = await supabaseAdmin.from("customer_referrals")
         .insert({ referrer_email: email, referral_code: code, status: "available" })
         .select("referral_code").single();
@@ -38,9 +38,13 @@ export const applyReferralCode = createServerFn({ method: "POST" })
     if (authError || !email || !auth.user?.email_confirmed_at) throw new Error("Verify your email before applying a referral.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: referral, error: lookupError } = await supabaseAdmin.from("customer_referrals")
-      .select("id,referrer_email,status").eq("referral_code", data.code.toUpperCase()).maybeSingle();
+      .select("id,referrer_email,status,created_at").eq("referral_code", data.code.toUpperCase()).maybeSingle();
     if (lookupError) throw new Error("We couldn't verify that referral code.");
     if (!referral || referral.status !== "available") throw new Error("That referral link is invalid or has already been used.");
+    const accountCreatedAt = new Date(auth.user.created_at).getTime();
+    if (!Number.isFinite(accountCreatedAt) || accountCreatedAt < new Date(referral.created_at).getTime()) {
+      throw new Error("Referral links are available to newly created customer accounts only.");
+    }
     if (referral.referrer_email.toLowerCase() === email) throw new Error("You cannot use your own referral code.");
     const { data: existing, error: existingError } = await supabaseAdmin.from("customer_referrals")
       .select("id").eq("referred_email", email).maybeSingle();
