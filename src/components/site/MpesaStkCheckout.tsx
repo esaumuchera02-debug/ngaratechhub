@@ -245,24 +245,36 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               </button>
             </div>
           </fieldset>
-          {fulfilment === "delivery" && <div className="space-y-2 rounded-lg border p-3">
-            <p className="flex items-center text-sm font-semibold"><MapPin className="mr-1 h-4 w-4" /> Delivery location</p>
-            <div className="space-y-1.5"><Label htmlFor="delivery-address">Delivery address *</Label>
-            <Input id="delivery-address" autoComplete="street-address" placeholder="Building, floor, house number or road" value={deliveryStreet} onChange={(event) => { setDeliveryStreet(event.target.value); setQuote(null); }} maxLength={180} required /></div>
-            <div className="space-y-1.5"><Label htmlFor="delivery-zone">Delivery zone / area *</Label>
+          {fulfilment === "delivery" && <div className="space-y-3 rounded-lg border p-3">
+            <div>
+              <p className="flex items-center text-sm font-semibold"><MapPin className="mr-1 h-4 w-4" /> Delivery location</p>
+              <p className="mt-1 text-xs text-muted-foreground">Give us enough detail to identify the exact drop-off point. A nearby landmark helps our rider find you.</p>
+            </div>
+            <div className="space-y-1.5"><Label htmlFor="delivery-address">Building, street or estate *</Label>
+            <Input id="delivery-address" autoComplete="street-address" placeholder="e.g. Apt 4, Jade Residency, 3rd Parklands Ave" value={deliveryStreet} onChange={(event) => { setDeliveryStreet(event.target.value); setQuote(null); }} maxLength={180} required />
+            <p className="text-[11px] text-muted-foreground">Include building name, house/door number, road or estate where possible.</p></div>
+            <div className="space-y-1.5"><Label htmlFor="delivery-zone">Neighbourhood / area *</Label>
             <Input id="delivery-zone" autoComplete="address-level2" placeholder="e.g. Parklands, Westlands, Nairobi CBD" value={deliveryZone} onChange={(event) => { setDeliveryZone(event.target.value); setQuote(null); }} maxLength={100} required /></div>
+            <div className="rounded-md bg-secondary/40 p-2.5 text-xs text-muted-foreground">
+              <p className="font-semibold text-foreground">Before you calculate</p>
+              <p className="mt-1">Use a Nairobi estate, road or building name—not just “Nairobi”. Add a recognisable landmark or gate name in the address field if the building is difficult to find.</p>
+            </div>
             <Button type="button" variant="outline" onClick={() => void calculateQuote()} disabled={quoting || deliveryAddress.trim().length < 5} className="w-full">
               {quoting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <MapPin className="mr-2 h-4 w-4" />}
               {quoting ? "Calculating road distance…" : "Calculate delivery fee"}
             </Button>
             {quote && <div className="rounded-md bg-secondary/60 p-3 text-sm">
-              <div className="flex justify-between"><span>Road distance</span><strong>{quote.distanceKm.toFixed(1)} km</strong></div>
+              <div className="flex justify-between"><span>Driving distance (fee calculation)</span><strong>{quote.distanceKm.toFixed(1)} km</strong></div>
               <div className="mt-1 flex justify-between"><span>Products subtotal</span><strong>{formatKES(merchandiseSubtotal)}</strong></div>
               
               <div className="mt-1 flex justify-between"><span>Delivery fee</span><strong>{formatKES(quote.deliveryFeeKes)}</strong></div>
               <div className="mt-2 flex justify-between border-t pt-2 font-semibold"><span>Estimated total before any first-order discount</span><span>{formatKES(merchandiseSubtotal + quote.deliveryFeeKes)}</span></div><p className="mt-2 text-xs text-muted-foreground">Your 5% first-order discount is checked and applied automatically at checkout if eligible.</p>
             </div>}
-            <p className="text-xs text-muted-foreground">Delivery is calculated using driving distance from Ngara Tech Hub. Minimum delivery fee: KSh 150.</p>
+            <div className="rounded-md border border-primary/20 bg-primary/5 p-3 text-xs">
+              <p className="font-semibold text-foreground">Delivery timing</p>
+              <p className="mt-1 text-muted-foreground">The distance shown is used to calculate your delivery fee; it is not a live arrival-time estimate. We’ll confirm the delivery window with you after your order is placed.</p>
+            </div>
+            <p className="text-xs text-muted-foreground">Delivery is calculated using driving distance from Ngara Tech Hub. Minimum delivery fee: KSh 150. Locations beyond the online Nairobi delivery area need a manual quote.</p>
             <p className="text-[10px] text-muted-foreground">Powered by Google, ©2026 Google</p>
           </div>}
           <fieldset className="space-y-3 rounded-lg border p-3">
