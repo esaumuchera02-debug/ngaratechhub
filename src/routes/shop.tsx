@@ -10,6 +10,7 @@ import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { pageHead } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
 import { ProductCard } from "@/components/site/ProductCard";
+import { PhoneBundleCustomizer } from "@/components/site/PhoneBundleCustomizer";
 import { ShopBundles } from "@/components/site/ShopBundles";
 import { SHOP_CATEGORIES, productCategory, productBrand, productCompatibility } from "@/lib/shop-catalogue";
 import { availablePhoneModels, productMatchesSearch } from "@/lib/product-discovery";
@@ -153,6 +154,8 @@ function ShopPage() {
         )}
       </div>
 
+
+      <PhoneBundleCustomizer products={data} />
       <div className="mt-12 flex flex-col gap-4 rounded-xl border bg-secondary/40 p-5 md:flex-row md:items-center md:justify-between md:p-7">
         <div><p className="eyebrow">NEED A HAND?</p><h2 className="mt-2 text-lg font-bold">Not sure which accessory fits your phone?</h2><p className="mt-1 text-sm text-muted-foreground">Tell us your exact phone model and we’ll help confirm compatibility and stock.</p></div>
         <a href={waLink("Hello Ngara Tech Hub, please help me find an accessory compatible with my phone. My phone model is: ")} target="_blank" rel="noreferrer" className="btn-lift inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-whatsapp px-5 py-3 text-sm font-semibold text-whatsapp-foreground"><WhatsAppIcon /> Chat with us</a>
