@@ -10,7 +10,7 @@ export const Route = createFileRoute("/api/public/documents/$token")({
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { data: order, error } = await supabaseAdmin.from("orders")
-            .select("id,customer_name,customer_email,customer_phone,amount_kes,items,fulfilment_method,delivery_address,delivery_fee_kes,discount_kes,created_at,status,payment_method,payment_reference,company_name,kra_pin,billing_contact_person,billing_email,billing_address")
+            .select("id,customer_name,customer_email,customer_phone,amount_kes,items,fulfilment_method,delivery_address,delivery_fee_kes,discount_kes,created_at,status,paid_at,payment_method,payment_reference,company_name,kra_pin,billing_contact_person,billing_email,billing_address")
             .eq("id", claims.orderId).maybeSingle();
           if (error || !order) return new Response("Document not found.", { status: 404 });
 
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/api/public/documents/$token")({
               if (paymentError || !data?.mpesa_receipt_number) return new Response("The M-PESA receipt is not available until payment is verified.", { status: 404 });
               payment = { ...data, payment_method: "mpesa" };
             } else {
-              if (order.status !== "paid" || !["cash", "direct_till"].includes(String(order.payment_method))) {
+              if (!order.paid_at || !["cash", "direct_till"].includes(String(order.payment_method))) {
                 return new Response("The counter receipt is not available until payment is recorded.", { status: 404 });
               }
               payment = { amount_kes: Number(order.amount_kes), payment_method: order.payment_method, payment_reference: order.payment_reference };
