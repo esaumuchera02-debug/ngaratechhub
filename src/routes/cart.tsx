@@ -31,12 +31,12 @@ function CartPage() {
   const pending = items.some((i) => i.price == null || i.pending?.length);
 
   return (
-    <section className="container-site pb-16 pt-10 md:pt-16">
+    <section className="container-site min-h-[min(720px,75vh)] pb-16 pt-10 md:pt-16">
       <p className="eyebrow">Cart</p>
       <h1 className="display mt-2 text-4xl md:text-5xl">Your cart</h1>
 
       {!ready ? (
-        <div className="mt-10 h-40 animate-pulse rounded-xl bg-surface" aria-label="Loading cart" />
+        <div className="mt-8 grid min-h-[min(560px,65vh)] gap-6 lg:grid-cols-[1fr_420px] lg:items-start" aria-label="Loading cart" aria-busy="true"><div className="space-y-4"><div className="h-7 w-40 animate-pulse rounded bg-surface" /><div className="h-28 animate-pulse rounded-xl bg-surface" /><div className="h-28 animate-pulse rounded-xl bg-surface" /></div><div className="h-[min(560px,65vh)] animate-pulse rounded-xl bg-surface" /></div>
       ) : items.length === 0 ? (
         <div className="mt-10 flex flex-col items-center rounded-xl border bg-card px-6 py-14 text-center">
           <ShoppingBag className="h-10 w-10 text-muted-foreground" />
