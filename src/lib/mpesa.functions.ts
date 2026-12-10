@@ -494,7 +494,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
           p_order_id: order.id,
           p_customer_email: email,
           p_requested_points: data.pointsToRedeem,
-          p_max_discount_kes: Math.max(0, Math.round(subtotal) - discountKes),
+          p_max_discount_kes: Math.max(0, Math.round(subtotal) - discountKes - 1),
         });
         if (redemptionError) throw redemptionError;
         loyaltyPointsRedeemed = Math.max(0, Number(redeemed ?? 0));
