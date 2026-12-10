@@ -422,6 +422,11 @@ export type Database = {
           customer_email?: string | null
           customer_name?: string
           customer_phone?: string | null
+          company_name?: string | null
+          kra_pin?: string | null
+          billing_contact_person?: string | null
+          billing_email?: string | null
+          billing_address?: string | null
           delivery_address?: string | null
           delivery_distance_km?: number | null
           delivery_fee_kes?: number
