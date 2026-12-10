@@ -72,9 +72,7 @@ function CartPage() {
               <p className="mb-2 text-sm font-semibold">Secure online checkout</p>
               <div className="grid gap-2">
                 <ContinueShopping toShop={toShop} />
-                <a href="#online-checkout" className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-4 text-base font-bold text-primary-foreground shadow-md ring-2 ring-primary/20 hover:brightness-105">
-                  <CreditCard className="h-5 w-5" /> Order Online
-                </a>
+
               </div>
             </div>
             <div className="mt-4"><TrustBadges compact /></div>
@@ -82,6 +80,19 @@ function CartPage() {
             <div className="mt-4"><MpesaPayment /></div>
             <button onClick={clear} className="mt-3 w-full text-xs text-muted-foreground hover:text-foreground">Clear cart</button>
           </aside>
+          <div className="lg:col-span-2"><CartRecommendations /></div>
+          <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 px-4 pb-3 pt-3 shadow-lg backdrop-blur sm:hidden">
+            <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Cart total</p>
+                <p className="truncate text-lg font-extrabold tabular-nums">{formatKES(total)}</p>
+                {pending && <p className="text-[10px] text-muted-foreground">Estimated · confirm price</p>}
+              </div>
+              <a href="#online-checkout" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground shadow-sm">
+                <CreditCard className="h-4 w-4" /> Checkout
+              </a>
+            </div>
+          </div>
         </div>
       )}
 
