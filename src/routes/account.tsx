@@ -446,7 +446,7 @@ function CustomerAccountPage() {
             </div> : <p className="mt-3 text-sm text-muted-foreground">Your referral link is being prepared…</p>}
             {referralNotice && <p role="status" className="mt-3 rounded-lg bg-primary/5 p-3 text-sm">{referralNotice}</p>}
           </section>
-          <div className="mt-8 grid gap-8 lg:grid-cols-2>
+          <div className="mt-8 grid gap-8 lg:grid-cols-2">
             <section>
               <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">Shop orders</h2><span className="text-xs text-muted-foreground">{portal.orders.length} found</span></div>
               {portal.orders.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">No paid shop orders were found for this email yet.</div> : <div className="space-y-4">{portal.orders.map((order: PortalOrder) => <ShopOrderCard key={order.id} order={order} />)}</div>}
