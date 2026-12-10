@@ -1,22 +1,29 @@
-import { useState } from "react";
-import { waLink } from "@/lib/business";
+import { useMemo, useState } from "react";
+import { LAMINATION_FEES } from "@/lib/service-details";
+import { waLink, formatKES } from "@/lib/business";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 
-const QTY = ["Under 50", "50", "100", "200", "500", "1,000+"];
 const TYPES = ["Black & white", "Full colour"];
 const SIDES = ["Single-sided", "Double-sided"];
 const FINISH = ["None", "Stapled", "Spiral binding"];
+const PAPERS = ["White 80gsm", "Cream 80gsm", "White 100gsm", "Glossy 150gsm"];
+const SIZES = ["A4", "A3"];
+const LAMINATION = ["No lamination", "ID size", "A4", "A3"];
 
-export function buildJobMessage(j: { qty: string; type: string; sides: string; finish: string; notes: string }) {
+export function buildJobMessage(j: { qty: number; type: string; sides: string; finish: string; notes: string; size: string; paper: string; lamination: string; laminateSheets: number }) {
+  const laminateFee = j.lamination === "ID size" ? LAMINATION_FEES.id : j.lamination === "A4" ? LAMINATION_FEES.a4 : j.lamination === "A3" ? LAMINATION_FEES.a3 : 0;
   return [
     "Hello Ngara Tech Hub, I'd like a quote for a bulk printing job:",
-    `• Pages/copies: ${j.qty}`,
+    `• Pages: ${j.qty.toLocaleString("en-KE")}`,
     `• Print: ${j.type}`,
+    `• Paper size: ${j.size}`,
+    `• Paper stock: ${j.paper}`,
     `• Sides: ${j.sides}`,
     `• Finishing: ${j.finish}`,
+    j.lamination !== "No lamination" ? `• Lamination: ${j.lamination} × ${j.laminateSheets} sheet(s) — lamination estimate ${formatKES(laminateFee * j.laminateSheets)}` : "",
     j.notes.trim() ? `• Notes: ${j.notes.trim()}` : "",
-    "I'll send the file here. Please confirm the price and pickup time.",
-  ].filter(Boolean).join("\n");
+    "Please confirm the complete printing, finishing and collection price before production.",
+  ].filter(Boolean).join("\\n");
 }
 
 function Pills({ label, options, value, onChange }: { label: string; options: string[]; value: string; onChange: (v: string) => void }) {
@@ -36,31 +43,63 @@ function Pills({ label, options, value, onChange }: { label: string; options: st
 }
 
 export function PrintJobBuilder() {
-  const [qty, setQty] = useState("100");
-  const [type, setType] = useState<string>("Black & white");
-  const [sides, setSides] = useState<string>("Single-sided");
-  const [finish, setFinish] = useState<string>("None");
+  const [qty, setQty] = useState("200");
+  const [type, setType] = useState("Black & white");
+  const [sides, setSides] = useState("Single-sided");
+  const [finish, setFinish] = useState("None");
+  const [size, setSize] = useState("A4");
+  const [paper, setPaper] = useState("White 80gsm");
+  const [lamination, setLamination] = useState("No lamination");
+  const [laminateSheets, setLaminateSheets] = useState("1");
   const [notes, setNotes] = useState("");
+  const pages = Math.max(200, Math.floor(Number(qty) || 200));
+  const valid = /^\\d+$/.test(qty) && Number(qty) >= 200 && Number.isSafeInteger(Number(qty));
+  const laminateFee = lamination === "ID size" ? LAMINATION_FEES.id : lamination === "A4" ? LAMINATION_FEES.a4 : lamination === "A3" ? LAMINATION_FEES.a3 : 0;
+  const laminateCount = Math.max(1, Math.floor(Number(laminateSheets) || 1));
+  const laminateTotal = laminateFee * laminateCount;
+  const message = useMemo(() => buildJobMessage({ qty: pages, type, sides, finish, notes, size, paper, lamination, laminateSheets: laminateCount }), [pages, type, sides, finish, notes, size, paper, lamination, laminateCount]);
   return (
     <section className="container-site pb-16">
       <div className="rounded-lg border bg-card p-6 md:p-10">
-        <p className="eyebrow">Job builder</p>
+        <p className="eyebrow">Interactive print studio</p>
         <h2 className="display mt-3 text-2xl md:text-3xl">Build your print job in a few taps</h2>
-        <p className="mt-2 text-muted-foreground">Pick your options and we'll get your exact request on WhatsApp — we confirm the price before printing.</p>
+        <p className="mt-2 text-muted-foreground">Configure the paper, print setup and finishing. We'll confirm the full price and pickup time before production.</p>
         <div className="mt-8 grid gap-6 md:grid-cols-2">
-          <Pills label="Pages / copies" options={QTY} value={qty} onChange={setQty} />
+          <div>
+            <label htmlFor="bulk-job-pages" className="text-sm font-semibold">Total printed pages (minimum 200)</label>
+            <input id="bulk-job-pages" type="number" min={200} step={1} inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)}
+              onBlur={() => { if (!valid) setQty(String(pages)); }} className="mt-2 h-11 w-full rounded-md border bg-background px-3 text-sm tabular-nums" />
+            {!valid && <p className="mt-1 text-xs text-destructive" role="alert">Bulk printing starts at 200 pages.</p>}
+          </div>
           <Pills label="Print type" options={TYPES} value={type} onChange={setType} />
+          <Pills label="Paper size" options={SIZES} value={size} onChange={setSize} />
           <Pills label="Sides" options={SIDES} value={sides} onChange={setSides} />
+          <Pills label="Paper stock" options={PAPERS} value={paper} onChange={setPaper} />
           <Pills label="Finishing" options={FINISH} value={finish} onChange={setFinish} />
+        </div>
+        <div className="mt-6 grid gap-4 rounded-lg border bg-background p-4 sm:grid-cols-2 sm:items-end">
+          <label className="block text-sm font-semibold">Add lamination
+            <select value={lamination} onChange={(e) => setLamination(e.target.value)} className="mt-2 h-11 w-full rounded-md border bg-card px-3 font-normal">
+              {LAMINATION.map((option) => <option key={option}>{option}</option>)}
+            </select>
+          </label>
+          {lamination !== "No lamination" && <label className="block text-sm font-semibold">Number of sheets to laminate
+            <input type="number" min={1} step={1} value={laminateSheets} onChange={(e) => setLaminateSheets(e.target.value)} className="mt-2 h-11 w-full rounded-md border bg-card px-3 font-normal" />
+          </label>}
+          {lamination !== "No lamination" && <p className="text-sm text-muted-foreground sm:col-span-2">Lamination estimate: <strong className="text-foreground">{formatKES(laminateTotal)}</strong> · Printing is charged separately.</p>}
         </div>
         <label className="mt-6 block text-sm font-semibold">Anything else? (optional)
           <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={300} rows={2}
-            className="mt-2 w-full rounded-md border bg-background p-3 text-sm font-normal" placeholder="e.g. A4, 3 sets of notes" />
+            className="mt-2 w-full rounded-md border bg-background p-3 text-sm font-normal" placeholder="e.g. Separate into 4 sets, staple each set" />
         </label>
-        <a href={waLink(buildJobMessage({ qty, type, sides, finish, notes }))} target="_blank" rel="noreferrer"
-          className="btn-lift mt-6 inline-flex items-center gap-2 rounded-md bg-whatsapp px-6 py-3.5 font-semibold text-whatsapp-foreground">
-          <WhatsAppIcon className="h-5 w-5" /> Send job on WhatsApp
-        </a>
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-accent/50 p-4">
+          <div><p className="text-xs text-muted-foreground">Your print setup</p><p className="font-semibold">{pages.toLocaleString("en-KE")} pages · {size} · {type}</p><p className="text-xs text-muted-foreground">{sides} · {paper} · {finish}</p></div>
+          <a href={valid ? waLink(message) : undefined} target="_blank" rel="noreferrer" aria-disabled={!valid}
+            className={`btn-lift inline-flex min-h-11 items-center gap-2 rounded-md bg-whatsapp px-6 py-3.5 font-semibold text-whatsapp-foreground ${!valid ? "pointer-events-none opacity-50" : ""}`}>
+            <WhatsAppIcon className="h-5 w-5" /> Send job on WhatsApp
+          </a>
+        </div>
+        <p className="mt-3 text-xs text-muted-foreground">Lamination uses the published per-sheet rates. Printing, paper upgrades, binding and delivery are confirmed against your exact job before work begins.</p>
       </div>
     </section>
   );
