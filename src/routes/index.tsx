@@ -18,6 +18,7 @@ import { FindUsStrip, RealWorkGallery } from "@/components/site/HomeExtras";
 import { StudentPrintShortcut } from "@/components/site/StudentPrintShortcut";
 import { HeroPrices, PopularServices, FeaturedProducts } from "@/components/site/HomeHighlights";
 import { productsQuery } from "@/lib/products";
+import { CustomerReviewWall } from "@/components/site/CustomerReviewWall";
 
 export const Route = createFileRoute("/")({
   head: () => {
@@ -82,6 +83,7 @@ function Index() {
       <StudentPrintShortcut />
       <PopularServices />
       <FeaturedProducts products={products} />
+      <CustomerReviewWall />
       <RealWorkGallery />
 
       <section className="flow-reveal border-y bg-surface">
