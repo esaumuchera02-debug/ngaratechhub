@@ -348,7 +348,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             {busy ? "Sending STK Push…" : "Pay " + formatKES(merchandiseSubtotal + (fulfilment === "delivery" ? quote?.deliveryFeeKes ?? 0 : 0)) + " via M-PESA STK"}
           </Button>
           <p className="text-xs text-muted-foreground">The server rechecks product prices, stock and delivery distance before requesting payment. Your order is marked paid only after Safaricom verifies the transaction.</p>
-          </div>
+          </div>}
         </form>
       )}
     </section>
