@@ -3,7 +3,7 @@
 create table if not exists public.customer_referrals (
   id uuid primary key default gen_random_uuid(),
   referrer_email text not null check (char_length(referrer_email) between 3 and 255),
-  referral_code text not null unique check (referral_code ~ '^[A-Z0-9]{8}$'),
+  referral_code text not null check (referral_code ~ '^[A-Z0-9]{8}$'),
   referred_email text unique,
   status text not null default 'available' check (status in ('available','pending','rewarded')),
   qualifying_order_id uuid references public.orders(id) on delete set null,
@@ -11,6 +11,7 @@ create table if not exists public.customer_referrals (
   attributed_at timestamptz,
   rewarded_at timestamptz
 );
+create index if not exists customer_referrals_code_lookup_idx on public.customer_referrals(referral_code);
 create unique index if not exists customer_referrals_one_available_code_per_referrer_idx
   on public.customer_referrals(lower(referrer_email)) where referred_email is null;
 create index if not exists customer_referrals_referrer_idx
