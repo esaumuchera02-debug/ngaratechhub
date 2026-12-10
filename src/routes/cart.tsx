@@ -31,7 +31,7 @@ function CartPage() {
   const pending = items.some((i) => i.price == null || i.pending?.length);
 
   return (
-    <section className="container-site min-h-[min(720px,75vh)] pb-16 pt-10 md:pt-16">
+    <section className="container-site min-h-[min(720px,75vh)] pb-28 pt-10 md:pb-16 md:pt-16">
       <p className="eyebrow">Cart</p>
       <h1 className="display mt-2 text-4xl md:text-5xl">Your cart</h1>
 
@@ -49,9 +49,9 @@ function CartPage() {
         </div>
       ) : (
         <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_420px] lg:items-start">
-          <div><CartItemList items={items} highlightId={lastAddedId} roomy /><CartRecommendations /></div>
+          <div><CartItemList items={items} highlightId={lastAddedId} roomy /></div>
 
-          <aside className="rounded-xl border bg-card p-5 lg:sticky lg:top-24" aria-label="Cart summary">
+          <aside className="rounded-none border-0 bg-transparent p-0 sm:rounded-xl sm:border sm:bg-card sm:p-5 lg:sticky lg:top-24" aria-label="Cart summary">
             <div className="mb-4 rounded-xl border border-primary/30 bg-primary/5 p-4"><p className="text-xs font-extrabold uppercase tracking-wider text-primary">ONLINE CHECKOUT OFFER</p><p className="mt-1 text-2xl font-black">GET 5% OFF</p><p className="mt-1 text-xs text-muted-foreground">Pay online with M-PESA and save 5% on your products. Discount applied automatically at checkout.</p></div>
             <h2 className="text-sm font-semibold">Summary</h2>
             <dl className="mt-3 space-y-2 text-sm">
