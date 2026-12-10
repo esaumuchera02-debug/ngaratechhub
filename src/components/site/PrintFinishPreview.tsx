@@ -8,8 +8,11 @@ type Props = {
 
 /** Live, illustrative 3D-style preview of the selected print and finishing setup. */
 export function PrintFinishPreview({ size, paper, finish, lamination, sides }: Props) {
-  const isBound = finish === "Spiral binding";
-  const isStapled = finish === "Stapled";
+  const finishKey = finish.toLowerCase();
+  const isBound = finishKey.includes("spiral");
+  const isStapled = finishKey.includes("staple");
+  const hasTapeBinding = finishKey.includes("tape");
+  const hasThreadBinding = finishKey.includes("thread");
   const isGlossy = lamination !== "No lamination" || paper.toLowerCase().includes("glossy");
   const paperTone = paper.toLowerCase().includes("cream") ? "#f2e6c9" : "#fff";
   return (
@@ -32,6 +35,8 @@ export function PrintFinishPreview({ size, paper, finish, lamination, sides }: P
           </div>
           {isBound && <div className="absolute -left-2 -top-1 bottom-0 flex w-3 flex-col justify-around" style={{ transform: "translateZ(14px)" }}>{Array.from({ length: 9 }, (_, i) => <span key={i} className="h-2 w-3 rounded-full border-2 border-slate-500 bg-transparent shadow-sm" />)}</div>}
           {isStapled && <span className="absolute left-2 top-2 h-1.5 w-4 rounded-sm border border-slate-500 bg-slate-300 shadow" style={{ transform: "translateZ(16px) rotate(-18deg)" }} />}
+          {hasTapeBinding && <div className="absolute -left-1 inset-y-0 w-2 rounded-l-sm border border-slate-400 bg-slate-500/80 shadow" style={{ transform: "translateZ(12px)" }} />}
+          {hasThreadBinding && <div className="absolute -left-1 inset-y-2 flex w-2 flex-col justify-around" style={{ transform: "translateZ(13px)" }}>{Array.from({ length: 6 }, (_, i) => <span key={i} className="h-1 w-1 rounded-full bg-slate-600" />)}</div>}
           {lamination !== "No lamination" && <div className="absolute -inset-1 rounded-sm border border-sky-300/80 bg-sky-200/10 shadow-[0_0_14px_rgba(56,189,248,0.18)]" style={{ transform: "translateZ(12px)" }} />}
         </div>
       </div>

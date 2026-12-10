@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { bulkEstimate, bulkPageCount, bulkQuote, type BulkJob } from "@/lib/bulk-calculator";
 import { bulkCalculatorRates as rates } from "@/lib/bulk-prices";
 import { waLink } from "@/lib/business";
+import { PrintFinishPreview } from "@/components/site/PrintFinishPreview";
 
 const initialJob: BulkJob = { documents: [{ pages: 200, copies: 1 }], colour: "bw", paper: "white80", binding: "none" };
 const steps = ["Pages", "Paper and colour", "Binding", "Your price"];
@@ -37,6 +38,19 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
     <div className="container-site mx-auto max-w-5xl space-y-6">
       <header><p className="eyebrow">Plan your bulk order</p><h2 className="display mt-2 text-2xl md:text-3xl">{isPhotocopy ? "Bulk photocopying price calculator" : "Bulk printing price calculator"}</h2>
         <p className="mt-2 text-sm text-muted-foreground">{job.documents.length} {job.documents.length === 1 ? "document" : "documents"} · {pageCount?.toLocaleString("en-KE") ?? "—"} total {unitLabel}</p></header>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.8fr)] lg:items-start">
+        <div className="min-w-0 rounded-xl border border-border bg-background p-4 sm:p-5">
+          <p className="text-sm font-semibold">Your live document setup</p>
+          <p className="mt-1 text-xs text-muted-foreground">Change paper, colour or binding in the steps below to update the preview.</p>
+          <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
+            <div><dt className="text-muted-foreground">Colour</dt><dd className="font-semibold">{job.colour === "bw" ? "Black & white" : "Full colour"}</dd></div>
+            <div><dt className="text-muted-foreground">Paper</dt><dd className="font-semibold">{rates.papers[job.paper].name}</dd></div>
+            <div><dt className="text-muted-foreground">Binding</dt><dd className="font-semibold">{rates.bindings[job.binding].name}</dd></div>
+            <div><dt className="text-muted-foreground">Volume</dt><dd className="font-semibold">{pageCount?.toLocaleString("en-KE") ?? "—"} pages</dd></div>
+          </dl>
+        </div>
+        <PrintFinishPreview size="A4" paper={rates.papers[job.paper].name} finish={job.binding === "spiral" ? "Spiral binding" : rates.bindings[job.binding].name} lamination="No lamination" sides="Single- and double-sided quote options" />
+      </div>
       <nav aria-label="Calculator steps" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {steps.map((label, index) => <Button key={label} type="button" variant="ghost" disabled={index > reached} aria-current={step === index ? "step" : undefined} onClick={() => go(index)} className={`h-auto min-h-12 justify-start whitespace-normal rounded-none border-b-2 text-xs ${step === index ? "border-brand text-brand" : "border-border text-muted-foreground"}`}>{index + 1}. {label}</Button>)}
       </nav>
