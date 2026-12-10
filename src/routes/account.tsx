@@ -9,6 +9,7 @@ import { getCustomerPortalData } from "@/lib/customer-portal.functions";
 import { useCart } from "@/lib/cart";
 import { waLink } from "@/lib/business";
 import { applyReferralCode, getMyReferralCode } from "@/lib/customer-referrals.functions";
+import { getMyWhatsAppConsent, saveMyWhatsAppConsent } from "@/lib/customer-whatsapp-consent.functions";
 
 type PortalData = Awaited<ReturnType<typeof getCustomerPortalData>>;
 type PortalOrder = PortalData["orders"][number];
@@ -70,6 +71,9 @@ function CustomerAccountPage() {
   const [error, setError] = useState("");
   const [referralCode, setReferralCode] = useState("");
   const [referralNotice, setReferralNotice] = useState("");
+  const [whatsAppPhone, setWhatsAppPhone] = useState("");
+  const [whatsAppOptIn, setWhatsAppOptIn] = useState(false);
+  const [whatsAppSaving, setWhatsAppSaving] = useState(false);
 
   const loadPortal = async (accessToken: string) => {
     setLoading(true);
@@ -108,6 +112,9 @@ function CustomerAccountPage() {
         }
         const referral = await getMyReferralCode({ data: {}, headers: referralHeaders });
         setReferralCode(referral.code);
+        const consent = await getMyWhatsAppConsent({ data: {}, headers: referralHeaders });
+        setWhatsAppPhone(consent.phone);
+        setWhatsAppOptIn(consent.optedIn);
       } catch (referralError) {
         console.error("[CUSTOMER PORTAL] Referral setup unavailable", referralError);
       }
@@ -445,6 +452,14 @@ function CustomerAccountPage() {
               <a href={"https://wa.me/?text=" + encodeURIComponent("Join me at Ngara Tech Hub and shop phone accessories or printing. Create your account here: https://www.ngaratech.co.ke/account?ref=" + referralCode)} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center justify-center rounded-lg bg-[#25D366] px-4 text-sm font-bold text-white">Share on WhatsApp</a>
             </div> : <p className="mt-3 text-sm text-muted-foreground">Your referral link is being prepared…</p>}
             {referralNotice && <p role="status" className="mt-3 rounded-lg bg-primary/5 p-3 text-sm">{referralNotice}</p>}
+          </section>
+          <section className="mt-5 rounded-2xl border bg-card p-5 sm:p-6">
+            <p className="eyebrow">WHATSAPP UPDATES</p>
+            <h2 className="mt-1 text-xl font-extrabold">Choose whether we can send you offers</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Opt in to occasional product offers and relevant shop updates from Ngara Tech Hub on WhatsApp. This is optional and separate from order and delivery messages.</p>
+            <label className="mt-4 flex items-start gap-3 text-sm"><input type="checkbox" checked={whatsAppOptIn} onChange={(event) => setWhatsAppOptIn(event.target.checked)} className="mt-0.5 h-4 w-4 accent-primary" /><span>I agree to receive occasional marketing messages from Ngara Tech Hub on WhatsApp. I can opt out at any time.</span></label>
+            {whatsAppOptIn && <label className="mt-3 block text-sm font-medium">WhatsApp mobile number<input type="tel" value={whatsAppPhone} onChange={(event) => setWhatsAppPhone(event.target.value)} placeholder="0712 345 678" className="mt-1.5 h-11 w-full max-w-sm rounded-lg border bg-background px-3" /></label>}
+            <button type="button" disabled={whatsAppSaving} onClick={async () => { setWhatsAppSaving(true); try { const session = await supabase.auth.getSession(); const accessToken = session.data.session?.access_token; if (!accessToken) throw new Error("Please sign in again."); const saved = await saveMyWhatsAppConsent({ data: { optedIn: whatsAppOptIn, phone: whatsAppPhone }, headers: { Authorization: "Bearer " + accessToken } }); setWhatsAppPhone(saved.phone); setWhatsAppOptIn(saved.optedIn); toast.success(saved.optedIn ? "WhatsApp marketing consent saved." : "WhatsApp marketing messages turned off."); } catch (cause) { toast.error(cause instanceof Error ? cause.message : "Could not save your preference."); } finally { setWhatsAppSaving(false); } }} className="mt-4 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-60">{whatsAppSaving ? "Saving…" : "Save WhatsApp preference"}</button>
           </section>
           <div className="mt-8 grid gap-8 lg:grid-cols-2">
             <section>
