@@ -2,14 +2,15 @@ import { useState } from "react";
 import { Check, Copy, Smartphone } from "lucide-react";
 import { BUSINESS } from "@/lib/business";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 export function MpesaPayment() {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState(false);
   const copy = async () => {
-    try { await navigator.clipboard.writeText(BUSINESS.mpesaTill); setCopied(true); setError(false); }
-    catch { setError(true); }
+    try { await navigator.clipboard.writeText(BUSINESS.mpesaTill); setCopied(true); setError(false); toast.success("M-PESA Till number copied", { description: BUSINESS.mpesaTill }); }
+    catch { setError(true); toast.error("Could not copy Till number", { description: "Select the number and copy it manually." }); }
   };
   return <Dialog onOpenChange={() => { setCopied(false); setError(false); }}><DialogTrigger asChild><Button variant="outline" className="gap-2"><Smartphone /> M-PESA Till details</Button></DialogTrigger>
     <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-md">
