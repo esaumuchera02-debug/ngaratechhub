@@ -29,6 +29,24 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const [{ data: loyaltyRows, error: loyaltyError }, { data: loyaltyBalance, error: loyaltyBalanceError }] = await Promise.all([
+      supabaseAdmin.from("loyalty_points_ledger").select("points,reason,created_at,order_id")
+        .eq("customer_email", email).order("created_at", { ascending: false }).limit(50),
+      supabaseAdmin.rpc("get_shop_loyalty_balance", { p_customer_email: email }),
+    ]);
+    if (loyaltyError || loyaltyBalanceError) {
+      console.error("[CUSTOMER PORTAL] Loyalty lookup failed", { ledgerCode: loyaltyError?.code, balanceCode: loyaltyBalanceError?.code });
+      throw new Error("We couldn't load your rewards balance right now. Please try again.");
+    }
+    const loyalty = {
+      balance: Math.max(0, Number(loyaltyBalance ?? 0)),
+      history: (loyaltyRows ?? []).map((entry) => ({
+        points: Number(entry.points),
+        reason: entry.reason,
+        createdAt: entry.created_at,
+        orderReference: entry.order_id ? String(entry.order_id).slice(0, 8).toUpperCase() : null,
+      })),
+    };
     const paidStatuses = ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed", "cancelled"];
     const printFields = "id,name,service,message,print_reference,print_status,quote_kes,deposit_kes,created_at,print_updated_at";
     const printQuery = (includeAttachments: boolean) => {
@@ -140,5 +158,5 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
       };
     }));
 
-    return { email, orders, printJobs: jobs };
+    return { email, orders, printJobs: jobs, loyalty };
   });
