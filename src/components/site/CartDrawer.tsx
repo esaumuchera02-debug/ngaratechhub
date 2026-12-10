@@ -21,7 +21,7 @@ export function CartDrawer() {
         ) : (
           <>
             <div className="flex-1 overflow-y-auto px-4">
-              <CartItemList items={items} />
+              <CartItemList items={items} highlightId={lastAddedId} />
             </div>
             <div className="space-y-3 border-t p-4">
               <div className="flex justify-between text-sm">
