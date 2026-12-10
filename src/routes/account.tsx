@@ -137,8 +137,8 @@ function CustomerAccountPage() {
   const [accountTab, setAccountTab] = useState<"orders" | "prints" | "invoices" | "rewards" | "settings">("orders");
   const [shopFilter, setShopFilter] = useState<"all" | "active" | "ready" | "completed">("all");
 
-  const loadPortal = async (accessToken: string) => {
-    setLoading(true);
+  const loadPortal = async (accessToken: string, quiet = false) => {
+    if (!quiet) setLoading(true);
     setError("");
     try {
       // The shared login portal serves customers and staff. Route admins to their dashboard
@@ -205,7 +205,7 @@ function CustomerAccountPage() {
       setPortal(null);
       setError(err instanceof Error ? err.message : "We couldn't load your account.");
     } finally {
-      setLoading(false);
+      if (!quiet) setLoading(false);
     }
   };
 
@@ -242,7 +242,7 @@ function CustomerAccountPage() {
       refreshInProgress = true;
       try {
         const { data } = await supabase.auth.getSession();
-        if (active && data.session) await loadPortal(data.session.access_token);
+        if (active && data.session) await loadPortal(data.session.access_token, true);
       } catch (refreshError) {
         console.warn("[CUSTOMER PORTAL] Background order refresh failed", refreshError);
       } finally {
