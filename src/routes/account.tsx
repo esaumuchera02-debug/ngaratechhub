@@ -151,6 +151,10 @@ function CustomerAccountPage() {
 
   const selectAccountTab = (tab: keyof typeof accountTabHash) => {
     window.history.replaceState({}, "", `${window.location.pathname}${window.location.search}#${accountTabHash[tab]}`);
+    if (tab === accountTab) {
+      const target = document.getElementById(accountTabHash[tab]);
+      if (target) target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    }
     setAccountTab(tab);
   };
   const [shopFilter, setShopFilter] = useState<"all" | "active" | "ready" | "completed">("all");
