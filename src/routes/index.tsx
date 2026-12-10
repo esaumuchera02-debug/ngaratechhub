@@ -19,6 +19,7 @@ import { StudentPrintShortcut } from "@/components/site/StudentPrintShortcut";
 import { HeroPrices, PopularServices, FeaturedProducts } from "@/components/site/HomeHighlights";
 import { productsQuery } from "@/lib/products";
 import { CustomerReviewWall } from "@/components/site/CustomerReviewWall";
+import { CampusEssentials } from "@/components/site/CampusEssentials";
 
 export const Route = createFileRoute("/")({
   head: () => {
@@ -81,6 +82,7 @@ function Index() {
       <FindUsStrip />
       <HomepagePriceEstimator />
       <StudentPrintShortcut />
+      <CampusEssentials />
       <PopularServices />
       <FeaturedProducts products={products} />
       <CustomerReviewWall />
