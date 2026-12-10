@@ -515,6 +515,7 @@ function CustomerAccountPage() {
             </section>
             </div>
           </div>
+        </div>
         </>
       )}
 
