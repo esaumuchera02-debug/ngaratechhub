@@ -27,7 +27,7 @@ export function StudentProjectPackager() {
   const [deadline, setDeadline] = useState("Standard");
   const pageCount = Math.max(1, Math.floor(Number(pages) || 1));
   const copyCount = Math.max(1, Math.floor(Number(copies) || 1));
-  const valid = /^\\d+$/.test(pages) && Number(pages) > 0 && /^\\d+$/.test(copies) && Number(copies) > 0;
+  const valid = /^\d+$/.test(pages) && Number(pages) > 0 && /^\d+$/.test(copies) && Number(copies) > 0;
   const message = useMemo(() => [
     "Hello Ngara Tech Hub, please prepare a student project print quote.",
     `Project: ${project}`,
@@ -38,7 +38,7 @@ export function StudentProjectPackager() {
     `Cover: ${cover}`,
     `Turnaround requested: ${deadline}`,
     "Please confirm the full price, finishing options and collection time before printing.",
-  ].join("\\n"), [project, pageCount, copyCount, colour, binding, cover, deadline]);
+  ].join("\n"), [project, pageCount, copyCount, colour, binding, cover, deadline]);
   return <section className="container-site py-12" aria-labelledby="student-packager-title">
     <div className="overflow-hidden rounded-2xl border bg-card shadow-sm">
       <div className="grid gap-6 bg-gradient-to-br from-primary/10 via-card to-accent/40 p-5 sm:p-7 md:grid-cols-[1fr_auto] md:items-center">
