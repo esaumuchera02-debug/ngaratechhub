@@ -271,6 +271,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             <p className="text-xs text-muted-foreground">Delivery is calculated using driving distance from Ngara Tech Hub. Minimum delivery fee: KSh 150.</p>
             <p className="text-[10px] text-muted-foreground">Powered by Google, ©2026 Google</p>
           </div>}
+          {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
           <Button type="button" onClick={() => setCheckoutStep(2)} disabled={fulfilment === "delivery" && !quote} className="w-full">Continue to customer details</Button>
           </div>}
           {checkoutStep === 2 && <div className="space-y-3">
@@ -284,7 +285,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           <div className="space-y-1.5"><Label htmlFor="mpesa-customer-email">Email address (for your order invoice and receipt)</Label><Input id="mpesa-customer-email" type="email" autoComplete="email" value={email} onChange={(event) => { setEmail(event.target.value); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); }} maxLength={255} required /></div>
           <div className="space-y-1.5"><Label htmlFor="mpesa-customer-phone">M-PESA phone number</Label><Input id="mpesa-customer-phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="07XX XXX XXX or +254 7XX XXX XXX" value={phone} onChange={(event) => { setPhone(event.target.value); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setEmailCode(""); }} required />{(() => { try { normalizeKenyanPhone(phone); return <p className="flex items-center gap-1 text-xs font-semibold text-green-700"><CircleCheck className="h-3.5 w-3.5" /> Safaricom M-PESA number ready</p>; } catch { return phone.trim().length >= 10 ? <p className="text-xs text-destructive">Enter a valid Kenyan number starting 07, 01, 254 or +254.</p> : <p className="text-xs text-muted-foreground">Accepts 07XX, 01XX, 254 or +254 formats.</p>; } })()}</div>
           </fieldset>
-          <div className="space-y-3 rounded-lg border p-3">
+          <div className="space-y-3 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <label className="flex cursor-pointer items-start gap-3">
               <input
                 type="checkbox"
@@ -318,14 +319,14 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               <p className="text-xs text-muted-foreground">The code expires after 10 minutes and is linked to your email and M-PESA number.</p>
             </div>}
           </div>
-          <div className="space-y-3 rounded-lg border border-primary/20 bg-primary/[0.035] p-3">
+          <div className="space-y-3 border-t border-primary/20 bg-primary/[0.035] py-3 sm:rounded-lg sm:border sm:p-3">
             <label className="flex cursor-pointer items-start gap-3">
               <input type="checkbox" checked={redeemLoyalty} onChange={(event) => { setRedeemLoyalty(event.target.checked); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setEmailCode(""); setMessage(""); }} className="mt-1 h-4 w-4 accent-primary" />
               <span><span className="block text-sm font-semibold">Use my Ngara Rewards points</span><span className="mt-1 block text-xs text-muted-foreground">1 point = KES 1 off. Verify your email to protect your rewards balance. Your available balance is checked securely before payment.</span></span>
             </label>
             {redeemLoyalty && <div className="space-y-1.5"><Label htmlFor="loyalty-points">Points to redeem</Label><Input id="loyalty-points" type="number" min="1" max="250000" step="1" inputMode="numeric" value={pointsToRedeem} onChange={(event) => setPointsToRedeem(event.target.value.replace(/\D/g, "").slice(0, 6))} /><p className="text-xs text-muted-foreground">Enter the number of points you want to use. The server checks your real balance and caps the discount at your eligible order subtotal.</p></div>}
           </div>
-          <section className="space-y-2 rounded-lg border p-3">
+          <section className="space-y-2 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <h4 className="text-sm font-semibold">3. Pay with M-PESA</h4>
             <div className="space-y-1 text-sm"><div className="flex justify-between"><span>Subtotal</span><strong>{formatKES(merchandiseSubtotal)}</strong></div>{fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery</span><strong>{quote ? formatKES(quote.deliveryFeeKes) : "Calculate first"}</strong></div>}<div className="flex justify-between border-t pt-2 font-semibold"><span>Estimated total</span><strong>{formatKES(merchandiseSubtotal + (fulfilment === "delivery" ? quote?.deliveryFeeKes ?? 0 : 0))}</strong></div></div>
           </section>
