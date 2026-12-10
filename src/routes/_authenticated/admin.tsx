@@ -540,10 +540,11 @@ function Admin() {
                       <div className="flex justify-between text-base font-extrabold"><span>Total</span><span>{formatKES(counterStatus.data.amount_kes)}</span></div>
                     </div>
                   </div>
-                  {counterStatus.data.paid && <div className="flex flex-wrap gap-2">
-                    {counterStatus.data.receiptPdfUrl && <Button asChild><a href={counterStatus.data.receiptPdfUrl} target="_blank" rel="noreferrer">View / Print PDF Receipt</a></Button>}
-                    {counterStatus.data.receiptThermalPdfUrl && <Button asChild variant="outline"><a href={counterStatus.data.receiptThermalPdfUrl} target="_blank" rel="noreferrer">80mm Counter Slip</a></Button>}
-                    {counterStatus.data.customer_phone && <Button type="button" variant="outline" onClick={() => {
+                  <div className="flex flex-wrap gap-2">
+                    {counterStatus.data.invoicePdfUrl && <Button asChild variant="outline"><a href={counterStatus.data.invoicePdfUrl} target="_blank" rel="noreferrer">View / Print Invoice</a></Button>}
+                    {counterStatus.data.paid && counterStatus.data.receiptPdfUrl && <Button asChild><a href={counterStatus.data.receiptPdfUrl} target="_blank" rel="noreferrer">View / Print PDF Receipt</a></Button>}
+                    {counterStatus.data.paid && counterStatus.data.receiptThermalPdfUrl && <Button asChild variant="outline"><a href={counterStatus.data.receiptThermalPdfUrl} target="_blank" rel="noreferrer">80mm Counter Slip</a></Button>}
+                    {counterStatus.data.paid && counterStatus.data.customer_phone && <Button type="button" variant="outline" onClick={() => {
                       const lines = (Array.isArray(counterStatus.data.items) ? counterStatus.data.items : []).map((item: any) => `• ${item.name} × ${item.quantity}: ${formatKES(Number(item.unit_price_kes) * Number(item.quantity))}`);
                       const message = [`NGARA TECH HUB — PAYMENT RECEIPT`, `Reference: NTH-WI-${walkInCounterOrderId.slice(0, 8).toUpperCase()}`, ...lines, `Discount: ${formatKES(counterStatus.data.discount_kes)}`, `TOTAL PAID: ${formatKES(counterStatus.data.amount_kes)}`, `Payment: ${String(counterStatus.data.payment_method ?? "M-PESA").replaceAll("_", " ").toUpperCase()}`, counterStatus.data.payment?.mpesa_receipt_number ? `M-PESA Code: ${counterStatus.data.payment.mpesa_receipt_number}` : counterStatus.data.payment_reference ? `Till Ref: ${counterStatus.data.payment_reference}` : "", counterStatus.data.receiptPdfUrl ? `PDF receipt: ${counterStatus.data.receiptPdfUrl}` : "", "Thank you for shopping with Ngara Tech Hub."].filter(Boolean).join("\n");
                       window.open(`https://wa.me/${String(counterStatus.data.customer_phone).replace(/\D/g, "")}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
