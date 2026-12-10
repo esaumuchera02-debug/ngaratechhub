@@ -24,7 +24,13 @@ export const getMyReferralCode = createServerFn({ method: "GET" })
         .insert({ referrer_email: email, referral_code: code, status: "available" })
         .select("referral_code").single();
       if (!created.error && created.data) return { code: created.data.referral_code };
-      if (created.error?.code !== "23505") throw new Error("We couldn't create your referral link. Please try again.");
+      if (created.error?.code === "23505") {
+        const raced = await (supabaseAdmin as any).from("customer_referrals")
+          .select("referral_code").eq("referrer_email", email).is("referred_email", null).maybeSingle();
+        if (raced.data?.referral_code) return { code: raced.data.referral_code };
+        continue;
+      }
+      throw new Error("We couldn't create your referral link. Please try again.");
     }
     throw new Error("We couldn't create your referral link. Please try again.");
   });
