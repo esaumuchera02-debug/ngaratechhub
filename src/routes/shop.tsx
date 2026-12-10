@@ -134,7 +134,6 @@ function ShopPage() {
         <div className="mt-4 flex flex-col gap-3 rounded-xl border bg-secondary/30 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
           <div className="flex min-w-0 items-center gap-2"><SlidersHorizontal className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Refine</span></div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            {availableModels.length > 0 && <label className="flex items-center gap-2 text-sm"><span className="whitespace-nowrap text-muted-foreground">Exact model</span><select value={modelFilter} onChange={(e) => setModelFilter(e.target.value)} aria-label="Filter by exact phone model" className="h-10 min-w-0 max-w-44 rounded-md border bg-background px-2 text-sm font-medium"><option value="All models">All models</option>{availableModels.map((model) => <option key={model} value={model}>{model}</option>)}</select></label>}
             <label className="inline-flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={inStockOnly} onChange={(e) => setInStockOnly(e.target.checked)} className="h-4 w-4 accent-primary" /> In stock only</label>
           </div>
         </div>
