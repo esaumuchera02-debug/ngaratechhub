@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, FileText, GraduationCap, Palette, Wallet } from "lucide-react";
+import { ArrowRight, FileText, GraduationCap, Palette, Wallet, Smartphone, Printer, MessageCircle } from "lucide-react";
 import { PHOTOS } from "@/lib/photos";
 import { Button } from "@/components/ui/button";
 import { waLink } from "@/lib/business";
@@ -73,6 +73,21 @@ function Index() {
               <Link to="/shop">Browse Shop &amp; Accessories</Link>
             </Button>
           </div>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            <Link to="/shop" className="group rounded-2xl border bg-card/95 p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md">
+              <div className="flex items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Smartphone className="h-5 w-5" /></span><div className="min-w-0"><h2 className="font-extrabold">Phone Accessories</h2><p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">Chargers, cables, privacy glass &amp; cases</p></div></div>
+              <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-primary">Shop accessories <ArrowRight className="h-4 w-4" /></span>
+            </Link>
+            <Link to="/services" className="group rounded-2xl border bg-card/95 p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md">
+              <div className="flex items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Printer className="h-5 w-5" /></span><div className="min-w-0"><h2 className="font-extrabold">Print &amp; Document Hub</h2><p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">Instant printing, binding &amp; bulk rates</p></div></div>
+              <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-primary">Order or calculate <ArrowRight className="h-4 w-4" /></span>
+            </Link>
+          </div>
+          <a href={waLink("Hello Ngara Tech Hub, I’m in a hurry and would like to send a PDF/document for printing. Please confirm the price and collection time.")} target="_blank" rel="noreferrer" className="mt-3 flex items-center gap-3 rounded-xl border border-whatsapp/25 bg-whatsapp/5 p-3.5 transition hover:bg-whatsapp/10">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-whatsapp text-whatsapp-foreground"><MessageCircle className="h-5 w-5" /></span>
+            <span className="min-w-0 flex-1"><span className="block text-sm font-extrabold">In a hurry? Send your file on WhatsApp</span><span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">Send your PDF or document to +254 769 705 399, then collect your print at Highlands Plaza.</span></span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-whatsapp" />
+          </a>
           <HeroPrices />
           <Button asChild variant="link" className="mt-2 h-auto justify-start px-0 text-sm"><Link to="/services">Explore all printing services <ArrowRight className="ml-1 h-4 w-4" /></Link></Button>
         </div>

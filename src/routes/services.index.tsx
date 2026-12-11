@@ -103,6 +103,7 @@ function PrintHeroEstimator() {
   const [colour, setColour] = useState<HeroColour>("Black & white");
   const [sides, setSides] = useState<1 | 2>(2);
   const [quantity, setQuantity] = useState("25");
+  const [binding, setBinding] = useState<"none" | "stapled" | "spiral" | "tape">("none");
   const minimum = jobType === "bulk" ? BULK_MIN_PAGES : 1;
   const pages = Math.max(minimum, Math.floor(Number(quantity) || minimum));
   const validQuantity = Number.isFinite(Number(quantity)) && Number.isInteger(Number(quantity)) && Number(quantity) >= minimum;
@@ -124,6 +125,7 @@ function PrintHeroEstimator() {
     `Service: ${service}`,
     jobType !== "cards" ? `Colour: ${colour}` : "Paper: Quality card stock",
     jobType === "bulk" ? `Sides: ${sides === 1 ? "Single-sided" : "Double-sided"}` : null,
+    binding !== "none" ? `Binding: ${binding}` : null,
     `Quantity: ${pages} ${unit}`,
     `Estimated total: ${formatKES(total)}`,
     "Please confirm the final price and collection time before printing.",
@@ -173,8 +175,21 @@ function PrintHeroEstimator() {
         {jobType === "cards" && <p className="mt-1.5 text-xs text-muted-foreground">Quality card stock · design and finishing confirmed separately</p>}
         {!validQuantity && <p role="alert" className="mt-1 text-xs text-destructive">Enter at least {minimum} {unit}.</p>}
       </div>
-      <div className="mt-5 flex flex-wrap items-end justify-between gap-4 rounded-xl bg-accent/60 p-4">
-        <div className="min-w-0"><p className="text-xs font-medium text-muted-foreground">Estimated total · {pages.toLocaleString("en-KE")} {unit}</p><p className="mt-1 flex items-baseline gap-1.5 text-brand"><span className="text-xs font-semibold text-muted-foreground">KES</span><span className="text-3xl font-extrabold tracking-tight tabular-nums">{Math.round(total).toLocaleString("en-KE")}</span></p><p className="text-xs text-muted-foreground">{formatKES(rate)} per {jobType === "cards" ? "card" : "page"}</p></div>
+      <div className="mt-4 rounded-xl border bg-background/70 p-3">
+        <p className="text-xs font-bold">Finishing preview · binding</p>
+        <div className="mt-2 grid grid-cols-4 gap-2" role="group" aria-label="Choose binding preview">
+          {([{value:"none",label:"None"},{value:"stapled",label:"Stapled"},{value:"spiral",label:"Spiral"},{value:"tape",label:"Tape"}] as const).map((option) => <button key={option.value} type="button" aria-pressed={binding===option.value} onClick={() => setBinding(option.value)} className={"min-h-10 rounded-lg border px-1 text-[11px] font-bold transition " + (binding===option.value ? "border-primary bg-primary/10 text-primary" : "bg-card text-muted-foreground hover:border-primary/40")}>{option.label}</button>)}
+        </div>
+        <div className="mt-3 flex items-center gap-3 rounded-lg bg-muted/50 p-3">
+          <div className="relative flex h-16 w-12 shrink-0 items-center justify-center rounded-sm border bg-card shadow-sm">
+            {binding === "spiral" && <span className="absolute -left-1 top-1 bottom-1 w-2 rounded-full border-y-2 border-dotted border-foreground/60" />}{binding === "stapled" && <span className="absolute left-1 top-2 h-1.5 w-1.5 rounded-full border border-foreground/70" />}{binding === "tape" && <span className="absolute left-0 top-0 bottom-0 w-2 border-r bg-muted" />}
+            <span className="text-[8px] font-bold text-muted-foreground">PAGES</span>
+          </div>
+          <div className="min-w-0"><p className="text-xs font-bold">{({none:"Unbound sheets",stapled:"Stapled corner",spiral:"Spiral-bound booklet",tape:"Tape-bound spine"} as const)[binding]}</p><p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">Visual guide only. Binding cost and readiness are confirmed separately for your page count.</p></div>
+        </div>
+      </div>
+      <div className="sticky bottom-2 z-20 mt-5 flex flex-wrap items-end justify-between gap-4 rounded-xl border bg-accent/95 p-4 shadow-lg backdrop-blur sm:static sm:border-0 sm:bg-accent/60 sm:shadow-none sm:backdrop-blur-none">
+        <div className="min-w-0"><p className="text-xs font-medium text-muted-foreground">Estimated total · {pages.toLocaleString("en-KE")} {unit}</p><p className="mt-1 flex items-baseline gap-1.5 text-brand"><span className="text-xs font-semibold text-muted-foreground">KES</span><span className="text-3xl font-extrabold tracking-tight tabular-nums">{Math.round(total).toLocaleString("en-KE")}</span></p><p className="text-xs text-muted-foreground">{formatKES(rate)} per {jobType === "cards" ? "card" : "page"}</p><p className="mt-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">{jobType === "document" && pages <= 10 ? "Usually ready while you wait · confirm at the counter" : "Collection time confirmed with your final quote"}</p></div>
         <a href={validQuantity ? waLink(estimateMessage) : undefined} target="_blank" rel="noreferrer" aria-disabled={!validQuantity} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 ${!validQuantity ? "pointer-events-none opacity-50" : ""}`}>Order this print <ArrowRight className="h-4 w-4" /></a>
       </div>
       <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">Estimates use configured rates. Bulk binding, premium paper, artwork, delivery and final turnaround are quoted separately where applicable.</p>
