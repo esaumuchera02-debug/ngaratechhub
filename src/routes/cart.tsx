@@ -82,7 +82,7 @@ function CartPage() {
                 <p className="truncate text-lg font-extrabold tabular-nums">{formatKES(total)}</p>
                 <p className="text-[10px] text-muted-foreground">{pending ? "Estimated · confirm price" : "Delivery added if selected"}</p>
               </div>
-              <div className="flex shrink-0 items-center gap-2"><div className="[&>button]:h-11 [&>button]:px-3 [&>button]:text-xs"><MpesaPayment /></div><a href="#online-checkout" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground shadow-sm"><CreditCard className="h-4 w-4" /> Pay</a></div>
+              <div className="flex shrink-0 items-center gap-2"><MpesaPayment compact /><a href="#online-checkout" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground shadow-sm"><CreditCard className="h-4 w-4" /> Pay</a></div>
             </div>
           </div>
         </div>
