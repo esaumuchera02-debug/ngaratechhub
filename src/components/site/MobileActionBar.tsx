@@ -33,12 +33,12 @@ export function MobileActionBar() {
   return (
     <>
       <div
-        className="pointer-events-none fixed inset-x-0 z-40 flex justify-center px-3 md:hidden"
-        style={{ bottom: "calc(0.65rem + env(safe-area-inset-bottom))" }}
+        className="pointer-events-none fixed inset-x-0 z-40 flex justify-center px-4 md:hidden"
+        style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
       >
         <nav
           aria-label="Main navigation"
-          className="glass-tabbar pointer-events-auto grid w-full max-w-md grid-cols-4 gap-1 rounded-full border border-border/70 bg-background/95 p-1.5 shadow-xl backdrop-blur-xl"
+          className="glass-tabbar pointer-events-auto grid w-full max-w-md grid-cols-4 gap-1 rounded-full border border-border/60 bg-background/85 p-1.5 shadow-lg backdrop-blur-md"
         >
           <Link
             to="/"
