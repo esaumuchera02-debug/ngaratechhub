@@ -342,3 +342,31 @@ export function AdminPrintOrderEmail({ name, phone, email, service, reference, d
     </Section>
   </Layout>
 }
+
+
+export function PrintOrderReadyEmail({ name, reference, service, quoteKes, depositKes = 0, balanceKes }: {
+  name: string; reference: string; service: string; quoteKes?: number | null;
+  depositKes?: number; balanceKes?: number | null;
+}) {
+  return <Layout preview={`Your print order ${reference} is ready for collection.`} eyebrow="Print order ready" title={`Your prints are ready, ${name}!`}>
+    <Text style={copy}>Good news — your custom print order is complete and ready for collection at Ngara Tech Hub.</Text>
+    <Section style={{ backgroundColor: BLACK, borderRadius: '8px', padding: '15px', marginTop: '16px' }}>
+      <Text style={{ color: '#AAB5BF', fontSize: '10px', letterSpacing: '1px', margin: 0 }}>PRINT ORDER REFERENCE</Text>
+      <Text style={{ color: BLUE, fontSize: '20px', fontWeight: 700, margin: '5px 0 0' }}>{reference}</Text>
+      <Text style={{ color: WHITE, fontSize: '12px', margin: '8px 0 0' }}>{service}</Text>
+    </Section>
+    <Section style={{ border: `1px solid ${BORDER}`, borderRadius: '8px', padding: '14px', marginTop: '14px' }}>
+      <Text style={label}>COLLECTION DETAILS</Text>
+      <Text style={value}>Ngara Tech Hub</Text>
+      <Text style={value}>Highlands Plaza, Ngara, opposite Qwetu Parklands, Nairobi</Text>
+      <Text style={value}>Please quote your reference when you arrive.</Text>
+    </Section>
+    {typeof quoteKes === 'number' ? <Section style={{ backgroundColor: PALE_BLUE, borderRadius: '8px', padding: '14px', marginTop: '14px' }}>
+      <Text style={label}>PAYMENT SUMMARY</Text>
+      <Row><Column><Text style={{ ...muted, margin: '4px 0' }}>Quoted total</Text></Column><Column style={{ textAlign: 'right' }}><Text style={{ ...copy, margin: '4px 0' }}>{money(quoteKes)}</Text></Column></Row>
+      <Row><Column><Text style={{ ...muted, margin: '4px 0' }}>Deposit received</Text></Column><Column style={{ textAlign: 'right' }}><Text style={{ ...copy, margin: '4px 0' }}>{money(depositKes)}</Text></Column></Row>
+      {typeof balanceKes === 'number' && balanceKes > 0 ? <Row><Column><Text style={{ color: BLACK, fontSize: '13px', fontWeight: 700, margin: '5px 0' }}>Balance due</Text></Column><Column style={{ textAlign: 'right' }}><Text style={{ color: BLACK, fontSize: '15px', fontWeight: 700, margin: '5px 0' }}>{money(balanceKes)}</Text></Column></Row> : null}
+    </Section> : null}
+    <Text style={copy}>Thank you for choosing Ngara Tech Hub. We look forward to seeing you.</Text>
+  </Layout>;
+}
