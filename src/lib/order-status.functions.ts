@@ -151,7 +151,7 @@ export const sendShopCollectionReminder = createServerFn({ method: "POST" })
     });
     if (sent.sent) {
       const { error: saveError } = await supabaseAdmin.from("orders")
-        .update({ collection_reminder_sent_at: new Date().toISOString() }).eq("id", order.id).eq("status", "ready_for_collection");
+        .update({ collection_reminder_sent_at: new Date().toISOString() }).eq("id", order.id).eq("status", "ready_for_collection").is("collection_reminder_sent_at", null);
       if (saveError) throw new Error("Email sent, but the reminder record could not be saved. Please contact support before retrying.");
     }
     return { sent: sent.sent };
