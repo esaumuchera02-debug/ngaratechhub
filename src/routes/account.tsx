@@ -55,7 +55,7 @@ function MilestoneStepper({ steps, currentIndex, selectedStep, onSelect, label }
           const current = index === currentIndex;
           return <li key={step.key} className="min-w-0">
             <button type="button" onClick={() => onSelect(index)} aria-pressed={detailIndex === index} className="group flex w-full flex-col items-center text-center">
-              <span className={`grid h-8 w-8 place-items-center rounded-full border-2 text-xs font-extrabold transition-all duration-300 ${complete ? "border-emerald-500 bg-emerald-500 text-white shadow-sm shadow-emerald-500/25" : "border-muted-foreground/30 bg-card text-muted-foreground"} ${current ? "ring-4 ring-emerald-500/15" : ""}`}>
+              <span className={`grid h-8 w-8 place-items-center rounded-full border-2 text-xs font-extrabold transition-all duration-300 ${complete ? "border-emerald-500 bg-emerald-500 text-white shadow-sm shadow-emerald-500/25" : "border-muted-foreground/30 bg-card text-muted-foreground"} ${current ? "milestone-current ring-4 ring-emerald-500/20" : ""}`}>
                 {complete ? <span aria-hidden="true">✓</span> : index + 1}
               </span>
               <span className={`mt-2 block text-[10px] leading-tight sm:text-xs ${current ? "font-extrabold text-emerald-700 dark:text-emerald-400" : complete ? "font-bold text-emerald-700 dark:text-emerald-400" : "text-muted-foreground"} group-hover:text-foreground`}>{step.label}</span>
