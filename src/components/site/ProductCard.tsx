@@ -14,7 +14,7 @@ export function ProductCard({ p }: { p: Product }) {
   const detailLabel = hasOptions ? "View options" : "View product";
 
   return (
-    <article className="group flex min-w-0 flex-col rounded-xl border bg-card p-2.5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg sm:p-3">
+    <article className="paper-stock-card group flex min-w-0 flex-col p-2.5 sm:p-3">
       <Link to="/shop/$productId" params={{ productId: productSlug(p) }} className="flex h-full flex-col rounded-lg focus-visible:outline-2 focus-visible:outline-ring">
         <div className="relative aspect-square overflow-hidden rounded-lg border border-foreground/5 bg-surface shadow-sm">
           {p.image_url ? <img src={p.image_url} alt={`${name} — ${productCategory(p)} at Ngara Tech Hub`} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" /> : <div className="flex h-full items-center justify-center text-muted-foreground"><ImageOff className="h-8 w-8" /></div>}
