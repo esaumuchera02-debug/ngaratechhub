@@ -8,7 +8,7 @@ import { waLink } from "@/lib/business";
 import { PrintFinishPreview } from "@/components/site/PrintFinishPreview";
 
 const initialJob: BulkJob = { documents: [{ pages: 200, copies: 1 }], colour: "bw", paper: "white80", binding: "none" };
-const steps = ["Pages", "Paper and colour", "Binding", "Your price"];
+const steps = ["Pages & copies", "Customize finish", "Your price"];
 const money = (amount: number) => `KES ${amount.toLocaleString("en-KE", { maximumFractionDigits: 2 })}`;
 function Option({ selected, title, detail, onClick }: { selected: boolean; title: string; detail?: string; onClick: () => void }) {
   return <Button type="button" variant="outline" aria-pressed={selected} onClick={onClick} className={`h-auto min-h-20 justify-between gap-2 whitespace-normal rounded-lg p-4 text-left ${selected ? "border-brand bg-brand/10 ring-1 ring-brand" : "bg-card"}`}>
@@ -38,7 +38,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
     <div className="container-site mx-auto max-w-5xl space-y-6">
       <header><p className="eyebrow">Plan your bulk order</p><h2 className="display mt-2 text-2xl md:text-3xl">{isPhotocopy ? "Bulk photocopying price calculator" : "Bulk printing price calculator"}</h2>
         <p className="mt-2 text-sm text-muted-foreground">{job.documents.length} {job.documents.length === 1 ? "document" : "documents"} · {pageCount?.toLocaleString("en-KE") ?? "—"} total {unitLabel}</p></header>
-      <nav aria-label="Calculator steps" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <nav aria-label="Calculator steps" className="grid grid-cols-3 gap-2">
         {steps.map((label, index) => <Button key={label} type="button" variant="ghost" disabled={index > reached} aria-current={step === index ? "step" : undefined} onClick={() => go(index)} className={`h-auto min-h-12 justify-start whitespace-normal rounded-none border-b-2 text-xs ${step === index ? "border-brand text-brand" : "border-border text-muted-foreground"}`}>{index + 1}. {label}</Button>)}
       </nav>
       {step === 0 && <div className="space-y-5"><h3 className="text-lg font-semibold">{isPhotocopy ? "How many pages would you like to photocopy?" : "How many pages would you like to print?"}</h3>
@@ -71,31 +71,23 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         <Button variant="outline" onClick={() => setJob(prev => ({ ...prev, documents: [...prev.documents, { pages: rates.minimumPages, copies: 1 }] }))}><Plus className="h-4 w-4" />Add another document</Button>
         {!result && <p role="alert" className="text-sm text-destructive">{pageCount !== null && pageCount < rates.minimumPages ? `Please increase your order to at least ${rates.minimumPages} total ${unitLabel}.` : "Enter a positive whole number of pages and copies for each document."}</p>}
       </div>}
-      {step === 1 && <div className="space-y-6"><h3 className="text-lg font-semibold">Paper and colour options</h3>
+      {step === 1 && <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.72fr)] lg:items-start"><div className="min-w-0 space-y-6"><h3 className="text-lg font-semibold">Customize your paper, colour and binding</h3>
         <fieldset><legend className="mb-3 text-sm font-semibold">Colour</legend><div className="grid gap-3 sm:grid-cols-2">
           <Option title="Black and white" detail={`${money(bulkRate(pageCount ?? rates.minimumPages, "bw", 1))} single-sided · ${money(bulkRate(pageCount ?? rates.minimumPages, "bw", 2))} double-sided per page`} selected={job.colour === "bw"} onClick={() => setJob(prev => ({ ...prev, colour: "bw" }))} />
           <Option title="Colour" detail={`${money(bulkRate(pageCount ?? rates.minimumPages, "colour", 1))} single-sided · ${money(bulkRate(pageCount ?? rates.minimumPages, "colour", 2))} double-sided per page`} selected={job.colour === "colour"} onClick={() => setJob(prev => ({ ...prev, colour: "colour" }))} />
         </div></fieldset>
         <fieldset><legend className="mb-3 text-sm font-semibold">Paper</legend><div className="grid gap-3 sm:grid-cols-2">
           {(Object.keys(rates.papers) as (keyof typeof rates.papers)[]).map(key => <Option key={key} title={rates.papers[key].name} detail={key === "white80" ? "Included" : key === "glossy150" ? "+KES 15 single-sided · +KES 8 double-sided / page" : `+${money(rates.papers[key].extra[0])} / page`} selected={job.paper === key} onClick={() => setJob(prev => ({ ...prev, paper: key }))} />)}
-        </div></fieldset></div>}
-      {step === 2 && <div className="space-y-4"><h3 className="text-lg font-semibold">Binding options</h3>
-        <div className="grid gap-3 sm:grid-cols-2">{(Object.keys(rates.bindings) as (keyof typeof rates.bindings)[]).map(key => <Option key={key} title={rates.bindings[key].name} detail={key === "none" ? "Loose printed sheets" : `${money(rates.bindings[key].fee)} per document copy`} selected={job.binding === key} onClick={() => setJob(prev => ({ ...prev, binding: key }))} />)}</div>
-        {job.binding === "tape" && <p className="text-xs text-muted-foreground">Tape holds up to 200 sheets per document: 200 pages single-sided or 400 double-sided.</p>}</div>}
-      {step === 3 && <div className="space-y-5"><h3 className="text-lg font-semibold">Your price</h3>
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.8fr)] lg:items-start">
-          <div className="min-w-0 rounded-xl border border-border bg-background p-4 sm:p-5">
-            <p className="text-sm font-semibold">Your live document setup</p>
-            <p className="mt-1 text-xs text-muted-foreground">Preview reflects the document count, paper, colour and binding selected above.</p>
-            <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
-              <div><dt className="text-muted-foreground">Colour</dt><dd className="font-semibold">{job.colour === "bw" ? "Black & white" : "Full colour"}</dd></div>
-              <div><dt className="text-muted-foreground">Paper</dt><dd className="font-semibold">{rates.papers[job.paper].name}</dd></div>
-              <div><dt className="text-muted-foreground">Binding</dt><dd className="font-semibold">{rates.bindings[job.binding].name}</dd></div>
-              <div><dt className="text-muted-foreground">Volume</dt><dd className="font-semibold">{pageCount?.toLocaleString("en-KE") ?? "—"} pages</dd></div>
-            </dl>
-          </div>
-          <PrintFinishPreview size="A4" paper={rates.papers[job.paper].name} finish={rates.bindings[job.binding].name} sides="Single-sided reference; double-sided uses fewer sheets" printedSides={pageCount ?? 0} physicalSheets={pageCount ?? 0} documents={job.documents.length} type={job.colour === "bw" ? "Black & white" : "Full colour"} />
-        </div>
+        </div></fieldset>
+        <fieldset><legend className="mb-3 text-sm font-semibold">Binding</legend><div className="grid gap-3 sm:grid-cols-2">{(Object.keys(rates.bindings) as (keyof typeof rates.bindings)[]).map(key => <Option key={key} title={rates.bindings[key].name} detail={key === "none" ? "Loose printed sheets" : `${money(rates.bindings[key].fee)} per document copy`} selected={job.binding === key} onClick={() => setJob(prev => ({ ...prev, binding: key }))} />)}</div>
+          {job.binding === "tape" && <p className="mt-2 text-xs text-muted-foreground">Tape holds up to 200 sheets per document: 200 pages single-sided or 400 double-sided.</p>}</fieldset></div>
+        <aside className="min-w-0 lg:sticky lg:top-24"><div className="hidden lg:block"><PrintFinishPreview size="A4" paper={rates.papers[job.paper].name} finish={rates.bindings[job.binding].name} sides="Single-sided reference; double-sided uses fewer sheets" printedSides={pageCount ?? 0} physicalSheets={pageCount ?? 0} documents={job.documents.length} type={job.colour === "bw" ? "Black & white" : "Full colour"} /></div>
+          <details className="rounded-xl border border-border bg-background p-3 lg:hidden"><summary className="cursor-pointer text-sm font-semibold">View live 3D document preview</summary><div className="pt-3"><PrintFinishPreview size="A4" paper={rates.papers[job.paper].name} finish={rates.bindings[job.binding].name} sides="Single-sided reference; double-sided uses fewer sheets" printedSides={pageCount ?? 0} physicalSheets={pageCount ?? 0} documents={job.documents.length} type={job.colour === "bw" ? "Black & white" : "Full colour"} /></div></details></aside></div>}
+      
+      {step === 2 && <div className="space-y-5"><h3 className="text-lg font-semibold">Your price</h3>
+        <div className="rounded-xl border border-border bg-background p-4 sm:p-5"><p className="text-sm font-semibold">Order setup</p><dl className="mt-3 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+          <div><dt className="text-muted-foreground">Colour</dt><dd className="font-semibold">{job.colour === "bw" ? "Black & white" : "Full colour"}</dd></div><div><dt className="text-muted-foreground">Paper</dt><dd className="font-semibold">{rates.papers[job.paper].name}</dd></div><div><dt className="text-muted-foreground">Binding</dt><dd className="font-semibold">{rates.bindings[job.binding].name}</dd></div><div><dt className="text-muted-foreground">Volume</dt><dd className="font-semibold">{pageCount?.toLocaleString("en-KE") ?? "—"} pages</dd></div>
+        </dl></div>
         <div className="flex flex-wrap gap-x-6 gap-y-2 border-b border-border pb-4 text-sm"><span>{job.colour === "colour" ? "Colour" : "Black and white"}</span><span>{rates.papers[job.paper].name}</span><span>{rates.bindings[job.binding].name}</span></div>
         <p className="text-xs text-muted-foreground">Double-sided is charged per page (one side of the paper), not per sheet.</p>
         <div className="grid gap-4 sm:grid-cols-2">{([1, 2] as const).map(sides => {
@@ -117,7 +109,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         {copyError && <p role="alert" className="text-sm text-destructive">{copyError}</p>}</div>}
       <div className="flex flex-wrap justify-between gap-3 border-t border-border pt-5">
         {step > 0 ? <Button variant="outline" onClick={() => go(step - 1)}><ArrowLeft className="h-4 w-4" />Back</Button> : <span />}
-        <Button variant="default" className="h-auto min-h-12 whitespace-normal" disabled={!result} onClick={() => step === 3 ? (setJob(initialJob), setStep(0), setReached(0), setCopied(null)) : go(step + 1)}>{step === 3 ? <RotateCcw className="h-4 w-4" /> : null}{["Select colour and paper", "Select binding", "See my price", "Start over"][step]}{step < 3 && <ArrowRight className="h-4 w-4" />}</Button>
+        <Button variant="default" className="h-auto min-h-12 whitespace-normal" disabled={!result} onClick={() => step === 2 ? (setJob(initialJob), setStep(0), setReached(0), setCopied(null)) : go(step + 1)}>{step === 2 ? <RotateCcw className="h-4 w-4" /> : null}{["Customize paper & finish", "See my price", "Start over"][step]}{step < 2 && <ArrowRight className="h-4 w-4" />}</Button>
       </div>
     </div>
   </section>;
