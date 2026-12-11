@@ -74,7 +74,7 @@ export const submitPrintOrder = createServerFn({ method: "POST" })
       print_status: "received",
       // The current schema uses null to distinguish no deposit from a recorded zero.
       deposit_kes: null as unknown as number,
-      print_updated_at: new Date().toISOString(),
+      print_updated_at: new Date().toISOString(),\n        ...(data.status === "ready_for_collection" && previousOrder.print_status !== "ready_for_collection" ? { ready_for_collection_at: new Date().toISOString(), collection_reminder_sent_at: null } : {}),
     }).select("id").single();
     if (error || !order) {
       console.error("[PRINT ORDER] Save failed", { code: error?.code ?? null, message: error?.message ?? null });
@@ -134,7 +134,7 @@ export const updatePrintOrder = createServerFn({ method: "POST" })
     if (roleError || !isAdmin) throw new Error("You don't have permission to update print orders.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: previousOrder, error: previousError } = await supabaseAdmin.from("enquiries")
-      .select("print_status").eq("id", data.id).eq("kind", "print_order").maybeSingle();
+      .select("print_status,ready_for_collection_at").eq("id", data.id).eq("kind", "print_order").maybeSingle();
     if (previousError || !previousOrder) throw new Error("We couldn't find this print order. Please refresh and try again.");
     const { data: order, error } = await supabaseAdmin.from("enquiries")
       .update({
@@ -203,7 +203,7 @@ export const sendPrintCollectionReminder = createServerFn({ method: "POST" })
     if (!order.email) throw new Error("This customer has no email address. Use WhatsApp instead.");
     const sent = await sendTemplateEmail("collection_reminder", order.email, {
       templateData: { name: order.name, reference: order.print_reference || order.id.slice(0, 8).toUpperCase(), kind: "print job", service: order.service },
-      idempotencyKey: `collection-reminder-manual:print:${order.id}:${new Date().toISOString().slice(0,10)}`,
+      idempotencyKey: `collection-reminder:print:${order.id}:${order.ready_for_collection_at || "legacy"}`,
     });
     if (sent.sent) {
       const { error: saveError } = await supabaseAdmin.from("enquiries")
