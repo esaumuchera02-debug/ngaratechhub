@@ -226,3 +226,57 @@ export const recordWalkInInvoicePayment = createServerFn({ method: "POST" })
     if (error) throw new Error("Could not record invoice payment. Refresh and check the order status.");
     return { updated: true };
   });
+
+
+export const emailWalkInReceipt = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({
+    orderId: z.string().uuid(),
+    email: z.string().trim().email().max(254),
+  }).parse(input))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: order, error } = await supabaseAdmin.from("orders")
+      .select("id,customer_name,customer_phone,customer_email,items,amount_kes,discount_kes,status,payment_method,payment_reference,paid_at,fulfilment_method,delivery_address")
+      .eq("id", data.orderId).maybeSingle();
+    if (error || !order) throw new Error("Walk-in sale not found.");
+    if (!Array.isArray(order.items) || !order.items.some((item: any) => String(item?.sale_type ?? "").startsWith("walk_in"))) {
+      throw new Error("This email action is only available for walk-in counter sales.");
+    }
+    if (!["paid", "processing", "ready_for_collection", "completed"].includes(order.status)) {
+      throw new Error("A receipt can only be emailed after payment is confirmed.");
+    }
+    const { error: saveError } = await supabaseAdmin.from("orders").update({
+      customer_email: data.email.toLowerCase(),
+      billing_email: data.email.toLowerCase(),
+    }).eq("id", order.id);
+    if (saveError) throw new Error("Could not save the customer's email address.");
+    const { data: payments } = await supabaseAdmin.from("mpesa_payments")
+      .select("id,status,mpesa_receipt_number,transaction_date")
+      .eq("order_id", order.id).order("created_at", { ascending: false }).limit(1);
+    const payment = payments?.[0] ?? null;
+    const receiptNumber = payment?.mpesa_receipt_number || order.payment_reference || (order.payment_method === "cash" ? "CASH" : "COUNTER");
+    const { createDocumentUrl } = await import("@/lib/documents/order-pdf.server");
+    const receiptPdfUrl = createDocumentUrl({ type: "receipt", orderId: order.id, ...(payment?.status === "success" ? { paymentId: payment.id } : {}), paper: "a4" });
+    const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
+    const result = await sendTemplateEmail("payment_receipt", data.email.toLowerCase(), {
+      templateData: {
+        name: order.customer_name || "Walk-in Customer",
+        orderId: order.id,
+        amountKes: Number(order.amount_kes),
+        receiptNumber,
+        paymentMethod: order.payment_method || 'cash',
+        transactionDate: payment?.transaction_date || order.paid_at,
+        phone: order.customer_phone,
+        email: data.email.toLowerCase(),
+        items: order.items,
+        fulfilmentMethod: "pickup",
+        discountKes: Number(order.discount_kes || 0),
+        receiptPdfUrl,
+      },
+      idempotencyKey: `walkin-receipt-email:${order.id}:${data.email.toLowerCase()}`,
+    });
+    if (!result.sent) throw new Error("The receipt email could not be sent. Please try again.");
+    return { sent: true, email: data.email.toLowerCase() };
+  });

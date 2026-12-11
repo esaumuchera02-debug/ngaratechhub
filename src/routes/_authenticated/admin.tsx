@@ -6,7 +6,7 @@ import { draftEnquiryReply } from "@/lib/enquiry-reply.functions";
 import { updateShopOrderStatus } from "@/lib/order-status.functions";
 import { getAdminShopOrders } from "@/lib/admin-orders.functions";
 import { getAdminLoyaltySummary } from "@/lib/admin-loyalty.functions";
-import { createWalkInSale, getWalkInCounterStatus, recordWalkInInvoicePayment } from "@/lib/walk-in-checkout.functions";
+import { createWalkInSale, emailWalkInReceipt, getWalkInCounterStatus, recordWalkInInvoicePayment } from "@/lib/walk-in-checkout.functions";
 import { getAdminPrintOrders, updatePrintOrder } from "@/lib/print-orders.functions";
 import { containsPrice, customerWaLink, isPrintingEnquiry } from "@/lib/enquiry-reply";
 import { toast } from "sonner";
@@ -74,12 +74,14 @@ function Admin() {
   const [walkInItems, setWalkInItems] = useState<Record<string, number>>({});
   const [walkInCustomItems, setWalkInCustomItems] = useState<Array<{ description: string; quantity: string; unitPrice: string }>>([{ description: "", quantity: "1", unitPrice: "" }]);
   const [walkInSending, setWalkInSending] = useState(false);
+  const [walkInEmailSending, setWalkInEmailSending] = useState(false);
   const updateOrderStatus = useServerFn(updateShopOrderStatus);
   const fetchAdminOrders = useServerFn(getAdminShopOrders);
   const fetchLoyaltySummary = useServerFn(getAdminLoyaltySummary);
   const fetchPrintOrders = useServerFn(getAdminPrintOrders);
   const savePrintOrder = useServerFn(updatePrintOrder);
   const createWalkInPayment = useServerFn(createWalkInSale);
+  const sendWalkInReceiptEmail = useServerFn(emailWalkInReceipt);
   const recordInvoicePayment = useServerFn(recordWalkInInvoicePayment);
   const fetchWalkInCounterStatus = useServerFn(getWalkInCounterStatus);
 
@@ -336,6 +338,22 @@ function Admin() {
     } finally { setWalkInSending(false); }
   }
 
+
+  async function emailWalkInSaleReceipt() {
+    if (!walkInCounterOrderId) return;
+    const email = walkInBillingEmail.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast.error("Enter a valid customer email address."); return; }
+    setWalkInEmailSending(true);
+    try {
+      const result = await sendWalkInReceiptEmail({ data: { orderId: walkInCounterOrderId, email } });
+      toast.success(`Receipt sent to ${result.email}`);
+      await counterStatus.refetch();
+      await qc.invalidateQueries({ queryKey: ["admin-orders"] });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not email the receipt.");
+    } finally { setWalkInEmailSending(false); }
+  }
+
   async function markWalkInInvoicePaid() {
     if (!walkInCounterOrderId) return;
     if (invoicePaymentMethod === "direct_till" && invoicePaymentReference.trim().length < 4) { toast.error("Enter the M-PESA Till transaction code."); return; }
@@ -587,6 +605,10 @@ function Admin() {
                       const message = [`NGARA TECH HUB — PAYMENT RECEIPT`, `Reference: NTH-WI-${walkInCounterOrderId.slice(0, 8).toUpperCase()}`, ...lines, `Discount: ${formatKES(counterStatus.data.discount_kes)}`, `TOTAL PAID: ${formatKES(counterStatus.data.amount_kes)}`, `Payment: ${String(counterStatus.data.payment_method ?? "M-PESA").replaceAll("_", " ").toUpperCase()}`, counterStatus.data.payment?.mpesa_receipt_number ? `M-PESA Code: ${counterStatus.data.payment.mpesa_receipt_number}` : counterStatus.data.payment_reference ? `Till Ref: ${counterStatus.data.payment_reference}` : "", counterStatus.data.receiptPdfUrl ? `PDF receipt: ${counterStatus.data.receiptPdfUrl}` : "", "Thank you for shopping with Ngara Tech Hub."].filter(Boolean).join("\n");
                       window.open(`https://wa.me/${String(counterStatus.data.customer_phone).replace(/\D/g, "")}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
                     }}>Send Receipt via WhatsApp</Button>}
+                    {counterStatus.data.paid && <div className="flex w-full flex-wrap items-end gap-2 rounded-lg border bg-muted/20 p-3">
+                      <div className="grid min-w-0 flex-1 gap-1"><Label htmlFor="walkin-receipt-email">Email receipt to customer</Label><Input id="walkin-receipt-email" type="email" autoComplete="email" maxLength={254} value={walkInBillingEmail || counterStatus.data.customer_email || counterStatus.data.billing_email || ""} onChange={(event) => setWalkInBillingEmail(event.target.value)} placeholder="client@example.com" /></div>
+                      <Button type="button" disabled={walkInEmailSending} onClick={() => void emailWalkInSaleReceipt()}>{walkInEmailSending ? "Sending…" : "✉ Email Receipt"}</Button>
+                    </div>}
                   </div>
                   <Button type="button" className="w-full sm:w-auto" onClick={resetWalkInCounter}>Next Customer</Button>
                 </>
@@ -598,6 +620,7 @@ function Admin() {
               <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
                 <div className="grid gap-1.5"><Label htmlFor="walkin-customer-name">Customer name (optional)</Label><Input id="walkin-customer-name" value={walkInName} onChange={(event) => setWalkInName(event.target.value)} placeholder="Walk-in Customer" maxLength={100} /></div>
                 <div className="grid gap-1.5"><Label htmlFor="walkin-customer-phone">{walkInPaymentMethod === "mpesa" ? "M-PESA phone number (required)" : "Customer WhatsApp / phone (optional)"}</Label><Input id="walkin-customer-phone" value={walkInPhone} onChange={(event) => setWalkInPhone(event.target.value)} placeholder="07XX XXX XXX" inputMode="tel" maxLength={16} /></div>
+                <div className="grid gap-1.5 sm:col-span-2"><Label htmlFor="walkin-billing-email">Customer email (optional)</Label><Input id="walkin-billing-email" type="email" autoComplete="email" value={walkInBillingEmail} onChange={(event) => setWalkInBillingEmail(event.target.value)} maxLength={254} placeholder="client@example.com" /></div>
               </div>
               <div className="flex flex-wrap gap-2" role="group" aria-label="Walk-in sale type">
                 <Button type="button" variant={walkInMode === "products" ? "default" : "outline"} onClick={() => setWalkInMode("products")}>Shop products</Button>
@@ -639,7 +662,7 @@ function Admin() {
                   <div className="grid gap-1.5"><Label htmlFor="walkin-company">Company / Institution (optional)</Label><Input id="walkin-company" value={walkInCompanyName} onChange={(event) => setWalkInCompanyName(event.target.value)} maxLength={160} placeholder="Company, school or NGO" /></div>
                   <div className="grid gap-1.5"><Label htmlFor="walkin-kra">KRA PIN (optional)</Label><Input id="walkin-kra" value={walkInKraPin} onChange={(event) => setWalkInKraPin(event.target.value.toUpperCase())} maxLength={20} placeholder="PXXXXXXXXX" /></div>
                   <div className="grid gap-1.5"><Label htmlFor="walkin-contact">Contact person (optional)</Label><Input id="walkin-contact" value={walkInContactPerson} onChange={(event) => setWalkInContactPerson(event.target.value)} maxLength={100} /></div>
-                  <div className="grid gap-1.5"><Label htmlFor="walkin-billing-email">Billing email (optional)</Label><Input id="walkin-billing-email" type="email" value={walkInBillingEmail} onChange={(event) => setWalkInBillingEmail(event.target.value)} maxLength={254} /></div>
+                  
                   <div className="grid gap-1.5 sm:col-span-2"><Label htmlFor="walkin-billing-address">Billing address (optional)</Label><Input id="walkin-billing-address" value={walkInBillingAddress} onChange={(event) => setWalkInBillingAddress(event.target.value)} maxLength={300} /></div>
                 </div>}
               </div>
