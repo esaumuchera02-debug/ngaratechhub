@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { forwardSupabaseAuth } from "@/lib/supabase-auth-client-middleware";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
 import { z } from "zod";
@@ -44,7 +45,7 @@ async function assertAdmin(context: { supabase: any; userId: string }) {
 }
 
 export const createWalkInSale = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([forwardSupabaseAuth, requireSupabaseAuth])
   .inputValidator((input: unknown) => walkInInput.parse(input))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
@@ -171,7 +172,7 @@ export const createWalkInSale = createServerFn({ method: "POST" })
   });
 
 export const getWalkInCounterStatus = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
+  .middleware([forwardSupabaseAuth, requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({ orderId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
@@ -195,7 +196,7 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
 
 
 export const recordWalkInInvoicePayment = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([forwardSupabaseAuth, requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({
     orderId: z.string().uuid(),
     paymentMethod: z.enum(["cash", "direct_till"]),
@@ -229,7 +230,7 @@ export const recordWalkInInvoicePayment = createServerFn({ method: "POST" })
 
 
 export const emailWalkInReceipt = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([forwardSupabaseAuth, requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({
     orderId: z.string().uuid(),
     email: z.string().trim().email().max(254),
