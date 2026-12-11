@@ -413,13 +413,10 @@ function Admin() {
       in_stock: fd.get("in_stock") === "on",
       active: fd.get("active") === "on",
       image_url,
-      compatible_models: String(fd.get("compatible_models") ?? "").split(/[
-,]/).map((value) => value.trim()).filter(Boolean),
-      available_colours: String(fd.get("available_colours") ?? "").split(/[
-,]/).map((value) => value.trim()).filter(Boolean),
+      compatible_models: String(fd.get("compatible_models") ?? "").split(/[\n,]/).map((value) => value.trim()).filter(Boolean),
+      available_colours: String(fd.get("available_colours") ?? "").split(/[\n,]/).map((value) => value.trim()).filter(Boolean),
       model_colours: Object.fromEntries((editing.compatible_models ?? []).map((model) => [model, editing.model_colours?.[model] ?? editing.available_colours ?? []])),
-      colour_images: Object.fromEntries(String(fd.get("colour_images") ?? "").split("
-").map((line) => line.split("|").map((part) => part.trim())).filter((parts) => parts.length >= 2 && parts[0] && parts.slice(1).join("|")) .map((parts) => [parts[0], parts.slice(1).join("|")])) ,
+      colour_images: Object.fromEntries(String(fd.get("colour_images") ?? "").split("\n").map((line) => line.split("|").map((part) => part.trim())).filter((parts) => parts.length >= 2 && parts[0] && parts.slice(1).join("|")) .map((parts) => [parts[0], parts.slice(1).join("|")])) ,
       variant_images: variantImages,
     };
     if (!row.name) { toast.error("Name is required"); return; }
@@ -597,10 +594,7 @@ function Admin() {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {counterStatus.data.invoicePdfUrl && <Button asChild variant="outline"><a href={counterStatus.data.invoicePdfUrl} target="_blank" rel="noreferrer">View / Print Invoice</a></Button>}
-                    {!counterStatus.data.paid && counterStatus.data.customer_phone && counterStatus.data.invoicePdfUrl && <Button type="button" variant="outline" onClick={() => { const msg = "NGARA TECH HUB — PROFORMA INVOICE
-Amount due: " + formatKES(counterStatus.data.amount_kes) + "
-Invoice: " + counterStatus.data.invoicePdfUrl + "
-Pay via M-PESA Till 3393370 using the invoice reference."; window.open("https://wa.me/" + String(counterStatus.data.customer_phone).replace(/\\D/g, "") + "?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer"); }}>Send Invoice via WhatsApp</Button>}
+                    {!counterStatus.data.paid && counterStatus.data.customer_phone && counterStatus.data.invoicePdfUrl && <Button type="button" variant="outline" onClick={() => { const msg = "NGARA TECH HUB — PROFORMA INVOICE\nAmount due: " + formatKES(counterStatus.data.amount_kes) + "\nInvoice: " + counterStatus.data.invoicePdfUrl + "\nPay via M-PESA Till 3393370 using the invoice reference."; window.open("https://wa.me/" + String(counterStatus.data.customer_phone).replace(/\\D/g, "") + "?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer"); }}>Send Invoice via WhatsApp</Button>}
                     {!counterStatus.data.paid && !counterStatus.data.payment_method && counterStatus.data.status === "pending_payment" && <div className="flex flex-wrap items-end gap-2 rounded-lg border p-3">
                       <div className="grid gap-1"><Label htmlFor="invoice-payment-method">Payment received by</Label><select id="invoice-payment-method" value={invoicePaymentMethod} onChange={(event) => setInvoicePaymentMethod(event.target.value as "cash" | "direct_till")} className="h-9 rounded-md border bg-background px-2 text-sm"><option value="direct_till">M-PESA Till 3393370</option><option value="cash">Cash</option></select></div>
                       {invoicePaymentMethod === "direct_till" && <div className="grid min-w-40 flex-1 gap-1"><Label htmlFor="invoice-payment-reference">Till transaction code</Label><Input id="invoice-payment-reference" value={invoicePaymentReference} onChange={(event) => setInvoicePaymentReference(event.target.value.toUpperCase())} placeholder="M-PESA code" maxLength={40} /></div>}
@@ -610,8 +604,7 @@ Pay via M-PESA Till 3393370 using the invoice reference."; window.open("https://
                     {counterStatus.data.paid && counterStatus.data.receiptThermalPdfUrl && <Button asChild variant="outline"><a href={counterStatus.data.receiptThermalPdfUrl} target="_blank" rel="noreferrer">80mm Counter Slip</a></Button>}
                     {counterStatus.data.paid && counterStatus.data.customer_phone && <Button type="button" variant="outline" onClick={() => {
                       const lines = (Array.isArray(counterStatus.data.items) ? counterStatus.data.items : []).map((item: any) => `• ${item.name} × ${item.quantity}: ${formatKES(Number(item.unit_price_kes) * Number(item.quantity))}`);
-                      const message = [`NGARA TECH HUB — PAYMENT RECEIPT`, `Reference: NTH-WI-${walkInCounterOrderId.slice(0, 8).toUpperCase()}`, ...lines, `Discount: ${formatKES(counterStatus.data.discount_kes)}`, `TOTAL PAID: ${formatKES(counterStatus.data.amount_kes)}`, `Payment: ${String(counterStatus.data.payment_method ?? "M-PESA").replaceAll("_", " ").toUpperCase()}`, counterStatus.data.payment?.mpesa_receipt_number ? `M-PESA Code: ${counterStatus.data.payment.mpesa_receipt_number}` : counterStatus.data.payment_reference ? `Till Ref: ${counterStatus.data.payment_reference}` : "", counterStatus.data.receiptPdfUrl ? `PDF receipt: ${counterStatus.data.receiptPdfUrl}` : "", "Thank you for shopping with Ngara Tech Hub."].filter(Boolean).join("
-");
+                      const message = [`NGARA TECH HUB — PAYMENT RECEIPT`, `Reference: NTH-WI-${walkInCounterOrderId.slice(0, 8).toUpperCase()}`, ...lines, `Discount: ${formatKES(counterStatus.data.discount_kes)}`, `TOTAL PAID: ${formatKES(counterStatus.data.amount_kes)}`, `Payment: ${String(counterStatus.data.payment_method ?? "M-PESA").replaceAll("_", " ").toUpperCase()}`, counterStatus.data.payment?.mpesa_receipt_number ? `M-PESA Code: ${counterStatus.data.payment.mpesa_receipt_number}` : counterStatus.data.payment_reference ? `Till Ref: ${counterStatus.data.payment_reference}` : "", counterStatus.data.receiptPdfUrl ? `PDF receipt: ${counterStatus.data.receiptPdfUrl}` : "", "Thank you for shopping with Ngara Tech Hub."].filter(Boolean).join("\n");
                       window.open(`https://wa.me/${String(counterStatus.data.customer_phone).replace(/\D/g, "")}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
                     }}>Send Receipt via WhatsApp</Button>}
                     {counterStatus.data.paid && <div className="flex w-full flex-wrap items-end gap-2 rounded-lg border bg-muted/20 p-3">
@@ -744,7 +737,8 @@ Pay via M-PESA Till 3393370 using the invoice reference."; window.open("https://
                     {o.fulfilment_method !== "delivery" && o.status === "ready_for_collection" && <Button size="sm" onClick={() => void applyOrderStatus(o.id, "delivered")}>Handed Over</Button>}
                     {o.status === "delivered" && <Button size="sm" onClick={() => void applyOrderStatus(o.id, "completed")}>Mark Completed</Button>}
                   </div>}
-                  {o.status === "ready_for_collection" && o.customer_email && !o.collection_reminder_sent_at && <Button size="sm" variant="outline" onClick={async () => { try { const result = await sendShopReminder({ data: { orderId: o.id } }); if (result.sent) toast.success("Collection reminder email sent."); else toast.warning("Email was suppressed; use WhatsApp."); await qc.invalidateQueries({ queryKey: ["admin-orders"] }); } catch (error) { toast.error(error instanceof Error ? error.message : "Could not send reminder."); } }}>Send Pickup Reminder Email</Button>}{phone && <a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + (o.customer_name || "there") + ", " + (o.status === "ready_for_collection" ? "your order at Ngara Tech Hub is packed and ready for collection." : o.status === "ready_for_dispatch" || o.status === "shipped" ? "your order is being prepared for dispatch. We will coordinate delivery with you." : "this is Ngara Tech Hub regarding your order " + String(o.id).slice(0, 8).toUpperCase() + "."))} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-whatsapp px-3 py-2 text-xs font-semibold text-whatsapp-foreground">{o.status === "ready_for_collection" ? "Notify Ready on WhatsApp" : o.status === "ready_for_dispatch" || o.status === "shipped" ? "Send Dispatch Update" : "Contact on WhatsApp"}</a>}
+                  {o.status === "ready_for_collection" && o.customer_email && !o.collection_reminder_sent_at && <Button size="sm" variant="outline" onClick={async () => { try { const result = await sendShopReminder({ data: { orderId: o.id } }); if (result.sent) toast.success("Collection reminder email sent."); else toast.warning("Email was suppressed; use WhatsApp."); await qc.invalidateQueries({ queryKey: ["admin-orders"] }); } catch (error) { toast.error(error instanceof Error ? error.message : "Could not send reminder."); } }}>Send Pickup Reminder Email</Button>}
+                  {phone && <a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + (o.customer_name || "there") + ", " + (o.status === "ready_for_collection" ? "your order at Ngara Tech Hub is packed and ready for collection." : o.status === "ready_for_dispatch" || o.status === "shipped" ? "your order is being prepared for dispatch. We will coordinate delivery with you." : "this is Ngara Tech Hub regarding your order " + String(o.id).slice(0, 8).toUpperCase() + "."))} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-whatsapp px-3 py-2 text-xs font-semibold text-whatsapp-foreground">{o.status === "ready_for_collection" ? "Notify Ready on WhatsApp" : o.status === "ready_for_dispatch" || o.status === "shipped" ? "Send Dispatch Update" : "Contact on WhatsApp"}</a>}
                 </div>
               </li>;
             })}
@@ -793,23 +787,8 @@ Pay via M-PESA Till 3393370 using the invoice reference."; window.open("https://
                   <Button size="sm" onClick={async () => { const status = (document.getElementById("print-status-" + order.id) as HTMLSelectElement | null)?.value ?? "received"; const quoteKes = edit.quote.trim() === "" ? null : Number(edit.quote); const depositKes = Number(edit.deposit || 0); if ((quoteKes !== null && (!Number.isSafeInteger(quoteKes) || quoteKes < 0)) || !Number.isSafeInteger(depositKes) || depositKes < 0 || (quoteKes === null && depositKes > 0) || (quoteKes !== null && depositKes > quoteKes)) { toast.error("Enter a valid quotation and a deposit that does not exceed it."); return; } try { const email = edit.email.trim(); if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast.error("Enter a valid customer email address."); return; } const result = await savePrintOrder({ data: { id: order.id, status: status as "received" | "reviewing" | "quoted" | "awaiting_deposit" | "approved" | "in_production" | "tape_binding" | "ready_for_collection" | "completed" | "cancelled", quoteKes, depositKes, email: email || null } }); if (status === "ready_for_collection") { if (result.customerEmailSent) toast.success("Print order updated. Ready-for-collection email sent to the customer."); else if (!order.email) toast.success("Print order updated. No customer email was provided."); else toast.warning("Print order updated, but the customer email could not be sent. Check the email configuration/logs."); } else toast.success("Print order updated."); await qc.invalidateQueries({ queryKey: ["admin-print-orders"] }); } catch (cause) { toast.error(cause instanceof Error ? cause.message : "Could not update print order."); } }}>Save status & quotation</Button>
                 </div>
               </div>
-              {order.print_status === "ready_for_collection" && order.email && !order.collection_reminder_sent_at && <Button size="sm" variant="outline" onClick={async () => { try { const result = await sendPrintReminder({ data: { id: order.id } }); if (result.sent) toast.success("Collection reminder email sent."); else toast.warning("Email was suppressed; use WhatsApp."); await qc.invalidateQueries({ queryKey: ["admin-print-orders"] }); } catch (error) { toast.error(error instanceof Error ? error.message : "Could not send reminder."); } }}>Send Pickup Reminder Email</Button>}{phone && <div className="mt-3 flex flex-wrap gap-2"><a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + order.name + ", this is Ngara Tech Hub regarding print order " + order.print_reference + ".")} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-whatsapp px-3 py-2 text-xs font-semibold text-whatsapp-foreground">Contact on WhatsApp</a>{order.print_status === "ready_for_collection" && <a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + order.name + ", your print job is ready for collection!
-
-Reference: " + order.print_reference + "
-Service: " + order.service + "
-" + (order.quote_kes != null ? "Quoted total: " + formatKES(Number(order.quote_kes)) + "
-Deposit recorded: " + formatKES(Number(order.deposit_kes ?? 0)) + "
-Balance: " + formatKES(Math.max(0, Number(order.quote_kes) - Number(order.deposit_kes ?? 0))) + "
-" : "") + "
-Please collect it from Ngara Tech Hub, Highlands Plaza, Ngara (opposite Qwetu Parklands). Kindly share your reference when you arrive. Thank you!")} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-whatsapp px-3 py-2 text-xs font-bold text-whatsapp-foreground">Notify Ready for Collection</a>}{edit.quote.trim() !== "" && Number.isSafeInteger(Number(edit.quote)) && Number(edit.quote) >= 0 && <a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + order.name + ", thank you for choosing Ngara Tech Hub.
-
-Quotation for " + order.service + " (Ref: " + order.print_reference + ")
-Total: " + formatKES(Number(edit.quote)) + "
-Deposit: " + formatKES(Number(edit.deposit || 0)) + "
-Balance: " + formatKES(Math.max(0, Number(edit.quote) - Number(edit.deposit || 0))) + "
-Turnaround: to be confirmed after final artwork and production review.
-
-Please confirm if you would like us to proceed.")} target="_blank" rel="noreferrer" className="inline-flex rounded-md border border-primary px-3 py-2 text-xs font-semibold text-primary">Send WhatsApp Quotation</a>}</div>}
+              {order.print_status === "ready_for_collection" && order.email && !order.collection_reminder_sent_at && <Button size="sm" variant="outline" onClick={async () => { try { const result = await sendPrintReminder({ data: { id: order.id } }); if (result.sent) toast.success("Collection reminder email sent."); else toast.warning("Email was suppressed; use WhatsApp."); await qc.invalidateQueries({ queryKey: ["admin-print-orders"] }); } catch (error) { toast.error(error instanceof Error ? error.message : "Could not send reminder."); } }}>Send Pickup Reminder Email</Button>}
+              {phone && <div className="mt-3 flex flex-wrap gap-2"><a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + order.name + ", this is Ngara Tech Hub regarding print order " + order.print_reference + ".")} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-whatsapp px-3 py-2 text-xs font-semibold text-whatsapp-foreground">Contact on WhatsApp</a>{order.print_status === "ready_for_collection" && <a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + order.name + ", your print job is ready for collection!\n\nReference: " + order.print_reference + "\nService: " + order.service + "\n" + (order.quote_kes != null ? "Quoted total: " + formatKES(Number(order.quote_kes)) + "\nDeposit recorded: " + formatKES(Number(order.deposit_kes ?? 0)) + "\nBalance: " + formatKES(Math.max(0, Number(order.quote_kes) - Number(order.deposit_kes ?? 0))) + "\n" : "") + "\nPlease collect it from Ngara Tech Hub, Highlands Plaza, Ngara (opposite Qwetu Parklands). Kindly share your reference when you arrive. Thank you!")} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-whatsapp px-3 py-2 text-xs font-bold text-whatsapp-foreground">Notify Ready for Collection</a>}{edit.quote.trim() !== "" && Number.isSafeInteger(Number(edit.quote)) && Number(edit.quote) >= 0 && <a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + order.name + ", thank you for choosing Ngara Tech Hub.\n\nQuotation for " + order.service + " (Ref: " + order.print_reference + ")\nTotal: " + formatKES(Number(edit.quote)) + "\nDeposit: " + formatKES(Number(edit.deposit || 0)) + "\nBalance: " + formatKES(Math.max(0, Number(edit.quote) - Number(edit.deposit || 0))) + "\nTurnaround: to be confirmed after final artwork and production review.\n\nPlease confirm if you would like us to proceed.")} target="_blank" rel="noreferrer" className="inline-flex rounded-md border border-primary px-3 py-2 text-xs font-semibold text-primary">Send WhatsApp Quotation</a>}</div>}
             </article>;
           })}
           {printOrders.isLoading && <p className="rounded-xl border bg-white p-6 text-sm text-muted-foreground">Loading print orders…</p>}
@@ -984,31 +963,19 @@ Please confirm if you would like us to proceed.")} target="_blank" rel="noreferr
                 </div>
                 <div className="grid gap-1.5"><Label>Price (KES)</Label><Input name="price" type="number" min="0" step="1" defaultValue={editing.price ?? ""} placeholder="Leave empty for 'on request'" /></div>
               </div>
-              <div className="grid gap-1.5"><Label>Compatible phone models</Label><Textarea name="compatible_models" value={(editing.compatible_models ?? []).join("
-")} onChange={(e) => setEditing({ ...editing, compatible_models: e.target.value.split(/[
-,]/).map((value) => value.trim()).filter(Boolean) })} placeholder={"iPhone 16
-iPhone 16 Pro
-iPhone 16 Pro Max"} rows={4} /><p className="text-xs text-muted-foreground">One model per line (commas also work). Leave empty for products without model selection.</p></div>
+              <div className="grid gap-1.5"><Label>Compatible phone models</Label><Textarea name="compatible_models" value={(editing.compatible_models ?? []).join("\n")} onChange={(e) => setEditing({ ...editing, compatible_models: e.target.value.split(/[\n,]/).map((value) => value.trim()).filter(Boolean) })} placeholder={"iPhone 16\niPhone 16 Pro\niPhone 16 Pro Max"} rows={4} /><p className="text-xs text-muted-foreground">One model per line (commas also work). Leave empty for products without model selection.</p></div>
               {(editing.compatible_models ?? []).length > 0 ? (
                 <div className="grid gap-3 rounded-lg border p-4">
                   <div><Label>Colours available for each phone model</Label><p className="mt-1 text-xs text-muted-foreground">Set colours separately for every model. For example, Samsung A06 can have Red, Blue and Green, while Samsung A56 can have only Red and Blue. Enter one colour per line.</p></div>
                   {(editing.compatible_models ?? []).map((model) => (
                     <div key={model} className="grid gap-1.5 rounded-md bg-secondary/30 p-3">
                       <Label>{model} — available colours</Label>
-                      <Textarea value={(editing.model_colours?.[model] ?? editing.available_colours ?? []).join("
-")} onChange={(e) => setEditing((current) => current ? ({ ...current, model_colours: { ...(current.model_colours ?? {}), [model]: e.target.value.split(/[
-,]/).map((value) => value.trim()).filter(Boolean) } }) : current)} placeholder={"Red
-Blue
-Green"} rows={3} />
+                      <Textarea value={(editing.model_colours?.[model] ?? editing.available_colours ?? []).join("\n")} onChange={(e) => setEditing((current) => current ? ({ ...current, model_colours: { ...(current.model_colours ?? {}), [model]: e.target.value.split(/[\n,]/).map((value) => value.trim()).filter(Boolean) } }) : current)} placeholder={"Red\nBlue\nGreen"} rows={3} />
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="grid gap-1.5"><Label>Available colours</Label><Textarea name="available_colours" value={(editing.available_colours ?? []).join("
-")} onChange={(e) => setEditing({ ...editing, available_colours: e.target.value.split(/[
-,]/).map((value) => value.trim()).filter(Boolean) })} placeholder={"Black
-Clear
-Blue"} rows={3} /><p className="text-xs text-muted-foreground">One colour per line.</p></div>
+                <div className="grid gap-1.5"><Label>Available colours</Label><Textarea name="available_colours" value={(editing.available_colours ?? []).join("\n")} onChange={(e) => setEditing({ ...editing, available_colours: e.target.value.split(/[\n,]/).map((value) => value.trim()).filter(Boolean) })} placeholder={"Black\nClear\nBlue"} rows={3} /><p className="text-xs text-muted-foreground">One colour per line.</p></div>
               )}
               <div className="grid gap-2 rounded-lg border p-4">
                 <div><Label>Model & colour photos</Label><p className="mt-1 text-xs text-muted-foreground">Upload the actual photo for every colour offered for each phone model. Models can have different colours and different photos.</p></div>
