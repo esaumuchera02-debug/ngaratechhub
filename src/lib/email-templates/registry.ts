@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import { AdminEnquiryNotificationEmail, AdminNewOrderNotificationEmail, EnquiryReceivedEmail, OrderConfirmationEmail, OrderStatusUpdateEmail, PaymentReceiptEmail, CheckoutEmailVerificationEmail, AdminPrintOrderEmail, PrintOrderReadyEmail } from './transactional'
+import { AdminEnquiryNotificationEmail, AdminNewOrderNotificationEmail, EnquiryReceivedEmail, OrderConfirmationEmail, OrderStatusUpdateEmail, PaymentReceiptEmail, CheckoutEmailVerificationEmail, AdminPrintOrderEmail, PrintOrderReadyEmail, CollectionReminderEmail } from './transactional'
 
 export interface TemplateEntry {
   component: ComponentType<any>
@@ -10,7 +10,7 @@ export interface TemplateEntry {
   to?: string
 }
 
-export const TEMPLATES: Record<string, TemplateEntry> = {
+export const TEMPLATES: Record<string, TemplateEntry> = {\n  collection_reminder: { component: CollectionReminderEmail, subject: (data) => `Reminder: your order is waiting for collection — Ngara Tech Hub`, displayName: 'Collection reminder' },
   print_order_ready: {
     component: PrintOrderReadyEmail,
     subject: (data) => `Your print order ${String(data['reference'] || '')} is ready for collection — Ngara Tech Hub`,
