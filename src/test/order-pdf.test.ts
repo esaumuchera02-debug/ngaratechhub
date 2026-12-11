@@ -23,6 +23,16 @@ describe("80mm receipt PDF", () => {
     expect(pdf).toContain("/Logo Do Q");
   });
 
+  it("prints the confirmed Ngara Rewards balance and conversion on thermal receipts", () => {
+    const loyalty = { pointsEarned: 5, pointsRedeemed: 0, previousBalance: 20, newBalance: 25 };
+    const pdf = Buffer.from(createOrderPdf(order, "receipt", payment, "thermal", loyalty)).toString("latin1");
+
+    expect(pdf).toContain("NGARA REWARDS");
+    expect(pdf).toContain("Earned: +5 pts");
+    expect(pdf).toContain("New balance: 25 pts");
+    expect(pdf).toContain("10 points = KES 1");
+  });
+
   it("keeps A4 documents unchanged without the thermal logo resource", () => {
     const pdf = Buffer.from(createOrderPdf(order, "receipt", payment, "a4")).toString("latin1");
 
