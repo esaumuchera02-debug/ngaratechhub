@@ -1,114 +1,60 @@
 import { useMemo, useState } from "react";
-import { LAMINATION_FEES, bulkPrintRate } from "@/lib/service-details";
+import { bulkPrintRate } from "@/lib/service-details";
 import { waLink, formatKES } from "@/lib/business";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { PrintFinishPreview } from "./PrintFinishPreview";
 
 const TYPES = ["Black & white", "Full colour"];
 const SIDES = ["Single-sided", "Double-sided"];
-const FINISH = ["None", "Stapled", "Spiral binding"];
+const FINISH = ["Loose sheets", "Stapled sets", "Tape binding", "Spiral binding"];
 const PAPERS = ["White 80gsm", "Cream 80gsm", "White 100gsm", "Glossy 150gsm"];
 const SIZES = ["A4", "A3"];
-const LAMINATION = ["No lamination", "ID size", "A4", "A3"];
-
-export function buildJobMessage(j: { qty: number; type: string; sides: string; finish: string; notes: string; size: string; paper: string; lamination: string; laminateSheets: number }) {
-  const rate = bulkPrintRate(j.qty, j.type === "Full colour" ? "Colour" : "Black & white", j.sides as "Single-sided" | "Double-sided");
-  const printTotal = rate * j.qty;
-  const laminateFee = j.lamination === "ID size" ? LAMINATION_FEES.id : j.lamination === "A4" ? LAMINATION_FEES.a4 : j.lamination === "A3" ? LAMINATION_FEES.a3 : 0;
-  return [
-    "Hello Ngara Tech Hub, I'd like a quote for a bulk printing job:",
-    `• Printed sides: ${j.qty.toLocaleString("en-KE")}`,
-    `• Printing rate: ${formatKES(rate)} per printed side`,
-    `• Printing estimate: ${formatKES(printTotal)}`,
-    `• Print: ${j.type}`,
-    `• Paper size: ${j.size}`,
-    `• Paper stock: ${j.paper}`,
-    `• Sides: ${j.sides}`,
-    `• Finishing: ${j.finish}`,
-    j.lamination !== "No lamination" ? `• Lamination: ${j.lamination} × ${j.laminateSheets} sheet(s) — lamination estimate ${formatKES(laminateFee * j.laminateSheets)}` : "",
-    j.notes.trim() ? `• Notes: ${j.notes.trim()}` : "",
-    "Please confirm the complete printing, finishing and collection price before production.",
-  ].filter(Boolean).join("\n");
-}
+type DocumentLine = { id: number; pages: string; copies: string };
+const positive = (v: string) => { const n = Math.floor(Number(v)); return Number.isSafeInteger(n) && n > 0 ? n : 0; };
 
 function Pills({ label, options, value, onChange }: { label: string; options: string[]; value: string; onChange: (v: string) => void }) {
-  return (
-    <fieldset>
-      <legend className="text-sm font-semibold">{label}</legend>
-      <div className="mt-2 flex flex-wrap gap-2">
-        {options.map((o) => (
-          <button key={o} type="button" aria-pressed={value === o} onClick={() => onChange(o)}
-            className={`rounded-full border px-4 py-2 text-sm transition-colors ${value === o ? "border-brand bg-brand text-brand-foreground" : "bg-background hover:border-brand"}`}>
-            {o}
-          </button>
-        ))}
-      </div>
-    </fieldset>
-  );
+  return <fieldset><legend className="text-sm font-semibold">{label}</legend><div className="mt-2 flex flex-wrap gap-2">{options.map((o) => <button key={o} type="button" aria-pressed={value === o} onClick={() => onChange(o)} className={"rounded-full border px-3 py-2 text-sm " + (value === o ? "border-brand bg-brand text-brand-foreground" : "bg-background hover:border-brand")}>{o}</button>)}</div></fieldset>;
 }
 
 export function PrintJobBuilder() {
-  const [qty, setQty] = useState("200");
+  const [docs, setDocs] = useState<DocumentLine[]>([{ id: 1, pages: "200", copies: "1" }]);
+  const [nextId, setNextId] = useState(2);
   const [type, setType] = useState("Black & white");
   const [sides, setSides] = useState("Single-sided");
-  const [finish, setFinish] = useState("None");
+  const [finish, setFinish] = useState("Loose sheets");
   const [size, setSize] = useState("A4");
   const [paper, setPaper] = useState("White 80gsm");
-  const [lamination, setLamination] = useState("No lamination");
-  const [laminateSheets, setLaminateSheets] = useState("1");
   const [notes, setNotes] = useState("");
-  const pages = Math.max(200, Math.floor(Number(qty) || 200));
-  const valid = /^\d+$/.test(qty) && Number(qty) >= 200 && Number.isSafeInteger(Number(qty));
-  const laminateFee = lamination === "ID size" ? LAMINATION_FEES.id : lamination === "A4" ? LAMINATION_FEES.a4 : lamination === "A3" ? LAMINATION_FEES.a3 : 0;
-  const laminateCount = Math.max(1, Math.floor(Number(laminateSheets) || 1));
-  const laminateTotal = laminateFee * laminateCount;
-  const rate = bulkPrintRate(pages, type === "Full colour" ? "Colour" : "Black & white", sides as "Single-sided" | "Double-sided");
-  const printTotal = rate * pages;
-  const message = useMemo(() => buildJobMessage({ qty: pages, type, sides, finish, notes, size, paper, lamination, laminateSheets: laminateCount }), [pages, type, sides, finish, notes, size, paper, lamination, laminateCount]);
-  return (
-    <section className="container-site pb-16">
-      <div className="rounded-lg border bg-card p-6 md:p-10">
-        <p className="eyebrow">Interactive print studio</p>
-        <h2 className="display mt-3 text-2xl md:text-3xl">Build your print job in a few taps</h2>
-        <p className="mt-2 text-muted-foreground">Get an instant estimate based on printed sides, colour and single- or double-sided setup. Special paper and finishing are confirmed before production.</p>
-        <div className="mt-8 grid gap-6 md:grid-cols-2">
-          <div>
-            <label htmlFor="bulk-job-pages" className="text-sm font-semibold">Total printed sides (minimum 200)</label>
-            <input id="bulk-job-pages" type="number" min={200} step={1} inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)}
-              onBlur={() => { if (!valid) setQty(String(pages)); }} className="mt-2 h-11 w-full rounded-md border bg-background px-3 text-sm tabular-nums" />
-            {!valid && <p className="mt-1 text-xs text-destructive" role="alert">Bulk printing starts at 200 printed sides.</p>}
-          </div>
-          <Pills label="Print type" options={TYPES} value={type} onChange={setType} />
-          <Pills label="Paper size" options={SIZES} value={size} onChange={setSize} />
-          <Pills label="Sides" options={SIDES} value={sides} onChange={setSides} />
-          <Pills label="Paper stock" options={PAPERS} value={paper} onChange={setPaper} />
-          <Pills label="Finishing" options={FINISH} value={finish} onChange={setFinish} />
+  const lines = docs.map(d => ({ pages: positive(d.pages), copies: positive(d.copies) }));
+  const printedSides = lines.reduce((n,d) => n + d.pages*d.copies, 0);
+  const physicalSheets = lines.reduce((n,d) => n + (sides === "Double-sided" ? Math.ceil(d.pages/2) : d.pages)*d.copies, 0);
+  const valid = lines.every(d => d.pages > 0 && d.copies > 0) && printedSides >= 200;
+  const rate = bulkPrintRate(Math.max(200,printedSides), type === "Full colour" ? "Colour" : "Black & white", sides as "Single-sided" | "Double-sided");
+  const total = rate * printedSides;
+  const message = useMemo(() => {
+    return ["Hello Ngara Tech Hub, I'd like a quote for a bulk printing job:", ...lines.map((d,i) => "• Document " + (i+1) + ": " + d.pages + " pages × " + d.copies + " copies"), "• Total printed sides: " + printedSides, "• Rate: " + formatKES(rate) + " per printed side", "• Printing estimate: " + formatKES(total), "• Print: " + type, "• Paper size: " + size, "• Paper stock: " + paper, "• Sides: " + sides, "• Finishing: " + finish, notes.trim() ? "• Notes: " + notes.trim() : "", "Please confirm the complete price before production."].filter(Boolean).join("\n");
+  }, [docs,type,sides,finish,notes,size,paper,printedSides,rate,total]);
+  const update = (id:number,key:"pages"|"copies",value:string) => setDocs(old => old.map(d => d.id === id ? {...d,[key]:value.replace(/[^0-9]/g,"")} : d));
+  return <section className="container-site pb-16">
+    <div className="rounded-xl border bg-card p-4 sm:p-6 lg:p-8">
+      <p className="eyebrow">Interactive print studio</p><h2 className="display mt-2 text-2xl md:text-3xl">Build your bulk print job</h2>
+      <p className="mt-2 text-sm text-muted-foreground">Add each document separately. Your sheet count, print rate and estimate update as you go.</p>
+      <div className="mt-7 grid gap-7 lg:grid-cols-[minmax(0,3fr)_minmax(280px,2fr)] lg:items-start">
+        <div className="min-w-0 space-y-7">
+          <section><div className="flex items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Step 1</p><h3 className="mt-1 font-bold">Your documents</h3></div><button type="button" onClick={() => {setDocs(old => [...old,{id:nextId,pages:"1",copies:"1"}]);setNextId(n=>n+1);}} className="rounded-md border px-3 py-2 text-sm font-semibold hover:border-brand">+ Add document</button></div>
+            <div className="mt-3 space-y-3">{docs.map((d,i) => <div key={d.id} className="rounded-lg border bg-background p-3"><div className="mb-3 flex items-center justify-between"><span className="text-sm font-semibold">Document {i+1}</span>{docs.length>1 && <button type="button" onClick={()=>setDocs(old=>old.filter(x=>x.id!==d.id))} className="text-xs text-destructive">Remove</button>}</div><div className="grid grid-cols-2 gap-3"><label className="text-xs font-medium text-muted-foreground">Pages per copy<input type="number" min="1" value={d.pages} onChange={e=>update(d.id,"pages",e.target.value)} className="mt-1 h-11 w-full rounded-md border bg-card px-3 text-base font-semibold text-foreground"/></label><label className="text-xs font-medium text-muted-foreground">Number of copies<input type="number" min="1" value={d.copies} onChange={e=>update(d.id,"copies",e.target.value)} className="mt-1 h-11 w-full rounded-md border bg-card px-3 text-base font-semibold text-foreground"/></label></div></div>)}</div>
+            {!valid && <p className="mt-2 text-xs text-destructive" role="alert">Enter valid page and copy counts. Bulk pricing starts at 200 printed sides.</p>}
+          </section>
+          <section className="space-y-5"><div><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Step 2</p><h3 className="mt-1 font-bold">Print setup</h3></div><Pills label="Print type" options={TYPES} value={type} onChange={setType}/><Pills label="Paper size" options={SIZES} value={size} onChange={setSize}/><Pills label="Print sides" options={SIDES} value={sides} onChange={setSides}/><Pills label="Paper stock" options={PAPERS} value={paper} onChange={setPaper}/><Pills label="Finishing" options={FINISH} value={finish} onChange={setFinish}/></section>
+          <section><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Step 3</p><h3 className="mt-1 font-bold">Special instructions</h3><label className="mt-3 block text-sm font-medium">Notes (optional)<textarea value={notes} onChange={e=>setNotes(e.target.value)} maxLength={300} rows={3} className="mt-2 w-full rounded-md border bg-background p-3 text-sm" placeholder="e.g. Keep each document separate and staple each set."/></label></section>
         </div>
-        <div className="mt-6 grid gap-4 rounded-lg border bg-background p-4 sm:grid-cols-2 sm:items-end">
-          <label className="block text-sm font-semibold">Add lamination
-            <select value={lamination} onChange={(e) => setLamination(e.target.value)} className="mt-2 h-11 w-full rounded-md border bg-card px-3 font-normal">
-              {LAMINATION.map((option) => <option key={option}>{option}</option>)}
-            </select>
-          </label>
-          {lamination !== "No lamination" && <label className="block text-sm font-semibold">Number of sheets to laminate
-            <input type="number" min={1} step={1} value={laminateSheets} onChange={(e) => setLaminateSheets(e.target.value)} className="mt-2 h-11 w-full rounded-md border bg-card px-3 font-normal" />
-          </label>}
-          {lamination !== "No lamination" && <p className="text-sm text-muted-foreground sm:col-span-2">Lamination estimate: <strong className="text-foreground">{formatKES(laminateTotal)}</strong> · Printing is charged separately.</p>}
-        </div>
-        <div className="mt-6"><PrintFinishPreview size={size} paper={paper} finish={finish} lamination={lamination} sides={sides} /></div>
-        <label className="mt-6 block text-sm font-semibold">Anything else? (optional)
-          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={300} rows={2}
-            className="mt-2 w-full rounded-md border bg-background p-3 text-sm font-normal" placeholder="e.g. Separate into 4 sets, staple each set" />
-        </label>
-        <div className="mt-6 grid gap-4 rounded-lg bg-accent/50 p-4 sm:grid-cols-[1fr_auto] sm:items-center">
-          <div><p className="text-xs text-muted-foreground">Your live estimate · printing only</p><p className="text-2xl font-extrabold tabular-nums">{formatKES(printTotal)}</p><p className="font-semibold">{pages.toLocaleString("en-KE")} printed sides · {size} · {type}</p><p className="text-xs text-muted-foreground">{formatKES(rate)} per side · {sides} · {paper} · {finish}</p><p className="mt-1 text-xs text-muted-foreground">Lamination: {formatKES(laminateTotal)}{lamination !== "No lamination" ? " (added separately)" : " (not selected)"}</p></div>
-          <a href={valid ? waLink(message) : undefined} target="_blank" rel="noreferrer" aria-disabled={!valid}
-            className={`btn-lift inline-flex min-h-11 items-center gap-2 rounded-md bg-whatsapp px-6 py-3.5 font-semibold text-whatsapp-foreground ${!valid ? "pointer-events-none opacity-50" : ""}`}>
-            <WhatsAppIcon className="h-5 w-5" /> Request final quote on WhatsApp
-          </a>
-        </div>
-        <p className="mt-3 text-xs text-muted-foreground">Lamination uses the published per-sheet rates. Printing, paper upgrades, binding and delivery are confirmed against your exact job before work begins.</p>
+        <aside className="min-w-0 lg:sticky lg:top-24"><div className="rounded-xl border bg-background p-4 sm:p-5"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Live job preview</p><h3 className="mt-1 font-bold">Your print stack</h3>
+          <div className="mt-4"><PrintFinishPreview size={size} paper={paper} finish={finish} sides={sides} printedSides={printedSides} physicalSheets={physicalSheets} documents={docs.length} type={type}/></div>
+          <div className="mt-4 space-y-2 rounded-lg bg-card p-3 text-sm"><div className="flex justify-between"><span className="text-muted-foreground">Printed sides</span><strong>{printedSides.toLocaleString("en-KE")}</strong></div><div className="flex justify-between"><span className="text-muted-foreground">Physical sheets</span><strong>{physicalSheets.toLocaleString("en-KE")}</strong></div><div className="flex justify-between"><span className="text-muted-foreground">Rate per side</span><strong>{formatKES(rate)}</strong></div><div className="border-t pt-2"><p className="text-xs text-muted-foreground">Estimated printing total</p><p className="text-2xl font-extrabold">{formatKES(total)}</p></div><p className="text-[11px] text-muted-foreground">Standard bulk rates applied to combined printed sides. A3, upgraded stock, finishing and delivery are confirmed separately.</p></div>
+          <a href={valid ? waLink(message) : undefined} target="_blank" rel="noreferrer" aria-disabled={!valid} className={"mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-whatsapp px-4 py-3 text-center font-semibold text-whatsapp-foreground " + (!valid ? "pointer-events-none opacity-50" : "")}><WhatsAppIcon className="h-5 w-5"/>Request final quote</a>
+        </div></aside>
       </div>
-    </section>
-  );
+    </div>
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 p-3 shadow-lg backdrop-blur lg:hidden"><div className="container-site flex items-center justify-between gap-3"><div><p className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Live estimate</p><p className="text-lg font-extrabold">{formatKES(total)}</p><p className="text-[10px] text-muted-foreground">{printedSides.toLocaleString("en-KE")} sides · {physicalSheets.toLocaleString("en-KE")} sheets</p></div><span className="rounded-md bg-muted px-3 py-2 text-xs font-semibold">{valid ? "Quote ready above" : "Minimum 200 sides"}</span></div></div><div className="h-20 lg:hidden"/>
+  </section>;
 }
