@@ -1,6 +1,6 @@
 import { privatePageHead } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ArrowDownToLine, FileText, LogOut, Mail, Package, Printer, RefreshCw, ShieldCheck, Eye, EyeOff, ShoppingBag, Gift, Settings, Headset } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -137,24 +137,25 @@ function CustomerAccountPage() {
   const [accountTab, setAccountTab] = useState<"orders" | "prints" | "invoices" | "rewards" | "settings">("orders");
   const accountTabHash = { orders: "shop-orders", prints: "print-jobs", invoices: "invoices", rewards: "rewards", settings: "account-preferences" } as const;
 
+  const initialDeepLink = useRef<keyof typeof accountTabHash | null>(null);
   useEffect(() => {
     const hash = window.location.hash.replace(/^#/, "");
     const initialTab = Object.entries(accountTabHash).find(([, value]) => value === hash)?.[0] as keyof typeof accountTabHash | undefined;
-    if (initialTab) setAccountTab(initialTab);
+    if (initialTab) {
+      initialDeepLink.current = initialTab;
+      setAccountTab(initialTab);
+    }
   }, []);
 
   useEffect(() => {
-    if (window.location.hash !== `#${accountTabHash[accountTab]}`) return;
-    const target = document.getElementById(accountTabHash[accountTab]);
+    const deepLinkTab = initialDeepLink.current;
+    if (!deepLinkTab) return;
+    initialDeepLink.current = null;
+    const target = document.getElementById(accountTabHash[deepLinkTab]);
     if (target) target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }, [accountTab]);
 
   const selectAccountTab = (tab: keyof typeof accountTabHash) => {
-    window.history.replaceState({}, "", `${window.location.pathname}${window.location.search}#${accountTabHash[tab]}`);
-    if (tab === accountTab) {
-      const target = document.getElementById(accountTabHash[tab]);
-      if (target) target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-    }
     setAccountTab(tab);
   };
   const [shopFilter, setShopFilter] = useState<"all" | "active" | "ready" | "completed">("all");
@@ -581,7 +582,7 @@ function CustomerAccountPage() {
 
       {sessionEmail && portal && !loading && (
         <>
-          <style>{`@keyframes accountPanelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } } .account-tab-panel:not(.hidden) { animation: accountPanelIn 220ms ease-out both; } .account-milestone-list > li { min-width: 0; } @media (max-width: 639px) { .account-milestone-list { grid-template-columns: 1fr !important; gap: .65rem; } .account-milestone-list > li > button { flex-direction: row; justify-content: flex-start; gap: .75rem; text-align: left; } .account-milestone-list > li > button > span:last-child { margin-top: 0; font-size: .75rem; line-height: 1.25rem; } .account-milestone-track > div { display: none; } } @media (prefers-reduced-motion: reduce) { .account-tab-panel:not(.hidden) { animation: none; } }`}</style>
+          <style>{`@keyframes accountPanelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } } .account-tab-panel:not(.hidden) { animation: accountPanelIn 220ms ease-out both; }  .account-milestone-list > li { min-width: 0; } @media (max-width: 639px) { .account-milestone-list { grid-template-columns: 1fr !important; gap: .65rem; } .account-milestone-list > li > button { flex-direction: row; justify-content: flex-start; gap: .75rem; text-align: left; } .account-milestone-list > li > button > span:last-child { margin-top: 0; font-size: .75rem; line-height: 1.25rem; } .account-milestone-track > div { display: none; } } @media (prefers-reduced-motion: reduce) { .account-tab-panel:not(.hidden) { animation: none; } }`}</style>
           <div className="mt-5 grid w-full min-w-0 gap-4 sm:mt-6 sm:gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
             <aside className="order-2 h-fit min-w-0 overflow-hidden rounded-2xl border bg-card p-3 sm:p-4 lg:order-1 lg:sticky lg:top-6">
               <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-3">
@@ -595,32 +596,34 @@ function CustomerAccountPage() {
 
               <div className="mt-3 border-t pt-3"><Link to="/shop" className="flex min-h-11 w-full items-center justify-center rounded-xl bg-primary px-3 py-2.5 text-center text-sm font-bold text-primary-foreground hover:opacity-90">Continue shopping</Link></div>
             </aside>
-            <div className="order-1 min-w-0 space-y-4 sm:space-y-5 lg:order-2">
-              <nav aria-label="Customer account sections" className="relative z-10 -mx-1 flex max-w-full gap-2 overflow-x-auto overscroll-x-contain rounded-xl border bg-card p-2 lg:hidden">
+            <div className="order-1 min-w-0 space-y-4 rounded-2xl border bg-card p-3 shadow-sm sm:space-y-5 sm:p-5 lg:order-2">
+              <nav aria-label="Customer account sections" className="sticky top-2 z-30 -mx-1 flex max-w-full gap-2 overflow-x-auto overscroll-x-contain rounded-xl border bg-card/95 p-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-card/85 lg:hidden">
                 {([{id:"orders",label:"Orders",count:portal.orders.length},{id:"prints",label:"Print jobs",count:portal.printJobs.length},{id:"invoices",label:"Invoices",count:portal.orders.filter((order) => Boolean(order.invoiceUrl) || order.receiptUrls.length > 0).length},{id:"rewards",label:"Points",count:portal.loyalty.available?portal.loyalty.balance:null},{id:"settings",label:"Preferences",count:null}] as const).map((tab) => <button key={tab.id} type="button" onClick={() => selectAccountTab(tab.id)} aria-current={accountTab===tab.id ? "page" : undefined} className={`flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-bold transition ${accountTab===tab.id?"bg-primary text-primary-foreground":"bg-muted text-muted-foreground"}`}>{tab.id === "orders" ? <ShoppingBag className="h-3.5 w-3.5" /> : tab.id === "prints" ? <Printer className="h-3.5 w-3.5" /> : tab.id === "invoices" ? <FileText className="h-3.5 w-3.5" /> : tab.id === "rewards" ? <Gift className="h-3.5 w-3.5" /> : <Settings className="h-3.5 w-3.5" />}{tab.label}{tab.count!==null? ` (${tab.count})`:""}</button>)}
               </nav>
-              <section id="account-overview" className="min-w-0 rounded-2xl border bg-card p-4 sm:p-6">
-                <p className="eyebrow">CUSTOMER WORKSPACE</p>
-                <div className="mt-1 flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between"><div className="min-w-0"><h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Welcome back</h2><p className="mt-1 max-w-full break-words text-sm text-muted-foreground">Your shop orders, print jobs and account updates in one place.</p></div><span className="inline-flex max-w-full rounded-full bg-emerald-500/10 px-3 py-1.5 text-xs font-bold text-emerald-700">Account verified</span></div>
-                <p className="mt-4 text-xs text-muted-foreground">Choose a section from the account navigation above to view your activity and documents.</p>
+              <section id="account-overview" className="flex min-w-0 items-center justify-between gap-3 rounded-xl border bg-card px-3 py-2.5 sm:px-4">
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-black text-primary">{(sessionEmail.split("@")[0]?.slice(0, 2) || "C").toUpperCase()}</div>
+                  <div className="min-w-0"><p className="truncate text-sm font-bold">{sessionEmail}</p><p className="text-[11px] text-emerald-700 dark:text-emerald-400">Verified customer</p></div>
+                </div>
+                {portal.loyalty.available && <div className="shrink-0 rounded-lg bg-primary/5 px-2.5 py-1.5 text-right"><p className="text-[10px] font-semibold text-muted-foreground">Rewards</p><p className="text-sm font-extrabold text-primary">{portal.loyalty.balance.toLocaleString("en-KE")} pts</p></div>}
               </section>
           <div className="min-w-0 space-y-5">
-            <section id="shop-orders" className={`scroll-mt-28 min-w-0 account-tab-panel min-w-0 rounded-2xl border bg-card p-4 sm:p-5 ${accountTab === "orders" ? "block" : "hidden"}`}>
+            <section id="shop-orders" className={`min-w-0 account-tab-panel rounded-xl px-1 py-2 sm:px-2 sm:py-3 ${accountTab === "orders" ? "block" : "hidden"}`}>
               <div className="mb-4 flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"><h2 className="text-xl font-bold">Shop orders</h2><div className="flex max-w-full flex-wrap gap-1 rounded-xl bg-muted p-1" aria-label="Filter shop orders">{([{id:"all",label:"All"},{id:"active",label:"In progress"},{id:"ready",label:"Ready for pickup"},{id:"completed",label:"Completed"}] as const).map((filter) => <button key={filter.id} type="button" onClick={() => setShopFilter(filter.id)} aria-pressed={shopFilter === filter.id} className={shopFilter === filter.id ? "rounded-lg bg-background px-3 py-1.5 text-xs font-bold shadow-sm" : "rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"}>{filter.label}<span className="ml-1 tabular-nums">{portal.orders.filter((order) => filter.id === "all" || (filter.id === "ready" ? ["ready_for_collection","ready_for_dispatch"].includes(order.status) : filter.id === "completed" ? ["delivered","completed"].includes(order.status) : ["pending_payment","paid","processing","shipped"].includes(order.status))).length}</span></button>)}</div></div>
               {portal.orders.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">No shop orders yet. <Link to="/shop" className="ml-1 font-bold text-primary underline">Browse phone accessories</Link> to find chargers, cases and screen protectors.</div> : <div className="space-y-4">{portal.orders.filter((order) => shopFilter === "all" || (shopFilter === "ready" ? ["ready_for_collection","ready_for_dispatch"].includes(order.status) : shopFilter === "completed" ? ["delivered","completed"].includes(order.status) : ["pending_payment","paid","processing","shipped"].includes(order.status))).length > 0 ? portal.orders.filter((order) => shopFilter === "all" || (shopFilter === "ready" ? ["ready_for_collection","ready_for_dispatch"].includes(order.status) : shopFilter === "completed" ? ["delivered","completed"].includes(order.status) : ["pending_payment","paid","processing","shipped"].includes(order.status))).map((order: PortalOrder) => <ShopOrderCard key={order.id} order={order} />) : <p className="rounded-xl border border-dashed p-5 text-sm text-muted-foreground">No {shopFilter === "active" ? "in progress" : shopFilter === "ready" ? "ready for pickup" : shopFilter} orders to show.</p>}</div>}
             </section>
-            <section id="print-jobs" className={`scroll-mt-28 min-w-0 account-tab-panel min-w-0 rounded-2xl border bg-card p-4 sm:p-5 ${accountTab === "prints" ? "block" : "hidden"}`}>
+            <section id="print-jobs" className={`min-w-0 account-tab-panel rounded-xl px-1 py-2 sm:px-2 sm:py-3 ${accountTab === "prints" ? "block" : "hidden"}`}>
               <div className="mb-4 flex items-center justify-between"><h2 className="text-xl font-bold">Print jobs</h2><span className="text-xs text-muted-foreground">{portal.printJobs.length} found</span></div>
               {portal.printJobs.length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">No print jobs yet. <Link to="/services" className="ml-1 font-bold text-primary underline">Explore printing services</Link> or <a href={waLink("Hello Ngara Tech Hub, I would like help placing a print order.")} target="_blank" rel="noreferrer" className="font-bold text-primary underline">message us on WhatsApp</a>.</div> : <div className="space-y-4">{portal.printJobs.map((job: PrintJob) => <PrintJobCard key={job.id} job={job} />)}</div>}
             </section>
             </div>
 
-          <div className="mt-4 flex min-w-0 flex-col items-start gap-1 rounded-xl bg-primary/5 px-3 py-3 text-sm sm:mt-6 sm:flex-row sm:items-center sm:justify-between sm:px-4"><span className="font-semibold">{sessionEmail}</span><span className="text-xs text-muted-foreground">Verified customer access</span></div>
-          <section id="invoices" className={`scroll-mt-24 min-w-0 account-tab-panel rounded-2xl border bg-card p-4 sm:p-6 ${accountTab === "invoices" ? "block" : "hidden"}`}>
+          
+          <section id="invoices" className={`min-w-0 account-tab-panel rounded-xl px-1 py-2 sm:px-2 sm:py-3 ${accountTab === "invoices" ? "block" : "hidden"}`}>
             <div className="mb-4"><p className="eyebrow">YOUR DOCUMENTS</p><h2 className="mt-1 text-xl font-extrabold">Invoices & receipts</h2><p className="mt-1 text-sm text-muted-foreground">Find and download invoices and M-PESA receipts for your shop orders.</p></div>
             {portal.orders.filter((order) => Boolean(order.invoiceUrl) || order.receiptUrls.length > 0).length === 0 ? <div className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">Your invoices and payment receipts will appear here when they are available for an order.</div> : <div className="divide-y rounded-xl border">{portal.orders.filter((order) => Boolean(order.invoiceUrl) || order.receiptUrls.length > 0).map((order) => <div key={order.id} className="flex min-w-0 flex-col items-start gap-3 p-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:p-4"><div className="min-w-0"><p className="text-sm font-bold">Order {order.reference}</p><p className="mt-1 text-xs text-muted-foreground">{date(order.createdAt)} · {money(order.amountKes)}</p></div><div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">{order.invoiceUrl && <a href={order.invoiceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-bold text-primary-foreground"><FileText className="h-3.5 w-3.5" /> Invoice PDF</a>}{order.receiptUrls.map((receipt, index) => <a key={receipt.receipt || index} href={receipt.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted"><ArrowDownToLine className="h-3.5 w-3.5" /> M-PESA receipt</a>)}<a href={"https://wa.me/?text=" + encodeURIComponent(["Ngara Tech Hub order " + order.reference, order.invoiceUrl ? "Invoice: " + order.invoiceUrl : "", ...order.receiptUrls.map((receipt) => "M-PESA receipt: " + receipt.url)].filter(Boolean).join("\n"))} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted">Share on WhatsApp</a><a href={waLink("Hello Ngara Tech Hub, please help me with the invoice or payment receipt for order " + order.reference + ".")} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted">Get help</a></div></div>)}</div>}
           </section>
-          <section id="rewards" className={`scroll-mt-24 min-w-0 account-tab-panel rounded-2xl border bg-card p-4 sm:p-6 ${accountTab === "rewards" ? "block" : "hidden"}`}>
+          <section id="rewards" className={`min-w-0 account-tab-panel rounded-xl px-1 py-2 sm:px-2 sm:py-3 ${accountTab === "rewards" ? "block" : "hidden"}`}>
             <div className="flex min-w-0 flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
               <div className="min-w-0"><p className="eyebrow">NGARA REWARDS</p><h2 className="mt-1 text-xl font-extrabold">Your loyalty points</h2><p className="mt-1 text-sm text-muted-foreground">Earn 1 point for every KES 100 spent on paid shop orders. 1 point = KES 1 off your next eligible checkout.</p></div>
 {portal.loyalty.available ? (
@@ -632,7 +635,7 @@ function CustomerAccountPage() {
             {portal.loyalty.history.length > 0 && <div className="mt-5 border-t pt-4"><h3 className="text-sm font-bold">Recent rewards activity</h3><ul className="mt-2 divide-y">{portal.loyalty.history.slice(0, 8).map((entry: LoyaltyEntry, index: number) => <li key={entry.orderReference ?? entry.createdAt + index} className="flex items-center justify-between gap-3 py-2 text-sm"><div><p className="font-medium">{entry.reason === "paid_order_earn" ? "Points earned" : entry.reason === "checkout_redeem" ? "Points redeemed" : entry.reason === "checkout_redeem_refund" ? "Points returned" : "Rewards adjustment"}</p><p className="text-xs text-muted-foreground">{date(entry.createdAt)}{entry.orderReference ? " · Order " + entry.orderReference : ""}</p></div><span className={entry.points > 0 ? "font-bold text-emerald-700" : "font-bold text-foreground"}>{entry.points > 0 ? "+" : ""}{entry.points} pts</span></li>)}</ul></div>}
             <p className="mt-3 text-xs text-muted-foreground">Points are added after payment is confirmed. Redeemed points are returned automatically if an eligible checkout fails or is cancelled.</p>
           </section>
-          <section className={`account-tab-panel rounded-2xl border bg-card p-5 sm:p-6 ${accountTab === "settings" ? "block" : "hidden"}`}>
+          <section className={`account-tab-panel rounded-xl px-1 py-2 sm:px-2 sm:py-3 ${accountTab === "settings" ? "block" : "hidden"}`}>
             <p className="eyebrow">SHARE THE LOVE</p>
             <h2 className="mt-1 text-xl font-extrabold">Invite a friend to Ngara Tech Hub</h2>
             <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Share your personal link. When a friend creates an account through it and makes their first qualifying paid shop purchase of KES 500 or more, you receive 100 points and they receive 50 points.</p>
@@ -643,7 +646,7 @@ function CustomerAccountPage() {
             </div> : referralNeedsVerification ? <p role="status" className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm">Please verify your email address to unlock your referral link.</p> : referralLoading ? <p role="status" className="mt-3 flex items-center gap-2 text-sm text-muted-foreground"><RefreshCw className="h-4 w-4 animate-spin" /> Preparing your referral link…</p> : referralError ? <div role="alert" className="mt-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm"><p>{referralError}</p><button type="button" onClick={async () => { setReferralLoading(true); setReferralError(""); try { const { data } = await supabase.auth.getSession(); const accessToken = data.session?.access_token; if (!accessToken) throw new Error("Please sign in again."); const referral = await getMyReferralCode({ data: {}, headers: { Authorization: "Bearer " + accessToken } }); setReferralCode(referral.code); } catch (cause) { setReferralError(cause instanceof Error ? cause.message : "We couldn't prepare your referral link. Please try again."); } finally { setReferralLoading(false); } }} disabled={referralLoading} className="mt-2 inline-flex items-center gap-2 font-bold text-primary underline disabled:opacity-50"><RefreshCw className="h-3.5 w-3.5" /> Retry</button></div> : <p className="mt-3 text-sm text-muted-foreground">Your referral link is not available right now.</p>}
             {referralNotice && <p role="status" className="mt-3 rounded-lg bg-primary/5 p-3 text-sm">{referralNotice}</p>}
           </section>
-          <section id="account-preferences" className={`scroll-mt-24 min-w-0 rounded-2xl border bg-card p-4 sm:p-6 ${accountTab === "settings" ? "block" : "hidden"} lg:block`}>
+          <section id="account-preferences" className={`min-w-0 account-tab-panel rounded-xl px-1 py-2 sm:px-2 sm:py-3 ${accountTab === "settings" ? "block" : "hidden"}`}>
             <p className="eyebrow">WHATSAPP UPDATES</p>
             <h2 className="mt-1 text-xl font-extrabold">Choose whether we can send you offers</h2>
             <p className="mt-2 text-sm text-muted-foreground">Opt in to occasional product offers and relevant shop updates from Ngara Tech Hub on WhatsApp. This is optional and separate from order and delivery messages.</p>
