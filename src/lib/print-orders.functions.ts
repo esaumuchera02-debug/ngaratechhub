@@ -74,7 +74,7 @@ export const submitPrintOrder = createServerFn({ method: "POST" })
       print_status: "received",
       // The current schema uses null to distinguish no deposit from a recorded zero.
       deposit_kes: null as unknown as number,
-      print_updated_at: new Date().toISOString(),\n        ...(data.status === "ready_for_collection" && previousOrder.print_status !== "ready_for_collection" ? { ready_for_collection_at: new Date().toISOString(), collection_reminder_sent_at: null } : {}),
+      print_updated_at: new Date().toISOString(),
     }).select("id").single();
     if (error || !order) {
       console.error("[PRINT ORDER] Save failed", { code: error?.code ?? null, message: error?.message ?? null });
@@ -139,6 +139,7 @@ export const updatePrintOrder = createServerFn({ method: "POST" })
     const { data: order, error } = await supabaseAdmin.from("enquiries")
       .update({
         print_status: data.status,
+        ...(data.status === "ready_for_collection" && previousOrder.print_status !== "ready_for_collection" ? { ready_for_collection_at: new Date().toISOString(), collection_reminder_sent_at: null } : {}),
         quote_kes: data.quoteKes,
         deposit_kes: data.depositKes,
         email: data.email,
