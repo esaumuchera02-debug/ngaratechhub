@@ -342,7 +342,7 @@ function Admin() {
   async function emailWalkInSaleReceipt() {
     if (!walkInCounterOrderId) return;
     const email = walkInBillingEmail.trim();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) { toast.error("Enter a valid customer email address."); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast.error("Enter a valid customer email address."); return; }
     setWalkInEmailSending(true);
     try {
       const result = await sendWalkInReceiptEmail({ data: { orderId: walkInCounterOrderId, email } });
