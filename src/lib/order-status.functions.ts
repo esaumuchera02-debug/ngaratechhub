@@ -141,7 +141,20 @@ export const sendShopCollectionReminder = createServerFn({ method: "POST" })
     const { data: order, error } = await supabaseAdmin.from("orders")
       .select("id,customer_name,customer_email,customer_phone,status,fulfilment_method,ready_for_collection_at,collection_reminder_sent_at")
       .eq("id", data.orderId).maybeSingle();
-    if (error || !order) throw new Error("Order not found.");
+    if (error) {
+      console.error("[COLLECTION REMINDER] Failed to load shop order", {
+        orderId: data.orderId,
+        code: error.code,
+        message: error.message,
+        details: error.details,
+        hint: error.hint,
+      });
+      if (error.code === "42703" || /ready_for_collection_at|collection_reminder_sent_at|column .* does not exist/i.test(error.message)) {
+        throw new Error("Collection reminder tracking columns are missing. Apply database migration 0032_collection_reminders.sql, then try again.");
+      }
+      throw new Error("A database error prevented the order from loading. Check the server logs for the exact cause.");
+    }
+    if (!order) throw new Error("Order not found. Refresh the orders list and try again.");
     if (order.status !== "ready_for_collection" || order.fulfilment_method === "delivery") throw new Error("Only orders awaiting store collection can be reminded.");
     if (!order.customer_email) throw new Error("This customer has no email address. Use WhatsApp instead.");
     if (order.collection_reminder_sent_at) throw new Error("A collection reminder has already been sent for this ready status.");
