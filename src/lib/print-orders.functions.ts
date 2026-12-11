@@ -196,18 +196,18 @@ export const sendPrintCollectionReminder = createServerFn({ method: "POST" })
       import("@/integrations/supabase/client.server"), import("@/lib/email-templates/send-email"),
     ]);
     const { data: order, error } = await supabaseAdmin.from("enquiries")
-      .select("id,name,email,phone,service,print_reference,print_status,collection_reminder_sent_at")
+      .select("id,name,email,phone,service,print_reference,print_status,ready_for_collection_at,collection_reminder_sent_at")
       .eq("id", data.id).eq("kind", "print_order").maybeSingle();
     if (error || !order) throw new Error("Print order not found.");
     if (order.print_status !== "ready_for_collection") throw new Error("This print job is not awaiting collection.");
-    if (!order.email) throw new Error("This customer has no email address. Use WhatsApp instead.");
+    if (!order.email) throw new Error("This customer has no email address. Use WhatsApp instead.");\n    if (order.collection_reminder_sent_at) throw new Error("A collection reminder has already been sent for this ready status.");
     const sent = await sendTemplateEmail("collection_reminder", order.email, {
       templateData: { name: order.name, reference: order.print_reference || order.id.slice(0, 8).toUpperCase(), kind: "print job", service: order.service },
       idempotencyKey: `collection-reminder:print:${order.id}:${order.ready_for_collection_at || "legacy"}`,
     });
     if (sent.sent) {
       const { error: saveError } = await supabaseAdmin.from("enquiries")
-        .update({ collection_reminder_sent_at: new Date().toISOString() }).eq("id", order.id).eq("print_status", "ready_for_collection");
+        .update({ collection_reminder_sent_at: new Date().toISOString() }).eq("id", order.id).eq("print_status", "ready_for_collection").is("collection_reminder_sent_at", null);
       if (saveError) throw new Error("Email sent, but the reminder record could not be saved. Please contact support before retrying.");
     }
     return { sent: sent.sent };
