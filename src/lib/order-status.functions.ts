@@ -37,7 +37,7 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
       import("@/lib/email-templates/send-email"),
     ]);
     const { data: order, error: loadError } = await supabaseAdmin.from("orders")
-      .select("id,customer_name,customer_email,customer_phone,status,fulfilment_method,delivery_address")
+      .select("id,customer_name,customer_email,customer_phone,status,fulfilment_method,delivery_address,ready_for_collection_at")
       .eq("id", data.orderId).maybeSingle();
     if (loadError || !order) throw new Error("Order not found.");
 
