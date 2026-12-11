@@ -132,6 +132,9 @@ export const updatePrintOrder = createServerFn({ method: "POST" })
     });
     if (roleError || !isAdmin) throw new Error("You don't have permission to update print orders.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: previousOrder, error: previousError } = await supabaseAdmin.from("enquiries")
+      .select("print_status").eq("id", data.id).eq("kind", "print_order").maybeSingle();
+    if (previousError || !previousOrder) throw new Error("We couldn't find this print order. Please refresh and try again.");
     const { data: order, error } = await supabaseAdmin.from("enquiries")
       .update({
         print_status: data.status,
@@ -143,7 +146,27 @@ export const updatePrintOrder = createServerFn({ method: "POST" })
       .select("id,name,phone,email,service,print_reference,print_status,quote_kes,deposit_kes")
       .single();
     if (error || !order) throw new Error("We couldn't update this print order. Please refresh and try again.");
-    // Customer email addresses are not verified at print-order submission; avoid sending to arbitrary recipients.\n    return { success: true, order };
+    let customerEmailSent = false;
+    if (data.status === "ready_for_collection" && previousOrder.print_status !== "ready_for_collection" && order.email) {
+      try {
+        const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
+        const result = await sendTemplateEmail("print_order_ready", order.email, {
+          templateData: {
+            name: order.name,
+            reference: order.print_reference,
+            service: order.service,
+            quoteKes: order.quote_kes,
+            depositKes: order.deposit_kes,
+            balanceKes: order.quote_kes == null ? null : Math.max(0, Number(order.quote_kes) - Number(order.deposit_kes ?? 0)),
+          },
+          idempotencyKey: `print-order-ready:${order.id}`,
+        });
+        customerEmailSent = result.sent;
+      } catch (emailError) {
+        console.error("[PRINT ORDER] Ready notification failed", { orderId: order.id, message: emailError instanceof Error ? emailError.message : "Unknown error" });
+      }
+    }
+    return { success: true, order, customerEmailSent };
   });
 
 export const getAdminPrintOrders = createServerFn({ method: "GET" })
