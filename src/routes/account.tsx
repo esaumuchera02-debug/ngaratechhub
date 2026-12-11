@@ -137,20 +137,21 @@ function CustomerAccountPage() {
   const [accountTab, setAccountTab] = useState<"orders" | "prints" | "invoices" | "rewards" | "settings">("orders");
   const accountTabHash = { orders: "shop-orders", prints: "print-jobs", invoices: "invoices", rewards: "rewards", settings: "account-preferences" } as const;
 
-  const initialDeepLink = useRef(false);
+  const initialDeepLink = useRef<keyof typeof accountTabHash | null>(null);
   useEffect(() => {
     const hash = window.location.hash.replace(/^#/, "");
     const initialTab = Object.entries(accountTabHash).find(([, value]) => value === hash)?.[0] as keyof typeof accountTabHash | undefined;
     if (initialTab) {
-      initialDeepLink.current = true;
+      initialDeepLink.current = initialTab;
       setAccountTab(initialTab);
     }
   }, []);
 
   useEffect(() => {
-    if (!initialDeepLink.current) return;
-    initialDeepLink.current = false;
-    const target = document.getElementById(accountTabHash[accountTab]);
+    const deepLinkTab = initialDeepLink.current;
+    if (!deepLinkTab) return;
+    initialDeepLink.current = null;
+    const target = document.getElementById(accountTabHash[deepLinkTab]);
     if (target) target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   }, [accountTab]);
 
@@ -595,7 +596,7 @@ function CustomerAccountPage() {
 
               <div className="mt-3 border-t pt-3"><Link to="/shop" className="flex min-h-11 w-full items-center justify-center rounded-xl bg-primary px-3 py-2.5 text-center text-sm font-bold text-primary-foreground hover:opacity-90">Continue shopping</Link></div>
             </aside>
-            <div className="order-1 min-w-0 space-y-4 sm:space-y-5 lg:order-2">
+            <div className="order-1 min-w-0 space-y-4 rounded-2xl border bg-card p-3 shadow-sm sm:space-y-5 sm:p-5 lg:order-2">
               <nav aria-label="Customer account sections" className="sticky top-2 z-30 -mx-1 flex max-w-full gap-2 overflow-x-auto overscroll-x-contain rounded-xl border bg-card/95 p-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-card/85 lg:hidden">
                 {([{id:"orders",label:"Orders",count:portal.orders.length},{id:"prints",label:"Print jobs",count:portal.printJobs.length},{id:"invoices",label:"Invoices",count:portal.orders.filter((order) => Boolean(order.invoiceUrl) || order.receiptUrls.length > 0).length},{id:"rewards",label:"Points",count:portal.loyalty.available?portal.loyalty.balance:null},{id:"settings",label:"Preferences",count:null}] as const).map((tab) => <button key={tab.id} type="button" onClick={() => selectAccountTab(tab.id)} aria-current={accountTab===tab.id ? "page" : undefined} className={`flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-bold transition ${accountTab===tab.id?"bg-primary text-primary-foreground":"bg-muted text-muted-foreground"}`}>{tab.id === "orders" ? <ShoppingBag className="h-3.5 w-3.5" /> : tab.id === "prints" ? <Printer className="h-3.5 w-3.5" /> : tab.id === "invoices" ? <FileText className="h-3.5 w-3.5" /> : tab.id === "rewards" ? <Gift className="h-3.5 w-3.5" /> : <Settings className="h-3.5 w-3.5" />}{tab.label}{tab.count!==null? ` (${tab.count})`:""}</button>)}
               </nav>
