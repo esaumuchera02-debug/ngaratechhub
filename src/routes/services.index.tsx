@@ -130,7 +130,7 @@ function PrintHeroEstimator() {
   ].filter(Boolean).join("\n");
   const adjust = (delta: number) => setQuantity(String(Math.max(minimum, pages + delta)));
   return (
-    <div className="relative overflow-hidden rounded-2xl border bg-card p-5 shadow-lg shadow-black/5 sm:p-6">
+    <div className="paper-stock-card relative overflow-hidden p-5 sm:p-6">
       <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand via-primary to-brand/40" />
       <div className="flex items-center justify-between gap-3">
         <div><p className="eyebrow inline-flex items-center gap-2"><Calculator className="h-4 w-4" /> Instant estimator</p><h2 className="mt-1 text-xl font-bold">Quick print &amp; bulk estimate</h2></div>
@@ -143,7 +143,7 @@ function PrintHeroEstimator() {
           ["cards", "Cards"],
         ] as const).map(([value, label]) => (
           <button key={value} type="button" aria-pressed={jobType === value} onClick={() => { setJobType(value); setQuantity(value === "bulk" ? String(BULK_MIN_PAGES) : value === "cards" ? "100" : "25"); }}
-            className={`min-h-11 rounded-lg border px-2 text-xs font-semibold transition-colors ${jobType === value ? "border-primary bg-primary text-primary-foreground shadow-sm" : "bg-background text-muted-foreground hover:border-brand hover:text-foreground"}`}>
+            className={`min-h-11 rounded-lg border px-2 text-xs font-semibold transition-all duration-200 active:scale-[0.97] ${jobType === value ? "border-primary bg-primary text-primary-foreground shadow-sm" : "bg-background text-muted-foreground hover:border-brand hover:text-foreground"}`}>
             {label}
           </button>
         ))}
@@ -157,8 +157,8 @@ function PrintHeroEstimator() {
       )}
       {jobType === "bulk" && (
         <div className="mt-4 grid grid-cols-2 gap-2" role="group" aria-label="Print sides">
-          <button type="button" aria-pressed={sides === 1} onClick={() => setSides(1)} className={`min-h-10 rounded-lg border text-xs font-semibold ${sides === 1 ? "border-brand bg-brand/10 text-brand" : "bg-background"}`}>Single-sided</button>
-          <button type="button" aria-pressed={sides === 2} onClick={() => setSides(2)} className={`min-h-10 rounded-lg border text-xs font-semibold ${sides === 2 ? "border-brand bg-brand/10 text-brand" : "bg-background"}`}>Double-sided</button>
+          <button type="button" aria-pressed={sides === 1} onClick={() => setSides(1)} className={`min-h-10 rounded-lg border text-xs font-semibold transition-all duration-200 active:scale-[0.97] ${sides === 1 ? "border-brand bg-brand/10 text-brand" : "bg-background"}`}>Single-sided</button>
+          <button type="button" aria-pressed={sides === 2} onClick={() => setSides(2)} className={`min-h-10 rounded-lg border text-xs font-semibold transition-all duration-200 active:scale-[0.97] ${sides === 2 ? "border-brand bg-brand/10 text-brand" : "bg-background"}`}>Double-sided</button>
         </div>
       )}
       <div className="mt-4">
@@ -174,7 +174,7 @@ function PrintHeroEstimator() {
         {!validQuantity && <p role="alert" className="mt-1 text-xs text-destructive">Enter at least {minimum} {unit}.</p>}
       </div>
       <div className="mt-5 flex flex-wrap items-end justify-between gap-4 rounded-xl bg-accent/60 p-4">
-        <div className="min-w-0"><p className="text-xs font-medium text-muted-foreground">Estimated total · {pages.toLocaleString("en-KE")} {unit}</p><p className="mt-1 text-3xl font-extrabold tabular-nums text-brand">{formatKES(total)}</p><p className="text-xs text-muted-foreground">{formatKES(rate)} per {jobType === "cards" ? "card" : "page"}</p></div>
+        <div className="min-w-0"><p className="text-xs font-medium text-muted-foreground">Estimated total · {pages.toLocaleString("en-KE")} {unit}</p><p className="mt-1 flex items-baseline gap-1.5 text-brand"><span className="text-xs font-semibold text-muted-foreground">KES</span><span className="text-3xl font-extrabold tracking-tight tabular-nums">{Math.round(total).toLocaleString("en-KE")}</span></p><p className="text-xs text-muted-foreground">{formatKES(rate)} per {jobType === "cards" ? "card" : "page"}</p></div>
         <a href={validQuantity ? waLink(estimateMessage) : undefined} target="_blank" rel="noreferrer" aria-disabled={!validQuantity} className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 ${!validQuantity ? "pointer-events-none opacity-50" : ""}`}>Order this print <ArrowRight className="h-4 w-4" /></a>
       </div>
       <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">Estimates use configured rates. Bulk binding, premium paper, artwork, delivery and final turnaround are quoted separately where applicable.</p>
