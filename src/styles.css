@@ -54,27 +54,27 @@
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.16 0.01 250);
   --primary: oklch(0.16 0.01 250);
-  --primary-foreground: oklch(0.99 0 0);
+  --primary-foreground: #FFFFFF;
   --secondary: oklch(0.965 0.004 240);
   --secondary-foreground: oklch(0.16 0.01 250);
   --muted: oklch(0.965 0.004 240);
   --muted-foreground: oklch(0.48 0.015 250);
   --accent: oklch(0.95 0.03 230);
   --accent-foreground: oklch(0.35 0.1 235);
-  --brand: oklch(0.57 0.22 258);
-  --brand-foreground: oklch(0.99 0 0);
+  --brand: #2C3E50;
+  --brand-foreground: #FFFFFF;
   --whatsapp: oklch(0.62 0.16 150);
-  --whatsapp-foreground: oklch(0.99 0 0);
+  --whatsapp-foreground: #FFFFFF;
   --surface: oklch(0.975 0.004 240);
   --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.99 0 0);
+  --destructive-foreground: #FFFFFF;
   --border: oklch(0.91 0.006 240);
   --input: oklch(0.91 0.006 240);
-  --ring: oklch(0.57 0.22 258);
+  --ring: #2C3E50;
   --sidebar: oklch(0.98 0 0);
   --sidebar-foreground: oklch(0.16 0.01 250);
   --sidebar-primary: oklch(0.16 0.01 250);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-primary-foreground: #FFFFFF;
   --sidebar-accent: oklch(0.965 0.004 240);
   --sidebar-accent-foreground: oklch(0.16 0.01 250);
   --sidebar-border: oklch(0.91 0.006 240);
@@ -97,16 +97,16 @@
   --muted-foreground: oklch(0.72 0.015 245);
   --accent: oklch(0.28 0.05 235);
   --accent-foreground: oklch(0.85 0.08 230);
-  --brand: oklch(0.7 0.18 258);
-  --brand-foreground: oklch(0.99 0 0);
+  --brand: #F08A7E;
+  --brand-foreground: #FFFFFF;
   --whatsapp: oklch(0.62 0.16 150);
-  --whatsapp-foreground: oklch(0.99 0 0);
+  --whatsapp-foreground: #FFFFFF;
   --surface: oklch(0.19 0.013 250);
   --destructive: oklch(0.62 0.21 25);
-  --destructive-foreground: oklch(0.99 0 0);
+  --destructive-foreground: #FFFFFF;
   --border: oklch(0.3 0.014 250);
   --input: oklch(0.3 0.014 250);
-  --ring: oklch(0.7 0.18 258);
+  --ring: #F08A7E;
   --sidebar: oklch(0.19 0.013 250);
   --sidebar-foreground: oklch(0.95 0.005 240);
   --sidebar-primary: oklch(0.74 0.13 232);
@@ -468,16 +468,16 @@ html.theme-transition *::after {
 .admin-sidebar > p { display:none !important; }
 .admin-sidebar nav.admin-nav { display:flex !important; flex-direction:row; align-items:center; gap:5px; margin:0 !important; overflow-x:auto; }
 .admin-sidebar nav.admin-nav button { color:#59616b !important; border-radius:999px !important; padding:10px 15px !important; white-space:nowrap; }
-.admin-sidebar nav.admin-nav button[aria-current="page"], .admin-sidebar nav.admin-nav button:focus-visible { outline-color:#38B6F8; }
-.admin-sidebar nav.admin-nav button.bg-\[\#38B6F8\] { background:#38B6F8 !important; color:#00131d !important; box-shadow:none !important; }
-.admin-sidebar nav.admin-nav button:hover { background:#eef9ff !important; color:#111 !important; }
+.admin-sidebar nav.admin-nav button[aria-current="page"], .admin-sidebar nav.admin-nav button:focus-visible { outline-color:#2C3E50; }
+.admin-sidebar nav.admin-nav button.bg-\[\#2C3E50\] { background:#2C3E50 !important; color:#FFFFFF !important; box-shadow:none !important; }
+.admin-sidebar nav.admin-nav button:hover { background:#edf1f4 !important; color:#111 !important; }
 .admin-sidebar > div:last-child { display:none !important; }
 .admin-main { max-width:1440px; margin:0 auto; padding-top:30px !important; }
 .admin-main > div:first-child { border-radius:24px !important; border-color:#e7ebef !important; box-shadow:0 14px 40px rgba(15,23,42,.045) !important; }
 .admin-main h1, .admin-main h2 { color:#101318; letter-spacing:-.035em; }
 .admin-main button.rounded-xl.border { transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
-.admin-main button.rounded-xl.border:hover { border-color:#38B6F8 !important; box-shadow:0 12px 28px rgba(56,182,248,.10); }
-.admin-main input:focus, .admin-main select:focus, .admin-main textarea:focus { outline-color:#38B6F8; border-color:#38B6F8; }
+.admin-main button.rounded-xl.border:hover { border-color:#2C3E50 !important; box-shadow:0 12px 28px rgba(44,62,80,.10); }
+.admin-main input:focus, .admin-main select:focus, .admin-main textarea:focus { outline-color:#2C3E50; border-color:#2C3E50; }
 @media (max-width:640px) {
  .admin-sidebar { align-items:flex-start !important; flex-direction:column !important; gap:10px !important; padding:12px 14px !important; }
  .admin-sidebar nav.admin-nav { width:100%; }
@@ -488,7 +488,7 @@ html.theme-transition *::after {
 .dark .admin-sidebar { background:#101318 !important; border-color:#252b33 !important; color:#fff !important; }
 .dark .admin-sidebar > div:first-child p:first-child { color:#fff !important; }
 .dark .admin-sidebar nav.admin-nav button { color:#c5cbd3 !important; }
-.dark .admin-sidebar nav.admin-nav button:hover { background:#172b36 !important; color:#fff !important; }
+.dark .admin-sidebar nav.admin-nav button:hover { background:#203142 !important; color:#fff !important; }
 .dark .admin-main > div:first-child, .dark .admin-main ul, .dark .admin-main li { background-color:#11161c !important; border-color:#252d36 !important; color:#f4f6f8; }
 .dark .admin-main h1, .dark .admin-main h2, .dark .admin-main p.font-semibold { color:#f4f6f8; }
 
@@ -504,10 +504,10 @@ html.dark .admin-sidebar > div:first-child p:last-child,
 .dark .admin-sidebar > div:first-child p:last-child { color:#9ba8b5 !important; }
 html.dark .admin-sidebar nav.admin-nav button,
 .dark .admin-sidebar nav.admin-nav button { color:#c4ced8 !important; }
-html.dark .admin-sidebar nav.admin-nav button.bg-\[\#38B6F8\],
-.dark .admin-sidebar nav.admin-nav button.bg-\[\#38B6F8\] { background:#38B6F8 !important; color:#07131b !important; }
+html.dark .admin-sidebar nav.admin-nav button.bg-\[\#2C3E50\],
+.dark .admin-sidebar nav.admin-nav button.bg-\[\#2C3E50\] { background:#2C3E50 !important; color:#FFFFFF !important; }
 html.dark .admin-sidebar nav.admin-nav button:hover,
-.dark .admin-sidebar nav.admin-nav button:hover { background:#1a2b36 !important; color:#fff !important; }
+.dark .admin-sidebar nav.admin-nav button:hover { background:#203142 !important; color:#fff !important; }
 html.dark .admin-main,
 .dark .admin-main { color:#e8edf2 !important; }
 html.dark .admin-main > div:first-child,
