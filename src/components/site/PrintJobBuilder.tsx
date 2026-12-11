@@ -73,10 +73,10 @@ export function PrintJobBuilder() {
         <p className="mt-2 text-muted-foreground">Get an instant estimate based on printed sides, colour and single- or double-sided setup. Special paper and finishing are confirmed before production.</p>
         <div className="mt-8 grid gap-6 md:grid-cols-2">
           <div>
-            <label htmlFor="bulk-job-pages" className="text-sm font-semibold">Total printed pages (minimum 200)</label>
+            <label htmlFor="bulk-job-pages" className="text-sm font-semibold">Total printed sides (minimum 200)</label>
             <input id="bulk-job-pages" type="number" min={200} step={1} inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)}
               onBlur={() => { if (!valid) setQty(String(pages)); }} className="mt-2 h-11 w-full rounded-md border bg-background px-3 text-sm tabular-nums" />
-            {!valid && <p className="mt-1 text-xs text-destructive" role="alert">Bulk printing starts at 200 pages.</p>}
+            {!valid && <p className="mt-1 text-xs text-destructive" role="alert">Bulk printing starts at 200 printed sides.</p>}
           </div>
           <Pills label="Print type" options={TYPES} value={type} onChange={setType} />
           <Pills label="Paper size" options={SIZES} value={size} onChange={setSize} />
