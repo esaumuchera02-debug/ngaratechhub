@@ -38,19 +38,6 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
     <div className="container-site mx-auto max-w-5xl space-y-6">
       <header><p className="eyebrow">Plan your bulk order</p><h2 className="display mt-2 text-2xl md:text-3xl">{isPhotocopy ? "Bulk photocopying price calculator" : "Bulk printing price calculator"}</h2>
         <p className="mt-2 text-sm text-muted-foreground">{job.documents.length} {job.documents.length === 1 ? "document" : "documents"} · {pageCount?.toLocaleString("en-KE") ?? "—"} total {unitLabel}</p></header>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.8fr)] lg:items-start">
-        <div className="min-w-0 rounded-xl border border-border bg-background p-4 sm:p-5">
-          <p className="text-sm font-semibold">Your live document setup</p>
-          <p className="mt-1 text-xs text-muted-foreground">Change paper, colour or binding in the steps below to update the preview.</p>
-          <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
-            <div><dt className="text-muted-foreground">Colour</dt><dd className="font-semibold">{job.colour === "bw" ? "Black & white" : "Full colour"}</dd></div>
-            <div><dt className="text-muted-foreground">Paper</dt><dd className="font-semibold">{rates.papers[job.paper].name}</dd></div>
-            <div><dt className="text-muted-foreground">Binding</dt><dd className="font-semibold">{rates.bindings[job.binding].name}</dd></div>
-            <div><dt className="text-muted-foreground">Volume</dt><dd className="font-semibold">{pageCount?.toLocaleString("en-KE") ?? "—"} pages</dd></div>
-          </dl>
-        </div>
-        <PrintFinishPreview size="A4" paper={rates.papers[job.paper].name} finish={job.binding === "spiral" ? "Spiral binding" : rates.bindings[job.binding].name} lamination="No lamination" sides="Single- and double-sided quote options" />
-      </div>
       <nav aria-label="Calculator steps" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {steps.map((label, index) => <Button key={label} type="button" variant="ghost" disabled={index > reached} aria-current={step === index ? "step" : undefined} onClick={() => go(index)} className={`h-auto min-h-12 justify-start whitespace-normal rounded-none border-b-2 text-xs ${step === index ? "border-brand text-brand" : "border-border text-muted-foreground"}`}>{index + 1}. {label}</Button>)}
       </nav>
@@ -96,6 +83,19 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         <div className="grid gap-3 sm:grid-cols-2">{(Object.keys(rates.bindings) as (keyof typeof rates.bindings)[]).map(key => <Option key={key} title={rates.bindings[key].name} detail={key === "none" ? "Loose printed sheets" : `${money(rates.bindings[key].fee)} per document copy`} selected={job.binding === key} onClick={() => setJob(prev => ({ ...prev, binding: key }))} />)}</div>
         {job.binding === "tape" && <p className="text-xs text-muted-foreground">Tape holds up to 200 sheets per document: 200 pages single-sided or 400 double-sided.</p>}</div>}
       {step === 3 && <div className="space-y-5"><h3 className="text-lg font-semibold">Your price</h3>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(260px,0.8fr)] lg:items-start">
+          <div className="min-w-0 rounded-xl border border-border bg-background p-4 sm:p-5">
+            <p className="text-sm font-semibold">Your live document setup</p>
+            <p className="mt-1 text-xs text-muted-foreground">Preview reflects the document count, paper, colour and binding selected above.</p>
+            <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
+              <div><dt className="text-muted-foreground">Colour</dt><dd className="font-semibold">{job.colour === "bw" ? "Black & white" : "Full colour"}</dd></div>
+              <div><dt className="text-muted-foreground">Paper</dt><dd className="font-semibold">{rates.papers[job.paper].name}</dd></div>
+              <div><dt className="text-muted-foreground">Binding</dt><dd className="font-semibold">{rates.bindings[job.binding].name}</dd></div>
+              <div><dt className="text-muted-foreground">Volume</dt><dd className="font-semibold">{pageCount?.toLocaleString("en-KE") ?? "—"} pages</dd></div>
+            </dl>
+          </div>
+          <PrintFinishPreview size="A4" paper={rates.papers[job.paper].name} finish={rates.bindings[job.binding].name} lamination="No lamination" sides="Single-sided reference; double-sided uses fewer sheets" printedSides={pageCount ?? 0} physicalSheets={pageCount ?? 0} documents={job.documents.length} type={job.colour === "bw" ? "Black & white" : "Full colour"} />
+        </div>
         <div className="flex flex-wrap gap-x-6 gap-y-2 border-b border-border pb-4 text-sm"><span>{job.colour === "colour" ? "Colour" : "Black and white"}</span><span>{rates.papers[job.paper].name}</span><span>{rates.bindings[job.binding].name}</span></div>
         <p className="text-xs text-muted-foreground">Double-sided is charged per page (one side of the paper), not per sheet.</p>
         <div className="grid gap-4 sm:grid-cols-2">{([1, 2] as const).map(sides => {
