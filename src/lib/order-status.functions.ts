@@ -72,7 +72,7 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
       throw new Error("Cancellation details can only be saved when cancelling an order.");
     }
 
-    const updatePayload: Database["public"]["Tables"]["orders"]["Update"] = { status: data.status };
+    const updatePayload: Database["public"]["Tables"]["orders"]["Update"] = { status: data.status };\n    if (data.status === "ready_for_collection") { updatePayload.ready_for_collection_at = new Date().toISOString(); updatePayload.collection_reminder_sent_at = null; }
     if (data.status === "paid") updatePayload["paid_at"] = new Date().toISOString();
     if (data.status === "completed") updatePayload["completed_at"] = new Date().toISOString();
     if (data.status === "cancelled" && data.cancellation) {
@@ -145,7 +145,7 @@ export const sendShopCollectionReminder = createServerFn({ method: "POST" })
     if (!order.customer_email) throw new Error("This customer has no email address. Use WhatsApp instead.");
     const sent = await sendTemplateEmail("collection_reminder", order.customer_email, {
       templateData: { name: order.customer_name, reference: order.id.slice(0, 8).toUpperCase(), kind: "shop order" },
-      idempotencyKey: `collection-reminder-manual:shop:${order.id}:${new Date().toISOString().slice(0,10)}`,
+      idempotencyKey: `collection-reminder:shop:${order.id}:${order.ready_for_collection_at || "legacy"}`,
     });
     if (sent.sent) {
       const { error: saveError } = await supabaseAdmin.from("orders")
