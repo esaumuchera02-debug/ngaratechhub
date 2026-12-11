@@ -200,18 +200,18 @@ export function OrderConfirmationEmail({ name, orderId, amountKes, items, fulfil
   </Layout>
 }
 
-export function PaymentReceiptEmail({ name, orderId, amountKes, receiptNumber, transactionDate, phone, email, items = [], fulfilmentMethod = 'pickup', deliveryAddress, discountKes = 0, deliveryFeeKes = 0, receiptPdfUrl }: {
+export function PaymentReceiptEmail({ name, orderId, amountKes, receiptNumber, transactionDate, phone, email, items = [], fulfilmentMethod = 'pickup', deliveryAddress, discountKes = 0, deliveryFeeKes = 0, receiptPdfUrl, paymentMethod = 'mpesa' }: {
   name: string; orderId: string; amountKes: number; receiptNumber: string; transactionDate?: string | null;
   phone?: string | null; email?: string | null; items?: Item[]; fulfilmentMethod?: string;
-  deliveryAddress?: string | null; discountKes?: number; deliveryFeeKes?: number; receiptPdfUrl?: string | null
+  deliveryAddress?: string | null; discountKes?: number; deliveryFeeKes?: number; receiptPdfUrl?: string | null; paymentMethod?: string
 }) {
   const subtotal = items.reduce((sum, item) => sum + item.quantity * item.unit_price_kes, 0)
   return <Layout preview="Your Ngara Tech Hub M-PESA payment receipt." eyebrow="Official payment receipt" title={`Payment received, ${name}`}>
-    <Text style={copy}>Thank you. Safaricom has confirmed your payment to Ngara Tech Hub. Keep this email for your records.</Text>
+    <Text style={copy}>Thank you. Your payment to Ngara Tech Hub has been confirmed. Keep this email for your records.</Text>
     <Section style={{ backgroundColor: BLACK, borderRadius: '8px', padding: '15px', marginTop: '16px' }}>
       <Text style={{ color: '#AAB5BF', fontSize: '10px', letterSpacing: '1px', margin: 0 }}>AMOUNT RECEIVED</Text>
       <Text style={{ color: BLUE, fontSize: '27px', fontWeight: 700, margin: '4px 0' }}>{money(amountKes)}</Text>
-      <Text style={{ color: WHITE, fontSize: '11px', margin: 0 }}>M-PESA · {receiptNumber}</Text>
+      <Text style={{ color: WHITE, fontSize: '11px', margin: 0 }}>{paymentMethod.replaceAll('_', ' ').toUpperCase()} · {receiptNumber}</Text>
     </Section>
     <Section style={{ border: `1px solid ${BORDER}`, borderRadius: '8px', padding: '13px 14px', marginTop: '14px' }}>
       <Text style={label}>Receipt details</Text>
