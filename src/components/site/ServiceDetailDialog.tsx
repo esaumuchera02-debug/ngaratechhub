@@ -83,7 +83,7 @@ function BulkOrderingGuide({ isPhotocopy }: { isPhotocopy: boolean }) {
   const noun = isPhotocopy ? "copy" : "print";
   const steps = [
     { title: "Count your pages", text: `Bulk rates start at ${r.minimumPages} pages in total, combined across all your documents and copies.` },
-    { title: "Pick colour and sides", text: `Black & white is KES ${r.blackWhite.single} single-sided or KES ${r.blackWhite.double.toFixed(2)} double-sided per page; colour is KES ${r.colour.single} or KES ${r.colour.double}.` },
+    { title: "Pick colour and sides", text: `Tiered rates start at KES ${r.tiers[0].bw.single} single-sided / KES ${r.tiers[0].bw.double.toFixed(2)} double-sided for black & white, and KES ${r.tiers[0].colour.single} / KES ${r.tiers[0].colour.double} for colour. Per-page rates decrease as your total volume increases.` },
     { title: "Send your file on WhatsApp", text: `Share your PDF or document and the estimate above. We confirm the final price and pickup time before we ${noun}.` },
     { title: "Pick up in Ngara", text: `Collect your job at ${BUSINESS.location}. We are open ${BUSINESS.hours.map((h) => `${h.days.toLowerCase()}, ${h.time}`).join("; ")}.` },
   ];
