@@ -138,11 +138,12 @@ export const sendShopCollectionReminder = createServerFn({ method: "POST" })
       import("@/integrations/supabase/client.server"), import("@/lib/email-templates/send-email"),
     ]);
     const { data: order, error } = await supabaseAdmin.from("orders")
-      .select("id,customer_name,customer_email,customer_phone,status,fulfilment_method,collection_reminder_sent_at")
+      .select("id,customer_name,customer_email,customer_phone,status,fulfilment_method,ready_for_collection_at,collection_reminder_sent_at")
       .eq("id", data.orderId).maybeSingle();
     if (error || !order) throw new Error("Order not found.");
     if (order.status !== "ready_for_collection" || order.fulfilment_method === "delivery") throw new Error("Only orders awaiting store collection can be reminded.");
-    if (!order.customer_email) throw new Error("This customer has no email address. Use WhatsApp instead.");\n    if (order.collection_reminder_sent_at) throw new Error("A collection reminder has already been sent for this ready status.");
+    if (!order.customer_email) throw new Error("This customer has no email address. Use WhatsApp instead.");
+    if (order.collection_reminder_sent_at) throw new Error("A collection reminder has already been sent for this ready status.");
     const sent = await sendTemplateEmail("collection_reminder", order.customer_email, {
       templateData: { name: order.customer_name, reference: order.id.slice(0, 8).toUpperCase(), kind: "shop order" },
       idempotencyKey: `collection-reminder:shop:${order.id}:${order.ready_for_collection_at || "legacy"}`,
