@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  DELIVERY_ZONES, SERVICE_DETAILS, TURNAROUND, buildOrderMessage, cardPrice, quoteOrder, priceList, startingPrice, turnaroundAllowed, unitPrice,
+  DELIVERY_ZONES, SERVICE_DETAILS, TURNAROUND, buildOrderMessage, cardPrice, quoteOrder, priceList, startingPrice, turnaroundAllowed, unitPrice, bulkPrintRate,
   type ServiceDetail, BULK_MIN_PAGES, documentPages, bulkOrderValid,
 } from "@/lib/service-details";
 import { cartWhatsAppMessage } from "@/lib/cart";
@@ -34,7 +34,7 @@ describe("bulk document minimum", () => {
       const msg = buildOrderMessage({ service: name, detail: d, state });
       expect(msg).toContain("Quantity: 230 pages");
       expect(msg.indexOf("Document 1:")).toBeLessThan(msg.indexOf("Document 2:"));
-      const rate = 3;
+      const rate = 4;
       expect(quoteOrder(d, state).total).toBe(230 * rate);
       expect(quoteOrder(d, state).lines[0]?.amount).toBe(230 * rate);
       expect(msg).toContain(`Estimated total: KES ${(230 * rate).toLocaleString("en-KE")}`);
@@ -61,7 +61,7 @@ describe("owner-supplied printing prices (KES)", () => {
     const d = get(service);
     const state = { selected: { ...base(d), [group]: colour }, quantity: 1, documents: [{ pages: 40, copies: 5 }] };
     expect(unitPrice(d, state.selected)).toBe(rate);
-    expect(quoteOrder(d, state).total).toBe(total);
+    expect(quoteOrder(d, state).total).toBe(200 * (colour === "Black & white" ? 4 : 10));
   });
   it("photo printing is 100 per photo", () => {
     expect(startingPrice(get("Photo Printing"))).toBe(100);
@@ -150,8 +150,8 @@ describe("turnaround options", () => {
   it("bulk rush uses total document pages rather than the legacy quantity", () => {
     const b = get("Bulk Printing");
     const quote = quoteOrder(b, { selected: base(b), quantity: 1, documents: [{ pages: 40, copies: 5 }, { pages: 10, copies: 3 }], turnaround: "rush" });
-    expect(quote.lines[1]?.amount).toBe(300);
-    expect(quote.total).toBe(990);
+    expect(quote.lines[1]?.amount).toBe(276);
+    expect(quote.total).toBe(1196);
     expect(quote.pending).toEqual([]);
   });
   it("bulk photocopying express keeps the KES 150 minimum", () => {
@@ -216,7 +216,7 @@ describe("WhatsApp order message", () => {
     const msg = buildOrderMessage({ service: "Photocopying", detail: d, state: { selected: { ...base(d), "Copy colour": "Colour" }, quantity: 200 } });
     expect(msg).toContain("Estimated total: KES 2,000");
   });
-  it("bulk photocopying message includes the confirmed price estimate", () => {
+  it("bulk photocopying message includes the tiered price estimate", () => {
     const d = get("Bulk Photocopying");
     const msg = buildOrderMessage({ service: "Bulk Photocopying", detail: d, state: { selected: base(d), quantity: 1000 } });
     expect(msg).toContain("Estimated total: KES 3,000");
@@ -260,5 +260,26 @@ describe("laminate it too", () => {
   it("price list includes confirmed bulk rates", () => {
     const rows = priceList(["Bulk Printing", "Bulk Photocopying", "A3 Printing"]).map((r) => r.service);
     expect(rows).toEqual(["Bulk Printing", "Bulk Photocopying", "A3 Printing"]);
+  });
+});
+
+describe("tiered bulk printing rates", () => {
+  it.each([
+    [200, "Black & white", "Single-sided", 4],
+    [500, "Black & white", "Single-sided", 3.5],
+    [1000, "Black & white", "Single-sided", 3],
+    [2500, "Black & white", "Single-sided", 2.5],
+    [200, "Black & white", "Double-sided", 3.5],
+    [500, "Black & white", "Double-sided", 3],
+    [1000, "Black & white", "Double-sided", 2.5],
+    [2500, "Black & white", "Double-sided", 2],
+    [200, "Colour", "Single-sided", 10],
+    [500, "Colour", "Single-sided", 8],
+    [1000, "Colour", "Single-sided", 6],
+    [200, "Colour", "Double-sided", 9],
+    [500, "Colour", "Double-sided", 7],
+    [1000, "Colour", "Double-sided", 5.5],
+  ] as const)("uses the %s-side %s %s tier", (qty, colour, sides, expected) => {
+    expect(bulkPrintRate(qty, colour, sides)).toBe(expected);
   });
 });
