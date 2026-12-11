@@ -631,9 +631,9 @@ function CustomerAccountPage() {
           </section>
           <section id="rewards" className={`min-w-0 account-tab-panel rounded-xl px-1 py-2 sm:px-2 sm:py-3 ${accountTab === "rewards" ? "block" : "hidden"}`}>
             <div className="flex min-w-0 flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-              <div className="min-w-0"><p className="eyebrow">NGARA REWARDS</p><h2 className="mt-1 text-xl font-extrabold">Your loyalty points</h2><p className="mt-1 text-sm text-muted-foreground">Earn 1 point for every KES 100 spent on paid shop orders. 1 point = KES 1 off your next eligible checkout.</p></div>
+              <div className="min-w-0"><p className="eyebrow">NGARA REWARDS</p><h2 className="mt-1 text-xl font-extrabold">Your loyalty points</h2><p className="mt-1 text-sm text-muted-foreground">Earn 1 point for every KES 100 spent on paid shop orders. Every 10 points are worth KES 1 off your next eligible checkout.</p></div>
 {portal.loyalty.available ? (
-                <div className="w-full rounded-xl bg-muted/50 px-4 py-3 text-left shadow-sm sm:w-auto sm:text-right"><p className="text-xs font-semibold text-muted-foreground">Available balance</p><p className="text-3xl font-black text-primary">{portal.loyalty.balance.toLocaleString("en-KE")} <span className="text-sm">pts</span></p></div>
+                <div className="w-full rounded-xl bg-muted/50 px-4 py-3 text-left shadow-sm sm:w-auto sm:text-right"><p className="text-xs font-semibold text-muted-foreground">Available balance</p><p className="text-3xl font-black text-primary">{portal.loyalty.balance.toLocaleString("en-KE")} <span className="text-sm">pts</span></p><p className="mt-1 text-sm font-semibold text-primary">KES {(portal.loyalty.balance / 10).toLocaleString("en-KE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} reward value</p></div>
               ) : (
                 <p role="status" className="max-w-xs rounded-lg border border-border bg-card px-4 py-3 text-xs text-muted-foreground">Rewards are temporarily unavailable. Your orders and print jobs are still available below.</p>
               )}
@@ -644,7 +644,7 @@ function CustomerAccountPage() {
           <section className={`account-tab-panel rounded-xl px-1 py-2 sm:px-2 sm:py-3 ${accountTab === "settings" ? "block" : "hidden"}`}>
             <p className="eyebrow">SHARE THE LOVE</p>
             <h2 className="mt-1 text-xl font-extrabold">Invite a friend to Ngara Tech Hub</h2>
-            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Share your personal link. When a friend creates an account through it and makes their first qualifying paid shop purchase of KES 500 or more, you receive 100 points and they receive 50 points.</p>
+            <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Share your personal link. When a friend creates an account through it and makes their first qualifying paid shop purchase of KES 500 or more, you receive 100 points (KES 10) and they receive 50 points (KES 5).</p>
             {referralCode ? <div className="mt-4 flex flex-col gap-2 sm:flex-row">
               <input readOnly aria-label="Your referral link" value={"https://www.ngaratech.co.ke/account?ref=" + referralCode} className="h-11 min-w-0 flex-1 rounded-lg border bg-muted/30 px-3 text-sm" />
               <button type="button" onClick={async () => { const link = "https://www.ngaratech.co.ke/account?ref=" + referralCode; try { await navigator.clipboard.writeText(link); toast.success("Referral link copied."); } catch { toast.error("Could not copy the link. Please copy it manually."); } }} className="h-11 rounded-lg border px-4 text-sm font-semibold hover:bg-muted">Copy link</button>

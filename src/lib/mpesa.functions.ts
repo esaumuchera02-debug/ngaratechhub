@@ -498,7 +498,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         });
         if (redemptionError) throw redemptionError;
         loyaltyPointsRedeemed = Math.max(0, Number(redeemed ?? 0));
-        amountKes -= loyaltyPointsRedeemed;
+        amountKes -= Math.floor(loyaltyPointsRedeemed / 10);
       } catch (error) {
         await supabaseAdmin.from("orders").delete().eq("id", order.id).eq("status", "pending_payment");
         console.error("[LOYALTY] Checkout redemption failed", { code: (error as any)?.code ?? "unknown" });
