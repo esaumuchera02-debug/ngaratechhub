@@ -31,22 +31,32 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // Rewards are an optional portal feature. A missing ledger table or RPC must
     // never prevent customers from seeing their shop orders and print jobs.
-    const [{ data: loyaltyRows, error: loyaltyError }, { data: loyaltyBalance, error: loyaltyBalanceError }] = await Promise.all([
-      supabaseAdmin.from("loyalty_points_ledger").select("points,reason,created_at,order_id")
-        .eq("customer_email", email).order("created_at", { ascending: false }).limit(50),
-      (supabaseAdmin as any).rpc("get_shop_loyalty_balance", { p_customer_email: email }),
-    ]);
-    const loyaltyAvailable = !loyaltyError && !loyaltyBalanceError;
+    const { data: loyaltyRows, error: loyaltyError } = await supabaseAdmin
+      .from("loyalty_points_ledger")
+      .select("points,reason,created_at,order_id")
+      // Admin rewards normalizes addresses before grouping them. Use the same
+      // case-insensitive match here so a customer's account casing cannot hide
+      // an otherwise valid rewards balance.
+      .ilike("customer_email", email.replace(/[\\%_]/g, "\\$&"))
+      .order("created_at", { ascending: false })
+      .limit(10000);
+
+    // Derive the balance from the ledger rows already fetched. This avoids
+    // making the customer portal depend on get_shop_loyalty_balance being
+    // deployed/granted in every environment. Admin rewards uses this same
+    // ledger-as-source-of-truth approach.
+    const loyaltyAvailable = !loyaltyError;
     if (!loyaltyAvailable) {
-      console.error("[CUSTOMER PORTAL] Loyalty lookup failed; continuing without rewards", {
+      console.error("[CUSTOMER PORTAL] Loyalty ledger lookup failed; continuing without rewards", {
         ledgerCode: loyaltyError?.code,
-        balanceCode: loyaltyBalanceError?.code,
       });
     }
     const loyalty = {
       available: loyaltyAvailable,
-      balance: loyaltyAvailable ? Math.max(0, Number(loyaltyBalance ?? 0)) : 0,
-      history: loyaltyAvailable ? (loyaltyRows ?? []).map((entry) => ({
+      balance: loyaltyAvailable
+        ? Math.max(0, (loyaltyRows ?? []).reduce((total, entry) => total + Number(entry.points ?? 0), 0))
+        : 0,
+      history: loyaltyAvailable ? (loyaltyRows ?? []).slice(0, 50).map((entry) => ({
         points: Number(entry.points),
         reason: entry.reason,
         createdAt: entry.created_at,
