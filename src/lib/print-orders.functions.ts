@@ -134,11 +134,12 @@ export const updatePrintOrder = createServerFn({ method: "POST" })
     if (roleError || !isAdmin) throw new Error("You don't have permission to update print orders.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: previousOrder, error: previousError } = await supabaseAdmin.from("enquiries")
-      .select("print_status").eq("id", data.id).eq("kind", "print_order").maybeSingle();
+      .select("print_status,ready_for_collection_at").eq("id", data.id).eq("kind", "print_order").maybeSingle();
     if (previousError || !previousOrder) throw new Error("We couldn't find this print order. Please refresh and try again.");
     const { data: order, error } = await supabaseAdmin.from("enquiries")
       .update({
         print_status: data.status,
+        ...(data.status === "ready_for_collection" && previousOrder.print_status !== "ready_for_collection" ? { ready_for_collection_at: new Date().toISOString(), collection_reminder_sent_at: null } : {}),
         quote_kes: data.quoteKes,
         deposit_kes: data.depositKes,
         email: data.email,
@@ -183,4 +184,33 @@ export const getAdminPrintOrders = createServerFn({ method: "GET" })
       .eq("kind", "print_order").order("created_at", { ascending: false }).limit(300);
     if (error) throw new Error("We couldn't load print orders. Please refresh and try again.");
     return data ?? [];
+  });
+
+
+export const sendPrintCollectionReminder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ id: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (roleError || !isAdmin) throw new Error("You don't have permission to send collection reminders.");
+    const [{ supabaseAdmin }, { sendTemplateEmail }] = await Promise.all([
+      import("@/integrations/supabase/client.server"), import("@/lib/email-templates/send-email"),
+    ]);
+    const { data: order, error } = await supabaseAdmin.from("enquiries")
+      .select("id,name,email,phone,service,print_reference,print_status,ready_for_collection_at,collection_reminder_sent_at")
+      .eq("id", data.id).eq("kind", "print_order").maybeSingle();
+    if (error || !order) throw new Error("Print order not found.");
+    if (order.print_status !== "ready_for_collection") throw new Error("This print job is not awaiting collection.");
+    if (!order.email) throw new Error("This customer has no email address. Use WhatsApp instead.");
+    if (order.collection_reminder_sent_at) throw new Error("A collection reminder has already been sent for this ready status.");
+    const sent = await sendTemplateEmail("collection_reminder", order.email, {
+      templateData: { name: order.name, reference: order.print_reference || order.id.slice(0, 8).toUpperCase(), kind: "print job", service: order.service },
+      idempotencyKey: `collection-reminder:print:${order.id}:${order.ready_for_collection_at || "legacy"}`,
+    });
+    if (sent.sent) {
+      const { error: saveError } = await supabaseAdmin.from("enquiries")
+        .update({ collection_reminder_sent_at: new Date().toISOString() }).eq("id", order.id).eq("print_status", "ready_for_collection").is("collection_reminder_sent_at", null);
+      if (saveError) throw new Error("Email sent, but the reminder record could not be saved. Please contact support before retrying.");
+    }
+    return { sent: sent.sent };
   });

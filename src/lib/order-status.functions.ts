@@ -37,7 +37,7 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
       import("@/lib/email-templates/send-email"),
     ]);
     const { data: order, error: loadError } = await supabaseAdmin.from("orders")
-      .select("id,customer_name,customer_email,customer_phone,status,fulfilment_method,delivery_address")
+      .select("id,customer_name,customer_email,customer_phone,status,fulfilment_method,delivery_address,ready_for_collection_at,collection_reminder_sent_at")
       .eq("id", data.orderId).maybeSingle();
     if (loadError || !order) throw new Error("Order not found.");
 
@@ -73,6 +73,7 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
     }
 
     const updatePayload: Database["public"]["Tables"]["orders"]["Update"] = { status: data.status };
+    if (data.status === "ready_for_collection") { updatePayload.ready_for_collection_at = new Date().toISOString(); updatePayload.collection_reminder_sent_at = null; }
     if (data.status === "paid") updatePayload["paid_at"] = new Date().toISOString();
     if (data.status === "completed") updatePayload["completed_at"] = new Date().toISOString();
     if (data.status === "cancelled" && data.cancellation) {
@@ -125,4 +126,33 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
       }
     }
     return { updated: true, emailSent, emailError };
+  });
+
+
+export const sendShopCollectionReminder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ orderId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (roleError || !isAdmin) throw new Error("You don't have permission to send collection reminders.");
+    const [{ supabaseAdmin }, { sendTemplateEmail }] = await Promise.all([
+      import("@/integrations/supabase/client.server"), import("@/lib/email-templates/send-email"),
+    ]);
+    const { data: order, error } = await supabaseAdmin.from("orders")
+      .select("id,customer_name,customer_email,customer_phone,status,fulfilment_method,ready_for_collection_at,collection_reminder_sent_at")
+      .eq("id", data.orderId).maybeSingle();
+    if (error || !order) throw new Error("Order not found.");
+    if (order.status !== "ready_for_collection" || order.fulfilment_method === "delivery") throw new Error("Only orders awaiting store collection can be reminded.");
+    if (!order.customer_email) throw new Error("This customer has no email address. Use WhatsApp instead.");
+    if (order.collection_reminder_sent_at) throw new Error("A collection reminder has already been sent for this ready status.");
+    const sent = await sendTemplateEmail("collection_reminder", order.customer_email, {
+      templateData: { name: order.customer_name, reference: order.id.slice(0, 8).toUpperCase(), kind: "shop order" },
+      idempotencyKey: `collection-reminder:shop:${order.id}:${order.ready_for_collection_at || "legacy"}`,
+    });
+    if (sent.sent) {
+      const { error: saveError } = await supabaseAdmin.from("orders")
+        .update({ collection_reminder_sent_at: new Date().toISOString() }).eq("id", order.id).eq("status", "ready_for_collection").is("collection_reminder_sent_at", null);
+      if (saveError) throw new Error("Email sent, but the reminder record could not be saved. Please contact support before retrying.");
+    }
+    return { sent: sent.sent };
   });

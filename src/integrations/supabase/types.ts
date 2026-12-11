@@ -216,6 +216,8 @@ export type Database = {
           name: string
           phone: string
           print_reference: string | null
+          ready_for_collection_at: string | null
+          collection_reminder_sent_at: string | null
           print_status: string | null
           print_updated_at: string | null
           quote_kes: number | null
@@ -234,6 +236,8 @@ export type Database = {
           name: string
           phone: string
           print_reference?: string | null
+          ready_for_collection_at?: string | null
+          collection_reminder_sent_at?: string | null
           print_status?: string | null
           print_updated_at?: string | null
           quote_kes?: number | null
@@ -361,6 +365,8 @@ export type Database = {
           amount_kes: number
           cancellation_reason: string | null
           completed_at: string | null
+          ready_for_collection_at: string | null
+          collection_reminder_sent_at: string | null
           created_at: string
           customer_email: string | null
           customer_name: string
@@ -390,6 +396,8 @@ export type Database = {
           amount_kes: number
           cancellation_reason?: string | null
           completed_at?: string | null
+          ready_for_collection_at?: string | null
+          collection_reminder_sent_at?: string | null
           created_at?: string
           customer_email?: string | null
           customer_name: string

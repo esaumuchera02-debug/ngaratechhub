@@ -370,3 +370,25 @@ export function PrintOrderReadyEmail({ name, reference, service, quoteKes, depos
     <Text style={copy}>Thank you for choosing Ngara Tech Hub. We look forward to seeing you.</Text>
   </Layout>;
 }
+
+
+export function CollectionReminderEmail({ name, reference, kind, service }: {
+  name: string; reference: string; kind: string; service?: string | null;
+}) {
+  return <Layout preview={`A friendly reminder: your ${kind} is waiting for collection.`} eyebrow="Collection reminder" title={`Your order is waiting, ${name}`}>
+    <Text style={copy}>Just a friendly reminder that your {kind} is still waiting for collection at Ngara Tech Hub.</Text>
+    <Section style={{ backgroundColor: BLACK, borderRadius: '8px', padding: '15px', marginTop: '16px' }}>
+      <Text style={{ color: '#AAB5BF', fontSize: '10px', letterSpacing: '1px', margin: 0 }}>REFERENCE</Text>
+      <Text style={{ color: BLUE, fontSize: '20px', fontWeight: 700, margin: '5px 0 0' }}>{reference}</Text>
+      {service ? <Text style={{ color: WHITE, fontSize: '12px', margin: '8px 0 0' }}>{service}</Text> : null}
+    </Section>
+    <Section style={{ border: `1px solid ${BORDER}`, borderRadius: '8px', padding: '14px', marginTop: '14px' }}>
+      <Text style={label}>COLLECTION DETAILS</Text>
+      <Text style={value}>Ngara Tech Hub — Ground Floor, Highlands Plaza, Ngara (opposite Qwetu Parklands), Nairobi.</Text>
+      <Text style={value}>Open daily, 9:00 AM – 7:00 PM.</Text>
+      <Text style={value}><a href="https://www.google.com/maps/search/?api=1&query=Ngara+Tech+Hub+Highlands+Plaza+Ngara+Nairobi">Get directions on Google Maps</a></Text>
+    </Section>
+    <Text style={copy}>Can't make it to the shop? Reply to this email or message us on WhatsApp at +254 769 705 399 to arrange rider or courier delivery to your doorstep.</Text>
+    <Text style={copy}>Thank you for choosing Ngara Tech Hub. We look forward to seeing you.</Text>
+  </Layout>;
+}
