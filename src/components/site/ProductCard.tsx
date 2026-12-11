@@ -16,7 +16,7 @@ export function ProductCard({ p }: { p: Product }) {
   return (
     <article className="group flex min-w-0 flex-col rounded-xl border bg-card p-2.5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/30 hover:shadow-lg sm:p-3">
       <Link to="/shop/$productId" params={{ productId: productSlug(p) }} className="flex h-full flex-col rounded-lg focus-visible:outline-2 focus-visible:outline-ring">
-        <div className="relative aspect-square overflow-hidden rounded-lg bg-surface">
+        <div className="relative aspect-square overflow-hidden rounded-lg border border-foreground/5 bg-surface shadow-sm">
           {p.image_url ? <img src={p.image_url} alt={`${name} — ${productCategory(p)} at Ngara Tech Hub`} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" /> : <div className="flex h-full items-center justify-center text-muted-foreground"><ImageOff className="h-8 w-8" /></div>}
           {!p.in_stock && <span className="absolute left-2 top-2 rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">Out of stock</span>}
         </div>
@@ -29,14 +29,14 @@ export function ProductCard({ p }: { p: Product }) {
         <p className="mt-1 line-clamp-2 min-h-8 text-xs leading-relaxed text-muted-foreground">{productBenefit(p)}</p>
         <div className="mt-2 flex min-h-5 flex-wrap gap-1.5 text-[10px]">
           <span className={p.in_stock ? "font-semibold text-whatsapp" : "font-semibold text-muted-foreground"}>{p.in_stock ? "In stock" : "Unavailable"}</span>
-          {p.in_stock && <span className="rounded border border-primary/20 bg-primary/5 px-1.5 py-0.5 font-semibold text-primary">Ready for pickup · Highlands Plaza</span>}
+          {p.in_stock && <span className="rounded-full border border-emerald-600/25 bg-emerald-500/5 px-2 py-0.5 font-semibold text-emerald-700 dark:text-emerald-400">In stock · Highlands Plaza</span>}
           {connectorLabels(p).map((label) => <span key={label} className="rounded border px-1.5 py-0.5 text-muted-foreground">{label}</span>)}
           {(p.compatible_models?.length ? p.compatible_models.slice(0, 3) : productCompatibility(p)).map((label) => <span key={label} className="rounded border border-primary/20 bg-primary/5 px-1.5 py-0.5 text-muted-foreground">{label}</span>)}
           {(p.compatible_models?.length ?? 0) > 3 && <span className="text-muted-foreground">+{(p.compatible_models?.length ?? 0) - 3} models</span>}
         </div>
         <div className="mt-3">
           {p.price == null ? <p className="text-base font-extrabold tracking-tight">Price on request</p> : <>
-            <p className="text-base font-extrabold tracking-tight">{formatKES(p.price)}</p>
+            <p className="flex items-baseline gap-1.5"><span className="text-[10px] font-semibold text-muted-foreground">KES</span><span className="text-xl font-extrabold tracking-tight tabular-nums">{p.price.toLocaleString("en-KE")}</span></p>
             <p className="text-[10px] font-semibold text-primary">First-order price: {formatKES(Math.round(p.price * 0.95))} · Save 5%</p>
           </>}
         </div>
