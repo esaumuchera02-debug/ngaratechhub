@@ -1,4 +1,4 @@
-import { bulkCalculatorRates as rates } from "./bulk-prices";
+import { bulkCalculatorRates as rates, bulkRate } from "./bulk-prices";
 export type BulkJob = { documents: { pages: number; copies: number }[]; colour: "bw" | "colour"; paper: keyof typeof rates.papers; binding: keyof typeof rates.bindings };
 export function bulkPageCount(job: BulkJob): number | null {
   if (!job.documents.length || job.documents.some(d => !Number.isSafeInteger(d.pages) || !Number.isSafeInteger(d.copies) || d.pages < 1 || d.copies < 1)) return null;
@@ -10,7 +10,7 @@ export function bulkEstimate(job: BulkJob, sides: 1 | 2, service = "Bulk Printin
   if (pages === null || pages < rates.minimumPages) return null;
   const index = sides - 1;
   // Bulk Photocopying is priced exactly like Bulk Printing; the service only changes the wording.
-  let raw = job.colour === "colour" ? pages * (sides === 1 ? rates.colour.single : rates.colour.double) : pages * (sides === 1 ? rates.blackWhite.single : rates.blackWhite.double);
+  let raw = pages * bulkRate(pages, job.colour, sides);
   raw += pages * (rates.papers[job.paper].extra[index] ?? 0);
   const rounded = Math.ceil(raw - 1e-9);
   const printing = Math.max(rates.minimum, rounded);
