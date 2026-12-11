@@ -88,12 +88,15 @@ function BulkPrintingPage() {
           <p className="eyebrow">Bulk printing prices in Ngara</p>
           <h2 className="display mt-3 max-w-3xl text-3xl md:text-4xl">Clear starting rates for larger print jobs.</h2>
           <p className="mt-4 max-w-3xl text-muted-foreground">For bulk jobs of 200 pages or more, choose black &amp; white for everyday notes and office documents, or full colour for charts, presentations and materials where colour matters. Bulk photocopying is available at the same per-page rates.</p>
-          <div className="mt-8 grid gap-4 sm:grid-cols-3">
-            <div className="rounded-lg border bg-card p-5"><p className="text-sm font-semibold text-muted-foreground">Bulk printing · B&amp;W</p><p className="mt-2 text-3xl font-extrabold">KSh 3</p><p className="text-sm text-muted-foreground">per page</p></div>
-            <div className="rounded-lg border bg-card p-5"><p className="text-sm font-semibold text-muted-foreground">Bulk printing · Colour</p><p className="mt-2 text-3xl font-extrabold">KSh 7</p><p className="text-sm text-muted-foreground">per page</p></div>
-            <div className="rounded-lg border bg-card p-5"><p className="text-sm font-semibold text-muted-foreground">Bulk photocopying</p><p className="mt-2 text-3xl font-extrabold">From KSh 3</p><p className="text-sm text-muted-foreground">per copy/page · colour from KSh 7</p></div>
+          <div className="mt-8 overflow-hidden rounded-lg border bg-card">
+            <div className="grid grid-cols-3 gap-2 border-b bg-muted/40 px-4 py-3 text-xs font-semibold sm:text-sm"><span>Printed sides</span><span>B&amp;W single</span><span>B&amp;W double</span></div>
+            {[[ "200–499", "KSh 4", "KSh 3.50" ],[ "500–999", "KSh 3.50", "KSh 3" ],[ "1,000–2,499", "KSh 3", "KSh 2.50" ],[ "2,500+", "KSh 2.50", "KSh 2" ]].map(([qty, single, double]) => <div key={qty} className="grid grid-cols-3 gap-2 border-b px-4 py-3 text-sm last:border-0"><span className="font-medium">{qty}</span><span>{single}</span><span>{double}</span></div>)}
           </div>
-          <p className="mt-4 text-xs text-muted-foreground">Minimum bulk order: 200 pages. Final quotation is confirmed against your page count, colour, single- or double-sided setup and finishing before printing.</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-lg border bg-card p-4"><p className="font-semibold">Colour single-sided</p><p className="mt-1 text-xl font-extrabold">From KSh 6</p><p className="text-xs text-muted-foreground">KSh 10 (200–499), KSh 8 (500–999), KSh 6 (1,000+)</p></div>
+            <div className="rounded-lg border bg-card p-4"><p className="font-semibold">Colour double-sided</p><p className="mt-1 text-xl font-extrabold">From KSh 5.50</p><p className="text-xs text-muted-foreground">KSh 9 (200–499), KSh 7 (500–999), KSh 5.50 (1,000+)</p></div>
+          </div>
+          <p className="mt-4 text-xs text-muted-foreground">Minimum bulk order: 200 printed sides. Rates are per printed side on standard A4 white 80gsm paper. A3, upgraded paper, heavy-coverage colour, binding, lamination and delivery are quoted separately. Double-sided means two printed sides per sheet.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Button asChild size="lg"><a href={waLink("Hello, I'd like a quote for bulk printing. My job is 200 pages or more. Please confirm the price and turnaround.")} target="_blank" rel="noreferrer"><WhatsAppIcon className="h-4 w-4" /> Get a bulk quote</a></Button>
             <Button asChild size="lg" variant="outline"><Link to="/services/photocopying-ngara">Bulk photocopying details <ArrowRight className="ml-1 h-4 w-4" /></Link></Button>
