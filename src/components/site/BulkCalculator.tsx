@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Check, Copy, MessageCircle, Minus, Plus, RotateC
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { bulkEstimate, bulkPageCount, bulkQuote, type BulkJob } from "@/lib/bulk-calculator";
-import { bulkCalculatorRates as rates } from "@/lib/bulk-prices";
+import { bulkCalculatorRates as rates, bulkRate } from "@/lib/bulk-prices";
 import { waLink } from "@/lib/business";
 import { PrintFinishPreview } from "@/components/site/PrintFinishPreview";
 
@@ -73,8 +73,8 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
       </div>}
       {step === 1 && <div className="space-y-6"><h3 className="text-lg font-semibold">Paper and colour options</h3>
         <fieldset><legend className="mb-3 text-sm font-semibold">Colour</legend><div className="grid gap-3 sm:grid-cols-2">
-          <Option title="Black and white" detail="KES 3 single-sided · KES 2.50 double-sided per page" selected={job.colour === "bw"} onClick={() => setJob(prev => ({ ...prev, colour: "bw" }))} />
-          <Option title="Colour" detail="KES 7 single-sided · KES 6 double-sided per page" selected={job.colour === "colour"} onClick={() => setJob(prev => ({ ...prev, colour: "colour" }))} />
+          <Option title="Black and white" detail={`${money(bulkRate(pageCount ?? rates.minimumPages, "bw", 1))} single-sided · ${money(bulkRate(pageCount ?? rates.minimumPages, "bw", 2))} double-sided per page`} selected={job.colour === "bw"} onClick={() => setJob(prev => ({ ...prev, colour: "bw" }))} />
+          <Option title="Colour" detail={`${money(bulkRate(pageCount ?? rates.minimumPages, "colour", 1))} single-sided · ${money(bulkRate(pageCount ?? rates.minimumPages, "colour", 2))} double-sided per page`} selected={job.colour === "colour"} onClick={() => setJob(prev => ({ ...prev, colour: "colour" }))} />
         </div></fieldset>
         <fieldset><legend className="mb-3 text-sm font-semibold">Paper</legend><div className="grid gap-3 sm:grid-cols-2">
           {(Object.keys(rates.papers) as (keyof typeof rates.papers)[]).map(key => <Option key={key} title={rates.papers[key].name} detail={key === "white80" ? "Included" : key === "glossy150" ? "+KES 15 single-sided · +KES 8 double-sided / page" : `+${money(rates.papers[key].extra[0])} / page`} selected={job.paper === key} onClick={() => setJob(prev => ({ ...prev, paper: key }))} />)}
@@ -106,7 +106,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
             <h4 className="text-sm font-semibold">{label}</h4>{estimate.bindingAllowed ? <>
               <p className="my-4 text-3xl font-semibold text-brand">{money(estimate.total)}</p>
               <dl className="space-y-3 text-sm">{([["Per page", money(estimate.perPage)], ["Printing", money(estimate.printing)], ["Binding", money(estimate.binding)], ["Sheets", estimate.sheets.toLocaleString("en-KE")]] as const).map(([term, value]) => <div key={term} className="flex justify-between gap-3"><dt className="text-muted-foreground">{term}</dt><dd>{value}</dd></div>)}</dl>
-              {sides === 2 && bulkEstimate(job, 1, service)?.bindingAllowed && bulkEstimate(job, 1, service)!.total > estimate.total && <p className="mt-4 text-sm font-semibold text-brand">Saves {money(bulkEstimate(job, 1)!.total - estimate.total)}</p>}
+              {sides === 2 && bulkEstimate(job, 1, service)?.bindingAllowed && bulkEstimate(job, 1, service)!.total > estimate.total && <p className="mt-4 text-sm font-semibold text-brand">Saves {money(bulkEstimate(job, 1, service)!.total - estimate.total)}</p>}
               <div className="mt-5 space-y-2"><Button variant="default" className="h-auto min-h-12 w-full whitespace-normal" asChild><a href={waLink(quote ?? "")} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4 shrink-0" />Order on WhatsApp</a></Button>
                 <Button variant="outline" className="h-auto min-h-12 w-full whitespace-normal" asChild><a href={waLink(quote ?? "")} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4 shrink-0" />Share quotation via WhatsApp</a></Button>
                 <Button variant="ghost" className="w-full" onClick={() => copy(sides)}>{copied === sides ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copied === sides ? "Quote copied" : `Copy formal ${label.toLowerCase()} quote`}</Button></div>
