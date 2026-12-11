@@ -109,7 +109,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         {copyError && <p role="alert" className="text-sm text-destructive">{copyError}</p>}</div>}
       <div className="flex flex-wrap justify-between gap-3 border-t border-border pt-5">
         {step > 0 ? <Button variant="outline" onClick={() => go(step - 1)}><ArrowLeft className="h-4 w-4" />Back</Button> : <span />}
-        <Button variant="default" className="h-auto min-h-12 whitespace-normal" disabled={!result} onClick={() => step === 2 ? (setJob(initialJob), setStep(0), setReached(0), setCopied(null)) : go(step + 1)}>{step === 3 ? <RotateCcw className="h-4 w-4" /> : null}{["Customize paper & finish", "See my price", "Start over"][step]}{step < 2 && <ArrowRight className="h-4 w-4" />}</Button>
+        <Button variant="default" className="h-auto min-h-12 whitespace-normal" disabled={!result} onClick={() => step === 2 ? (setJob(initialJob), setStep(0), setReached(0), setCopied(null)) : go(step + 1)}>{step === 2 ? <RotateCcw className="h-4 w-4" /> : null}{["Customize paper & finish", "See my price", "Start over"][step]}{step < 2 && <ArrowRight className="h-4 w-4" />}</Button>
       </div>
     </div>
   </section>;
