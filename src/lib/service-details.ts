@@ -351,7 +351,7 @@ export function quoteOrder(d: ServiceDetail, s: OrderState): Quote {
   const lines: QuoteLine[] = [];
   const q = orderQuantity(d, s);
   const unit = d.documents ? bulkPrintRate(q, (s.selected["Print colour"] ?? s.selected["Copy colour"] ?? "Black & white") as "Black & white" | "Colour", (s.selected["Print sides"] ?? "Single-sided") as "Single-sided" | "Double-sided") : unitPrice(d, s.selected);
-  lines.push({ label: `${q.toLocaleString("en-KE")} printed sides × ${fmt(unit ?? 0)}`, amount: unit !== undefined ? unit * q : undefined });
+  lines.push({ label: `${q.toLocaleString("en-KE")} ${d.documents ? "printed sides" : q === 1 ? d.unit : d.units} × ${fmt(unit ?? 0)}`, amount: unit !== undefined ? unit * q : undefined });
 
   if (d.binding && s.binding && s.binding !== d.binding[0]?.label) {
     const b = d.binding.find((x) => x.label === s.binding);
