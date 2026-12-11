@@ -123,6 +123,7 @@ export const updatePrintOrder = createServerFn({ method: "POST" })
     status: printStatusSchema,
     quoteKes: z.number().int().nonnegative().max(100000000).nullable(),
     depositKes: z.number().int().nonnegative().max(100000000),
+    email: z.string().trim().email().max(255).nullable(),
   }).refine((v) => v.quoteKes === null ? v.depositKes === 0 : v.depositKes <= v.quoteKes, {
     message: "Enter a quotation before recording a deposit, and do not exceed the quoted total.", path: ["depositKes"],
   }).parse(input))
@@ -140,6 +141,7 @@ export const updatePrintOrder = createServerFn({ method: "POST" })
         print_status: data.status,
         quote_kes: data.quoteKes,
         deposit_kes: data.depositKes,
+        email: data.email,
         print_updated_at: new Date().toISOString(),
       })
       .eq("id", data.id).eq("kind", "print_order")
