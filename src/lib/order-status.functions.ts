@@ -126,3 +126,31 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
     }
     return { updated: true, emailSent, emailError };
   });
+
+
+export const sendShopCollectionReminder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ orderId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (roleError || !isAdmin) throw new Error("You don't have permission to send collection reminders.");
+    const [{ supabaseAdmin }, { sendTemplateEmail }] = await Promise.all([
+      import("@/integrations/supabase/client.server"), import("@/lib/email-templates/send-email"),
+    ]);
+    const { data: order, error } = await supabaseAdmin.from("orders")
+      .select("id,customer_name,customer_email,customer_phone,status,fulfilment_method,collection_reminder_sent_at")
+      .eq("id", data.orderId).maybeSingle();
+    if (error || !order) throw new Error("Order not found.");
+    if (order.status !== "ready_for_collection" || order.fulfilment_method === "delivery") throw new Error("Only orders awaiting store collection can be reminded.");
+    if (!order.customer_email) throw new Error("This customer has no email address. Use WhatsApp instead.");
+    const sent = await sendTemplateEmail("collection_reminder", order.customer_email, {
+      templateData: { name: order.customer_name, reference: order.id.slice(0, 8).toUpperCase(), kind: "shop order" },
+      idempotencyKey: `collection-reminder-manual:shop:${order.id}:${new Date().toISOString().slice(0,10)}`,
+    });
+    if (sent.sent) {
+      const { error: saveError } = await supabaseAdmin.from("orders")
+        .update({ collection_reminder_sent_at: new Date().toISOString() }).eq("id", order.id).eq("status", "ready_for_collection");
+      if (saveError) throw new Error("Email sent, but the reminder record could not be saved. Please contact support before retrying.");
+    }
+    return { sent: sent.sent };
+  });
