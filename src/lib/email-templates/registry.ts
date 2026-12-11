@@ -11,7 +11,7 @@ export interface TemplateEntry {
 }
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
-  collection_reminder: { component: CollectionReminderEmail, subject: (data) => `Reminder: your order is waiting for collection — Ngara Tech Hub`, displayName: 'Collection reminder' },
+  collection_reminder: { component: CollectionReminderEmail, subject: 'Reminder: your order is waiting for collection — Ngara Tech Hub', displayName: 'Collection reminder' },
   print_order_ready: {
     component: PrintOrderReadyEmail,
     subject: (data) => `Your print order ${String(data['reference'] || '')} is ready for collection — Ngara Tech Hub`,
