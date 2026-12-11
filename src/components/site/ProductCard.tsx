@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { ImageOff, MessageCircle, ShoppingCart } from "lucide-react";
+import { ImageOff, ShoppingCart } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { type Product, productSlug } from "@/lib/products";
-import { formatKES, waLink } from "@/lib/business";
+import { formatKES } from "@/lib/business";
 import { connectorLabels } from "@/lib/product-discovery";
 import { cleanProductName, productBenefit, productBrand, productCompatibility, productCategory } from "@/lib/shop-catalogue";
 import { ProductRating } from "@/components/site/ProductRating";
@@ -46,10 +46,8 @@ export function ProductCard({ p }: { p: Product }) {
       </Link>
       {p.in_stock && !hasOptions && p.price != null && <button type="button" onClick={() => { add({ id: p.id, productId: p.id, name, price: p.price }); setOpen(true); }} className="mt-2 inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-primary/30 bg-primary/5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"><ShoppingCart className="h-3.5 w-3.5" /> Quick add</button>}
       {p.in_stock && hasOptions && <p className="mt-2 text-center text-[11px] font-medium text-muted-foreground">Choose model / colour on product page</p>}
-      {p.in_stock && <a href={waLink("Hello Ngara Tech Hub, is " + name + " currently in stock? Please confirm the available options and price.")} target="_blank" rel="noreferrer" aria-label={"Ask on WhatsApp about " + name} className="mt-2 inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-whatsapp/30 text-xs font-bold text-foreground transition-colors hover:bg-whatsapp/10"><MessageCircle className="h-3.5 w-3.5" /> Chat on WhatsApp</a>}
-      {!p.in_stock && <a href={waLink(`Hello Ngara Tech Hub, please notify me when ${name} is available. Is there an alternative in stock?`)} target="_blank" rel="noreferrer" aria-label={`Ask on WhatsApp about ${name} availability`} className="mt-2 inline-flex h-9 items-center justify-center gap-2 rounded-md border border-whatsapp/30 text-xs font-semibold text-foreground transition-colors hover:bg-whatsapp/10">
-        <MessageCircle className="h-3.5 w-3.5" /> Notify me on WhatsApp
-      </a>}
+      {!p.in_stock && <Link to="/shop/$productId" params={{ productId: productSlug(p) }} className="mt-2 inline-flex h-8 items-center justify-center text-[11px] font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Notify me when restocked</Link>}
+
     </article>
   );
 }
