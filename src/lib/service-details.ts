@@ -100,8 +100,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   "Bulk Printing": {
     about: "High-volume printing for notes, assignments, past papers, reports, manuals and office documents — handled in one visit.",
     unit: "page", units: "pages",
-    options: [{ label: "Print colour", choices: [{ label: "Black & white" }, { label: "Colour" }] }, SIDES],
-    hideCardPrice: true,
+    options: [{ label: "Print colour", choices: [{ label: "Black & white", price: 4 }, { label: "Colour" }] }, SIDES],
     quantities: [50, 100, 250, 500, 1000],
     includes: ["Black & white or full-colour runs", "Single or double-sided", "Students, offices, churches and schools"],
     link: { to: "/services/bulk-printing-ngara", label: "More about bulk printing in Ngara" },
@@ -112,8 +111,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   "Bulk Photocopying": {
     about: "High-volume photocopying for notes, past papers, handouts, forms and office documents — large runs handled in one visit. Priced the same as bulk printing.",
     unit: "copy", units: "copies",
-    options: [{ label: "Copy colour", choices: [{ label: "Black & white" }, { label: "Colour" }] }, SIDES],
-    hideCardPrice: true,
+    options: [{ label: "Copy colour", choices: [{ label: "Black & white", price: 4 }, { label: "Colour" }] }, SIDES],
     quantities: [50, 100, 250, 500, 1000],
     includes: ["Large runs of notes, handouts and forms", "Single or double-sided", "Students, offices, churches and schools"],
     link: { to: "/services/photocopying-ngara", label: "More about photocopying in Ngara" },
