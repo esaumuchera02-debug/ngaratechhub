@@ -266,6 +266,7 @@ export const emailWalkInReceipt = createServerFn({ method: "POST" })
         orderId: order.id,
         amountKes: Number(order.amount_kes),
         receiptNumber,
+        paymentMethod: order.payment_method || 'cash',
         transactionDate: payment?.transaction_date || order.paid_at,
         phone: order.customer_phone,
         email: data.email.toLowerCase(),
