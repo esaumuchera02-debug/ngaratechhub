@@ -46,6 +46,7 @@ type PdfOrder = {
   billing_email?: string | null; billing_address?: string | null;
 };
 type PdfPayment = { amount_kes: number; mpesa_receipt_number?: string | null; transaction_date?: string | null; payment_method?: string | null; payment_reference?: string | null };
+type PdfLoyalty = { pointsEarned: number; pointsRedeemed: number; previousBalance: number; newBalance: number };
 const BLUE = "0.22 0.71 1";
 const BLACK = "0 0 0";
 const GREY = "0.38 0.42 0.46";
@@ -88,7 +89,7 @@ function rect(x: number, y: number, w: number, h: number, color: string) {
 function line(x1: number, y1: number, x2: number, y2: number, color = "0.88 0.9 0.92") {
   return `q ${color} RG 0.7 w ${x1} ${y1} m ${x2} ${y2} l S Q\n`;
 }
-function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPayment) {
+function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPayment, loyalty?: PdfLoyalty) {
   let c = "";
   c += rect(0, 692, 612, 100, BLACK);
   c += text(42, 750, 24, "Accessories & Prints", BLUE, true);
@@ -159,6 +160,14 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
   c += rect(350, y - 20, 220, 42, BLACK);
   c += text(362, y + 5, 9, kind === "receipt" ? "AMOUNT PAID" : isPendingInvoice ? "AMOUNT DUE" : "INVOICE TOTAL", "1 1 1", true);
   c += text(455, y - 11, 14, money(kind === "receipt" ? order.amount_kes : order.amount_kes), BLUE, true);
+  if (kind === "receipt" && loyalty && (loyalty.pointsEarned > 0 || loyalty.pointsRedeemed > 0 || loyalty.newBalance > 0)) {
+    const rewardsY = Math.max(112, y - 48);
+    c += rect(42, rewardsY - 8, 528, 38, "0.96 0.97 0.98");
+    c += text(54, rewardsY + 17, 9, "NGARA REWARDS", BLUE, true);
+    c += text(54, rewardsY + 3, 8, `Earned: +${loyalty.pointsEarned} pts   Redeemed: ${loyalty.pointsRedeemed} pts`, GREY);
+    c += text(335, rewardsY + 3, 8, `Balance: ${loyalty.newBalance} pts (KES ${(loyalty.newBalance / 10).toFixed(2)})`, BLACK, true);
+    c += text(54, rewardsY - 3, 7, `Previous balance: ${loyalty.previousBalance} pts  |  10 points = KES 1`, GREY);
+  }
   if (kind === "invoice") {
     c += text(42, 94, 9, isPendingInvoice ? "PAYMENT STATUS: PAYMENT PENDING" : "PAYMENT STATUS: PAID", isPendingInvoice ? "0.75 0.35 0.05" : BLUE, true);
     c += text(42, 80, 8, "Pay via M-PESA Till 3393370. Use the invoice number as your payment reference.", GREY);
@@ -168,11 +177,12 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
   c += text(42, 35, 8, "This document was generated electronically by Ngara Tech Hub.", GREY);
   return c;
 }
-function buildThermalPage(order: PdfOrder, payment: PdfPayment) {
+function buildThermalPage(order: PdfOrder, payment: PdfPayment, loyalty?: PdfLoyalty) {
   const width = 226.77;
   const items = Array.isArray(order.items) ? order.items : [];
   const linesPerItem = items.reduce((sum, item) => sum + wrap(item.name, 30).length + 2, 0);
-  const height = Math.max(500, 470 + linesPerItem * 11);
+  const rewardsLines = loyalty && (loyalty.pointsEarned > 0 || loyalty.pointsRedeemed > 0 || loyalty.newBalance > 0) ? 5 : 0;
+  const height = Math.max(500, 470 + linesPerItem * 11 + rewardsLines * 12);
   const logoWidth = 96;
   const logoHeight = logoWidth * THERMAL_LOGO.height / THERMAL_LOGO.width;
   const logoX = (width - logoWidth) / 2;
@@ -207,13 +217,21 @@ function buildThermalPage(order: PdfOrder, payment: PdfPayment) {
   put(`Payment: ${method}`, 8, true);
   const reference = payment.mpesa_receipt_number || payment.payment_reference;
   if (reference) put(`Ref: ${reference}`, 8);
+  if (loyalty && (loyalty.pointsEarned > 0 || loyalty.pointsRedeemed > 0 || loyalty.newBalance > 0)) {
+    rule();
+    put("NGARA REWARDS", 9, true);
+    put(`Earned: +${loyalty.pointsEarned} pts  Redeemed: ${loyalty.pointsRedeemed} pts`, 7);
+    put(`Previous balance: ${loyalty.previousBalance} pts`, 7);
+    put(`New balance: ${loyalty.newBalance} pts`, 8, true);
+    put(`Value: KES ${(loyalty.newBalance / 10).toFixed(2)}  |  10 points = KES 1`, 7);
+  }
   put("Thank you for shopping with us!", 8, true, 18);
   put("www.ngaratech.co.ke", 7, false, 55);
   return { stream: c, width, height };
 }
-export function createOrderPdf(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPayment, paper: "a4" | "thermal" = "a4") {
-  const thermal = kind === "receipt" && paper === "thermal" && payment ? buildThermalPage(order, payment) : null;
-  const stream = thermal?.stream ?? buildPage(order, kind, payment);
+export function createOrderPdf(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPayment, paper: "a4" | "thermal" = "a4", loyalty?: PdfLoyalty) {
+  const thermal = kind === "receipt" && paper === "thermal" && payment ? buildThermalPage(order, payment, loyalty) : null;
+  const stream = thermal?.stream ?? buildPage(order, kind, payment, loyalty);
   const pageBox = thermal ? `[0 0 ${thermal.width} ${thermal.height}]` : "[0 0 612 792]";
   const imageResource = thermal ? " /XObject << /Logo 7 0 R >>" : "";
   const logoData = `${THERMAL_LOGO.jpegHex.replace(/\s/g, "")}>`;
