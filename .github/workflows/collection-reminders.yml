@@ -1,0 +1,21 @@
+name: Daily collection reminders
+
+on:
+  schedule:
+    - cron: "30 6 * * *" # 9:30 AM Africa/Nairobi
+  workflow_dispatch:
+
+jobs:
+  send-reminders:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send 24-hour collection reminders
+        env:
+          COLLECTION_REMINDER_CRON_SECRET: ${{ secrets.COLLECTION_REMINDER_CRON_SECRET }}
+        run: |
+          test -n "$COLLECTION_REMINDER_CRON_SECRET" || { echo "Missing COLLECTION_REMINDER_CRON_SECRET repository secret"; exit 1; }
+          curl --fail-with-body --silent --show-error \
+            -X POST "https://www.ngaratech.co.ke/api/cron/collection-reminders" \
+            -H "Authorization: Bearer $COLLECTION_REMINDER_CRON_SECRET" \
+            -H "Content-Type: application/json" \
+            -d '{}'
