@@ -27,6 +27,6 @@ export const getAdminLoyaltySummary = createServerFn({ method: "GET" })
       if (new Date(row.created_at).getTime() > new Date(entry.lastActivity).getTime()) entry.lastActivity = row.created_at;
       customers.set(email, entry);
     }
-    return [...customers.values()].map((customer) => ({ ...customer, balance: Math.max(0, customer.balance) }))
+    return [...customers.values()].map((customer) => { const balance = Math.max(0, customer.balance); return { ...customer, balance, balanceKes: balance / 10 }; })
       .sort((a, b) => b.balance - a.balance || b.activity - a.activity).slice(0, 250);
   });
