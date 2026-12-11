@@ -620,6 +620,7 @@ function Admin() {
               <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
                 <div className="grid gap-1.5"><Label htmlFor="walkin-customer-name">Customer name (optional)</Label><Input id="walkin-customer-name" value={walkInName} onChange={(event) => setWalkInName(event.target.value)} placeholder="Walk-in Customer" maxLength={100} /></div>
                 <div className="grid gap-1.5"><Label htmlFor="walkin-customer-phone">{walkInPaymentMethod === "mpesa" ? "M-PESA phone number (required)" : "Customer WhatsApp / phone (optional)"}</Label><Input id="walkin-customer-phone" value={walkInPhone} onChange={(event) => setWalkInPhone(event.target.value)} placeholder="07XX XXX XXX" inputMode="tel" maxLength={16} /></div>
+                <div className="grid gap-1.5 sm:col-span-2"><Label htmlFor="walkin-billing-email">Customer email (optional)</Label><Input id="walkin-billing-email" type="email" autoComplete="email" value={walkInBillingEmail} onChange={(event) => setWalkInBillingEmail(event.target.value)} maxLength={254} placeholder="client@example.com" /></div>
               </div>
               <div className="flex flex-wrap gap-2" role="group" aria-label="Walk-in sale type">
                 <Button type="button" variant={walkInMode === "products" ? "default" : "outline"} onClick={() => setWalkInMode("products")}>Shop products</Button>
@@ -661,7 +662,7 @@ function Admin() {
                   <div className="grid gap-1.5"><Label htmlFor="walkin-company">Company / Institution (optional)</Label><Input id="walkin-company" value={walkInCompanyName} onChange={(event) => setWalkInCompanyName(event.target.value)} maxLength={160} placeholder="Company, school or NGO" /></div>
                   <div className="grid gap-1.5"><Label htmlFor="walkin-kra">KRA PIN (optional)</Label><Input id="walkin-kra" value={walkInKraPin} onChange={(event) => setWalkInKraPin(event.target.value.toUpperCase())} maxLength={20} placeholder="PXXXXXXXXX" /></div>
                   <div className="grid gap-1.5"><Label htmlFor="walkin-contact">Contact person (optional)</Label><Input id="walkin-contact" value={walkInContactPerson} onChange={(event) => setWalkInContactPerson(event.target.value)} maxLength={100} /></div>
-                  <div className="grid gap-1.5"><Label htmlFor="walkin-billing-email">Billing email (optional)</Label><Input id="walkin-billing-email" type="email" value={walkInBillingEmail} onChange={(event) => setWalkInBillingEmail(event.target.value)} maxLength={254} /></div>
+                  
                   <div className="grid gap-1.5 sm:col-span-2"><Label htmlFor="walkin-billing-address">Billing address (optional)</Label><Input id="walkin-billing-address" value={walkInBillingAddress} onChange={(event) => setWalkInBillingAddress(event.target.value)} maxLength={300} /></div>
                 </div>}
               </div>
