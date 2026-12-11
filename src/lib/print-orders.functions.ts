@@ -200,7 +200,8 @@ export const sendPrintCollectionReminder = createServerFn({ method: "POST" })
       .eq("id", data.id).eq("kind", "print_order").maybeSingle();
     if (error || !order) throw new Error("Print order not found.");
     if (order.print_status !== "ready_for_collection") throw new Error("This print job is not awaiting collection.");
-    if (!order.email) throw new Error("This customer has no email address. Use WhatsApp instead.");\n    if (order.collection_reminder_sent_at) throw new Error("A collection reminder has already been sent for this ready status.");
+    if (!order.email) throw new Error("This customer has no email address. Use WhatsApp instead.");
+    if (order.collection_reminder_sent_at) throw new Error("A collection reminder has already been sent for this ready status.");
     const sent = await sendTemplateEmail("collection_reminder", order.email, {
       templateData: { name: order.name, reference: order.print_reference || order.id.slice(0, 8).toUpperCase(), kind: "print job", service: order.service },
       idempotencyKey: `collection-reminder:print:${order.id}:${order.ready_for_collection_at || "legacy"}`,
