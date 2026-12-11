@@ -60,9 +60,10 @@ export const turnaroundRule = (t: Turnaround) => (t.rate === 0 ? "No extra" : `+
 
 /** Item value the turnaround percentage applies to: printing + binding, before design and delivery. */
 export function itemValue(d: ServiceDetail, s: OrderState): number | undefined {
-  const unit = unitPrice(d, s.selected);
+  const quantity = orderQuantity(d, s);
+  const unit = d.documents ? bulkPrintRate(quantity, (s.selected["Print colour"] ?? s.selected["Copy colour"] ?? "Black & white") as "Black & white" | "Colour", (s.selected["Print sides"] ?? "Single-sided") as "Single-sided" | "Double-sided") : unitPrice(d, s.selected);
   if (unit === undefined) return undefined;
-  let v = unit * orderQuantity(d, s);
+  let v = unit * quantity;
   if (d.binding && s.binding && s.binding !== d.binding[0]?.label) {
     const b = d.binding.find((x) => x.label === s.binding);
     if (b) { if (b.fee === undefined) return undefined; v += b.fee * Math.max(1, s.boundCopies ?? 1); }
@@ -282,6 +283,18 @@ export function cardPrice(d: ServiceDetail): number | undefined {
   return d.hideCardPrice ? undefined : startingPrice(d);
 }
 
+export function bulkPrintRate(quantity: number, colour: "Black & white" | "Colour", sides: "Single-sided" | "Double-sided" = "Single-sided"): number {
+  const tiers = [
+    { min: 200, max: 499, bw: 4, bwDuplex: 3.5, colour: 10, colourDuplex: 9 },
+    { min: 500, max: 999, bw: 3.5, bwDuplex: 3, colour: 8, colourDuplex: 7 },
+    { min: 1000, max: 2499, bw: 3, bwDuplex: 2.5, colour: 6, colourDuplex: 5.5 },
+    { min: 2500, max: Infinity, bw: 2.5, bwDuplex: 2, colour: 6, colourDuplex: 5.5 },
+  ];
+  const tier = tiers.find((x) => quantity >= x.min && quantity <= x.max) ?? tiers[0];
+  if (colour === "Colour") return sides === "Double-sided" ? tier.colourDuplex : tier.colour;
+  return sides === "Double-sided" ? tier.bwDuplex : tier.bw;
+}
+
 /** Unit price for the current selection: a priced choice wins, else the base price. */
 export function unitPrice(d: ServiceDetail, selected: Record<string, string>): number | undefined {
   for (const g of d.options) {
@@ -336,9 +349,9 @@ const fmt = (n: number) => `KES ${n.toLocaleString("en-KE")}`;
 /** Live order breakdown. Amounts that are not configured yet go to `pending`, never guessed. */
 export function quoteOrder(d: ServiceDetail, s: OrderState): Quote {
   const lines: QuoteLine[] = [];
-  const unit = unitPrice(d, s.selected);
   const q = orderQuantity(d, s);
-  lines.push({ label: `${q.toLocaleString("en-KE")} ${d.documents ? "pages" : q === 1 ? d.unit : d.units}${unit !== undefined ? ` × ${fmt(unit)}` : ""}`, amount: unit !== undefined ? unit * q : undefined });
+  const unit = d.documents ? bulkPrintRate(q, (s.selected["Print colour"] ?? s.selected["Copy colour"] ?? "Black & white") as "Black & white" | "Colour", (s.selected["Print sides"] ?? "Single-sided") as "Single-sided" | "Double-sided") : unitPrice(d, s.selected);
+  lines.push({ label: `${q.toLocaleString("en-KE")} ${d.documents ? "printed sides" : q === 1 ? d.unit : d.units} × ${fmt(unit ?? 0)}`, amount: unit !== undefined ? unit * q : undefined });
 
   if (d.binding && s.binding && s.binding !== d.binding[0]?.label) {
     const b = d.binding.find((x) => x.label === s.binding);
