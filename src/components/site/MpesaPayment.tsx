@@ -5,14 +5,14 @@ import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
-export function MpesaPayment() {
+export function MpesaPayment({ compact = false }: { compact?: boolean }) {
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState(false);
   const copy = async () => {
     try { await navigator.clipboard.writeText(BUSINESS.mpesaTill); setCopied(true); setError(false); toast.success("M-PESA Till number copied", { description: BUSINESS.mpesaTill }); }
     catch { setError(true); toast.error("Could not copy Till number", { description: "Select the number and copy it manually." }); }
   };
-  return <Dialog onOpenChange={() => { setCopied(false); setError(false); }}><DialogTrigger asChild><Button variant="outline" className="gap-2"><Smartphone /> M-PESA Till details</Button></DialogTrigger>
+  return <Dialog onOpenChange={() => { setCopied(false); setError(false); }}><DialogTrigger asChild><Button variant="outline" aria-label="Open M-PESA Till payment details" className={compact ? "h-11 gap-1.5 px-3 text-xs" : "gap-2"}><Smartphone />{compact ? "Till" : "M-PESA Till details"}</Button></DialogTrigger>
     <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-md">
       <DialogTitle>M-PESA Buy Goods</DialogTitle>
       <DialogDescription>Confirm your final order price with Ngara Tech Hub before paying.</DialogDescription>
