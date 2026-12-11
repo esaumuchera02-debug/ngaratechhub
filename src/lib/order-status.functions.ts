@@ -72,7 +72,8 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
       throw new Error("Cancellation details can only be saved when cancelling an order.");
     }
 
-    const updatePayload: Database["public"]["Tables"]["orders"]["Update"] = { status: data.status };\n    if (data.status === "ready_for_collection") { updatePayload.ready_for_collection_at = new Date().toISOString(); updatePayload.collection_reminder_sent_at = null; }
+    const updatePayload: Database["public"]["Tables"]["orders"]["Update"] = { status: data.status };
+    if (data.status === "ready_for_collection") { updatePayload.ready_for_collection_at = new Date().toISOString(); updatePayload.collection_reminder_sent_at = null; }
     if (data.status === "paid") updatePayload["paid_at"] = new Date().toISOString();
     if (data.status === "completed") updatePayload["completed_at"] = new Date().toISOString();
     if (data.status === "cancelled" && data.cancellation) {
