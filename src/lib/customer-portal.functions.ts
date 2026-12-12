@@ -47,7 +47,7 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
           .order("created_at", { ascending: false }).limit(10000)] : [];
     const loyaltyResults = await Promise.all(loyaltyQueries);
     const loyaltyError = loyaltyResults.find((result) => result.error)?.error ?? null;
-    const loyaltyRows = [...new Map(loyaltyResults.flatMap((result) => result.data ?? []).map((entry) => [entry.id, entry])).values()]
+    const loyaltyRows = [...new Map(loyaltyResults.flatMap((result) => result.data ?? []).map((entry) => [entry.id, entry] as const)).values()]
       .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     const loyaltyAvailable = !loyaltyError;
     if (!loyaltyAvailable) {
@@ -99,7 +99,7 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
       ? await printQuery(false)
       : initialPrintResult;
     const shopError = shopResults.find((result) => result.error)?.error ?? null;
-    const shopOrders = [...new Map(shopResults.flatMap((result) => result.data ?? []).map((order) => [order.id, order])).values()]
+    const shopOrders = [...new Map(shopResults.flatMap((result) => result.data ?? []).map((order) => [order.id, order] as const)).values()]
       .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 50);
     const printOrders = (printResult.data ?? []) as unknown as StoredPrintOrder[];
     const printError = printResult.error;
