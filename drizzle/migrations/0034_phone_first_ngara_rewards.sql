@@ -31,7 +31,7 @@ with unique_customer_phones as (
   select lower(trim(customer_email)) as email,
          min(public.normalize_kenyan_loyalty_phone(customer_phone)) as phone
   from public.orders
-  where customer_email is not null and customer_phone is not null
+  where customer_email is not null and customer_phone is not null and paid_at is not null
   group by lower(trim(customer_email))
   having count(distinct public.normalize_kenyan_loyalty_phone(customer_phone)) = 1
      and min(public.normalize_kenyan_loyalty_phone(customer_phone)) is not null
