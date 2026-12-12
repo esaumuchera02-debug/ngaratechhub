@@ -13,6 +13,7 @@ with email_phone_candidates as (
   from public.orders
   where customer_email is not null
     and customer_phone is not null
+    and public.normalize_kenyan_loyalty_phone(customer_phone) is not null
     and paid_at is not null
   group by lower(trim(customer_email)), public.normalize_kenyan_loyalty_phone(customer_phone)
 ),
