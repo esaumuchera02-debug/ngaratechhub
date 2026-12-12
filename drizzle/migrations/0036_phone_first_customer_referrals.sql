@@ -19,12 +19,14 @@ with unique_phones as (
      and min(public.normalize_kenyan_loyalty_phone(customer_phone)) is not null
 )
 update public.customer_referrals r
-set referrer_phone = coalesce(r.referrer_phone, referrer.phone),
-    referred_phone = coalesce(r.referred_phone, referred.phone)
-from (select * from unique_phones) referrer
-left join unique_phones referred on true
-where lower(trim(r.referrer_email)) = referrer.email
-  and (r.referred_email is null or lower(trim(r.referred_email)) = referred.email);
+set referrer_phone = coalesce(r.referrer_phone, (
+      select u.phone from unique_phones u
+      where u.email = lower(trim(r.referrer_email))
+    )),
+    referred_phone = coalesce(r.referred_phone, (
+      select u.phone from unique_phones u
+      where u.email = lower(trim(r.referred_email))
+    ));
 
 create index if not exists customer_referrals_referrer_phone_idx
   on public.customer_referrals(referrer_phone, created_at desc)
