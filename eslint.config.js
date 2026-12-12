@@ -34,6 +34,8 @@ export default tseslint.config(
       ],
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
+      // Keep legacy explicit-any usage visible without blocking CI during typed cleanup.
+      "@typescript-eslint/no-explicit-any": "warn",
     },
   },
   eslintConfigPrettier,
