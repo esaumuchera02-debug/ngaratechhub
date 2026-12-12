@@ -349,6 +349,7 @@ export type Database = {
         Row: {
           created_at: string
           customer_email: string
+          customer_phone: string | null
           id: string
           order_id: string | null
           points: number
@@ -358,6 +359,7 @@ export type Database = {
         Insert: {
           created_at?: string
           customer_email: string
+          customer_phone?: string | null
           id?: string
           order_id?: string | null
           points: number
@@ -366,6 +368,7 @@ export type Database = {
         Update: {
           created_at?: string
           customer_email?: string
+          customer_phone?: string | null
           id?: string
           order_id?: string | null
           points?: number
