@@ -284,6 +284,7 @@ export type Database = {
       enquiries: {
         Row: {
           collection_reminder_sent_at: string | null
+          collection_reminder_48h_sent_at: string | null
           created_at: string
           deposit_kes: number
           email: string | null
@@ -304,6 +305,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           collection_reminder_sent_at?: string | null
+          collection_reminder_48h_sent_at?: string | null
           created_at?: string
           deposit_kes?: number
           email?: string | null
@@ -323,6 +325,7 @@ export type Database = {
         }
         Update: {
           collection_reminder_sent_at?: string | null
+          collection_reminder_48h_sent_at?: string | null
           created_at?: string
           deposit_kes?: number
           email?: string | null
@@ -446,6 +449,7 @@ export type Database = {
           billing_email: string | null
           cancellation_reason: string | null
           collection_reminder_sent_at: string | null
+          collection_reminder_48h_sent_at: string | null
           company_name: string | null
           completed_at: string | null
           created_at: string
@@ -456,6 +460,8 @@ export type Database = {
           delivery_distance_km: number | null
           delivery_fee_kes: number
           discount_kes: number
+          welcome_discount_kes: number
+          loyalty_discount_kes: number
           fulfilment_method: string
           id: string
           items: NonNullable<Json>
@@ -477,6 +483,7 @@ export type Database = {
           billing_email?: string | null
           cancellation_reason?: string | null
           collection_reminder_sent_at?: string | null
+          collection_reminder_48h_sent_at?: string | null
           company_name?: string | null
           completed_at?: string | null
           created_at?: string
@@ -487,6 +494,8 @@ export type Database = {
           delivery_distance_km?: number | null
           delivery_fee_kes?: number
           discount_kes?: number
+          welcome_discount_kes?: number
+          loyalty_discount_kes?: number
           fulfilment_method?: string
           id?: string
           items: NonNullable<Json>
@@ -507,6 +516,7 @@ export type Database = {
           billing_email?: string | null
           cancellation_reason?: string | null
           collection_reminder_sent_at?: string | null
+          collection_reminder_48h_sent_at?: string | null
           company_name?: string | null
           completed_at?: string | null
           created_at?: string
@@ -517,6 +527,8 @@ export type Database = {
           delivery_distance_km?: number | null
           delivery_fee_kes?: number
           discount_kes?: number
+          welcome_discount_kes?: number
+          loyalty_discount_kes?: number
           fulfilment_method?: string
           id?: string
           items?: NonNullable<Json>
