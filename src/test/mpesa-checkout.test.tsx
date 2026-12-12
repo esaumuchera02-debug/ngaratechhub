@@ -29,6 +29,7 @@ const checkoutResult = {
 
 async function startPayment() {
   render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
+  fireEvent.click(screen.getByRole("button", { name: "Continue to customer details" }));
   fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Test Customer" } });
   fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "test@example.com" } });
   fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
