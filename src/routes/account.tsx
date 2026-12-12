@@ -718,7 +718,7 @@ function CustomerAccountPage() {
                   ) : (
                     <>
                       <label className="text-sm font-medium">SMS verification code
-                        <input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={phoneOtp} onChange={(event) => setPhoneOtp(event.target.value.replace(/\\D/g, "").slice(0, 6))} placeholder="6-digit code" className="mt-1.5 h-11 w-full rounded-lg border bg-background px-3" />
+                        <input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={phoneOtp} onChange={(event) => setPhoneOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit code" className="mt-1.5 h-11 w-full rounded-lg border bg-background px-3" />
                       </label>
                       <button type="button" disabled={phoneVerificationBusy || phoneOtp.length !== 6} onClick={() => void confirmAccountPhoneVerification()} className="h-11 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-50">{phoneVerificationBusy ? "Verifying…" : "Verify mobile number"}</button>
                     </>
