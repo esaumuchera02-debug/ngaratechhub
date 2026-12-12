@@ -77,7 +77,7 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
         : query.select(printFields);
       return selected
         .eq("kind", "print_order")
-        .ilike("email", (email ?? "").replace(/[\\%_]/g, "\\.ilike("email", email.replace(/[\\%_]/g, "\\$&"))"))
+        .ilike("email", (verifiedEmail ?? "").replace(/[\\%_]/g, "\\.ilike("email", (email ?? "").replace(/[\\%_]/g, "\\.ilike("email", email.replace(/[\\%_]/g, "\\$&"))"))"))
         .order("created_at", { ascending: false })
         .limit(50);
     };
@@ -86,7 +86,7 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
           .select("id,customer_name,status,amount_kes,items,fulfilment_method,created_at")
           .eq("customer_phone", phone).in("status", paidStatuses)
           .order("created_at", { ascending: false }).limit(50)]
-      : email ? [supabaseAdmin.from("orders")
+      : verifiedEmail ? [supabaseAdmin.from("orders")
           .select("id,customer_name,status,amount_kes,items,fulfilment_method,created_at")
           .eq("customer_email", verifiedEmail).in("status", paidStatuses)
           .order("created_at", { ascending: false }).limit(50)] : [];
