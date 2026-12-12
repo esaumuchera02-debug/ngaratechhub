@@ -34,6 +34,8 @@ export default tseslint.config(
       ],
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
+      // Existing any-typed integration boundaries are tracked as warnings during typed cleanup.
+      "@typescript-eslint/no-explicit-any": "warn",
     },
   },
   eslintConfigPrettier,
