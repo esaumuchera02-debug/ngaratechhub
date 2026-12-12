@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { normalizeKenyanPhone } from "@/lib/mpesa";
 
 const EMPTY_INPUT = z.object({});
 
@@ -23,24 +24,32 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data: authResult, error: authError } = await context.supabase.auth.getUser();
     const user = authResult?.user;
-    const email = user?.email?.trim().toLowerCase();
-    if (authError || !user || !email || !user.email_confirmed_at) {
-      throw new Error("Please verify your email address before opening your orders.");
+    const email = user?.email?.trim().toLowerCase() ?? null;
+    const rawPhone = user?.phone ?? null;
+    let phone: string | null = null;
+    if (typeof rawPhone === "string" && rawPhone.trim()) {
+      try { phone = normalizeKenyanPhone(rawPhone); } catch { phone = null; }
+    }
+    const verifiedEmail = email && user?.email_confirmed_at ? email : null;
+    if (authError || !user || (!verifiedEmail && !phone)) {
+      throw new Error("Please verify your account details before opening your orders.");
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    // Rewards are an optional portal feature. A missing ledger table or RPC must
-    // never prevent customers from seeing their shop orders and print jobs.
-    // Match the admin rewards calculation: derive the customer's balance
-    // directly from the ledger instead of depending on a separate balance RPC.
-    // Fetch enough ledger rows to calculate the full balance; show only the
-    // 50 most recent entries in the customer-facing activity list.
-    const { data: loyaltyRows, error: loyaltyError } = await supabaseAdmin
-      .from("loyalty_points_ledger")
-      .select("points,reason,created_at,order_id")
-      .eq("customer_email", email)
-      .order("created_at", { ascending: false })
-      .limit(10000);
+    // Rewards are optional to the rest of the portal. Resolve one shared balance
+    // from either verified account email or the account's Kenyan phone number.
+    const loyaltyQueries = phone
+      ? [supabaseAdmin.from("loyalty_points_ledger")
+          .select("id,points,reason,created_at,order_id")
+          .eq("customer_phone", phone).order("created_at", { ascending: false }).limit(10000)]
+      : verifiedEmail ? [supabaseAdmin.from("loyalty_points_ledger")
+          .select("id,points,reason,created_at,order_id")
+          .eq("customer_email", verifiedEmail).is("customer_phone", null)
+          .order("created_at", { ascending: false }).limit(10000)] : [];
+    const loyaltyResults = await Promise.all(loyaltyQueries);
+    const loyaltyError = loyaltyResults.find((result) => result.error)?.error ?? null;
+    const loyaltyRows = [...new Map(loyaltyResults.flatMap((result) => result.data ?? []).map((entry) => [entry.id, entry] as const)).values()]
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     const loyaltyAvailable = !loyaltyError;
     if (!loyaltyAvailable) {
       console.error("[CUSTOMER PORTAL] Loyalty lookup failed; continuing without rewards", {
@@ -50,9 +59,9 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
     const loyalty = {
       available: loyaltyAvailable,
       balance: loyaltyAvailable
-        ? Math.max(0, (loyaltyRows ?? []).reduce((total, entry) => total + Number(entry.points ?? 0), 0))
+        ? Math.max(0, loyaltyRows.reduce((total, entry) => total + Number(entry.points ?? 0), 0))
         : 0,
-      history: loyaltyAvailable ? (loyaltyRows ?? []).slice(0, 50).map((entry) => ({
+      history: loyaltyAvailable ? loyaltyRows.slice(0, 50).map((entry) => ({
         points: Number(entry.points),
         reason: entry.reason,
         createdAt: entry.created_at,
@@ -68,25 +77,31 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
         : query.select(printFields);
       return selected
         .eq("kind", "print_order")
-        .ilike("email", email.replace(/[\\%_]/g, "\\$&"))
+        .ilike("email", (verifiedEmail ?? "").replace(/[\\%_]/g, "\\$&"))
         .order("created_at", { ascending: false })
         .limit(50);
     };
-    const [shopResult, initialPrintResult] = await Promise.all([
-      supabaseAdmin.from("orders")
-        .select("id,customer_name,status,amount_kes,items,fulfilment_method,created_at")
-        .eq("customer_email", email)
-        .in("status", paidStatuses)
-        .order("created_at", { ascending: false })
-        .limit(50),
-      printQuery(true),
+    const shopQueries = phone
+      ? [supabaseAdmin.from("orders")
+          .select("id,customer_name,status,amount_kes,items,fulfilment_method,created_at")
+          .eq("customer_phone", phone).in("status", paidStatuses)
+          .order("created_at", { ascending: false }).limit(50)]
+      : verifiedEmail ? [supabaseAdmin.from("orders")
+          .select("id,customer_name,status,amount_kes,items,fulfilment_method,created_at")
+          .eq("customer_email", verifiedEmail).in("status", paidStatuses)
+          .order("created_at", { ascending: false }).limit(50)] : [];
+    const [shopResults, initialPrintResult] = await Promise.all([
+      Promise.all(shopQueries),
+      verifiedEmail ? printQuery(true) : Promise.resolve({ data: [], error: null }),
     ]);
     // Some databases predate the optional artwork column. Keep account access
     // working there; databases with the column still return private file links.
-    const printResult = initialPrintResult.error?.code === "42703"
+    const printResult = initialPrintResult.error?.code === "42703" && verifiedEmail
       ? await printQuery(false)
       : initialPrintResult;
-    const { data: shopOrders, error: shopError } = shopResult;
+    const shopError = shopResults.find((result) => result.error)?.error ?? null;
+    const shopOrders = [...new Map(shopResults.flatMap((result) => result.data ?? []).map((order) => [order.id, order] as const)).values()]
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 50);
     const printOrders = (printResult.data ?? []) as unknown as StoredPrintOrder[];
     const printError = printResult.error;
     if (shopError || printError) {
@@ -170,5 +185,5 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
       };
     }));
 
-    return { email, orders, printJobs: jobs, loyalty };
+    return { email: verifiedEmail, phone, orders, printJobs: jobs, loyalty };
   });
