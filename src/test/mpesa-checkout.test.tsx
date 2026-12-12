@@ -29,6 +29,7 @@ const checkoutResult = {
 
 async function startPayment() {
   render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
+  fireEvent.click(screen.getByRole("button", { name: "Continue to customer details" }));
   fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Test Customer" } });
   fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "test@example.com" } });
   fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
@@ -51,6 +52,7 @@ async function startPayment() {
       verificationToken: "verified-token-for-test",
       sessionId: "123e4567-e89b-42d3-a456-426614174002",
       phone: "0712345678",
+      pointsToRedeem: 0,
       items: [{ id: items[0]!.id, qty: 1, phoneModel: "", colour: "" }],
       fulfilmentMethod: "pickup",
       deliveryAddress: "",
