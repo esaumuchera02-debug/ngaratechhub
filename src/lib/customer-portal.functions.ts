@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { normalizeKenyanPhone } from "@/lib/mpesa";
 
 const EMPTY_INPUT = z.object({});
 
@@ -23,24 +24,31 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data: authResult, error: authError } = await context.supabase.auth.getUser();
     const user = authResult?.user;
-    const email = user?.email?.trim().toLowerCase();
-    if (authError || !user || !email || !user.email_confirmed_at) {
-      throw new Error("Please verify your email address before opening your orders.");
+    const email = user?.email?.trim().toLowerCase() ?? null;
+    const rawPhone = user?.phone ?? user?.user_metadata?.phone ?? user?.user_metadata?.mobile ?? null;
+    let phone: string | null = null;
+    if (typeof rawPhone === "string" && rawPhone.trim()) {
+      try { phone = normalizeKenyanPhone(rawPhone); } catch { phone = null; }
+    }
+    if (authError || !user || (!email && !phone) || (email && !user.email_confirmed_at)) {
+      throw new Error("Please verify your account details before opening your orders.");
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    // Rewards are an optional portal feature. A missing ledger table or RPC must
-    // never prevent customers from seeing their shop orders and print jobs.
-    // Match the admin rewards calculation: derive the customer's balance
-    // directly from the ledger instead of depending on a separate balance RPC.
-    // Fetch enough ledger rows to calculate the full balance; show only the
-    // 50 most recent entries in the customer-facing activity list.
-    const { data: loyaltyRows, error: loyaltyError } = await supabaseAdmin
-      .from("loyalty_points_ledger")
-      .select("points,reason,created_at,order_id")
-      .eq("customer_email", email)
-      .order("created_at", { ascending: false })
-      .limit(10000);
+    // Rewards are optional to the rest of the portal. Resolve one shared balance
+    // from either verified account email or the account's Kenyan phone number.
+    const loyaltyQueries = [
+      ...(email ? [supabaseAdmin.from("loyalty_points_ledger")
+        .select("id,points,reason,created_at,order_id")
+        .eq("customer_email", email).order("created_at", { ascending: false }).limit(10000)] : []),
+      ...(phone ? [supabaseAdmin.from("loyalty_points_ledger")
+        .select("id,points,reason,created_at,order_id")
+        .eq("customer_phone", phone).order("created_at", { ascending: false }).limit(10000)] : []),
+    ];
+    const loyaltyResults = await Promise.all(loyaltyQueries);
+    const loyaltyError = loyaltyResults.find((result) => result.error)?.error ?? null;
+    const loyaltyRows = [...new Map(loyaltyResults.flatMap((result) => result.data ?? []).map((entry) => [entry.id, entry])).values()]
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
     const loyaltyAvailable = !loyaltyError;
     if (!loyaltyAvailable) {
       console.error("[CUSTOMER PORTAL] Loyalty lookup failed; continuing without rewards", {
@@ -50,9 +58,9 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
     const loyalty = {
       available: loyaltyAvailable,
       balance: loyaltyAvailable
-        ? Math.max(0, (loyaltyRows ?? []).reduce((total, entry) => total + Number(entry.points ?? 0), 0))
+        ? Math.max(0, loyaltyRows.reduce((total, entry) => total + Number(entry.points ?? 0), 0))
         : 0,
-      history: loyaltyAvailable ? (loyaltyRows ?? []).slice(0, 50).map((entry) => ({
+      history: loyaltyAvailable ? loyaltyRows.slice(0, 50).map((entry) => ({
         points: Number(entry.points),
         reason: entry.reason,
         createdAt: entry.created_at,
