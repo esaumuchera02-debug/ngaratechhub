@@ -73,7 +73,7 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
     }
 
     const updatePayload: Database["public"]["Tables"]["orders"]["Update"] = { status: data.status };
-    if (data.status === "ready_for_collection") { updatePayload.ready_for_collection_at = new Date().toISOString(); updatePayload.collection_reminder_sent_at = null; }
+    if (data.status === "ready_for_collection") { updatePayload.ready_for_collection_at = new Date().toISOString(); updatePayload.collection_reminder_sent_at = null; updatePayload.collection_reminder_48h_sent_at = null; }
     if (data.status === "paid") updatePayload["paid_at"] = new Date().toISOString();
     if (data.status === "completed") updatePayload["completed_at"] = new Date().toISOString();
     if (data.status === "cancelled" && data.cancellation) {
