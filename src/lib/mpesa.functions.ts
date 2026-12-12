@@ -683,7 +683,7 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
 
     // Only query Safaricom while the matching local payment is still pending.
     // A provider-confirmed success for this exact CheckoutRequestID safely repairs a missed callback.
-    if (order.status === "pending_payment" && payment.status === "pending") {
+    if (order.status === "pending_payment" && ["initiated", "pending"].includes(payment.status)) {
       try {
         const result = await queryDarajaStkPayment(data.checkoutRequestId);
         if (
