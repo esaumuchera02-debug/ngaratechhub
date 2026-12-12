@@ -25,7 +25,7 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
     const { data: authResult, error: authError } = await context.supabase.auth.getUser();
     const user = authResult?.user;
     const email = user?.email?.trim().toLowerCase() ?? null;
-    const rawPhone = user?.phone ?? null;
+    const rawPhone = user?.phone_confirmed_at ? user.phone : null;
     let phone: string | null = null;
     if (typeof rawPhone === "string" && rawPhone.trim()) {
       try { phone = normalizeKenyanPhone(rawPhone); } catch { phone = null; }
