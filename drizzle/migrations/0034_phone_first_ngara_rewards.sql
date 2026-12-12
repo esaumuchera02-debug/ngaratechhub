@@ -12,7 +12,7 @@ declare
   digits text;
 begin
   if p_phone is null then return null; end if;
-  digits := regexp_replace(p_phone, '\\D', '', 'g');
+  digits := regexp_replace(p_phone, '[^0-9]', '', 'g');
   if digits ~ '^0[17][0-9]{8}$' then return '254' || substr(digits, 2); end if;
   if digits ~ '^254[17][0-9]{8}$' then return digits; end if;
   if digits ~ '^[17][0-9]{8}$' then return '254' || digits; end if;
