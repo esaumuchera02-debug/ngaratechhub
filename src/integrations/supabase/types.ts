@@ -348,7 +348,7 @@ export type Database = {
       loyalty_points_ledger: {
         Row: {
           created_at: string
-          customer_email: string
+          customer_email: string | null
           customer_phone: string | null
           id: string
           order_id: string | null
@@ -358,7 +358,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
-          customer_email: string
+          customer_email?: string | null
           customer_phone?: string | null
           id?: string
           order_id?: string | null
