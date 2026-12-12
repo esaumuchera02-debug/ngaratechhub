@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { ImageOff, ShoppingCart } from "lucide-react";
+import { useState } from "react";
+import { Check, ImageOff, ShoppingCart } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { type Product, productSlug } from "@/lib/products";
 import { formatKES } from "@/lib/business";
@@ -9,7 +10,14 @@ import { ProductRating } from "@/components/site/ProductRating";
 
 export function ProductCard({ p }: { p: Product }) {
   const { add, setOpen } = useCart();
+  const [justAdded, setJustAdded] = useState(false);
   const name = cleanProductName(p.name);
+  const quickAdd = () => {
+    add({ id: p.id, productId: p.id, name, price: p.price });
+    setJustAdded(true);
+    setOpen(true);
+    window.setTimeout(() => setJustAdded(false), 1400);
+  };
   const hasOptions = Boolean(p.compatible_models?.length || p.available_colours?.length);
   const detailLabel = hasOptions ? "View options" : "View product";
 
@@ -44,7 +52,7 @@ export function ProductCard({ p }: { p: Product }) {
           {detailLabel}
         </span>
       </Link>
-      {p.in_stock && !hasOptions && p.price != null && <button type="button" onClick={() => { add({ id: p.id, productId: p.id, name, price: p.price }); setOpen(true); }} className="mt-2 inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-primary/30 bg-primary/5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground"><ShoppingCart className="h-3.5 w-3.5" /> Quick add</button>}
+      {p.in_stock && !hasOptions && p.price != null && <button type="button" onClick={quickAdd} aria-live="polite" className={`quick-add-button mt-2 inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-primary/30 bg-primary/5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground ${justAdded ? "is-added" : ""}`}>{justAdded ? <Check className="h-3.5 w-3.5" /> : <ShoppingCart className="h-3.5 w-3.5" />}{justAdded ? "Added!" : "Quick add"}</button>}
       {p.in_stock && hasOptions && <p className="mt-2 text-center text-[11px] font-medium text-muted-foreground">Choose model / colour on product page</p>}
       {!p.in_stock && <Link to="/shop/$productId" params={{ productId: productSlug(p) }} className="mt-2 inline-flex h-8 items-center justify-center text-[11px] font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Notify me when restocked</Link>}
 
