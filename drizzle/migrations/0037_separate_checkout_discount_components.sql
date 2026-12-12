@@ -19,8 +19,7 @@ with redeemed as (
 update public.orders o
 set loyalty_discount_kes = coalesce(r.loyalty_kes, 0),
     welcome_discount_kes = case
-      when exists (select 1 from public.mpesa_payments mp where mp.order_id = o.id)
-        and not exists (
+      when not exists (
           select 1
           from jsonb_array_elements(
             case when jsonb_typeof(o.items) = 'array' then o.items else '[]'::jsonb end
