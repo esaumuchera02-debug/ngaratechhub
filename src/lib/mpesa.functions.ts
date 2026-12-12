@@ -700,7 +700,12 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
           }).eq("id", payment.id).eq("checkout_request_id", data.checkoutRequestId).eq("status", "pending");
           if (paymentUpdateError) throw new Error("Could not record the Safaricom-confirmed payment.");
           const { error: orderUpdateError } = await supabaseAdmin.from("orders")
-            .update({ status: "paid", paid_at: now }).eq("id", data.orderId).eq("status", "pending_payment");
+            .update({
+              status: "paid",
+              paid_at: now,
+              payment_method: "mpesa",
+              payment_reference: payment.mpesa_receipt_number,
+            }).eq("id", data.orderId).eq("status", "pending_payment");
           if (orderUpdateError) throw new Error("Could not update the confirmed order.");
         }
       } catch (error) {
