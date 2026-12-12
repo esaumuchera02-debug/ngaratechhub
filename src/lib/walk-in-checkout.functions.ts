@@ -188,7 +188,7 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
 
     // Counter STK sales use the same provider-verified recovery path as online checkout.
     // This repairs a missed callback without asking staff to mark an unverified payment paid.
-    if (order.status === "pending_payment" && payment?.status === "pending" && payment.checkout_request_id) {
+    if (order.status === "pending_payment" && payment && ["initiated", "pending"].includes(payment.status) && payment.checkout_request_id) {
       try {
         const { queryDarajaStkPayment } = await import("@/lib/mpesa.server");
         const result = await queryDarajaStkPayment(payment.checkout_request_id);
