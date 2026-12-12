@@ -111,6 +111,23 @@ export const applyReferralCode = createServerFn({ method: "POST" })
     if (phoneError) throw new Error("We couldn't check your referral status.");
     if (existingByPhone) return { applied: false, message: "A referral has already been applied to this account." };
 
+    // Preserve an older email-attributed referral rather than allowing a second
+    // attribution when that customer later verifies a phone number.
+    if (identity.email) {
+      const { data: existingByEmail, error: emailError } = await referrals.from("customer_referrals")
+        .select("id,referred_phone").eq("referred_email", identity.email).maybeSingle();
+      if (emailError) throw new Error("We couldn't check your referral status.");
+      if (existingByEmail) {
+        if (!existingByEmail.referred_phone) {
+          const linked = await referrals.from("customer_referrals")
+            .update({ referred_phone: identity.phone })
+            .eq("id", existingByEmail.id).is("referred_phone", null);
+          if (linked.error) throw new Error("We couldn't link your verified phone to the existing referral.");
+        }
+        return { applied: false, message: "A referral has already been applied to this account." };
+      }
+    }
+
     const { error } = await referrals.from("customer_referrals").insert({
       referrer_email: referral.referrer_email,
       referrer_phone: referrerPhone,
