@@ -15,7 +15,11 @@ export function ThemeToggle() {
 
   useEffect(() => {
     let stored: string | null = null;
-    try { stored = localStorage.getItem("theme"); } catch {}
+    try {
+      stored = localStorage.getItem("theme");
+    } catch {
+      // Continue with the system preference when browser storage is unavailable.
+    }
     const initial: Theme =
       stored === "light" || stored === "dark"
         ? stored
@@ -38,7 +42,11 @@ export function ThemeToggle() {
   const toggle = () => {
     const next: Theme = theme === "dark" ? "light" : "dark";
     applyTheme(next);
-    try { localStorage.setItem("theme", next); } catch {}
+    try {
+      localStorage.setItem("theme", next);
+    } catch {
+      // The selected theme still applies for the current session.
+    }
     setTheme(next);
   };
 
