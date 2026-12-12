@@ -74,7 +74,7 @@ describe("owner-supplied printing prices (KES)", () => {
     expect(SHOWCASE.some((s) => s.name === "Photo Printing")).toBe(true);
   });
   it("bulk printing card starting price is KES 4", () => {
-    expect(cardPrice(get("Bulk Printing"))).toBe(3);
+    expect(cardPrice(get("Bulk Printing"))).toBe(4);
   });
   it("photocopying is 5 per black & white copy and 10 per colour copy", () => {
     expect(unitPrice(get("Photocopying"), { "Copy colour": "Black & white" })).toBe(5);
@@ -86,7 +86,7 @@ describe("owner-supplied printing prices (KES)", () => {
     expect(quoteOrder(get("Brochures"), { selected: base(get("Brochures")), quantity: 50 }).total).toBe(3500);
   });
   it("bulk photocopying card starting price is KES 4, the same as bulk printing", () => {
-    expect(cardPrice(get("Bulk Photocopying"))).toBe(3);
+    expect(cardPrice(get("Bulk Photocopying"))).toBe(4);
   });
   it("A3 printing: black & white 20, colour 30 per page", () => {
     const d = get("A3 Printing");
@@ -191,7 +191,7 @@ describe("fees the owner has not supplied are never guessed", () => {
   it("tape binding is pending and only offered on bulk and document printing", () => {
     const d = get("Bulk Printing");
     const quote = quoteOrder(d, { selected: base(d), quantity: 200, binding: "Tape binding", boundCopies: 4 });
-    expect(quote.total).toBe(600);
+    expect(quote.total).toBe(800);
     expect(quote.pending).toContain("Tape binding × 4 copies");
     const withTape = Object.entries(SERVICE_DETAILS).filter(([, x]) => x.binding?.some((b) => b.label === "Tape binding")).map(([n]) => n);
     expect(withTape.sort()).toEqual(["Bulk Photocopying", "Bulk Printing", "Document Printing"]);
