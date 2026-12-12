@@ -76,25 +76,32 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
         : query.select(printFields);
       return selected
         .eq("kind", "print_order")
-        .ilike("email", email.replace(/[\\%_]/g, "\\$&"))
+        .ilike("email", (email ?? "").replace(/[\\%_]/g, "\\.ilike("email", email.replace(/[\\%_]/g, "\\$&"))"))
         .order("created_at", { ascending: false })
         .limit(50);
     };
-    const [shopResult, initialPrintResult] = await Promise.all([
-      supabaseAdmin.from("orders")
+    const shopQueries = [
+      ...(email ? [supabaseAdmin.from("orders")
         .select("id,customer_name,status,amount_kes,items,fulfilment_method,created_at")
-        .eq("customer_email", email)
-        .in("status", paidStatuses)
-        .order("created_at", { ascending: false })
-        .limit(50),
-      printQuery(true),
+        .eq("customer_email", email).in("status", paidStatuses)
+        .order("created_at", { ascending: false }).limit(50)] : []),
+      ...(phone ? [supabaseAdmin.from("orders")
+        .select("id,customer_name,status,amount_kes,items,fulfilment_method,created_at")
+        .eq("customer_phone", phone).in("status", paidStatuses)
+        .order("created_at", { ascending: false }).limit(50)] : []),
+    ];
+    const [shopResults, initialPrintResult] = await Promise.all([
+      Promise.all(shopQueries),
+      email ? printQuery(true) : Promise.resolve({ data: [], error: null }),
     ]);
     // Some databases predate the optional artwork column. Keep account access
     // working there; databases with the column still return private file links.
-    const printResult = initialPrintResult.error?.code === "42703"
+    const printResult = initialPrintResult.error?.code === "42703" && email
       ? await printQuery(false)
       : initialPrintResult;
-    const { data: shopOrders, error: shopError } = shopResult;
+    const shopError = shopResults.find((result) => result.error)?.error ?? null;
+    const shopOrders = [...new Map(shopResults.flatMap((result) => result.data ?? []).map((order) => [order.id, order])).values()]
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).slice(0, 50);
     const printOrders = (printResult.data ?? []) as unknown as StoredPrintOrder[];
     const printError = printResult.error;
     if (shopError || printError) {
