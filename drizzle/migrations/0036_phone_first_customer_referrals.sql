@@ -33,6 +33,18 @@ set referrer_phone = coalesce(r.referrer_phone, (
       where u.email = lower(trim(r.referred_email))
     ));
 
+-- A phone-only referral has no referred_email, so seed-code uniqueness
+-- must distinguish a true unused seed from an attributed phone-only referral.
+drop index if exists public.customer_referrals_unique_seed_code_idx;
+create unique index customer_referrals_unique_seed_code_idx
+  on public.customer_referrals(referral_code)
+  where referred_email is null and referred_phone is null;
+
+drop index if exists public.customer_referrals_one_available_code_per_referrer_idx;
+create unique index customer_referrals_one_available_code_per_referrer_idx
+  on public.customer_referrals(lower(referrer_email))
+  where referred_email is null and referred_phone is null;
+
 create index if not exists customer_referrals_referrer_phone_idx
   on public.customer_referrals(referrer_phone, created_at desc)
   where referrer_phone is not null;
