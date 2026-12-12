@@ -161,6 +161,82 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_referrals: {
+        Row: {
+          attributed_at: string | null
+          created_at: string
+          id: string
+          qualifying_order_id: string | null
+          referral_code: string
+          referred_email: string | null
+          referrer_email: string
+          rewarded_at: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          attributed_at?: string | null
+          created_at?: string
+          id?: string
+          qualifying_order_id?: string | null
+          referral_code: string
+          referred_email?: string | null
+          referrer_email: string
+          rewarded_at?: string | null
+          status?: string
+        }
+        Update: {
+          attributed_at?: string | null
+          created_at?: string
+          id?: string
+          qualifying_order_id?: string | null
+          referral_code?: string
+          referred_email?: string | null
+          referrer_email?: string
+          rewarded_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_referrals_qualifying_order_id_fkey"
+            columns: ["qualifying_order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customer_whatsapp_consents: {
+        Row: {
+          consented_at: string | null
+          email: string
+          opted_in: boolean
+          phone: string | null
+          revoked_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          consented_at?: string | null
+          email: string
+          opted_in?: boolean
+          phone?: string | null
+          revoked_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          consented_at?: string | null
+          email?: string
+          opted_in?: boolean
+          phone?: string | null
+          revoked_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       delivery_geocode_cache: {
         Row: {
           cached_at: string
@@ -207,6 +283,7 @@ export type Database = {
       }
       enquiries: {
         Row: {
+          collection_reminder_sent_at: string | null
           created_at: string
           deposit_kes: number
           email: string | null
@@ -216,17 +293,17 @@ export type Database = {
           name: string
           phone: string
           print_reference: string | null
-          ready_for_collection_at: string | null
-          collection_reminder_sent_at: string | null
           print_status: string | null
           print_updated_at: string | null
           quote_kes: number | null
+          ready_for_collection_at: string | null
           service: string | null
           status: string
           tracking_token_hash: string | null
         }
         ComputedFields: never
         Insert: {
+          collection_reminder_sent_at?: string | null
           created_at?: string
           deposit_kes?: number
           email?: string | null
@@ -236,16 +313,16 @@ export type Database = {
           name: string
           phone: string
           print_reference?: string | null
-          ready_for_collection_at?: string | null
-          collection_reminder_sent_at?: string | null
           print_status?: string | null
           print_updated_at?: string | null
           quote_kes?: number | null
+          ready_for_collection_at?: string | null
           service?: string | null
           status?: string
           tracking_token_hash?: string | null
         }
         Update: {
+          collection_reminder_sent_at?: string | null
           created_at?: string
           deposit_kes?: number
           email?: string | null
@@ -258,6 +335,7 @@ export type Database = {
           print_status?: string | null
           print_updated_at?: string | null
           quote_kes?: number | null
+          ready_for_collection_at?: string | null
           service?: string | null
           status?: string
           tracking_token_hash?: string | null
@@ -363,19 +441,17 @@ export type Database = {
       orders: {
         Row: {
           amount_kes: number
+          billing_address: string | null
+          billing_contact_person: string | null
+          billing_email: string | null
           cancellation_reason: string | null
-          completed_at: string | null
-          ready_for_collection_at: string | null
           collection_reminder_sent_at: string | null
+          company_name: string | null
+          completed_at: string | null
           created_at: string
           customer_email: string | null
           customer_name: string
           customer_phone: string | null
-          company_name: string | null
-          kra_pin: string | null
-          billing_contact_person: string | null
-          billing_email: string | null
-          billing_address: string | null
           delivery_address: string | null
           delivery_distance_km: number | null
           delivery_fee_kes: number
@@ -383,9 +459,11 @@ export type Database = {
           fulfilment_method: string
           id: string
           items: NonNullable<Json>
+          kra_pin: string | null
           paid_at: string | null
           payment_method: string | null
           payment_reference: string | null
+          ready_for_collection_at: string | null
           refund_reference: string | null
           refund_status: string | null
           refunded_at: string | null
@@ -394,19 +472,17 @@ export type Database = {
         ComputedFields: never
         Insert: {
           amount_kes: number
+          billing_address?: string | null
+          billing_contact_person?: string | null
+          billing_email?: string | null
           cancellation_reason?: string | null
-          completed_at?: string | null
-          ready_for_collection_at?: string | null
           collection_reminder_sent_at?: string | null
+          company_name?: string | null
+          completed_at?: string | null
           created_at?: string
           customer_email?: string | null
           customer_name: string
           customer_phone?: string | null
-          company_name?: string | null
-          kra_pin?: string | null
-          billing_contact_person?: string | null
-          billing_email?: string | null
-          billing_address?: string | null
           delivery_address?: string | null
           delivery_distance_km?: number | null
           delivery_fee_kes?: number
@@ -414,9 +490,11 @@ export type Database = {
           fulfilment_method?: string
           id?: string
           items: NonNullable<Json>
+          kra_pin?: string | null
           paid_at?: string | null
           payment_method?: string | null
           payment_reference?: string | null
+          ready_for_collection_at?: string | null
           refund_reference?: string | null
           refund_status?: string | null
           refunded_at?: string | null
@@ -424,17 +502,17 @@ export type Database = {
         }
         Update: {
           amount_kes?: number
+          billing_address?: string | null
+          billing_contact_person?: string | null
+          billing_email?: string | null
           cancellation_reason?: string | null
+          collection_reminder_sent_at?: string | null
+          company_name?: string | null
           completed_at?: string | null
           created_at?: string
           customer_email?: string | null
           customer_name?: string
           customer_phone?: string | null
-          company_name?: string | null
-          kra_pin?: string | null
-          billing_contact_person?: string | null
-          billing_email?: string | null
-          billing_address?: string | null
           delivery_address?: string | null
           delivery_distance_km?: number | null
           delivery_fee_kes?: number
@@ -442,9 +520,11 @@ export type Database = {
           fulfilment_method?: string
           id?: string
           items?: NonNullable<Json>
+          kra_pin?: string | null
           paid_at?: string | null
           payment_method?: string | null
           payment_reference?: string | null
+          ready_for_collection_at?: string | null
           refund_reference?: string | null
           refund_status?: string | null
           refunded_at?: string | null
