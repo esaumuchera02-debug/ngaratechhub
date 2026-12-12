@@ -17,6 +17,14 @@ with unique_phones as (
   group by lower(trim(customer_email))
   having count(distinct public.normalize_kenyan_loyalty_phone(customer_phone)) = 1
      and min(public.normalize_kenyan_loyalty_phone(customer_phone)) is not null
+     and (
+       select count(distinct lower(trim(o2.customer_email)))
+       from public.orders o2
+       where public.normalize_kenyan_loyalty_phone(o2.customer_phone) =
+             min(public.normalize_kenyan_loyalty_phone(customer_phone))
+         and o2.customer_email is not null
+         and o2.paid_at is not null
+     ) = 1
 )
 update public.customer_referrals r
 set referrer_phone = coalesce(r.referrer_phone, (
