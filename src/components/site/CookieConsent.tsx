@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { readConsent, writeConsent } from "@/lib/consent";
+import { initGoogleTag } from "@/lib/google-tag";
 import { isOrderPage } from "./MobileActionBar";
 
 /**
@@ -11,6 +12,8 @@ import { isOrderPage } from "./MobileActionBar";
 export function CookieConsent() {
   const [open, setOpen] = useState(false);
   const path = useRouterState({ select: (s) => s.location.pathname });
+
+  useEffect(() => initGoogleTag(), []);
 
   useEffect(() => {
     if (!readConsent()) setOpen(true);
