@@ -328,7 +328,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               </span>
             </label>
             {requestFirstOrderDiscount && <div className="space-y-2 border-t pt-3">
-              <div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold">Verify your email for rewards</p>{emailVerified && <span className="text-xs font-semibold text-green-700">Verified</span>}</div>
+              <div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold">Verify your email for the 5% first-order offer</p>{emailVerified && <span className="text-xs font-semibold text-green-700">Verified</span>}</div>
               {!emailVerified && <>
                 <Button type="button" variant="outline" onClick={() => void requestEmailCode()} disabled={verifyingEmail || !checkoutSessionId || !email.includes("@") || phone.trim().length < 10} className="w-full">
                   {verifyingEmail ? "Please wait…" : emailCodeSent ? "Resend verification code" : "Email me a verification code"}
