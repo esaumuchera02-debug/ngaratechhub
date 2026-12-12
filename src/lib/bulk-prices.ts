@@ -1,10 +1,8 @@
 export const bulkCalculatorRates = {
-  // Both bulk printing and bulk photocopying use the same quantity-based rates.
+  // Owner-confirmed rates apply from the 200-page minimum.
+  // Bulk photocopying uses the same rates as bulk printing.
   tiers: [
-    { min: 200, max: 499, bw: { single: 4, double: 3.5 }, colour: { single: 10, double: 9 } },
-    { min: 500, max: 999, bw: { single: 3.5, double: 3 }, colour: { single: 8, double: 7 } },
-    { min: 1000, max: 2499, bw: { single: 3, double: 2.5 }, colour: { single: 6, double: 5.5 } },
-    { min: 2500, max: Infinity, bw: { single: 2.5, double: 2 }, colour: { single: 6, double: 5.5 } },
+    { min: 200, max: Infinity, bw: { single: 3, double: 2.5 }, colour: { single: 7, double: 6 } },
   ],
   minimumPages: 200,
   minimum: 200,

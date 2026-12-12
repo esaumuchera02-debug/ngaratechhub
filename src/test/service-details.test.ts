@@ -34,7 +34,7 @@ describe("bulk document minimum", () => {
       const msg = buildOrderMessage({ service: name, detail: d, state });
       expect(msg).toContain("Quantity: 230 pages");
       expect(msg.indexOf("Document 1:")).toBeLessThan(msg.indexOf("Document 2:"));
-      const rate = 4;
+      const rate = 3;
       expect(quoteOrder(d, state).total).toBe(230 * rate);
       expect(quoteOrder(d, state).lines[0]?.amount).toBe(230 * rate);
       expect(msg).toContain(`Estimated total: KES ${(230 * rate).toLocaleString("en-KE")}`);
@@ -53,15 +53,15 @@ describe("owner-supplied printing prices (KES)", () => {
     expect(unitPrice(get("Document Printing"), { "Print colour": "Colour" })).toBe(20);
   });
   it.each([
-    ["Bulk Printing", "Print colour", "Black & white", 4, 800],
-    ["Bulk Printing", "Print colour", "Colour", 10, 2000],
-    ["Bulk Photocopying", "Copy colour", "Black & white", 4, 800],
-    ["Bulk Photocopying", "Copy colour", "Colour", 10, 2000],
+    ["Bulk Printing", "Print colour", "Black & white", 3, 600],
+    ["Bulk Printing", "Print colour", "Colour", 7, 1400],
+    ["Bulk Photocopying", "Copy colour", "Black & white", 3, 600],
+    ["Bulk Photocopying", "Copy colour", "Colour", 7, 1400],
   ] as const)("%s %s %s uses KES %i per page", (service, group, colour, rate, total) => {
     const d = get(service);
     const state = { selected: { ...base(d), [group]: colour }, quantity: 1, documents: [{ pages: 40, copies: 5 }] };
     const quote = quoteOrder(d, state);
-    expect(unitPrice(d, state.selected)).toBe(4); // base display price; bulk quote applies the selected quantity tier
+    expect(unitPrice(d, state.selected)).toBe(rate);
     expect(quote.unit).toBe(rate);
     expect(quote.total).toBe(200 * rate);
   });
@@ -73,8 +73,8 @@ describe("owner-supplied printing prices (KES)", () => {
     expect(SHOWCASE.some((s) => s.name === "Colour Printing")).toBe(false);
     expect(SHOWCASE.some((s) => s.name === "Photo Printing")).toBe(true);
   });
-  it("bulk printing card starting price is KES 4", () => {
-    expect(cardPrice(get("Bulk Printing"))).toBe(4);
+  it("bulk printing card starting price is KES 3", () => {
+    expect(cardPrice(get("Bulk Printing"))).toBe(3);
   });
   it("photocopying is 5 per black & white copy and 10 per colour copy", () => {
     expect(unitPrice(get("Photocopying"), { "Copy colour": "Black & white" })).toBe(5);
@@ -85,8 +85,8 @@ describe("owner-supplied printing prices (KES)", () => {
     expect(startingPrice(get("Brochures"))).toBe(70);
     expect(quoteOrder(get("Brochures"), { selected: base(get("Brochures")), quantity: 50 }).total).toBe(3500);
   });
-  it("bulk photocopying card starting price is KES 4, the same as bulk printing", () => {
-    expect(cardPrice(get("Bulk Photocopying"))).toBe(4);
+  it("bulk photocopying card starting price is KES 3, the same as bulk printing", () => {
+    expect(cardPrice(get("Bulk Photocopying"))).toBe(3);
   });
   it("A3 printing: black & white 20, colour 30 per page", () => {
     const d = get("A3 Printing");
@@ -153,14 +153,14 @@ describe("turnaround options", () => {
     const b = get("Bulk Printing");
     const quote = quoteOrder(b, { selected: base(b), quantity: 1, documents: [{ pages: 40, copies: 5 }, { pages: 10, copies: 3 }], turnaround: "rush" });
     expect(quote.lines[1]?.amount).toBe(300);
-    expect(quote.total).toBe(1220);
+    expect(quote.total).toBe(990);
     expect(quote.pending).toEqual([]);
   });
   it("bulk photocopying express keeps the KES 150 minimum", () => {
     const b = get("Bulk Photocopying");
     const quote = quoteOrder(b, { selected: base(b), quantity: 1, documents: [{ pages: 40, copies: 5 }], turnaround: "express" });
     expect(quote.lines[1]?.amount).toBe(150);
-    expect(quote.total).toBe(950);
+    expect(quote.total).toBe(750);
   });
   it("rush is Nairobi only", () => {
     const rush = TURNAROUND.find((t) => t.id === "rush");
@@ -191,7 +191,7 @@ describe("fees the owner has not supplied are never guessed", () => {
   it("tape binding is pending and only offered on bulk and document printing", () => {
     const d = get("Bulk Printing");
     const quote = quoteOrder(d, { selected: base(d), quantity: 200, binding: "Tape binding", boundCopies: 4 });
-    expect(quote.total).toBe(800);
+    expect(quote.total).toBe(600);
     expect(quote.pending).toContain("Tape binding × 4 copies");
     const withTape = Object.entries(SERVICE_DETAILS).filter(([, x]) => x.binding?.some((b) => b.label === "Tape binding")).map(([n]) => n);
     expect(withTape.sort()).toEqual(["Bulk Photocopying", "Bulk Printing", "Document Printing"]);
@@ -265,23 +265,23 @@ describe("laminate it too", () => {
   });
 });
 
-describe("tiered bulk printing rates", () => {
+describe("owner-confirmed flat bulk printing rates", () => {
   it.each([
-    [200, "Black & white", "Single-sided", 4],
-    [500, "Black & white", "Single-sided", 3.5],
+    [200, "Black & white", "Single-sided", 3],
+    [500, "Black & white", "Single-sided", 3],
     [1000, "Black & white", "Single-sided", 3],
-    [2500, "Black & white", "Single-sided", 2.5],
-    [200, "Black & white", "Double-sided", 3.5],
-    [500, "Black & white", "Double-sided", 3],
+    [2500, "Black & white", "Single-sided", 3],
+    [200, "Black & white", "Double-sided", 2.5],
+    [500, "Black & white", "Double-sided", 2.5],
     [1000, "Black & white", "Double-sided", 2.5],
-    [2500, "Black & white", "Double-sided", 2],
-    [200, "Colour", "Single-sided", 10],
-    [500, "Colour", "Single-sided", 8],
-    [1000, "Colour", "Single-sided", 6],
-    [200, "Colour", "Double-sided", 9],
-    [500, "Colour", "Double-sided", 7],
-    [1000, "Colour", "Double-sided", 5.5],
-  ] as const)("uses the %s-side %s %s tier", (qty, colour, sides, expected) => {
+    [2500, "Black & white", "Double-sided", 2.5],
+    [200, "Colour", "Single-sided", 7],
+    [500, "Colour", "Single-sided", 7],
+    [1000, "Colour", "Single-sided", 7],
+    [200, "Colour", "Double-sided", 6],
+    [500, "Colour", "Double-sided", 6],
+    [1000, "Colour", "Double-sided", 6],
+  ] as const)("uses the %s-page %s %s rate", (qty, colour, sides, expected) => {
     expect(bulkPrintRate(qty, colour, sides)).toBe(expected);
   });
 });
