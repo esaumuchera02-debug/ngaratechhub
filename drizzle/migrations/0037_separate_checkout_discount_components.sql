@@ -19,7 +19,7 @@ with redeemed as (
 update public.orders o
 set loyalty_discount_kes = coalesce(r.loyalty_kes, 0),
     welcome_discount_kes = case
-      when o.payment_method = 'mpesa'
+      when exists (select 1 from public.mpesa_payments mp where mp.order_id = o.id)
         and not exists (
           select 1
           from jsonb_array_elements(
@@ -34,6 +34,22 @@ from (select id, coalesce(loyalty_kes, 0) as loyalty_kes from public.orders left
 where o.id = r.id
   and o.welcome_discount_kes = 0
   and o.loyalty_discount_kes = 0;
+
+-- Only the welcome promotion reserves the first-order offer. Loyalty-only
+-- redemptions must not consume the welcome discount entitlement.
+drop index if exists public.orders_one_active_first_discount_per_email;
+create unique index orders_one_active_first_discount_per_email
+  on public.orders (lower(customer_email))
+  where welcome_discount_kes > 0
+    and customer_email is not null
+    and (paid_at is not null or status = 'pending_payment');
+
+drop index if exists public.orders_one_active_first_discount_per_phone;
+create unique index orders_one_active_first_discount_per_phone
+  on public.orders (customer_phone)
+  where welcome_discount_kes > 0
+    and customer_phone is not null
+    and (paid_at is not null or status = 'pending_payment');
 
 create or replace function public.redeem_shop_loyalty_points(
   p_order_id uuid,
