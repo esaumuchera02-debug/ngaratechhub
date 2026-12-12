@@ -32,6 +32,7 @@ const checkoutInput = z.object({
   pointsToRedeem: z.number().int().min(0).max(250000).default(0),
   verificationToken: z.string().min(20).max(2000).optional(),
   sessionId: z.string().uuid().optional(),
+  accessToken: z.string().min(20).max(5000).optional(),
   customerName: z.string().trim().min(1).max(100),
   customerEmail: z.string().trim().email().max(255),
   phone: z.string().trim().min(10).max(16),
@@ -352,7 +353,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const phone = normalizeKenyanPhone(data.phone);
     const email = normalizeCheckoutEmail(data.customerEmail);
-    const needsEmailVerification = data.requestFirstOrderDiscount || data.pointsToRedeem > 0;
+    const needsEmailVerification = data.requestFirstOrderDiscount;
     const sessionHash = needsEmailVerification && data.sessionId
       ? checkoutSessionHash(data.sessionId)
       : "";
@@ -371,6 +372,23 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       import("./mpesa.server"),
       import("./documents/order-pdf.server"),
     ]);
+
+    if (data.pointsToRedeem > 0) {
+      if (!data.accessToken) {
+        throw new Error("Sign in to your Ngara Tech Hub account and verify your mobile number before redeeming points.");
+      }
+      const { data: authResult, error: authError } = await supabaseAdmin.auth.getUser(data.accessToken);
+      const account = authResult?.user;
+      if (authError || !account?.phone_confirmed_at || !account.phone) {
+        throw new Error("Verify the mobile number on your customer account before redeeming Ngara Rewards points.");
+      }
+      let verifiedAccountPhone: string;
+      try { verifiedAccountPhone = normalizeKenyanPhone(account.phone); }
+      catch { throw new Error("Your verified account phone number is invalid. Update it in your account before redeeming points."); }
+      if (verifiedAccountPhone !== phone) {
+        throw new Error("The checkout phone number must match the verified mobile number on your Ngara Tech Hub account.");
+      }
+    }
 
     const config = getDarajaConfig();
     let token: string;
