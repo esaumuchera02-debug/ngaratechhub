@@ -3,6 +3,8 @@
 // priced yet (designing fees, binding fees, delivery zones) is `undefined` and shows
 // "confirmed on WhatsApp" — never invent amounts. Fill them in here when supplied.
 
+import { bulkRate as getBulkRate } from "./bulk-prices";
+
 export type Choice = { label: string; price?: number };
 export type OptionGroup = { label: string; choices: Choice[] };
 /** Binding add-on choice. `fee` is per bound copy; undefined = confirmed on WhatsApp. */
@@ -100,8 +102,8 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   "Bulk Printing": {
     about: "High-volume printing for notes, assignments, past papers, reports, manuals and office documents — handled in one visit.",
     unit: "page", units: "pages",
-    price: 3,
-    options: [{ label: "Print colour", choices: [{ label: "Black & white", price: 3 }, { label: "Colour", price: 7 }] }, SIDES],
+    price: 4,
+    options: [{ label: "Print colour", choices: [{ label: "Black & white", price: 4 }, { label: "Colour", price: 10 }] }, SIDES],
     quantities: [200, 250, 500, 1000],
     includes: ["Black & white or full-colour runs", "Single or double-sided", "Students, offices, churches and schools"],
     link: { to: "/services/bulk-printing-ngara", label: "More about bulk printing in Ngara" },
@@ -112,8 +114,8 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   "Bulk Photocopying": {
     about: "High-volume photocopying for notes, past papers, handouts, forms and office documents — large runs handled in one visit. Priced the same as bulk printing.",
     unit: "copy", units: "copies",
-    price: 3,
-    options: [{ label: "Copy colour", choices: [{ label: "Black & white", price: 3 }, { label: "Colour", price: 7 }] }, SIDES],
+    price: 4,
+    options: [{ label: "Copy colour", choices: [{ label: "Black & white", price: 4 }, { label: "Colour", price: 10 }] }, SIDES],
     quantities: [200, 250, 500, 1000],
     includes: ["Large runs of notes, handouts and forms", "Single or double-sided", "Students, offices, churches and schools"],
     link: { to: "/services/photocopying-ngara", label: "More about photocopying in Ngara" },
@@ -274,6 +276,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
 
 /* ---------------- Pricing ---------------- */
 
+
 /** Lowest starting price for a service (base or any priced choice). */
 export function startingPrice(d: ServiceDetail): number | undefined {
   const prices = [d.price, ...d.options.flatMap((g) => g.choices.map((c) => c.price))].filter((p): p is number => typeof p === "number");
@@ -285,10 +288,8 @@ export function cardPrice(d: ServiceDetail): number | undefined {
   return d.hideCardPrice ? undefined : startingPrice(d);
 }
 
-export function bulkPrintRate(_quantity: number, colour: "Black & white" | "Colour", sides: "Single-sided" | "Double-sided" = "Single-sided"): number {
-  // Owner-confirmed rates are flat from the 200-page minimum.
-  if (colour === "Colour") return sides === "Double-sided" ? 6 : 7;
-  return sides === "Double-sided" ? 2.5 : 3;
+export function bulkPrintRate(quantity: number, colour: "Black & white" | "Colour", sides: "Single-sided" | "Double-sided" = "Single-sided"): number {
+  return getBulkRate(quantity, colour === "Colour" ? "colour" : "bw", sides === "Double-sided" ? 2 : 1);
 }
 
 /** Unit price for the current selection: a priced choice wins, else the base price. */
