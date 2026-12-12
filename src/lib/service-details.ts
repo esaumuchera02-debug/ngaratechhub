@@ -100,8 +100,8 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   "Bulk Printing": {
     about: "High-volume printing for notes, assignments, past papers, reports, manuals and office documents — handled in one visit.",
     unit: "page", units: "pages",
-    price: 4,
-    options: [{ label: "Print colour", choices: [{ label: "Black & white" }, { label: "Colour" }] }, SIDES],
+    price: 3,
+    options: [{ label: "Print colour", choices: [{ label: "Black & white", price: 3 }, { label: "Colour", price: 7 }] }, SIDES],
     quantities: [200, 250, 500, 1000],
     includes: ["Black & white or full-colour runs", "Single or double-sided", "Students, offices, churches and schools"],
     link: { to: "/services/bulk-printing-ngara", label: "More about bulk printing in Ngara" },
@@ -112,8 +112,8 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   "Bulk Photocopying": {
     about: "High-volume photocopying for notes, past papers, handouts, forms and office documents — large runs handled in one visit. Priced the same as bulk printing.",
     unit: "copy", units: "copies",
-    price: 4,
-    options: [{ label: "Copy colour", choices: [{ label: "Black & white" }, { label: "Colour" }] }, SIDES],
+    price: 3,
+    options: [{ label: "Copy colour", choices: [{ label: "Black & white", price: 3 }, { label: "Colour", price: 7 }] }, SIDES],
     quantities: [200, 250, 500, 1000],
     includes: ["Large runs of notes, handouts and forms", "Single or double-sided", "Students, offices, churches and schools"],
     link: { to: "/services/photocopying-ngara", label: "More about photocopying in Ngara" },
@@ -285,17 +285,10 @@ export function cardPrice(d: ServiceDetail): number | undefined {
   return d.hideCardPrice ? undefined : startingPrice(d);
 }
 
-export function bulkPrintRate(quantity: number, colour: "Black & white" | "Colour", sides: "Single-sided" | "Double-sided" = "Single-sided"): number {
-  const tiers = [
-    { min: 200, max: 499, bw: 4, bwDuplex: 3.5, colour: 10, colourDuplex: 9 },
-    { min: 500, max: 999, bw: 3.5, bwDuplex: 3, colour: 8, colourDuplex: 7 },
-    { min: 1000, max: 2499, bw: 3, bwDuplex: 2.5, colour: 6, colourDuplex: 5.5 },
-    { min: 2500, max: Infinity, bw: 2.5, bwDuplex: 2, colour: 6, colourDuplex: 5.5 },
-  ];
-  const fallbackTier = { min: 200, max: Infinity, bw: 4, bwDuplex: 3.5, colour: 10, colourDuplex: 9 };
-  const tier = tiers.find((x) => quantity >= x.min && quantity <= x.max) ?? fallbackTier;
-  if (colour === "Colour") return sides === "Double-sided" ? tier.colourDuplex : tier.colour;
-  return sides === "Double-sided" ? tier.bwDuplex : tier.bw;
+export function bulkPrintRate(_quantity: number, colour: "Black & white" | "Colour", sides: "Single-sided" | "Double-sided" = "Single-sided"): number {
+  // Owner-confirmed rates are flat from the 200-page minimum.
+  if (colour === "Colour") return sides === "Double-sided" ? 6 : 7;
+  return sides === "Double-sided" ? 2.5 : 3;
 }
 
 /** Unit price for the current selection: a priced choice wins, else the base price. */
