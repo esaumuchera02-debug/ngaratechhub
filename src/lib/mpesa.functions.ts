@@ -187,8 +187,8 @@ async function hasPreviousPaidOrder(supabaseAdmin: any, email: string, phone: st
     // paid_at is historical and remains set even if an admin later changes fulfilment/cancellation status.
     supabaseAdmin.from("orders").select("id").not("paid_at", "is", null).ilike("customer_email", email).limit(1),
     supabaseAdmin.from("orders").select("id").not("paid_at", "is", null).eq("customer_phone", phone).limit(1),
-    supabaseAdmin.from("orders").select("id").eq("status", "pending_payment").gt("discount_kes", 0).ilike("customer_email", email).limit(1),
-    supabaseAdmin.from("orders").select("id").eq("status", "pending_payment").gt("discount_kes", 0).eq("customer_phone", phone).limit(1),
+    supabaseAdmin.from("orders").select("id").eq("status", "pending_payment").gt("welcome_discount_kes", 0).ilike("customer_email", email).limit(1),
+    supabaseAdmin.from("orders").select("id").eq("status", "pending_payment").gt("welcome_discount_kes", 0).eq("customer_phone", phone).limit(1),
   ]);
   const errors = [emailPaid, phonePaid, emailPendingDiscount, phonePendingDiscount].filter((result) => result.error);
   if (errors.length) {
