@@ -3,6 +3,8 @@
 // priced yet (designing fees, binding fees, delivery zones) is `undefined` and shows
 // "confirmed on WhatsApp" — never invent amounts. Fill them in here when supplied.
 
+import { bulkRate as getBulkRate } from "./bulk-prices";
+
 export type Choice = { label: string; price?: number };
 export type OptionGroup = { label: string; choices: Choice[] };
 /** Binding add-on choice. `fee` is per bound copy; undefined = confirmed on WhatsApp. */
@@ -274,7 +276,6 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
 
 /* ---------------- Pricing ---------------- */
 
-import { bulkRate as getBulkRate } from "./bulk-prices";
 
 /** Lowest starting price for a service (base or any priced choice). */
 export function startingPrice(d: ServiceDetail): number | undefined {
