@@ -35,3 +35,6 @@
 
 ## Ads tag
 - The Google Ads tag is in every page head via `src/lib/google-tag.ts` with Consent Mode v2 defaults denied, granted only after cookie consent is "accepted"; why: Google can detect the tag while no ad cookies are set before the visitor agrees.
+
+## Homepage layout stability
+- Sections on `/` whose content comes from the database (featured products, reviews) are loaded in the route loader, never only after mount, and public review reads avoid joins anonymous visitors can't access; why: late pop-in pushed the page and caused poor CLS.

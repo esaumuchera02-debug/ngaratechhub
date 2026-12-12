@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, FileText, GraduationCap, Palette, Wallet, Smartphone, Printer, MessageCircle } from "lucide-react";
 import { PHOTOS } from "@/lib/photos";
 import { Button } from "@/components/ui/button";
@@ -18,7 +18,7 @@ import { FindUsStrip, RealWorkGallery } from "@/components/site/HomeExtras";
 import { StudentPrintShortcut } from "@/components/site/StudentPrintShortcut";
 import { HeroPrices, PopularServices, FeaturedProducts } from "@/components/site/HomeHighlights";
 import { productsQuery } from "@/lib/products";
-import { CustomerReviewWall } from "@/components/site/CustomerReviewWall";
+import { CustomerReviewWall, homepageReviewsQuery } from "@/components/site/CustomerReviewWall";
 import { CampusEssentials } from "@/components/site/CampusEssentials";
 
 export const Route = createFileRoute("/")({
@@ -31,6 +31,11 @@ export const Route = createFileRoute("/")({
     scripts: [{ type: "application/ld+json", children: JSON.stringify(localBusinessJsonLd) }],
     };
   },
+  // Load below-the-fold sections before render so they don't pop in and push the page (CLS).
+  loader: ({ context }) => Promise.all([
+    context.queryClient.ensureQueryData(productsQuery),
+    context.queryClient.prefetchQuery(homepageReviewsQuery),
+  ]),
   component: Index,
   errorComponent: HomeError,
   notFoundComponent: () => <section className="container-site py-16"><h1 className="text-2xl font-bold">Page not found</h1><Button asChild className="mt-4"><Link to="/">Back to home</Link></Button></section>,
@@ -42,7 +47,7 @@ function HomeError() {
 }
 
 function Index() {
-  const { data: products = [] } = useQuery(productsQuery);
+  const { data: products } = useSuspenseQuery(productsQuery);
   const flowRef = useFlowReveal<HTMLDivElement>();
   return (
     <div ref={flowRef}>
