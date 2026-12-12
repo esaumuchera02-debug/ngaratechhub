@@ -187,25 +187,29 @@ function CustomerAccountPage() {
       setSessionEmail(result.email);
       const referralHeaders = { Authorization: "Bearer " + accessToken };
       const authUser = authData.user;
-      setReferralNeedsVerification(!authUser?.email_confirmed_at);
+      const hasVerifiedReferralPhone = Boolean(authUser?.phone && authUser?.phone_confirmed_at);
+      setReferralNeedsVerification(!hasVerifiedReferralPhone);
       setReferralError("");
-      setReferralLoading(Boolean(authUser?.email_confirmed_at));
+      setReferralLoading(hasVerifiedReferralPhone);
       try {
         const incomingUrl = new URL(window.location.href);
         const incomingCode = incomingUrl.searchParams.get("ref") || window.localStorage.getItem("nth_referral_code");
         if (incomingCode && /^[A-Za-z0-9]{8}$/.test(incomingCode)) {
-          try {
-            const applied = await applyReferralCode({ data: { code: incomingCode }, headers: referralHeaders });
-            setReferralNotice(applied.message);
-          } catch (applyError) {
-            setReferralNotice(applyError instanceof Error ? applyError.message : "Referral could not be applied.");
-          } finally {
-            window.localStorage.removeItem("nth_referral_code");
-            incomingUrl.searchParams.delete("ref");
-            window.history.replaceState({}, "", incomingUrl.toString());
+          if (hasVerifiedReferralPhone) {
+            try {
+              const applied = await applyReferralCode({ data: { code: incomingCode }, headers: referralHeaders });
+              setReferralNotice(applied.message);
+            } catch (applyError) {
+              setReferralNotice(applyError instanceof Error ? applyError.message : "Referral could not be applied.");
+            }
+          } else {
+            setReferralNotice("Verify the mobile number on your account before applying a referral code.");
           }
+          window.localStorage.removeItem("nth_referral_code");
+          incomingUrl.searchParams.delete("ref");
+          window.history.replaceState({}, "", incomingUrl.toString());
         }
-        if (authUser?.email_confirmed_at) {
+        if (hasVerifiedReferralPhone) {
           const referral = await getMyReferralCode({ data: {}, headers: referralHeaders });
           setReferralCode(referral.code);
         } else {
@@ -649,7 +653,7 @@ function CustomerAccountPage() {
               <input readOnly aria-label="Your referral link" value={"https://www.ngaratech.co.ke/account?ref=" + referralCode} className="h-11 min-w-0 flex-1 rounded-lg border bg-muted/30 px-3 text-sm" />
               <button type="button" onClick={async () => { const link = "https://www.ngaratech.co.ke/account?ref=" + referralCode; try { await navigator.clipboard.writeText(link); toast.success("Referral link copied."); } catch { toast.error("Could not copy the link. Please copy it manually."); } }} className="h-11 rounded-lg border px-4 text-sm font-semibold hover:bg-muted">Copy link</button>
               <a href={"https://wa.me/?text=" + encodeURIComponent("Join me at Ngara Tech Hub and shop phone accessories or printing. Create your account here: https://www.ngaratech.co.ke/account?ref=" + referralCode)} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center justify-center rounded-lg bg-[#25D366] px-4 text-sm font-bold text-white">Share on WhatsApp</a>
-            </div> : referralNeedsVerification ? <p role="status" className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm">Please verify your email address to unlock your referral link.</p> : referralLoading ? <p role="status" className="mt-3 flex items-center gap-2 text-sm text-muted-foreground"><RefreshCw className="h-4 w-4 animate-spin" /> Preparing your referral link…</p> : referralError ? <div role="alert" className="mt-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm"><p>{referralError}</p><button type="button" onClick={async () => { setReferralLoading(true); setReferralError(""); try { const { data } = await supabase.auth.getSession(); const accessToken = data.session?.access_token; if (!accessToken) throw new Error("Please sign in again."); const referral = await getMyReferralCode({ data: {}, headers: { Authorization: "Bearer " + accessToken } }); setReferralCode(referral.code); } catch (cause) { setReferralError(cause instanceof Error ? cause.message : "We couldn't prepare your referral link. Please try again."); } finally { setReferralLoading(false); } }} disabled={referralLoading} className="mt-2 inline-flex items-center gap-2 font-bold text-primary underline disabled:opacity-50"><RefreshCw className="h-3.5 w-3.5" /> Retry</button></div> : <p className="mt-3 text-sm text-muted-foreground">Your referral link is not available right now.</p>}
+            </div> : referralNeedsVerification ? <p role="status" className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm">Please verify the mobile number on your customer account to unlock your referral link.</p> : referralLoading ? <p role="status" className="mt-3 flex items-center gap-2 text-sm text-muted-foreground"><RefreshCw className="h-4 w-4 animate-spin" /> Preparing your referral link…</p> : referralError ? <div role="alert" className="mt-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm"><p>{referralError}</p><button type="button" onClick={async () => { setReferralLoading(true); setReferralError(""); try { const { data } = await supabase.auth.getSession(); const accessToken = data.session?.access_token; if (!accessToken) throw new Error("Please sign in again."); const referral = await getMyReferralCode({ data: {}, headers: { Authorization: "Bearer " + accessToken } }); setReferralCode(referral.code); } catch (cause) { setReferralError(cause instanceof Error ? cause.message : "We couldn't prepare your referral link. Please try again."); } finally { setReferralLoading(false); } }} disabled={referralLoading} className="mt-2 inline-flex items-center gap-2 font-bold text-primary underline disabled:opacity-50"><RefreshCw className="h-3.5 w-3.5" /> Retry</button></div> : <p className="mt-3 text-sm text-muted-foreground">Your referral link is not available right now.</p>}
             {referralNotice && <p role="status" className="mt-3 rounded-lg bg-primary/5 p-3 text-sm">{referralNotice}</p>}
           </section>
           <section id="account-preferences" className={`min-w-0 account-tab-panel rounded-xl px-1 py-2 sm:px-2 sm:py-3 ${accountTab === "settings" ? "block" : "hidden"}`}>
