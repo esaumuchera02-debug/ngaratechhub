@@ -21,7 +21,7 @@ declare
   normalized_phone text := public.normalize_kenyan_loyalty_phone(p_customer_phone);
   available_points integer;
   redeem_points integer;
-  discount_kes integer;
+  loyalty_discount_kes integer;
   order_email text;
   order_phone text;
   order_status text;
@@ -70,7 +70,7 @@ begin
   ) / 10.0)::integer * 10;
 
   if redeem_points < 10 then return 0; end if;
-  discount_kes := redeem_points / 10;
+  loyalty_discount_kes := redeem_points / 10;
 
   insert into public.loyalty_points_ledger(customer_email, customer_phone, order_id, points, reason)
   values (normalized_email, normalized_phone, p_order_id, -redeem_points, 'checkout_redeem')
@@ -80,10 +80,10 @@ begin
     raise exception 'Loyalty points have already been reserved for this order';
   end if;
 
-  update public.orders
-  set amount_kes = greatest(1, amount_kes - discount_kes),
-      discount_kes = coalesce(discount_kes, 0) + discount_kes
-  where id = p_order_id;
+  update public.orders as target_order
+  set amount_kes = greatest(1, target_order.amount_kes - loyalty_discount_kes),
+      discount_kes = coalesce(target_order.discount_kes, 0) + loyalty_discount_kes
+  where target_order.id = p_order_id;
 
   return redeem_points;
 end;
