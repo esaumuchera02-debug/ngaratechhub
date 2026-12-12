@@ -177,7 +177,7 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: order, error } = await supabaseAdmin.from("orders")
-      .select("id,customer_name,customer_phone,items,amount_kes,discount_kes,status,created_at,paid_at,payment_method,payment_reference,company_name,kra_pin,billing_contact_person,billing_email,billing_address")
+      .select("id,customer_name,customer_email,customer_phone,items,amount_kes,discount_kes,status,created_at,paid_at,payment_method,payment_reference,company_name,kra_pin,billing_contact_person,billing_email,billing_address")
       .eq("id", data.orderId).maybeSingle();
     if (error || !order) throw new Error("Walk-in sale not found.");
     const { data: payments } = await supabaseAdmin.from("mpesa_payments")

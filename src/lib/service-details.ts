@@ -292,7 +292,8 @@ export function bulkPrintRate(quantity: number, colour: "Black & white" | "Colou
     { min: 1000, max: 2499, bw: 3, bwDuplex: 2.5, colour: 6, colourDuplex: 5.5 },
     { min: 2500, max: Infinity, bw: 2.5, bwDuplex: 2, colour: 6, colourDuplex: 5.5 },
   ];
-  const tier = tiers.find((x) => quantity >= x.min && quantity <= x.max) ?? tiers[0];
+  const fallbackTier = { min: 200, max: Infinity, bw: 4, bwDuplex: 3.5, colour: 10, colourDuplex: 9 };
+  const tier = tiers.find((x) => quantity >= x.min && quantity <= x.max) ?? fallbackTier;
   if (colour === "Colour") return sides === "Double-sided" ? tier.colourDuplex : tier.colour;
   return sides === "Double-sided" ? tier.bwDuplex : tier.bw;
 }

@@ -51,7 +51,8 @@ export const Route = createFileRoute("/api/cron/collection-reminders")({
               idempotencyKey: `collection-reminder:print:${order.id}:${order.ready_for_collection_at}`,
             });
             if (sent.sent) {
-              const { error } = await supabaseAdmin.from("enquiries").update({ collection_reminder_sent_at: new Date().toISOString() })
+              // Migration 0032 added this column to `enquiries`; the generated client types have not caught up.
+              const { error } = await supabaseAdmin.from("enquiries").update({ collection_reminder_sent_at: new Date().toISOString() } as never)
                 .eq("id", order.id).eq("print_status", "ready_for_collection").is("collection_reminder_sent_at", null);
               if (error) throw error;
               summary.printSent++;

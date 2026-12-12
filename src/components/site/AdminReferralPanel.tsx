@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { getAdminReferralSummary } from "@/lib/admin-referrals.functions";
 
+type ReferralRow = { referrer_email: string | null; referred_email: string | null; status: string; created_at: string };
+
 export function AdminReferralPanel() {
   const query = useQuery({ queryKey: ["admin-customer-referrals"], queryFn: () => getAdminReferralSummary(), staleTime: 30_000 });
-  const rows = query.data ?? [];
+  const rows: ReferralRow[] = query.data ?? [];
   const attributed = rows.filter((row) => Boolean(row.referred_email));
   const rewarded = attributed.filter((row) => row.status === "rewarded").length;
   const pending = attributed.filter((row) => row.status === "pending").length;

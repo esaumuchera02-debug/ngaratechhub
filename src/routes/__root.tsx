@@ -74,6 +74,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Ngara Tech Hub offers printing, bulk photocopying, document services, stickers, bottle labels and phone accessories in Ngara, Nairobi. Send a print enquiry or shop accessories." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "google-site-verification", content: "DpTbojggTNkVqdkMArUyzwq-Y6SIvI5gIEDOLFCAFy4" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
