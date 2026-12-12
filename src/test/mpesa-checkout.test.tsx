@@ -52,6 +52,7 @@ async function startPayment() {
       verificationToken: "verified-token-for-test",
       sessionId: "123e4567-e89b-42d3-a456-426614174002",
       phone: "0712345678",
+      pointsToRedeem: 0,
       items: [{ id: items[0]!.id, qty: 1, phoneModel: "", colour: "" }],
       fulfilmentMethod: "pickup",
       deliveryAddress: "",
