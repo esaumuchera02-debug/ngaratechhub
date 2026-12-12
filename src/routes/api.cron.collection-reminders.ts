@@ -68,7 +68,7 @@ export const Route = createFileRoute("/api/cron/collection-reminders")({
         const { data: shop48hOrders, error: shop48hError } = await supabaseAdmin.from("orders")
           .select("id,customer_name,customer_email,ready_for_collection_at")
           .eq("status", "ready_for_collection").neq("fulfilment_method", "delivery")
-          .lte("ready_for_collection_at", cutoff48h).not("collection_reminder_sent_at", "is", null)
+          .lte("ready_for_collection_at", cutoff48h).lte("collection_reminder_sent_at", cutoff24h)
           .is("collection_reminder_48h_sent_at", null).limit(100);
         if (shop48hError) throw new Error("Could not load second shop collection reminders.");
         for (const order of shop48hOrders ?? []) {
@@ -93,7 +93,7 @@ export const Route = createFileRoute("/api/cron/collection-reminders")({
         const { data: print48hOrders, error: print48hError } = await supabaseAdmin.from("enquiries")
           .select("id,name,email,service,print_reference,ready_for_collection_at")
           .eq("kind", "print_order").eq("print_status", "ready_for_collection")
-          .lte("ready_for_collection_at", cutoff48h).not("collection_reminder_sent_at", "is", null)
+          .lte("ready_for_collection_at", cutoff48h).lte("collection_reminder_sent_at", cutoff24h)
           .is("collection_reminder_48h_sent_at", null).limit(100);
         if (print48hError) throw new Error("Could not load second print collection reminders.");
         for (const order of print48hOrders ?? []) {
