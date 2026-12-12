@@ -60,8 +60,8 @@ function Cookies() {
       <p className="eyebrow">Legal</p>
       <h1 className="display mt-3 text-4xl md:text-5xl">Cookie Policy</h1>
       <p className="mt-4 max-w-2xl text-sm text-muted-foreground">
-        This site does not use advertising or analytics cookies. Everything it remembers is
-        listed below, and you can clear it in your browser at any time.
+        Advertising cookies from Google Ads are set only after you tap Accept on the cookie notice.
+        Everything else the site remembers is listed below, and you can clear it in your browser at any time.
       </p>
 
       <h2 className="mt-10 text-lg font-bold">What this site keeps in your browser</h2>

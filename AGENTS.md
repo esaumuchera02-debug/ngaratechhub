@@ -34,4 +34,4 @@
 - Use pageHead for public pages and privatePageHead for administration, reusing one business entity ID across LocalBusiness/Organization and Service schema; why: canonical URLs, indexing policy and business identity remain consistent without duplicate entities.
 
 ## Ads tag
-- The Google Ads tag loads only from `src/lib/google-tag.ts` after cookie consent is "accepted"; why: no trackers before the visitor agrees.
+- The Google Ads tag is in every page head via `src/lib/google-tag.ts` with Consent Mode v2 defaults denied, granted only after cookie consent is "accepted"; why: Google can detect the tag while no ad cookies are set before the visitor agrees.

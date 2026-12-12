@@ -39,7 +39,7 @@ const SECTIONS = [
   {
     h: "Advertising and analytics",
     p: [
-      "This site does not run advertising cookies, ad trackers or analytics tools. We do not sell or share visitor information.",
+      "This site includes the Google Ads tag. Until you tap Accept on the cookie notice it sets no advertising cookies and only sends Google anonymous signals; after you accept, it may set advertising cookies to measure our ads. We do not sell visitor information.",
     ],
   },
   {

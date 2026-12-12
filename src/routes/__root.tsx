@@ -1,3 +1,4 @@
+import { GOOGLE_TAG_HEAD_SCRIPT, GOOGLE_TAG_SRC } from "@/lib/google-tag";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -100,6 +101,8 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: GOOGLE_TAG_HEAD_SCRIPT }} />
+        <script async src={GOOGLE_TAG_SRC} />
         <HeadContent />
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT }} />
       </head>
