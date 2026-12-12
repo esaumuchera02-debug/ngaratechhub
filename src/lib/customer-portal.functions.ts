@@ -25,12 +25,13 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
     const { data: authResult, error: authError } = await context.supabase.auth.getUser();
     const user = authResult?.user;
     const email = user?.email?.trim().toLowerCase() ?? null;
-    const rawPhone = user?.phone ?? user?.user_metadata?.phone ?? user?.user_metadata?.mobile ?? null;
+    const rawPhone = user?.phone ?? null;
     let phone: string | null = null;
     if (typeof rawPhone === "string" && rawPhone.trim()) {
       try { phone = normalizeKenyanPhone(rawPhone); } catch { phone = null; }
     }
-    if (authError || !user || (!email && !phone) || (email && !user.email_confirmed_at)) {
+    const verifiedEmail = email && user?.email_confirmed_at ? email : null;
+    if (authError || !user || (!verifiedEmail && !phone)) {
       throw new Error("Please verify your account details before opening your orders.");
     }
 
@@ -41,9 +42,9 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
       ? [supabaseAdmin.from("loyalty_points_ledger")
           .select("id,points,reason,created_at,order_id")
           .eq("customer_phone", phone).order("created_at", { ascending: false }).limit(10000)]
-      : email ? [supabaseAdmin.from("loyalty_points_ledger")
+      : verifiedEmail ? [supabaseAdmin.from("loyalty_points_ledger")
           .select("id,points,reason,created_at,order_id")
-          .eq("customer_email", email).is("customer_phone", null)
+          .eq("customer_email", verifiedEmail).is("customer_phone", null)
           .order("created_at", { ascending: false }).limit(10000)] : [];
     const loyaltyResults = await Promise.all(loyaltyQueries);
     const loyaltyError = loyaltyResults.find((result) => result.error)?.error ?? null;
@@ -87,15 +88,15 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
           .order("created_at", { ascending: false }).limit(50)]
       : email ? [supabaseAdmin.from("orders")
           .select("id,customer_name,status,amount_kes,items,fulfilment_method,created_at")
-          .eq("customer_email", email).in("status", paidStatuses)
+          .eq("customer_email", verifiedEmail).in("status", paidStatuses)
           .order("created_at", { ascending: false }).limit(50)] : [];
     const [shopResults, initialPrintResult] = await Promise.all([
       Promise.all(shopQueries),
-      email ? printQuery(true) : Promise.resolve({ data: [], error: null }),
+      verifiedEmail ? printQuery(true) : Promise.resolve({ data: [], error: null }),
     ]);
     // Some databases predate the optional artwork column. Keep account access
     // working there; databases with the column still return private file links.
-    const printResult = initialPrintResult.error?.code === "42703" && email
+    const printResult = initialPrintResult.error?.code === "42703" && verifiedEmail
       ? await printQuery(false)
       : initialPrintResult;
     const shopError = shopResults.find((result) => result.error)?.error ?? null;
@@ -184,5 +185,5 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
       };
     }));
 
-    return { email, orders, printJobs: jobs, loyalty };
+    return { email: verifiedEmail, phone, orders, printJobs: jobs, loyalty };
   });
