@@ -250,13 +250,14 @@ export const recordWalkInInvoicePayment = createServerFn({ method: "POST" })
     }
     const isWalkIn = Array.isArray(order.items) && order.items.some((item: any) => String(item?.sale_type ?? "").startsWith("walk_in"));
     if (!isWalkIn) throw new Error("Only walk-in invoice orders can be marked paid here.");
-    const { error } = await supabaseAdmin.from("orders").update({
+    const { data: updatedOrder, error } = await supabaseAdmin.from("orders").update({
       status: "paid",
       paid_at: new Date().toISOString(),
       payment_method: data.paymentMethod,
       payment_reference: data.paymentMethod === "direct_till" ? data.tillReference!.trim().toUpperCase() : null,
-    }).eq("id", data.orderId).eq("status", "pending_payment").is("payment_method", null);
-    if (error) throw new Error("Could not record invoice payment. Refresh and check the order status.");
+    }).eq("id", data.orderId).eq("status", "pending_payment").is("payment_method", null)
+      .select("id").maybeSingle();
+    if (error || !updatedOrder) throw new Error("Could not record invoice payment. Refresh and check the order status.");
     return { updated: true };
   });
 
