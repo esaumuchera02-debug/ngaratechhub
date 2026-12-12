@@ -73,7 +73,7 @@ export const submitPrintOrder = createServerFn({ method: "POST" })
       tracking_token_hash: hash(trackingToken),
       print_status: "received",
       // The current schema uses null to distinguish no deposit from a recorded zero.
-      deposit_kes: null as unknown as number,
+      deposit_kes: 0,
       print_updated_at: new Date().toISOString(),
     }).select("id").single();
     if (error || !order) {
