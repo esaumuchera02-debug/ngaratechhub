@@ -263,23 +263,23 @@ describe("laminate it too", () => {
   });
 });
 
-describe("tiered bulk printing rates", () => {
+describe("owner-confirmed flat bulk printing rates", () => {
   it.each([
-    [200, "Black & white", "Single-sided", 4],
-    [500, "Black & white", "Single-sided", 3.5],
+    [200, "Black & white", "Single-sided", 3],
+    [500, "Black & white", "Single-sided", 3],
     [1000, "Black & white", "Single-sided", 3],
-    [2500, "Black & white", "Single-sided", 2.5],
-    [200, "Black & white", "Double-sided", 3.5],
-    [500, "Black & white", "Double-sided", 3],
+    [2500, "Black & white", "Single-sided", 3],
+    [200, "Black & white", "Double-sided", 2.5],
+    [500, "Black & white", "Double-sided", 2.5],
     [1000, "Black & white", "Double-sided", 2.5],
-    [2500, "Black & white", "Double-sided", 2],
-    [200, "Colour", "Single-sided", 10],
-    [500, "Colour", "Single-sided", 8],
-    [1000, "Colour", "Single-sided", 6],
-    [200, "Colour", "Double-sided", 9],
-    [500, "Colour", "Double-sided", 7],
-    [1000, "Colour", "Double-sided", 5.5],
-  ] as const)("uses the %s-side %s %s tier", (qty, colour, sides, expected) => {
+    [2500, "Black & white", "Double-sided", 2.5],
+    [200, "Colour", "Single-sided", 7],
+    [500, "Colour", "Single-sided", 7],
+    [1000, "Colour", "Single-sided", 7],
+    [200, "Colour", "Double-sided", 6],
+    [500, "Colour", "Double-sided", 6],
+    [1000, "Colour", "Double-sided", 6],
+  ] as const)("uses the %s-page %s %s rate", (qty, colour, sides, expected) => {
     expect(bulkPrintRate(qty, colour, sides)).toBe(expected);
   });
 });
