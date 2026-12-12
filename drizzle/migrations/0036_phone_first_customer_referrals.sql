@@ -7,24 +7,20 @@ alter table public.customer_referrals
   add column if not exists referred_phone text;
 
 -- Backfill only email-to-phone mappings that are unique across paid orders.
-with unique_phones as (
+with email_phone_candidates as (
   select lower(trim(customer_email)) as email,
-         min(public.normalize_kenyan_loyalty_phone(customer_phone)) as phone
+         public.normalize_kenyan_loyalty_phone(customer_phone) as phone
   from public.orders
   where customer_email is not null
     and customer_phone is not null
     and paid_at is not null
-  group by lower(trim(customer_email))
-  having count(distinct public.normalize_kenyan_loyalty_phone(customer_phone)) = 1
-     and min(public.normalize_kenyan_loyalty_phone(customer_phone)) is not null
-     and (
-       select count(distinct lower(trim(o2.customer_email)))
-       from public.orders o2
-       where public.normalize_kenyan_loyalty_phone(o2.customer_phone) =
-             min(public.normalize_kenyan_loyalty_phone(customer_phone))
-         and o2.customer_email is not null
-         and o2.paid_at is not null
-     ) = 1
+  group by lower(trim(customer_email)), public.normalize_kenyan_loyalty_phone(customer_phone)
+),
+unique_phones as (
+  select candidate.email, candidate.phone
+  from email_phone_candidates candidate
+  where (select count(*) from email_phone_candidates by_email where by_email.email = candidate.email) = 1
+    and (select count(*) from email_phone_candidates by_phone where by_phone.phone = candidate.phone) = 1
 )
 update public.customer_referrals r
 set referrer_phone = coalesce(r.referrer_phone, (
