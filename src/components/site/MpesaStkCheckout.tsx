@@ -327,7 +327,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
                 <span className="mt-1 block text-xs text-muted-foreground">Save 5% on eligible first orders. Email verification is only needed if you choose this offer.</span>
               </span>
             </label>
-            {(requestFirstOrderDiscount || redeemLoyalty) && <div className="space-y-2 border-t pt-3">
+            {requestFirstOrderDiscount && <div className="space-y-2 border-t pt-3">
               <div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold">Verify your email for rewards</p>{emailVerified && <span className="text-xs font-semibold text-green-700">Verified</span>}</div>
               {!emailVerified && <>
                 <Button type="button" variant="outline" onClick={() => void requestEmailCode()} disabled={verifyingEmail || !checkoutSessionId || !email.includes("@") || phone.trim().length < 10} className="w-full">
