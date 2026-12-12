@@ -11,13 +11,13 @@ import { ProductRating } from "@/components/site/ProductRating";
 export function ProductCard({ p }: { p: Product }) {
   const { add, setOpen } = useCart();
   const [justAdded, setJustAdded] = useState(false);
+  const name = cleanProductName(p.name);
   const quickAdd = () => {
     add({ id: p.id, productId: p.id, name, price: p.price });
     setJustAdded(true);
     setOpen(true);
     window.setTimeout(() => setJustAdded(false), 1400);
   };
-  const name = cleanProductName(p.name);
   const hasOptions = Boolean(p.compatible_models?.length || p.available_colours?.length);
   const detailLabel = hasOptions ? "View options" : "View product";
 
