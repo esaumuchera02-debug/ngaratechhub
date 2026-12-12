@@ -37,14 +37,14 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // Rewards are optional to the rest of the portal. Resolve one shared balance
     // from either verified account email or the account's Kenyan phone number.
-    const loyaltyQueries = [
-      ...(email ? [supabaseAdmin.from("loyalty_points_ledger")
-        .select("id,points,reason,created_at,order_id")
-        .eq("customer_email", email).order("created_at", { ascending: false }).limit(10000)] : []),
-      ...(phone ? [supabaseAdmin.from("loyalty_points_ledger")
-        .select("id,points,reason,created_at,order_id")
-        .eq("customer_phone", phone).order("created_at", { ascending: false }).limit(10000)] : []),
-    ];
+    const loyaltyQueries = phone
+      ? [supabaseAdmin.from("loyalty_points_ledger")
+          .select("id,points,reason,created_at,order_id")
+          .eq("customer_phone", phone).order("created_at", { ascending: false }).limit(10000)]
+      : email ? [supabaseAdmin.from("loyalty_points_ledger")
+          .select("id,points,reason,created_at,order_id")
+          .eq("customer_email", email).is("customer_phone", null)
+          .order("created_at", { ascending: false }).limit(10000)] : [];
     const loyaltyResults = await Promise.all(loyaltyQueries);
     const loyaltyError = loyaltyResults.find((result) => result.error)?.error ?? null;
     const loyaltyRows = [...new Map(loyaltyResults.flatMap((result) => result.data ?? []).map((entry) => [entry.id, entry])).values()]
@@ -80,16 +80,15 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
         .order("created_at", { ascending: false })
         .limit(50);
     };
-    const shopQueries = [
-      ...(email ? [supabaseAdmin.from("orders")
-        .select("id,customer_name,status,amount_kes,items,fulfilment_method,created_at")
-        .eq("customer_email", email).in("status", paidStatuses)
-        .order("created_at", { ascending: false }).limit(50)] : []),
-      ...(phone ? [supabaseAdmin.from("orders")
-        .select("id,customer_name,status,amount_kes,items,fulfilment_method,created_at")
-        .eq("customer_phone", phone).in("status", paidStatuses)
-        .order("created_at", { ascending: false }).limit(50)] : []),
-    ];
+    const shopQueries = phone
+      ? [supabaseAdmin.from("orders")
+          .select("id,customer_name,status,amount_kes,items,fulfilment_method,created_at")
+          .eq("customer_phone", phone).in("status", paidStatuses)
+          .order("created_at", { ascending: false }).limit(50)]
+      : email ? [supabaseAdmin.from("orders")
+          .select("id,customer_name,status,amount_kes,items,fulfilment_method,created_at")
+          .eq("customer_email", email).in("status", paidStatuses)
+          .order("created_at", { ascending: false }).limit(50)] : [];
     const [shopResults, initialPrintResult] = await Promise.all([
       Promise.all(shopQueries),
       email ? printQuery(true) : Promise.resolve({ data: [], error: null }),
