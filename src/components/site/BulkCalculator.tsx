@@ -94,7 +94,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
           const label = sides === 1 ? "Single-sided" : "Double-sided";
           const quote = bulkQuote(job, sides, service);
           return <article key={sides} aria-label={`${label} quote`} className="min-w-0 rounded-lg border border-border bg-background p-5">
-            <h4 className="text-sm font-semibold">{label}</h4>{estimate.bindingAllowed ? <>
+            <h4 className="text-sm font-semibold">{label}</h4><div className="my-3"><PrintFinishPreview compact size="A4" paper={rates.papers[job.paper].name} finish={rates.bindings[job.binding].name} sides={label} printedSides={pageCount ?? 0} physicalSheets={estimate.sheets} documents={job.documents.length} type={job.colour === "bw" ? "Black & white" : "Full colour"} /></div>{estimate.bindingAllowed ? <>
               <p className="my-4 text-3xl font-semibold text-brand">{money(estimate.total)}</p>
               <dl className="space-y-3 text-sm">{([["Per page", money(estimate.perPage)], ["Printing", money(estimate.printing)], ["Binding", money(estimate.binding)], ["Sheets", estimate.sheets.toLocaleString("en-KE")]] as const).map(([term, value]) => <div key={term} className="flex justify-between gap-3"><dt className="text-muted-foreground">{term}</dt><dd>{value}</dd></div>)}</dl>
               {sides === 2 && bulkEstimate(job, 1, service)?.bindingAllowed && bulkEstimate(job, 1, service)!.total > estimate.total && <p className="mt-4 text-sm font-semibold text-brand">Saves {money(bulkEstimate(job, 1, service)!.total - estimate.total)}</p>}
