@@ -152,7 +152,7 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
       const rawAttachments = Array.isArray(storedAttachments) ? storedAttachments as Array<{path?: string;name?: string;size?: number;type?: string}> : [];
       const attachments = await Promise.all(rawAttachments.slice(0, 5).map(async (file) => {
         if (!file.path || !file.path.startsWith("incoming/") || file.path.split("/").length !== 3) return null;
-        const { data } = await supabaseAdmin.storage.from("print-order-files").createSignedUrl(file.path, 5 * 60);
+        const { data } = await supabaseAdmin.storage.from("print-order-files").createSignedUrl(file.path, 60);
         if (!data?.signedUrl) return null;
         return { name: file.name || "Artwork file", size: file.size ?? null, url: data.signedUrl };
       }));

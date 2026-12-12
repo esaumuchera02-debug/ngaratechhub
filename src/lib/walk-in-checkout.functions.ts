@@ -247,6 +247,11 @@ export const emailWalkInReceipt = createServerFn({ method: "POST" })
     if (!["paid", "processing", "ready_for_collection", "completed"].includes(order.status)) {
       throw new Error("A receipt can only be emailed after payment is confirmed.");
     }
+    // Receipts only go to the email already on the sale; one may be added if none is saved yet.
+    const savedEmail = order.customer_email?.trim().toLowerCase();
+    if (savedEmail && savedEmail !== data.email.toLowerCase()) {
+      throw new Error("This receipt can only be emailed to the address saved on the sale.");
+    }
     const { error: saveError } = await supabaseAdmin.from("orders").update({
       customer_email: data.email.toLowerCase(),
       billing_email: data.email.toLowerCase(),

@@ -340,6 +340,8 @@ export const getDeliveryQuote = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     await enforcePublicRateLimit("delivery_quote", 5, 900);
     await enforcePublicRateLimitForKey("delivery_quote_address", data.address.trim().toLowerCase(), 5, 900);
+    // Shop-wide daily cap bounds what paid route lookups can cost.
+    await enforcePublicRateLimitForKey("delivery_quote_daily_total", "all", 150, 86400);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { distanceKm, deliveryFeeKes } = await getCachedRoadDelivery(supabaseAdmin, data.address);
     return { distanceKm, deliveryFeeKes };

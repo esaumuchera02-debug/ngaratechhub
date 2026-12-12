@@ -41,11 +41,20 @@ export const submitPrintOrder = createServerFn({ method: "POST" })
         .from("print-order-files").list(folder, { limit: 20 });
       if (storageError) throw new Error("We couldn't verify your uploaded files. Please try again.");
       const storedByName = new Map((stored ?? []).map((item) => [item.name, item]));
+      // Only fresh uploads count, so an old or someone else's file can't be claimed or probed.
+      const freshAfter = Date.now() - 2 * 60 * 60 * 1000;
       if (data.attachments.some((file) => {
         const storedFile = storedByName.get(file.path.split("/").pop()!);
         const metadata = storedFile?.metadata as { size?: number } | undefined;
-        return !storedFile || (typeof metadata?.size === "number" && metadata.size !== file.size);
+        const createdAt = storedFile?.created_at ? Date.parse(storedFile.created_at) : NaN;
+        return !storedFile || !(createdAt >= freshAfter) || metadata?.size !== file.size;
       })) {
+        throw new Error("An uploaded file could not be verified. Please upload it again.");
+      }
+      // A folder belongs to the first print order that used it.
+      const claimChecks = await Promise.all(data.attachments.map((file) => supabaseAdmin.from("enquiries")
+        .select("id").eq("kind", "print_order").contains("attachments" as never, JSON.stringify([{ path: file.path }]) as never).limit(1)));
+      if (claimChecks.some((r) => r.error || (r.data ?? []).length)) {
         throw new Error("An uploaded file could not be verified. Please upload it again.");
       }
     }
@@ -134,8 +143,15 @@ export const updatePrintOrder = createServerFn({ method: "POST" })
     if (roleError || !isAdmin) throw new Error("You don't have permission to update print orders.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: previousOrder, error: previousError } = await supabaseAdmin.from("enquiries")
-      .select("print_status,ready_for_collection_at").eq("id", data.id).eq("kind", "print_order").maybeSingle();
+      .select("print_status,ready_for_collection_at,email").eq("id", data.id).eq("kind", "print_order").maybeSingle();
     if (previousError || !previousOrder) throw new Error("We couldn't find this print order. Please refresh and try again.");
+    // Admins can't price or approve their own print jobs.
+    const { data: adminUser } = await supabaseAdmin.auth.admin.getUserById(context.userId);
+    const adminEmail = adminUser?.user?.email?.trim().toLowerCase();
+    const jobEmails = [previousOrder.email, data.email].map((e) => e?.trim().toLowerCase()).filter(Boolean);
+    if (!adminEmail || jobEmails.includes(adminEmail)) {
+      throw new Error("You can't update a print order placed with your own email. Ask another admin.");
+    }
     const { data: order, error } = await supabaseAdmin.from("enquiries")
       .update({
         print_status: data.status,
