@@ -25,7 +25,7 @@ export const Route = createFileRoute("/api/cron/collection-reminders")({
           if (!order.customer_email) { summary.skipped++; continue; }
           try {
             const sent = await sendTemplateEmail("collection_reminder", order.customer_email, {
-              templateData: { name: order.customer_name, reference: order.id.slice(0, 8).toUpperCase(), kind: "shop order" },
+              templateData: { name: order.customer_name, reference: order.id.slice(0, 8).toUpperCase(), kind: "shop order", reminderHours: 24 },
               idempotencyKey: `collection-reminder:shop:${order.id}:${order.ready_for_collection_at}`,
             });
             if (sent.sent) {
