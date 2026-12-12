@@ -121,18 +121,23 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
             }
             let orderIsPaid = currentOrder.status === "paid";
             if (currentOrder.status === "pending_payment") {
-              const { data: updatedOrder, error: orderError } = await supabaseAdmin.from("orders")
-                .update({ status: "paid", paid_at: now, payment_method: "mpesa", payment_reference: receiptPayment.mpesa_receipt_number }).eq("id", payment.order_id).eq("status", "pending_payment")
-                .select("id").maybeSingle();
-              if (orderError) throw new Error("Could not complete the pending order.");
-              orderIsPaid = Boolean(updatedOrder);
+              const { data: confirmed, error: confirmationError } = await (supabaseAdmin as any).rpc("confirm_mpesa_order_payment", {
+                p_order_id: payment.order_id,
+                p_payment_id: payment.id,
+                p_receipt: receiptPayment.mpesa_receipt_number,
+                p_transaction_date: receiptPayment.transaction_date,
+                p_result_code: callback.ResultCode,
+                p_result_description: callback.ResultDesc ?? "M-PESA payment confirmed",
+              });
+              if (confirmationError) throw new Error("Could not complete the pending order.");
+              orderIsPaid = confirmed === true;
             }
             if (orderIsPaid && receiptPayment.mpesa_receipt_number) await sendConfirmedPaymentReceipt(supabaseAdmin, receiptPayment);
             return callbackResponse(0, "Accepted");
           }
 
           // The provider verification above also covers failed and cancelled outcomes.
-          if (payment.status !== "pending" || currentOrder.status !== "pending_payment") {
+          if (!["initiated", "pending"].includes(payment.status) || currentOrder.status !== "pending_payment") {
             return callbackResponse(0, "Accepted");
           }
 
@@ -161,13 +166,18 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
               transaction_date: details.transactionDate,
               callback_payload: callbackPayload,
               updated_at: now,
-            }).eq("id", payment.id).eq("status", "pending");
+            }).eq("id", payment.id).in("status", ["initiated", "pending"]);
             if (paymentError) throw new Error("Could not record the verified payment.");
-            const { data: updatedOrder, error: orderError } = await supabaseAdmin.from("orders")
-              .update({ status: "paid", paid_at: now, payment_method: "mpesa", payment_reference: details.receipt }).eq("id", payment.order_id).eq("status", "pending_payment")
-              .select("id").maybeSingle();
-            if (orderError) throw new Error("Could not mark the verified order as paid.");
-            if (!updatedOrder) return callbackResponse(0, "Accepted");
+            const { data: confirmed, error: confirmationError } = await (supabaseAdmin as any).rpc("confirm_mpesa_order_payment", {
+              p_order_id: payment.order_id,
+              p_payment_id: payment.id,
+              p_receipt: details.receipt,
+              p_transaction_date: details.transactionDate,
+              p_result_code: callback.ResultCode,
+              p_result_description: callback.ResultDesc ?? "M-PESA payment confirmed",
+            });
+            if (confirmationError) throw new Error("Could not mark the verified order as paid.");
+            if (confirmed !== true) return callbackResponse(0, "Accepted");
             await sendConfirmedPaymentReceipt(supabaseAdmin, {
               ...payment,
               mpesa_receipt_number: details.receipt,

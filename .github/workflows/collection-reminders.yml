@@ -1,15 +1,15 @@
-name: Daily collection reminders
+name: 24-hour and 48-hour collection reminders
 
 on:
   schedule:
-    - cron: "30 6 * * *" # 9:30 AM Africa/Nairobi
+    - cron: "0 * * * *" # Check hourly; reminders are sent once each threshold is reached
   workflow_dispatch:
 
 jobs:
   send-reminders:
     runs-on: ubuntu-latest
     steps:
-      - name: Send 24-hour collection reminders
+      - name: Send due 24-hour and 48-hour collection reminders
         env:
           COLLECTION_REMINDER_CRON_SECRET: ${{ secrets.COLLECTION_REMINDER_CRON_SECRET }}
         run: |

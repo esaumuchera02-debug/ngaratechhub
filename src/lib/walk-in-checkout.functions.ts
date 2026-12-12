@@ -181,16 +181,49 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
       .eq("id", data.orderId).maybeSingle();
     if (error || !order) throw new Error("Walk-in sale not found.");
     const { data: payments } = await supabaseAdmin.from("mpesa_payments")
-      .select("id,status,mpesa_receipt_number,transaction_date,amount_kes")
+      .select("id,status,mpesa_receipt_number,transaction_date,amount_kes,checkout_request_id")
       .eq("order_id", order.id).order("created_at", { ascending: false }).limit(1);
-    const payment = payments?.[0] ?? null;
-    const paid = order.status === "paid" || ["processing", "ready_for_collection", "completed"].includes(order.status);
+    let payment = payments?.[0] ?? null;
+    let orderForResponse = order;
+
+    // Counter STK sales use the same provider-verified recovery path as online checkout.
+    // This repairs a missed callback without asking staff to mark an unverified payment paid.
+    if (order.status === "pending_payment" && payment && ["initiated", "pending"].includes(payment.status) && payment.checkout_request_id) {
+      try {
+        const { queryDarajaStkPayment } = await import("@/lib/mpesa.server");
+        const result = await queryDarajaStkPayment(payment.checkout_request_id);
+        if (result.ResponseCode === "0" && String(result.ResultCode) === "0" &&
+            result.CheckoutRequestID === payment.checkout_request_id) {
+          const { data: confirmed, error: confirmationError } = await (supabaseAdmin as any).rpc("confirm_mpesa_order_payment", {
+            p_order_id: order.id,
+            p_payment_id: payment.id,
+            p_receipt: payment.mpesa_receipt_number,
+            p_transaction_date: payment.transaction_date,
+            p_result_code: 0,
+            p_result_description: result.ResultDesc ?? "Safaricom STK Query confirmed payment",
+          });
+          if (confirmationError || confirmed !== true) throw new Error("Could not reconcile the confirmed counter payment.");
+          const refreshed = await supabaseAdmin.from("orders")
+            .select("id,customer_name,customer_email,customer_phone,items,amount_kes,discount_kes,status,created_at,paid_at,payment_method,payment_reference,company_name,kra_pin,billing_contact_person,billing_email,billing_address")
+            .eq("id", order.id).maybeSingle();
+          if (refreshed.error || !refreshed.data) throw new Error("Could not reload the confirmed counter sale.");
+          orderForResponse = refreshed.data;
+          const refreshedPayments = await supabaseAdmin.from("mpesa_payments")
+            .select("id,status,mpesa_receipt_number,transaction_date,amount_kes,checkout_request_id")
+            .eq("order_id", order.id).order("created_at", { ascending: false }).limit(1);
+          payment = refreshedPayments.data?.[0] ?? payment;
+        }
+      } catch (error) {
+        console.warn("[ADMIN] Walk-in STK status query did not confirm payment", error instanceof Error ? error.message : "Unknown error");
+      }
+    }
+    const paid = orderForResponse.status === "paid" || ["processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"].includes(orderForResponse.status);
     const { createDocumentUrl } = await import("@/lib/documents/order-pdf.server");
-    const receiptClaims = { type: "receipt" as const, orderId: order.id, ...(payment?.status === "success" ? { paymentId: payment.id } : {}) };
-    const invoicePdfUrl = createDocumentUrl({ type: "invoice", orderId: order.id });
+    const receiptClaims = { type: "receipt" as const, orderId: orderForResponse.id, ...(payment?.status === "success" ? { paymentId: payment.id } : {}) };
+    const invoicePdfUrl = createDocumentUrl({ type: "invoice", orderId: orderForResponse.id });
     const receiptPdfUrl = paid ? createDocumentUrl({ ...receiptClaims, paper: "a4" }) : null;
     const receiptThermalPdfUrl = paid ? createDocumentUrl({ ...receiptClaims, paper: "thermal" }) : null;
-    return { ...order, payment, paid, invoicePdfUrl, receiptPdfUrl, receiptThermalPdfUrl };
+    return { ...orderForResponse, payment, paid, invoicePdfUrl, receiptPdfUrl, receiptThermalPdfUrl };
   });
 
 
@@ -217,13 +250,14 @@ export const recordWalkInInvoicePayment = createServerFn({ method: "POST" })
     }
     const isWalkIn = Array.isArray(order.items) && order.items.some((item: any) => String(item?.sale_type ?? "").startsWith("walk_in"));
     if (!isWalkIn) throw new Error("Only walk-in invoice orders can be marked paid here.");
-    const { error } = await supabaseAdmin.from("orders").update({
+    const { data: updatedOrder, error } = await supabaseAdmin.from("orders").update({
       status: "paid",
       paid_at: new Date().toISOString(),
       payment_method: data.paymentMethod,
       payment_reference: data.paymentMethod === "direct_till" ? data.tillReference!.trim().toUpperCase() : null,
-    }).eq("id", data.orderId).eq("status", "pending_payment").is("payment_method", null);
-    if (error) throw new Error("Could not record invoice payment. Refresh and check the order status.");
+    }).eq("id", data.orderId).eq("status", "pending_payment").is("payment_method", null)
+      .select("id").maybeSingle();
+    if (error || !updatedOrder) throw new Error("Could not record invoice payment. Refresh and check the order status.");
     return { updated: true };
   });
 

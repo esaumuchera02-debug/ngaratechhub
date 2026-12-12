@@ -372,11 +372,12 @@ export function PrintOrderReadyEmail({ name, reference, service, quoteKes, depos
 }
 
 
-export function CollectionReminderEmail({ name, reference, kind, service }: {
-  name: string; reference: string; kind: string; service?: string | null;
+export function CollectionReminderEmail({ name, reference, kind, service, reminderHours = 24 }: {
+  name: string; reference: string; kind: string; service?: string | null; reminderHours?: number;
 }) {
-  return <Layout preview={`A friendly reminder: your ${kind} is waiting for collection.`} eyebrow="Collection reminder" title={`Your order is waiting, ${name}`}>
-    <Text style={copy}>Just a friendly reminder that your {kind} is still waiting for collection at Ngara Tech Hub.</Text>
+  const isSecondReminder = reminderHours >= 48;
+  return <Layout preview={isSecondReminder ? `Second reminder: your ${kind} is still waiting for collection.` : `A friendly reminder: your ${kind} is waiting for collection.`} eyebrow={isSecondReminder ? "Second collection reminder" : "Collection reminder"} title={isSecondReminder ? `Please collect your order, ${name}` : `Your order is waiting, ${name}`}>
+    <Text style={copy}>{isSecondReminder ? `Your ${kind} has been ready for collection for 48 hours and is still waiting at Ngara Tech Hub.` : `Just a friendly reminder that your ${kind} is still waiting for collection at Ngara Tech Hub.`}</Text>
     <Section style={{ backgroundColor: BLACK, borderRadius: '8px', padding: '15px', marginTop: '16px' }}>
       <Text style={{ color: '#AAB5BF', fontSize: '10px', letterSpacing: '1px', margin: 0 }}>REFERENCE</Text>
       <Text style={{ color: BLUE, fontSize: '20px', fontWeight: 700, margin: '5px 0 0' }}>{reference}</Text>

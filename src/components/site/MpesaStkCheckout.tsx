@@ -8,6 +8,7 @@ import type { CartItem } from "@/lib/cart";
 import { formatKES } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
+import { supabase } from "@/integrations/supabase/client";
 
 type CheckoutState = { orderId: string; checkoutRequestId: string; amountKes: number; deliveryFeeKes: number; discountKes: number; loyaltyPointsRedeemed: number; distanceKm: number | null } | null;
 type PaymentState = "idle" | "pending" | "paid" | "failed" | "cancelled";
@@ -153,7 +154,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
 
   const startPayment = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) { setMessage("Verify your email to use Ngara Rewards or claim the first-order discount."); return; }
+    if (requestFirstOrderDiscount && (!emailVerified || !verificationToken)) { setMessage("Verify your email to claim the optional first-order discount, or turn the offer off to continue without verification."); return; }
     if (fulfilment === "delivery" && !quote) {
       setMessage("Calculate the delivery fee before continuing to payment.");
       return;
@@ -161,13 +162,22 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     setBusy(true);
     setMessage("");
     try {
+      let accessToken: string | undefined;
+      if (redeemLoyalty) {
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError || !sessionData.session?.access_token) {
+          throw new Error("Sign in to your Ngara Tech Hub account and verify your mobile number before redeeming points.");
+        }
+        accessToken = sessionData.session.access_token;
+      }
       const result = await initiateMpesaCheckout({
         data: {
           customerName: name,
           customerEmail: email,
           requestFirstOrderDiscount,
           pointsToRedeem: redeemLoyalty ? Math.max(0, Math.floor(Number(pointsToRedeem) || 0)) : 0,
-          ...((requestFirstOrderDiscount || redeemLoyalty) ? { verificationToken, sessionId: checkoutSessionId } : {}),
+          ...(requestFirstOrderDiscount ? { verificationToken, sessionId: checkoutSessionId } : {}),
+          ...(accessToken ? { accessToken } : {}),
           phone,
           items: items.map((item) => ({ id: cartProductId(item)!, qty: item.qty, phoneModel: item.details?.find((detail) => detail.startsWith("Phone model:"))?.slice("Phone model:".length).trim() ?? "", colour: item.details?.find((detail) => detail.startsWith("Colour:"))?.slice("Colour:".length).trim() ?? "" })),
           fulfilmentMethod: fulfilment,
@@ -317,8 +327,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
                 <span className="mt-1 block text-xs text-muted-foreground">Save 5% on eligible first orders. Email verification is only needed if you choose this offer.</span>
               </span>
             </label>
-            {(requestFirstOrderDiscount || redeemLoyalty) && <div className="space-y-2 border-t pt-3">
-              <div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold">Verify your email for rewards</p>{emailVerified && <span className="text-xs font-semibold text-green-700">Verified</span>}</div>
+            {requestFirstOrderDiscount && <div className="space-y-2 border-t pt-3">
+              <div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold">Verify your email for the 5% first-order offer</p>{emailVerified && <span className="text-xs font-semibold text-green-700">Verified</span>}</div>
               {!emailVerified && <>
                 <Button type="button" variant="outline" onClick={() => void requestEmailCode()} disabled={verifyingEmail || !checkoutSessionId || !email.includes("@") || phone.trim().length < 10} className="w-full">
                   {verifyingEmail ? "Please wait…" : emailCodeSent ? "Resend verification code" : "Email me a verification code"}
@@ -333,8 +343,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           </div>
           <div className="space-y-3 border-t border-primary/20 bg-primary/[0.035] py-3 sm:rounded-lg sm:border sm:p-3">
             <label className="flex cursor-pointer items-start gap-3">
-              <input type="checkbox" checked={redeemLoyalty} onChange={(event) => { setRedeemLoyalty(event.target.checked); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setEmailCode(""); setMessage(""); }} className="mt-1 h-4 w-4 accent-primary" />
-              <span><span className="block text-sm font-semibold">Use my Ngara Rewards points</span><span className="mt-1 block text-xs text-muted-foreground">10 points = KES 1 off. For example, 100 points give you KES 10 off. Verify your email to protect your rewards balance. Your available balance is checked securely before payment.</span></span>
+              <input type="checkbox" checked={redeemLoyalty} onChange={(event) => { setRedeemLoyalty(event.target.checked); setMessage(""); }} className="mt-1 h-4 w-4 accent-primary" />
+              <span><span className="block text-sm font-semibold">Use my Ngara Rewards points</span><span className="mt-1 block text-xs text-muted-foreground">10 points = KES 1 off. For example, 100 points give you KES 10 off. Sign in and verify your mobile number on your customer account; checkout must use that same number.</span></span>
             </label>
             {redeemLoyalty && <div className="space-y-1.5"><Label htmlFor="loyalty-points">Points to redeem</Label><Input id="loyalty-points" type="number" min="1" max="250000" step="1" inputMode="numeric" value={pointsToRedeem} onChange={(event) => setPointsToRedeem(event.target.value.replace(/\D/g, "").slice(0, 6))} /><p className="text-xs text-muted-foreground">Enter the number of points you want to use. 10 points = KES 1. Your selected points are worth <strong className="text-foreground">{formatKES(Math.floor((Number(pointsToRedeem) || 0) / 10))}</strong> off. The server checks your real balance and caps the discount at your eligible order subtotal.</p></div>}
           </div>
@@ -343,7 +353,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             <div className="space-y-1 text-sm"><div className="flex justify-between"><span>Subtotal</span><strong>{formatKES(merchandiseSubtotal)}</strong></div>{fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery</span><strong>{quote ? formatKES(quote.deliveryFeeKes) : "Calculate first"}</strong></div>}<div className="flex justify-between border-t pt-2 font-semibold"><span>Estimated total</span><strong>{formatKES(merchandiseSubtotal + (fulfilment === "delivery" ? quote?.deliveryFeeKes ?? 0 : 0))}</strong></div></div>
           </section>
           {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
-          <Button type="submit" disabled={busy || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && !quote)} className="w-full bg-green-600 text-white hover:bg-green-700">
+          <Button type="submit" disabled={busy || (requestFirstOrderDiscount && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && !quote)} className="w-full bg-green-600 text-white hover:bg-green-700">
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Smartphone className="mr-2 h-4 w-4" />}
             {busy ? "Sending STK Push…" : "Pay " + formatKES(merchandiseSubtotal + (fulfilment === "delivery" ? quote?.deliveryFeeKes ?? 0 : 0)) + " via M-PESA STK"}
           </Button>

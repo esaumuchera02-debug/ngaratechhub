@@ -155,7 +155,7 @@ export const updatePrintOrder = createServerFn({ method: "POST" })
     const { data: order, error } = await supabaseAdmin.from("enquiries")
       .update({
         print_status: data.status,
-        ...(data.status === "ready_for_collection" && previousOrder.print_status !== "ready_for_collection" ? { ready_for_collection_at: new Date().toISOString(), collection_reminder_sent_at: null } : {}),
+        ...(data.status === "ready_for_collection" && previousOrder.print_status !== "ready_for_collection" ? { ready_for_collection_at: new Date().toISOString(), collection_reminder_sent_at: null, collection_reminder_48h_sent_at: null } : {}),
         quote_kes: data.quoteKes,
         deposit_kes: data.depositKes,
         email: data.email,

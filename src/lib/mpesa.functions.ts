@@ -32,6 +32,7 @@ const checkoutInput = z.object({
   pointsToRedeem: z.number().int().min(0).max(250000).default(0),
   verificationToken: z.string().min(20).max(2000).optional(),
   sessionId: z.string().uuid().optional(),
+  accessToken: z.string().min(20).max(5000).optional(),
   customerName: z.string().trim().min(1).max(100),
   customerEmail: z.string().trim().email().max(255),
   phone: z.string().trim().min(10).max(16),
@@ -186,8 +187,8 @@ async function hasPreviousPaidOrder(supabaseAdmin: any, email: string, phone: st
     // paid_at is historical and remains set even if an admin later changes fulfilment/cancellation status.
     supabaseAdmin.from("orders").select("id").not("paid_at", "is", null).ilike("customer_email", email).limit(1),
     supabaseAdmin.from("orders").select("id").not("paid_at", "is", null).eq("customer_phone", phone).limit(1),
-    supabaseAdmin.from("orders").select("id").eq("status", "pending_payment").gt("discount_kes", 0).ilike("customer_email", email).limit(1),
-    supabaseAdmin.from("orders").select("id").eq("status", "pending_payment").gt("discount_kes", 0).eq("customer_phone", phone).limit(1),
+    supabaseAdmin.from("orders").select("id").eq("status", "pending_payment").gt("welcome_discount_kes", 0).ilike("customer_email", email).limit(1),
+    supabaseAdmin.from("orders").select("id").eq("status", "pending_payment").gt("welcome_discount_kes", 0).eq("customer_phone", phone).limit(1),
   ]);
   const errors = [emailPaid, phonePaid, emailPendingDiscount, phonePendingDiscount].filter((result) => result.error);
   if (errors.length) {
@@ -352,7 +353,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const phone = normalizeKenyanPhone(data.phone);
     const email = normalizeCheckoutEmail(data.customerEmail);
-    const needsEmailVerification = data.requestFirstOrderDiscount || data.pointsToRedeem > 0;
+    const needsEmailVerification = data.requestFirstOrderDiscount;
     const sessionHash = needsEmailVerification && data.sessionId
       ? checkoutSessionHash(data.sessionId)
       : "";
@@ -371,6 +372,23 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       import("./mpesa.server"),
       import("./documents/order-pdf.server"),
     ]);
+
+    if (data.pointsToRedeem > 0) {
+      if (!data.accessToken) {
+        throw new Error("Sign in to your Ngara Tech Hub account and verify your mobile number before redeeming points.");
+      }
+      const { data: authResult, error: authError } = await supabaseAdmin.auth.getUser(data.accessToken);
+      const account = authResult?.user;
+      if (authError || !account?.phone_confirmed_at || !account.phone) {
+        throw new Error("Verify the mobile number on your customer account before redeeming Ngara Rewards points.");
+      }
+      let verifiedAccountPhone: string;
+      try { verifiedAccountPhone = normalizeKenyanPhone(account.phone); }
+      catch { throw new Error("Your verified account phone number is invalid. Update it in your account before redeeming points."); }
+      if (verifiedAccountPhone !== phone) {
+        throw new Error("The checkout phone number must match the verified mobile number on your Ngara Tech Hub account.");
+      }
+    }
 
     const config = getDarajaConfig();
     let token: string;
@@ -462,6 +480,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       items: snapshot,
       amount_kes: amountKes,
       discount_kes: discountKes,
+      welcome_discount_kes: discountKes,
       status: "pending_payment",
       fulfilment_method: data.fulfilmentMethod,
       delivery_address: normalizedAddress,
@@ -477,7 +496,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       amountKes = Math.round(subtotal) + deliveryFeeKes;
       order = null;
       ({ data: order, error: orderError } = await supabaseAdmin.from("orders")
-        .insert({ ...orderPayload, amount_kes: amountKes, discount_kes: 0 }).select("id").single());
+        .insert({ ...orderPayload, amount_kes: amountKes, discount_kes: 0, welcome_discount_kes: 0 }).select("id").single());
     }
     if (orderError || !order) {
       console.error("[M-PESA] Order insert failed", {
@@ -682,7 +701,7 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
 
     // Only query Safaricom while the matching local payment is still pending.
     // A provider-confirmed success for this exact CheckoutRequestID safely repairs a missed callback.
-    if (order.status === "pending_payment" && payment.status === "pending") {
+    if (order.status === "pending_payment" && ["initiated", "pending"].includes(payment.status)) {
       try {
         const result = await queryDarajaStkPayment(data.checkoutRequestId);
         if (
@@ -690,17 +709,17 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
           String(result.ResultCode) === "0" &&
           result.CheckoutRequestID === data.checkoutRequestId
         ) {
-          const now = new Date().toISOString();
-          const { error: paymentUpdateError } = await supabaseAdmin.from("mpesa_payments").update({
-            status: "success",
-            result_code: 0,
-            result_description: result.ResultDesc ?? "Safaricom STK Query confirmed payment",
-            updated_at: now,
-          }).eq("id", payment.id).eq("checkout_request_id", data.checkoutRequestId).eq("status", "pending");
-          if (paymentUpdateError) throw new Error("Could not record the Safaricom-confirmed payment.");
-          const { error: orderUpdateError } = await supabaseAdmin.from("orders")
-            .update({ status: "paid", paid_at: now }).eq("id", data.orderId).eq("status", "pending_payment");
-          if (orderUpdateError) throw new Error("Could not update the confirmed order.");
+          const { data: confirmed, error: confirmationError } = await (supabaseAdmin as any).rpc("confirm_mpesa_order_payment", {
+            p_order_id: data.orderId,
+            p_payment_id: payment.id,
+            p_receipt: payment.mpesa_receipt_number,
+            p_transaction_date: null,
+            p_result_code: 0,
+            p_result_description: result.ResultDesc ?? "Safaricom STK Query confirmed payment",
+          });
+          if (confirmationError || confirmed !== true) {
+            throw new Error("Could not complete the Safaricom-confirmed order.");
+          }
         }
       } catch (error) {
         // A query timeout or a still-processing response must never be treated as a failed payment.
