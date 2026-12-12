@@ -247,10 +247,11 @@ function CustomerAccountPage() {
             } catch (applyError) {
               setReferralNotice(applyError instanceof Error ? applyError.message : "Referral could not be applied.");
             }
+            window.localStorage.removeItem("nth_referral_code");
           } else {
             setReferralNotice("Verify the mobile number on your account before applying a referral code.");
+            window.localStorage.setItem("nth_referral_code", incomingCode);
           }
-          window.localStorage.removeItem("nth_referral_code");
           incomingUrl.searchParams.delete("ref");
           window.history.replaceState({}, "", incomingUrl.toString());
         }
