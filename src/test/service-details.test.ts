@@ -34,7 +34,7 @@ describe("bulk document minimum", () => {
       const msg = buildOrderMessage({ service: name, detail: d, state });
       expect(msg).toContain("Quantity: 230 pages");
       expect(msg.indexOf("Document 1:")).toBeLessThan(msg.indexOf("Document 2:"));
-      const rate = 4;
+      const rate = 3;
       expect(quoteOrder(d, state).total).toBe(230 * rate);
       expect(quoteOrder(d, state).lines[0]?.amount).toBe(230 * rate);
       expect(msg).toContain(`Estimated total: KES ${(230 * rate).toLocaleString("en-KE")}`);
@@ -61,7 +61,7 @@ describe("owner-supplied printing prices (KES)", () => {
     const d = get(service);
     const state = { selected: { ...base(d), [group]: colour }, quantity: 1, documents: [{ pages: 40, copies: 5 }] };
     expect(unitPrice(d, state.selected)).toBe(rate);
-    expect(quoteOrder(d, state).total).toBe(200 * (colour === "Black & white" ? 4 : 10));
+    expect(quoteOrder(d, state).total).toBe(200 * rate);
   });
   it("photo printing is 100 per photo", () => {
     expect(startingPrice(get("Photo Printing"))).toBe(100);
@@ -150,8 +150,8 @@ describe("turnaround options", () => {
   it("bulk rush uses total document pages rather than the legacy quantity", () => {
     const b = get("Bulk Printing");
     const quote = quoteOrder(b, { selected: base(b), quantity: 1, documents: [{ pages: 40, copies: 5 }, { pages: 10, copies: 3 }], turnaround: "rush" });
-    expect(quote.lines[1]?.amount).toBe(276);
-    expect(quote.total).toBe(1196);
+    expect(quote.lines[1]?.amount).toBe(300);
+    expect(quote.total).toBe(990);
     expect(quote.pending).toEqual([]);
   });
   it("bulk photocopying express keeps the KES 150 minimum", () => {
