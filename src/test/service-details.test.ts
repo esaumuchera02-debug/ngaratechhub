@@ -60,8 +60,10 @@ describe("owner-supplied printing prices (KES)", () => {
   ] as const)("%s %s %s uses KES %i per page", (service, group, colour, rate, total) => {
     const d = get(service);
     const state = { selected: { ...base(d), [group]: colour }, quantity: 1, documents: [{ pages: 40, copies: 5 }] };
-    expect(unitPrice(d, state.selected)).toBe(rate);
-    expect(quoteOrder(d, state).total).toBe(200 * (colour === "Black & white" ? 4 : 10));
+    const quote = quoteOrder(d, state);
+    expect(unitPrice(d, state.selected)).toBe(4); // base display price; bulk quote applies the selected quantity tier
+    expect(quote.unit).toBe(rate);
+    expect(quote.total).toBe(200 * rate);
   });
   it("photo printing is 100 per photo", () => {
     expect(startingPrice(get("Photo Printing"))).toBe(100);
