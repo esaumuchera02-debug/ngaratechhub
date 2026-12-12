@@ -495,6 +495,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         const { data: redeemed, error: redemptionError } = await (supabaseAdmin as any).rpc("redeem_shop_loyalty_points", {
           p_order_id: order.id,
           p_customer_email: email,
+          p_customer_phone: phone,
           p_requested_points: data.pointsToRedeem,
           p_max_discount_kes: Math.max(0, Math.round(subtotal) - discountKes - 1),
         });
