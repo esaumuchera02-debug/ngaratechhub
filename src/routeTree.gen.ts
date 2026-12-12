@@ -30,6 +30,7 @@ import { Route as ServicesPhotocopyingNgaraRouteImport } from './routes/services
 import { Route as ShopProductIdRouteImport } from './routes/shop_.$productId'
 import { Route as ApiAdminEnquiryFilesRouteImport } from './routes/api.admin.enquiry-files'
 import { Route as ApiAdminPrintFilesRouteImport } from './routes/api.admin.print-files'
+import { Route as ApiCronCollectionRemindersRouteImport } from './routes/api.cron.collection-reminders'
 import { Route as ApiPublicProductImageRouteImport } from './routes/api.public.product-image'
 import { Route as PrintTrackTokenRouteImport } from './routes/print.track.$token'
 import { Route as ServicesPrintingSlugRouteImport } from './routes/services.printing.$slug'
@@ -144,6 +145,12 @@ const ApiAdminPrintFilesRoute = ApiAdminPrintFilesRouteImport.update({
   path: '/api/admin/print-files',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCronCollectionRemindersRoute =
+  ApiCronCollectionRemindersRouteImport.update({
+    id: '/api/cron/collection-reminders',
+    path: '/api/cron/collection-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicProductImageRoute = ApiPublicProductImageRouteImport.update({
   id: '/api/public/product-image',
   path: '/api/public/product-image',
@@ -197,6 +204,7 @@ export interface FileRoutesByFullPath {
   '/services/': typeof ServicesIndexRoute
   '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
   '/api/admin/print-files': typeof ApiAdminPrintFilesRoute
+  '/api/cron/collection-reminders': typeof ApiCronCollectionRemindersRoute
   '/api/public/product-image': typeof ApiPublicProductImageRoute
   '/print/track/$token': typeof PrintTrackTokenRoute
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
@@ -224,6 +232,7 @@ export interface FileRoutesByTo {
   '/services': typeof ServicesIndexRoute
   '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
   '/api/admin/print-files': typeof ApiAdminPrintFilesRoute
+  '/api/cron/collection-reminders': typeof ApiCronCollectionRemindersRoute
   '/api/public/product-image': typeof ApiPublicProductImageRoute
   '/print/track/$token': typeof PrintTrackTokenRoute
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
@@ -254,6 +263,7 @@ export interface FileRoutesById {
   '/services/': typeof ServicesIndexRoute
   '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
   '/api/admin/print-files': typeof ApiAdminPrintFilesRoute
+  '/api/cron/collection-reminders': typeof ApiCronCollectionRemindersRoute
   '/api/public/product-image': typeof ApiPublicProductImageRoute
   '/print/track/$token': typeof PrintTrackTokenRoute
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
@@ -284,6 +294,7 @@ export interface FileRouteTypes {
     | '/services/'
     | '/api/admin/enquiry-files'
     | '/api/admin/print-files'
+    | '/api/cron/collection-reminders'
     | '/api/public/product-image'
     | '/print/track/$token'
     | '/services/printing/$slug'
@@ -311,6 +322,7 @@ export interface FileRouteTypes {
     | '/services'
     | '/api/admin/enquiry-files'
     | '/api/admin/print-files'
+    | '/api/cron/collection-reminders'
     | '/api/public/product-image'
     | '/print/track/$token'
     | '/services/printing/$slug'
@@ -340,6 +352,7 @@ export interface FileRouteTypes {
     | '/services/'
     | '/api/admin/enquiry-files'
     | '/api/admin/print-files'
+    | '/api/cron/collection-reminders'
     | '/api/public/product-image'
     | '/print/track/$token'
     | '/services/printing/$slug'
@@ -366,6 +379,7 @@ export interface RootRouteChildren {
   ShopProductIdRoute: typeof ShopProductIdRoute
   ApiAdminEnquiryFilesRoute: typeof ApiAdminEnquiryFilesRoute
   ApiAdminPrintFilesRoute: typeof ApiAdminPrintFilesRoute
+  ApiCronCollectionRemindersRoute: typeof ApiCronCollectionRemindersRoute
   ApiPublicProductImageRoute: typeof ApiPublicProductImageRoute
   PrintTrackTokenRoute: typeof PrintTrackTokenRoute
   ApiPublicDocumentsTokenRoute: typeof ApiPublicDocumentsTokenRoute
@@ -522,6 +536,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminPrintFilesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/cron/collection-reminders': {
+      id: '/api/cron/collection-reminders'
+      path: '/api/cron/collection-reminders'
+      fullPath: '/api/cron/collection-reminders'
+      preLoaderRoute: typeof ApiCronCollectionRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/product-image': {
       id: '/api/public/product-image'
       path: '/api/public/product-image'
@@ -614,6 +635,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShopProductIdRoute: ShopProductIdRoute,
   ApiAdminEnquiryFilesRoute: ApiAdminEnquiryFilesRoute,
   ApiAdminPrintFilesRoute: ApiAdminPrintFilesRoute,
+  ApiCronCollectionRemindersRoute: ApiCronCollectionRemindersRoute,
   ApiPublicProductImageRoute: ApiPublicProductImageRoute,
   PrintTrackTokenRoute: PrintTrackTokenRoute,
   ApiPublicDocumentsTokenRoute: ApiPublicDocumentsTokenRoute,
