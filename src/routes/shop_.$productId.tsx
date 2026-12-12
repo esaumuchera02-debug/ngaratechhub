@@ -158,6 +158,7 @@ function ProductPage() {
   const [phoneModel, setPhoneModel] = useState("");
   const [colour, setColour] = useState("");
   const [quantity, setQuantity] = useState(1);
+  const [justAdded, setJustAdded] = useState(false);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [galleryImage, setGalleryImage] = useState<string | null>(null);
   if (!p) return null;
@@ -177,6 +178,8 @@ function ProductPage() {
     if ((needsModel || p.compatible_models?.length) && !phoneModel.trim()) { toast.error("Please select your phone model."); return; }
     if (availableColours.length && !colour.trim()) { toast.error("Please select a colour."); return; }
     add({ id: details.length ? `${p.id}-${phoneModel.trim().toLowerCase()}-${colour.trim().toLowerCase()}` : p.id, productId: p.id, name, price: p.price, details }, quantity);
+    setJustAdded(true);
+    window.setTimeout(() => setJustAdded(false), 1400);
     toast.success(`${name} added to your cart`);
     setOpen(true);
   };
@@ -211,7 +214,7 @@ function ProductPage() {
                 <input value={colour} onChange={(e) => setColour(e.target.value)} placeholder="Enter preferred colour" aria-label={`Colour for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
               </label>)}
             </div>}
-            <div className="mt-7 flex flex-wrap items-center gap-3"><div className="flex h-11 items-center rounded-md border"><button type="button" aria-label="Decrease quantity" disabled={quantity <= 1} onClick={() => setQuantity((value) => Math.max(1, value - 1))} className="h-full w-10 text-lg disabled:opacity-40">−</button><span className="min-w-8 text-center font-semibold tabular-nums">{quantity}</span><button type="button" aria-label="Increase quantity" onClick={() => setQuantity((value) => value + 1)} className="h-full w-10 text-lg">+</button></div><Button onClick={addToCart} className="btn-lift h-12 flex-1 gap-2 font-semibold sm:flex-none"><ShoppingBag className="h-4 w-4" /> Add to cart</Button></div>
+            <div className="mt-7 flex flex-wrap items-center gap-3"><div className="flex h-11 items-center rounded-md border"><button type="button" aria-label="Decrease quantity" disabled={quantity <= 1} onClick={() => setQuantity((value) => Math.max(1, value - 1))} className="h-full w-10 text-lg disabled:opacity-40">−</button><span className="min-w-8 text-center font-semibold tabular-nums">{quantity}</span><button type="button" aria-label="Increase quantity" onClick={() => setQuantity((value) => value + 1)} className="h-full w-10 text-lg">+</button></div><Button onClick={addToCart} aria-live="polite" className={`quick-add-button h-12 flex-1 gap-2 font-semibold sm:flex-none ${justAdded ? "is-added" : ""}`}>{justAdded ? <Check className="h-4 w-4" /> : <ShoppingBag className="h-4 w-4" />}{justAdded ? "Added!" : "Add to cart"}</Button></div>
           </> : <div className="mt-7 grid gap-3 sm:max-w-sm">
             <span className="flex h-11 items-center justify-center rounded-md bg-muted text-sm font-semibold text-muted-foreground">{p.in_stock ? "Price on request" : "Out of stock"}</span>
             <a href={waLink(p.in_stock ? `Hello Ngara Tech Hub, please confirm the price of ${name}.` : `Hello Ngara Tech Hub, please notify me when ${name} is available. Is there an alternative in stock?`)} target="_blank" rel="noreferrer" aria-label={`Ask about ${name} availability on WhatsApp`} className="inline-flex h-11 items-center justify-center gap-2 rounded-md border border-whatsapp/30 text-sm font-semibold hover:bg-whatsapp/10"><MessageCircle className="h-4 w-4" /> {p.in_stock ? "Ask price on WhatsApp" : "Notify me / Ask on WhatsApp"}</a>
@@ -223,7 +226,7 @@ function ProductPage() {
       <FrequentlyBoughtTogether productId={p.id} />
       <ProductReviews productId={p.id} />
       {zoomOpen && selectedImage && <div role="dialog" aria-modal="true" aria-label="Product image preview" className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4" onClick={() => setZoomOpen(false)}><button type="button" onClick={() => setZoomOpen(false)} aria-label="Close image preview" className="absolute right-4 top-4 rounded-full bg-white/15 p-2 text-white"><X className="h-6 w-6" /></button><img src={selectedImage} alt={`${name} enlarged`} className="max-h-[88vh] max-w-full object-contain" onClick={(event) => event.stopPropagation()} /></div>}
-      {p.in_stock && p.price != null && <div className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-2xl backdrop-blur md:hidden"><div className="mx-auto flex max-w-xl items-center gap-3"><div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{formatKES(p.price)}</p><p className="text-[10px] text-muted-foreground">{phoneModel ? phoneModel : "Select options above if required"}</p></div><Button onClick={addToCart} className="h-11 shrink-0 gap-2 px-5"><ShoppingBag className="h-4 w-4" /> Add to cart</Button></div></div>}
+      {p.in_stock && p.price != null && <div className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-2xl backdrop-blur md:hidden"><div className="mx-auto flex max-w-xl items-center gap-3"><div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{formatKES(p.price)}</p><p className="text-[10px] text-muted-foreground">{phoneModel ? phoneModel : "Select options above if required"}</p></div><Button onClick={addToCart} aria-live="polite" className={`quick-add-button h-11 shrink-0 gap-2 px-5 ${justAdded ? "is-added" : ""}`}>{justAdded ? <Check className="h-4 w-4" /> : <ShoppingBag className="h-4 w-4" />}{justAdded ? "Added!" : "Add to cart"}</Button></div></div>}
     </section>
   );
 }
