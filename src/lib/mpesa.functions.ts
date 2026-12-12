@@ -691,22 +691,17 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
           String(result.ResultCode) === "0" &&
           result.CheckoutRequestID === data.checkoutRequestId
         ) {
-          const now = new Date().toISOString();
-          const { error: paymentUpdateError } = await supabaseAdmin.from("mpesa_payments").update({
-            status: "success",
-            result_code: 0,
-            result_description: result.ResultDesc ?? "Safaricom STK Query confirmed payment",
-            updated_at: now,
-          }).eq("id", payment.id).eq("checkout_request_id", data.checkoutRequestId).eq("status", "pending");
-          if (paymentUpdateError) throw new Error("Could not record the Safaricom-confirmed payment.");
-          const { error: orderUpdateError } = await supabaseAdmin.from("orders")
-            .update({
-              status: "paid",
-              paid_at: now,
-              payment_method: "mpesa",
-              payment_reference: payment.mpesa_receipt_number,
-            }).eq("id", data.orderId).eq("status", "pending_payment");
-          if (orderUpdateError) throw new Error("Could not update the confirmed order.");
+          const { data: confirmed, error: confirmationError } = await (supabaseAdmin as any).rpc("confirm_mpesa_order_payment", {
+            p_order_id: data.orderId,
+            p_payment_id: payment.id,
+            p_receipt: payment.mpesa_receipt_number,
+            p_transaction_date: null,
+            p_result_code: 0,
+            p_result_description: result.ResultDesc ?? "Safaricom STK Query confirmed payment",
+          });
+          if (confirmationError || confirmed !== true) {
+            throw new Error("Could not complete the Safaricom-confirmed order.");
+          }
         }
       } catch (error) {
         // A query timeout or a still-processing response must never be treated as a failed payment.
