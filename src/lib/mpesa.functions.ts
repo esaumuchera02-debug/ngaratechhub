@@ -478,7 +478,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       amountKes = Math.round(subtotal) + deliveryFeeKes;
       order = null;
       ({ data: order, error: orderError } = await supabaseAdmin.from("orders")
-        .insert({ ...orderPayload, amount_kes: amountKes, discount_kes: 0 }).select("id").single());
+        .insert({ ...orderPayload, amount_kes: amountKes, discount_kes: 0, welcome_discount_kes: 0 }).select("id").single());
     }
     if (orderError || !order) {
       console.error("[M-PESA] Order insert failed", {
