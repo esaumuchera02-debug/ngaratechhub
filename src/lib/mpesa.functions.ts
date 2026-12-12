@@ -462,6 +462,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       items: snapshot,
       amount_kes: amountKes,
       discount_kes: discountKes,
+      welcome_discount_kes: discountKes,
       status: "pending_payment",
       fulfilment_method: data.fulfilmentMethod,
       delivery_address: normalizedAddress,
