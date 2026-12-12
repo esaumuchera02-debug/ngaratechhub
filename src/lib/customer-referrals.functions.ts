@@ -38,6 +38,23 @@ export const getMyReferralCode = createServerFn({ method: "GET" })
     if (existing.error) throw new Error("Referral details are temporarily unavailable.");
     if (existing.data?.referral_code) return { code: existing.data.referral_code };
 
+    // Reuse an older email-based seed code where the verified account email
+    // matches, attaching its verified phone instead of creating a duplicate.
+    if (identity.email) {
+      const legacy = await referrals.from("customer_referrals")
+        .select("id,referral_code")
+        .eq("referrer_email", identity.email)
+        .is("referred_email", null).is("referred_phone", null).maybeSingle();
+      if (legacy.error) throw new Error("Referral details are temporarily unavailable.");
+      if (legacy.data?.referral_code) {
+        const linked = await referrals.from("customer_referrals")
+          .update({ referrer_phone: identity.phone })
+          .eq("id", legacy.data.id).is("referrer_phone", null);
+        if (linked.error) throw new Error("We couldn't link your verified phone to your referral code.");
+        return { code: legacy.data.referral_code };
+      }
+    }
+
     for (let attempt = 0; attempt < 4; attempt++) {
       const code = randomBytes(4).toString("hex").toUpperCase();
       const created = await referrals.from("customer_referrals")
