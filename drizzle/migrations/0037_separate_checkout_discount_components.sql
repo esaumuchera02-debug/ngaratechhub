@@ -20,6 +20,13 @@ update public.orders o
 set loyalty_discount_kes = coalesce(r.loyalty_kes, 0),
     welcome_discount_kes = case
       when o.payment_method = 'mpesa'
+        and not exists (
+          select 1
+          from jsonb_array_elements(
+            case when jsonb_typeof(o.items) = 'array' then o.items else '[]'::jsonb end
+          ) line
+          where coalesce(line->>'sale_type', '') like 'walk_in%'
+        )
         then greatest(0, coalesce(o.discount_kes, 0) - coalesce(r.loyalty_kes, 0))
       else 0
     end
