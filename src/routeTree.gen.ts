@@ -36,6 +36,8 @@ import { Route as PrintTrackTokenRouteImport } from './routes/print.track.$token
 import { Route as ServicesPrintingSlugRouteImport } from './routes/services.printing.$slug'
 import { Route as ApiPublicDocumentsTokenRouteImport } from './routes/api.public.documents.$token'
 import { Route as ApiPublicMpesaCallbackRouteImport } from './routes/api.public.mpesa.callback'
+import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
+import { Route as LovableEmailAuthWebhookRouteImport } from './routes/lovable/email/auth/webhook'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
 const IndexRoute = IndexRouteImport.update({
@@ -176,6 +178,16 @@ const ApiPublicMpesaCallbackRoute = ApiPublicMpesaCallbackRouteImport.update({
   path: '/api/public/mpesa/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const LovableEmailAuthPreviewRoute = LovableEmailAuthPreviewRouteImport.update({
+  id: '/lovable/email/auth/preview',
+  path: '/lovable/email/auth/preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LovableEmailAuthWebhookRoute = LovableEmailAuthWebhookRouteImport.update({
+  id: '/lovable/email/auth/webhook',
+  path: '/lovable/email/auth/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LovableEmailTransactionalPreviewRoute =
   LovableEmailTransactionalPreviewRouteImport.update({
     id: '/lovable/email/transactional/preview',
@@ -210,6 +222,8 @@ export interface FileRoutesByFullPath {
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
   '/api/public/documents/$token': typeof ApiPublicDocumentsTokenRoute
   '/api/public/mpesa/callback': typeof ApiPublicMpesaCallbackRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesByTo {
@@ -238,6 +252,8 @@ export interface FileRoutesByTo {
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
   '/api/public/documents/$token': typeof ApiPublicDocumentsTokenRoute
   '/api/public/mpesa/callback': typeof ApiPublicMpesaCallbackRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRoutesById {
@@ -269,6 +285,8 @@ export interface FileRoutesById {
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
   '/api/public/documents/$token': typeof ApiPublicDocumentsTokenRoute
   '/api/public/mpesa/callback': typeof ApiPublicMpesaCallbackRoute
+  '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
+  '/lovable/email/auth/webhook': typeof LovableEmailAuthWebhookRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
 export interface FileRouteTypes {
@@ -300,6 +318,8 @@ export interface FileRouteTypes {
     | '/services/printing/$slug'
     | '/api/public/documents/$token'
     | '/api/public/mpesa/callback'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -328,6 +348,8 @@ export interface FileRouteTypes {
     | '/services/printing/$slug'
     | '/api/public/documents/$token'
     | '/api/public/mpesa/callback'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
   id:
     | '__root__'
@@ -358,6 +380,8 @@ export interface FileRouteTypes {
     | '/services/printing/$slug'
     | '/api/public/documents/$token'
     | '/api/public/mpesa/callback'
+    | '/lovable/email/auth/preview'
+    | '/lovable/email/auth/webhook'
     | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
 }
@@ -384,6 +408,8 @@ export interface RootRouteChildren {
   PrintTrackTokenRoute: typeof PrintTrackTokenRoute
   ApiPublicDocumentsTokenRoute: typeof ApiPublicDocumentsTokenRoute
   ApiPublicMpesaCallbackRoute: typeof ApiPublicMpesaCallbackRoute
+  LovableEmailAuthPreviewRoute: typeof LovableEmailAuthPreviewRoute
+  LovableEmailAuthWebhookRoute: typeof LovableEmailAuthWebhookRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
 
@@ -578,6 +604,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMpesaCallbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lovable/email/auth/preview': {
+      id: '/lovable/email/auth/preview'
+      path: '/lovable/email/auth/preview'
+      fullPath: '/lovable/email/auth/preview'
+      preLoaderRoute: typeof LovableEmailAuthPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lovable/email/auth/webhook': {
+      id: '/lovable/email/auth/webhook'
+      path: '/lovable/email/auth/webhook'
+      fullPath: '/lovable/email/auth/webhook'
+      preLoaderRoute: typeof LovableEmailAuthWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/lovable/email/transactional/preview': {
       id: '/lovable/email/transactional/preview'
       path: '/lovable/email/transactional/preview'
@@ -640,6 +680,8 @@ const rootRouteChildren: RootRouteChildren = {
   PrintTrackTokenRoute: PrintTrackTokenRoute,
   ApiPublicDocumentsTokenRoute: ApiPublicDocumentsTokenRoute,
   ApiPublicMpesaCallbackRoute: ApiPublicMpesaCallbackRoute,
+  LovableEmailAuthPreviewRoute: LovableEmailAuthPreviewRoute,
+  LovableEmailAuthWebhookRoute: LovableEmailAuthWebhookRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
 export const routeTree = rootRouteImport
