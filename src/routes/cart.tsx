@@ -29,6 +29,9 @@ function CartPage() {
   const { items, total, clear, lastAddedId, ready } = useCart();
   const toShop = !!lastAddedId && !lastAddedId.startsWith("svc-");
   const pending = items.some((i) => i.price == null || i.pending?.length);
+  const eligibleProductSubtotal = items.filter((item) => item.productId || !item.id.startsWith("svc-")).reduce((sum, item) => sum + (item.price ?? 0) * item.qty, 0);
+  const rewardPointsOnPayment = Math.floor(eligibleProductSubtotal / 100);
+  const nextRewardMilestone = (Math.floor(eligibleProductSubtotal / 100) + 1) * 100;
   const checkoutRef = useRef<HTMLDivElement>(null);
   const [checkoutVisible, setCheckoutVisible] = useState(false);
 
@@ -82,7 +85,7 @@ function CartPage() {
           </div>
 
           <aside className="rounded-2xl border bg-card p-5 shadow-sm sm:p-6 lg:sticky lg:top-24" aria-label="Cart summary">
-            <div className="mb-4 rounded-xl border border-primary/30 bg-primary/5 p-4"><p className="text-xs font-extrabold uppercase tracking-wider text-primary">ONLINE CHECKOUT OFFER</p><p className="mt-1 text-2xl font-black">GET 5% OFF</p><p className="mt-1 text-xs text-muted-foreground">Pay online with M-PESA and save 5% on your products. Discount applied automatically at checkout.</p></div>
+            <div className="mb-4 rounded-xl border border-[#FF6F61]/35 bg-[#FF6F61]/5 p-4"><p className="text-xs font-extrabold uppercase tracking-wider text-[#D9574B]">FIRST-ORDER OFFER</p><p className="mt-1 text-2xl font-black text-[#2C3E50]">GET 5% OFF</p><p className="mt-1 text-xs text-muted-foreground">Optional: verify your email at checkout to claim 5% off your first eligible shop order.</p></div>{eligibleProductSubtotal > 0 && <div className="mb-5 rounded-xl border border-[#2C3E50]/15 bg-[#2C3E50]/[0.03] p-4"><div className="flex items-center justify-between gap-3"><p className="text-sm font-bold text-[#2C3E50]">Ngara Rewards</p><span className="rounded-full bg-[#F9E79F] px-2.5 py-1 text-[11px] font-extrabold text-[#2C3E50]">{rewardPointsOnPayment} pts on payment</span></div><p className="mt-1 text-xs text-muted-foreground">Earn 1 point for every KES 100 spent on eligible phone accessories.</p><div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-[#FF6F61] transition-all" style={{ width: `${Math.min(100, (eligibleProductSubtotal % 100))}%` }} /></div><p className="mt-2 text-xs font-medium text-[#2C3E50]">{eligibleProductSubtotal % 100 === 0 ? `Add KES 100 to earn your next point.` : `Add ${formatKES(nextRewardMilestone - eligibleProductSubtotal)} to earn another point.`} <span className="text-muted-foreground">Use the same M-PESA number to collect your points.</span></p></div>}
             <h2 className="text-lg font-bold tracking-tight">Order summary</h2>
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between gap-3">
