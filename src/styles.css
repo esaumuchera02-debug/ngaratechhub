@@ -644,3 +644,69 @@ html.dark .admin-main img,
 @keyframes nth-shop-grid-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 .shop-product-grid-enter { animation: nth-shop-grid-enter 220ms cubic-bezier(.16,1,.3,1) both; }
 @media (prefers-reduced-motion: reduce) { .shop-product-grid-enter { animation: none !important; } }
+
+
+/* Cohesive site navigation motion */
+.site-header { transition: background-color 280ms ease, box-shadow 280ms ease, border-color 280ms ease; }
+.site-header-scrolled {
+  background: color-mix(in oklch, var(--background) 88%, transparent);
+  backdrop-filter: blur(16px) saturate(165%);
+  border-color: color-mix(in oklch, var(--foreground) 12%, transparent);
+  box-shadow: 0 8px 24px -18px color-mix(in oklch, var(--foreground) 35%, transparent);
+}
+.mobile-nav-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateX(18px);
+  border-top: 0 solid var(--color-border);
+  transition: grid-template-rows 260ms cubic-bezier(.2,.8,.2,1), opacity 200ms ease, transform 260ms cubic-bezier(.2,.8,.2,1), border-width 200ms ease;
+}
+.mobile-nav-panel > nav { min-height: 0; overflow: hidden; }
+.mobile-nav-panel.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translateX(0);
+  border-top-width: 1px;
+}
+.mobile-nav-link {
+  opacity: 0;
+  transform: translateX(10px);
+  transition: opacity 220ms ease, transform 260ms cubic-bezier(.2,.8,.2,1), color 180ms ease;
+  transition-delay: 0ms;
+}
+.mobile-nav-panel.is-open .mobile-nav-link {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: calc(var(--nav-index, 0) * 40ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-header, .mobile-nav-panel, .mobile-nav-link { transition: none !important; }
+  .mobile-nav-panel, .mobile-nav-link { transform: none !important; }
+}
+
+
+/* M-PESA waiting feedback: calm radar rings around the phone icon */
+.mpesa-radar {
+  position: relative;
+  display: inline-grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  place-items: center;
+  isolation: isolate;
+}
+.mpesa-radar::before, .mpesa-radar::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1.5px solid rgb(16 185 129 / .55);
+  border-radius: 9999px;
+  animation: nth-mpesa-radar 2s ease-out infinite;
+}
+.mpesa-radar::after { animation-delay: 1s; }
+@keyframes nth-mpesa-radar {
+  0% { transform: scale(.65); opacity: .85; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .mpesa-radar::before, .mpesa-radar::after { animation: none !important; opacity: .25; } }
