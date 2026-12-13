@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      welcome_offer_signups: {
+        Row: {
+          created_at: string
+          email: string
+          first_name: string
+          id: string
+          phone: string | null
+          source: string
+          whatsapp_marketing_opt_in: boolean
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          first_name: string
+          id?: string
+          phone?: string | null
+          source?: string
+          whatsapp_marketing_opt_in?: boolean
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          first_name?: string
+          id?: string
+          phone?: string | null
+          source?: string
+          whatsapp_marketing_opt_in?: boolean
+        }
+        Relationships: []
+      }
       abandoned_carts: {
         Row: {
           cart_items: NonNullable<Json>
