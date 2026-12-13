@@ -67,7 +67,7 @@ beforeEach(() => {
   window.sessionStorage.setItem("nth-checkout-session", "123e4567-e89b-42d3-a456-426614174002");
   mocks.initiate.mockReset().mockResolvedValue(checkoutResult);
   mocks.sendCode.mockReset().mockResolvedValue({ sent: true });
-  mocks.verifyCode.mockReset().mockResolvedValue({ verificationToken: "verified-token-for-test" });
+  mocks.verifyCode.mockReset().mockResolvedValue({ verificationToken: "verified-token-for-test", firstOrderDiscountEligible: true });
   mocks.status.mockReset();
   vi.useFakeTimers();
 });
