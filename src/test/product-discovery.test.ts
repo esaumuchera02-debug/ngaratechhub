@@ -13,6 +13,8 @@ describe("catalogue suggestions", () => {
     const caseProduct: Product = { ...product("case", "Phone Cases"), name: "Clear Phone Case", compatible_models: ["iPhone 16 Pro"], available_colours: ["Hot Pink"] };
     expect(productMatchesSearch(caseProduct, "iPhone 16 Pro")).toBe(true);
     expect(productMatchesSearch(caseProduct, "hot pink")).toBe(true);
+    expect(productMatchesSearch(caseProduct, "case iPhone 16 Pro")).toBe(true);
+    expect(productMatchesSearch(caseProduct, "iPhone-16 Pro case")).toBe(true);
     expect(productMatchesSearch(caseProduct, "Galaxy S24")).toBe(false);
   });
   it("lists only exact phone models present in active catalogue products", () => {
