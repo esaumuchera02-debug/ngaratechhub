@@ -347,7 +347,13 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         details: orderError?.details ?? null,
         hint: orderError?.hint ?? null,
       });
-      throw new Error("We couldn't create your order. Please try again.");
+      if (orderError?.code === "42703") {
+        throw new Error("Checkout is missing a database update. Please try again shortly or contact the shop.");
+      }
+      if (orderError?.code === "23514" || orderError?.code === "23502") {
+        throw new Error("The order details could not be saved because the checkout database needs attention. Please contact the shop.");
+      }
+      throw new Error("We couldn't save your order details. Please try again or contact the shop if this continues.");
     }
 
     let loyaltyPointsRedeemed = 0;
