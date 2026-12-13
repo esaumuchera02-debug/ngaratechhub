@@ -54,7 +54,7 @@ export function SiteHeader() {
   }, [open]);
 
   return (
-    <header className={\`site-header glass-bar sticky top-0 z-40 border-b transition-[background-color,box-shadow,border-color] duration-300 \${scrolled ? "site-header-scrolled" : ""}\`}>
+    <header className={`site-header glass-bar sticky top-0 z-40 border-b transition-[background-color,box-shadow,border-color] duration-300 ${scrolled ? "site-header-scrolled" : ""}`}>
       <div className="container-site flex h-16 items-center justify-between gap-4">
         <Logo />
         <nav className="hidden items-center gap-6 md:flex" aria-label="Main navigation">
@@ -73,7 +73,7 @@ export function SiteHeader() {
             {signedIn && <span aria-label="Signed in" className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-background" />}
           </Link>
           <Link to="/cart" className="relative inline-flex h-10 w-10 items-center justify-center rounded-md transition-colors duration-200 hover:bg-secondary active:scale-95"
-            aria-label={\`Open cart (\${count} items)\`}>
+            aria-label={`Open cart (${count} items)`}>
             <ShoppingBag className="h-5 w-5" />
             {count > 0 && <span key={count} className="cart-count-bump absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[0.65rem] font-bold text-brand-foreground shadow-sm">{count}</span>}
           </Link>
@@ -83,7 +83,7 @@ export function SiteHeader() {
           </button>
         </div>
       </div>
-      <div id="mobile-navigation" className={\`mobile-nav-panel md:hidden \${open ? "is-open" : ""}\`} aria-hidden={!open}>
+      <div id="mobile-navigation" className={`mobile-nav-panel md:hidden ${open ? "is-open" : ""}`} aria-hidden={!open}>
         <nav className="container-site flex flex-col py-3" aria-label="Mobile navigation">
           {NAV.map((n, index) => (
             <Link key={n.to} to={n.to} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}
