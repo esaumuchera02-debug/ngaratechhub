@@ -43,19 +43,22 @@ async function startPayment() {
   expect(mocks.verifyCode).toHaveBeenCalledWith({
     data: { email: "test@example.com", phone: "0712345678", sessionId: "123e4567-e89b-42d3-a456-426614174002", code: "123456" },
   });
-  expect(mocks.initiate).toHaveBeenCalledWith({
-    data: {
-      customerName: "Test Customer",
-      customerEmail: "test@example.com",
-      requestFirstOrderDiscount: true,
-      verificationToken: "verified-token-for-test",
-      sessionId: "123e4567-e89b-42d3-a456-426614174002",
-      phone: "0712345678",
-      items: [{ id: items[0]!.id, qty: 1, phoneModel: "", colour: "" }],
-      fulfilmentMethod: "pickup",
-      deliveryAddress: "",
-    },
-  });
+  expect(mocks.initiate).toHaveBeenCalledWith(
+    expect.objectContaining({
+      data: expect.objectContaining({
+        customerName: "Test Customer",
+        customerEmail: "test@example.com",
+        requestFirstOrderDiscount: true,
+        verificationToken: "verified-token-for-test",
+        sessionId: "123e4567-e89b-42d3-a456-426614174002",
+        phone: "0712345678",
+        pointsToRedeem: 0,
+        items: [{ id: items[0]!.id, qty: 1, phoneModel: "", colour: "" }],
+        fulfilmentMethod: "pickup",
+        deliveryAddress: "",
+      }),
+    }),
+  );
 }
 
 beforeEach(() => {

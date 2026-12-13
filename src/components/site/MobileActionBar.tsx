@@ -92,7 +92,7 @@ export function MobileActionBar() {
         target="_blank"
         rel="noreferrer"
         aria-label="Chat with Ngara Tech Hub on WhatsApp"
-        className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] right-4 z-40 grid h-11 w-11 place-items-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lg transition-transform hover:scale-105 active:scale-95 md:hidden"
+        className={`fixed ${path.startsWith("/shop/") ? "bottom-[calc(10.5rem+env(safe-area-inset-bottom))]" : "bottom-[calc(5.25rem+env(safe-area-inset-bottom))]"} right-4 z-40 grid h-11 w-11 place-items-center rounded-full bg-whatsapp text-whatsapp-foreground shadow-lg transition-transform hover:scale-105 active:scale-95 md:hidden`}
       >
         <WhatsAppIcon />
       </a>
