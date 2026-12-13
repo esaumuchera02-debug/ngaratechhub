@@ -26,6 +26,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const [phone, setPhone] = useState("");
   const [checkoutSessionId, setCheckoutSessionId] = useState("");
   const [requestFirstOrderDiscount, setRequestFirstOrderDiscount] = useState(false);
+  const [firstOrderDiscountUnavailable, setFirstOrderDiscountUnavailable] = useState(false);
   const [redeemLoyalty, setRedeemLoyalty] = useState(false);
   const [pointsToRedeem, setPointsToRedeem] = useState("0");
   const [emailCode, setEmailCode] = useState("");
@@ -137,7 +138,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
 
   const confirmEmailCode = async () => {
     setVerifyingEmail(true); setMessage("");
-    try { const result = await verifyCheckoutEmailCode({ data: { email, phone, sessionId: checkoutSessionId, code: emailCode } }); setVerificationToken(result.verificationToken); setEmailVerified(true); setMessage("Email verified. You can now request your M-PESA payment prompt."); }
+    try { const result = await verifyCheckoutEmailCode({ data: { email, phone, sessionId: checkoutSessionId, code: emailCode } }); setVerificationToken(result.verificationToken); setEmailVerified(true); setFirstOrderDiscountUnavailable(!result.firstOrderDiscountEligible); if (!result.firstOrderDiscountEligible) { setRequestFirstOrderDiscount(false); setMessage("You’ve already enjoyed your 5% first-order discount. This offer can only be redeemed once per customer."); } else { setMessage("Email verified. Your 5% first-order offer is available."); } }
     catch (error) { setMessage(error instanceof Error ? error.message : "Could not verify email."); }
     finally { setVerifyingEmail(false); }
   };
@@ -276,14 +277,15 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           <fieldset className="space-y-3 border-0 p-0 sm:rounded-lg sm:border sm:p-3">
           <legend className="px-1 text-sm font-semibold">2. Contact details</legend>
           <div className="space-y-1.5"><Label htmlFor="mpesa-customer-name">Your name</Label><Input id="mpesa-customer-name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required /></div>
-          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-email">Email address (for your order invoice and receipt)</Label><Input id="mpesa-customer-email" type="email" autoComplete="email" value={email} onChange={(event) => { setEmail(event.target.value); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); }} maxLength={255} required /></div>
-          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-phone">M-PESA phone number</Label><Input id="mpesa-customer-phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="07XX XXX XXX or +254 7XX XXX XXX" value={phone} onChange={(event) => { setPhone(event.target.value); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setEmailCode(""); }} required />{(() => { try { normalizeKenyanPhone(phone); return <p className="flex items-center gap-1 text-xs font-semibold text-green-700"><CircleCheck className="h-3.5 w-3.5" /> Safaricom M-PESA number ready</p>; } catch { return phone.trim().length >= 10 ? <p className="text-xs text-destructive">Enter a valid Kenyan number starting 07, 01, 254 or +254.</p> : <p className="text-xs text-muted-foreground">Accepts 07XX, 01XX, 254 or +254 formats.</p>; } })()}</div>
+          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-email">Email address (for your order invoice and receipt)</Label><Input id="mpesa-customer-email" type="email" autoComplete="email" value={email} onChange={(event) => { setEmail(event.target.value); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setFirstOrderDiscountUnavailable(false); }} maxLength={255} required /></div>
+          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-phone">M-PESA phone number</Label><Input id="mpesa-customer-phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="07XX XXX XXX or +254 7XX XXX XXX" value={phone} onChange={(event) => { setPhone(event.target.value); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setEmailCode(""); setFirstOrderDiscountUnavailable(false); }} required />{(() => { try { normalizeKenyanPhone(phone); return <p className="flex items-center gap-1 text-xs font-semibold text-green-700"><CircleCheck className="h-3.5 w-3.5" /> Safaricom M-PESA number ready</p>; } catch { return phone.trim().length >= 10 ? <p className="text-xs text-destructive">Enter a valid Kenyan number starting 07, 01, 254 or +254.</p> : <p className="text-xs text-muted-foreground">Accepts 07XX, 01XX, 254 or +254 formats.</p>; } })()}</div>
           </fieldset>
           <div className="space-y-3 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <label className="flex cursor-pointer items-start gap-3">
               <input
                 type="checkbox"
                 checked={requestFirstOrderDiscount}
+                disabled={firstOrderDiscountUnavailable}
                 onChange={(event) => {
                   setRequestFirstOrderDiscount(event.target.checked);
                   setEmailVerified(false);
@@ -299,6 +301,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
                 <span className="mt-1 block text-xs text-muted-foreground">Save 5% on eligible first orders. Email verification is only needed if you choose this offer.</span>
               </span>
             </label>
+            {firstOrderDiscountUnavailable && <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">You’ve already enjoyed your 5% first-order discount. Thank you for shopping with Ngara Tech Hub — this offer can only be redeemed once per customer.</p>}
             {(requestFirstOrderDiscount || redeemLoyalty) && <div className="space-y-2 border-t pt-3">
               <div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold">Verify your email for rewards</p>{emailVerified && <span className="text-xs font-semibold text-green-700">Verified</span>}</div>
               {!emailVerified && <>
