@@ -12,12 +12,12 @@ export function CartItemList({ items, highlightId, roomy = false }: { items: Car
         return (
           <li
             key={i.id}
-            className={roomy ? `rounded-xl border bg-card p-4 transition-shadow duration-300 sm:p-5 ${isNew ? "border-brand ring-1 ring-brand" : ""}` : "py-4"}
+            className={roomy ? `rounded-xl border bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-300 sm:p-5 lg:p-6 lg:hover:-translate-y-0.5 lg:hover:shadow-md ${isNew ? "border-brand ring-1 ring-brand" : ""}` : "py-4"}
           >
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
                 {isNew && <span className="mb-1.5 inline-flex rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-bold text-brand">Just added</span>}
-                <p className={`font-semibold ${roomy ? "text-base" : "truncate text-sm"}`}>{i.name}</p>
+                <p className={`font-semibold leading-snug ${roomy ? "text-base lg:text-lg" : "truncate text-sm"}`}>{i.name}</p>
                 <p className="text-xs text-muted-foreground">
                   {i.price == null && i.details ? "Price confirmed on WhatsApp" : `${formatKES(i.price)}${i.details ? " per order" : " each"}`}
                 </p>
@@ -47,13 +47,13 @@ export function CartItemList({ items, highlightId, roomy = false }: { items: Car
               <p className="mt-0.5 text-[11px] text-foreground/70">To confirm: {i.pending.join(", ")}</p>
             )}
 
-            <div className="mt-3 flex items-center justify-between gap-3">
-              <div className="flex items-center rounded-md border">
-                <button className="rounded-l-md p-2 transition-colors duration-200 hover:bg-secondary active:scale-90" onClick={() => setQty(i.id, i.qty - 1)} aria-label={`Decrease quantity of ${i.name}`}><Minus className="h-3.5 w-3.5" /></button>
+            <div className={`mt-4 flex items-center justify-between gap-3 ${roomy ? "border-t pt-4" : ""}`}>
+              <div className="flex items-center rounded-lg border bg-background">
+                <button className="rounded-l-lg p-2.5 transition-colors duration-200 hover:bg-secondary active:scale-90 lg:p-3" onClick={() => setQty(i.id, i.qty - 1)} aria-label={`Decrease quantity of ${i.name}`}><Minus className="h-3.5 w-3.5" /></button>
                 <span className="w-8 text-center text-sm font-semibold" aria-label={`Quantity of ${i.name}`}>{i.qty}</span>
-                <button className="rounded-r-md p-2 transition-colors duration-200 hover:bg-secondary active:scale-90" onClick={() => setQty(i.id, i.qty + 1)} aria-label={`Increase quantity of ${i.name}`}><Plus className="h-3.5 w-3.5" /></button>
+                <button className="rounded-r-lg p-2.5 transition-colors duration-200 hover:bg-secondary active:scale-90 lg:p-3" onClick={() => setQty(i.id, i.qty + 1)} aria-label={`Increase quantity of ${i.name}`}><Plus className="h-3.5 w-3.5" /></button>
               </div>
-              <p className="text-sm font-bold">{i.price == null ? "On WhatsApp" : formatKES(i.price * i.qty)}</p>
+              <p className="text-sm font-extrabold tabular-nums lg:text-base">{i.price == null ? "On WhatsApp" : formatKES(i.price * i.qty)}</p>
             </div>
           </li>
         );
