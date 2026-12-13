@@ -138,7 +138,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
 
   const confirmEmailCode = async () => {
     setVerifyingEmail(true); setMessage("");
-    try { const result = await verifyCheckoutEmailCode({ data: { email, phone, sessionId: checkoutSessionId, code: emailCode } }); setVerificationToken(result.verificationToken); setEmailVerified(true); setFirstOrderDiscountUnavailable(!result.firstOrderDiscountEligible); if (!result.firstOrderDiscountEligible) { setRequestFirstOrderDiscount(false); setMessage("You’ve already enjoyed your 5% first-order discount. This offer can only be redeemed once per customer."); } else { setMessage("Email verified. Your 5% first-order offer is available."); } }
+    try { const result = await verifyCheckoutEmailCode({ data: { email, phone, sessionId: checkoutSessionId, code: emailCode } }); setVerificationToken(result.verificationToken); setEmailVerified(true); setFirstOrderDiscountUnavailable(!result.firstOrderDiscountEligible); if (!result.firstOrderDiscountEligible) { setRequestFirstOrderDiscount(false); setMessage(""); } else { setMessage("Email verified. Your 5% first-order offer is available."); } }
     catch (error) { setMessage(error instanceof Error ? error.message : "Could not verify email."); }
     finally { setVerifyingEmail(false); }
   };
