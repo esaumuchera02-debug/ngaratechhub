@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { triggerHaptic } from "@/lib/haptics";
 
 export type CartLine = { label: string; amount?: number | undefined };
 
@@ -60,6 +61,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [items, loaded]);
 
   const add: CartCtx["add"] = (item, qty = 1) => {
+    triggerHaptic("success");
     setLastAddedId(item.id);
     setItems((prev) => {
       const ex = prev.find((p) => p.id === item.id);
@@ -67,9 +69,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
       return [...prev, { ...item, qty }];
     });
   };
-  const setQty = (id: string, qty: number) =>
+  const setQty = (id: string, qty: number) => {
+    triggerHaptic(qty <= 0 ? "warning" : "tap");
     setItems((prev) => (qty <= 0 ? prev.filter((p) => p.id !== id) : prev.map((p) => (p.id === id ? { ...p, qty } : p))));
-  const remove = (id: string) => setItems((prev) => prev.filter((p) => p.id !== id));
+  };
+  const remove = (id: string) => {
+    triggerHaptic("tap");
+    setItems((prev) => prev.filter((p) => p.id !== id));
+  };
   const clear = () => setItems([]);
   const count = items.reduce((s, i) => s + i.qty, 0);
   const total = cartTotal(items);
