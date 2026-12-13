@@ -681,19 +681,21 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
     // did not complete (for example, if the callback was interrupted between writes).
     // A successful payment row is only written after Daraja verification.
     if (order.status === "pending_payment" && payment.status === "success") {
-      const { error: reconcileError } = await supabaseAdmin.from("orders")
-        .update({
-          status: "paid",
-          paid_at: new Date().toISOString(),
-          payment_method: "mpesa",
-          payment_reference: payment.mpesa_receipt_number,
-        })
-        .eq("id", data.orderId)
-        .eq("status", "pending_payment");
-      if (reconcileError) {
+      // A payment row is marked successful only after Daraja verification. Reconcile
+      // through the same atomic confirmation RPC used by callbacks and STK queries,
+      // so loyalty, fulfilment and receipt-related order transitions are consistent.
+      const { data: confirmed, error: reconcileError } = await (supabaseAdmin as any).rpc("confirm_mpesa_order_payment", {
+        p_order_id: data.orderId,
+        p_payment_id: payment.id,
+        p_receipt: payment.mpesa_receipt_number,
+        p_transaction_date: null,
+        p_result_code: 0,
+        p_result_description: "Previously verified M-PESA payment reconciled during status check",
+      });
+      if (reconcileError || confirmed !== true) {
         console.error("[M-PESA] Could not reconcile an already-confirmed payment", {
           orderId: data.orderId,
-          message: reconcileError.message,
+          message: reconcileError?.message ?? "Confirmation RPC did not update the order",
         });
         throw new Error("Payment is confirmed, but the order update needs attention.");
       }
