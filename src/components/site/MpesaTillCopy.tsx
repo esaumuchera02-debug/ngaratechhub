@@ -10,6 +10,7 @@ export function MpesaTillCopy() {
     try {
       await navigator.clipboard.writeText(BUSINESS.mpesaTill);
       setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
       toast.success("Till number copied", { description: "Open M-PESA → Lipa na M-PESA → Buy Goods. Till: " + BUSINESS.mpesaTill });
     } catch {
       setCopied(false);
