@@ -77,7 +77,7 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
         : query.select(printFields);
       return selected
         .eq("kind", "print_order")
-        .ilike("email", (verifiedEmail ?? "").replace(/[\\%_]/g, "\\$&"))
+        .eq("email", verifiedEmail ?? "")
         .order("created_at", { ascending: false })
         .limit(50);
     };
