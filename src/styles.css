@@ -644,3 +644,50 @@ html.dark .admin-main img,
 @keyframes nth-shop-grid-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 .shop-product-grid-enter { animation: nth-shop-grid-enter 220ms cubic-bezier(.16,1,.3,1) both; }
 @media (prefers-reduced-motion: reduce) { .shop-product-grid-enter { animation: none !important; } }
+
+
+/* Native-feel shop feedback: transform + opacity, with reduced-motion support. */
+@keyframes nth-product-image-in {
+  from { opacity: .35; transform: scale(.985); }
+  to { opacity: 1; transform: scale(1); }
+}
+.nth-product-image { animation: nth-product-image-in 180ms cubic-bezier(.2,.75,.25,1) both; }
+.nth-colour-swatch { transform: scale(1); transition: transform 180ms cubic-bezier(.16,1,.3,1), box-shadow 180ms ease; }
+.nth-colour-swatch.is-selected { transform: scale(1.1); }
+.nth-colour-check { animation: nth-added-check 180ms cubic-bezier(.16,1,.3,1) both; }
+.nth-product-zoom-backdrop { animation: nth-zoom-backdrop-in 180ms ease-out both; }
+.nth-product-zoom-image { animation: nth-product-image-in 220ms cubic-bezier(.2,.75,.25,1) both; }
+@keyframes nth-zoom-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+
+.nth-stk-radar { position: relative; display: grid; width: 2.75rem; height: 2.75rem; flex: 0 0 auto; place-items: center; border-radius: 9999px; color: #059669; background: rgb(16 185 129 / .10); }
+.nth-stk-radar::before, .nth-stk-radar::after { content: ""; position: absolute; inset: 0; border: 1.5px solid rgb(16 185 129 / .55); border-radius: inherit; animation: nth-stk-radar 1.8s ease-out infinite; }
+.nth-stk-radar::after { animation-delay: .9s; }
+@keyframes nth-stk-radar { 0% { transform: scale(.8); opacity: .8; } 100% { transform: scale(1.55); opacity: 0; } }
+.nth-payment-success { position: relative; overflow: hidden; animation: nth-success-enter 360ms cubic-bezier(.16,1,.3,1) both; }
+@keyframes nth-success-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.nth-payment-check { animation: nth-check-draw 420ms cubic-bezier(.16,1,.3,1) both; }
+@keyframes nth-check-draw { 0% { opacity: 0; transform: scale(.55) rotate(-18deg); } 65% { opacity: 1; transform: scale(1.16) rotate(4deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+.nth-payment-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.nth-payment-confetti span { position: absolute; top: 45%; left: 50%; width: 5px; height: 9px; border-radius: 2px; opacity: 0; background: #10b981; animation: nth-confetti-pop 650ms cubic-bezier(.16,1,.3,1) both; }
+.nth-payment-confetti span:nth-child(2n) { background: #4AB1EC; }
+.nth-payment-confetti span:nth-child(1) { --x: -54px; --y: -28px; }
+.nth-payment-confetti span:nth-child(2) { --x: -30px; --y: -44px; animation-delay: 25ms; }
+.nth-payment-confetti span:nth-child(3) { --x: 2px; --y: -52px; animation-delay: 45ms; }
+.nth-payment-confetti span:nth-child(4) { --x: 34px; --y: -38px; animation-delay: 15ms; }
+.nth-payment-confetti span:nth-child(5) { --x: 56px; --y: -12px; animation-delay: 55ms; }
+.nth-payment-confetti span:nth-child(6) { --x: 42px; --y: 18px; animation-delay: 35ms; }
+.nth-payment-confetti span:nth-child(7) { --x: -28px; --y: 24px; animation-delay: 65ms; }
+.nth-payment-confetti span:nth-child(8) { --x: -58px; --y: 8px; animation-delay: 5ms; }
+@keyframes nth-confetti-pop { 0% { opacity: 0; transform: translate(0,0) rotate(0) scale(.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x),var(--y)) rotate(150deg) scale(1); } }
+
+/* Sheet, drawer and accordion movement stays short and subtle. */
+[data-radix-dialog-overlay] { transition: opacity 220ms ease; }
+[data-radix-dialog-content] { transition: transform 220ms cubic-bezier(.16,1,.3,1), opacity 220ms ease; }
+[data-radix-accordion-content] { will-change: height; }
+@media (prefers-reduced-motion: reduce) {
+  .nth-product-image, .nth-colour-check, .nth-product-zoom-backdrop, .nth-product-zoom-image,
+  .nth-stk-radar::before, .nth-stk-radar::after, .nth-payment-success, .nth-payment-check,
+  .nth-payment-confetti span { animation: none !important; }
+  .nth-colour-swatch, [data-radix-dialog-overlay], [data-radix-dialog-content] { transition: none !important; }
+  .nth-colour-swatch.is-selected { transform: none !important; }
+}
