@@ -225,6 +225,13 @@
       "when": 1796995200000,
       "tag": "0032_collection_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797160000000,
+      "tag": "0036_manual_delivery_fee_checkout",
+      "breakpoints": true
     }
   ]
 }

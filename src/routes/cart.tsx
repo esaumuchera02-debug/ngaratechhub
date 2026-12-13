@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { ArrowLeft, RotateCcw, ShoppingBag, CreditCard } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, RotateCcw, ShoppingBag, ArrowRight } from "lucide-react";
 import { readOrderHistory, reorderItems, useCart, type PastOrder } from "@/lib/cart";
 import { formatKES } from "@/lib/business";
 import { pageHead } from "@/lib/seo";
@@ -29,6 +29,18 @@ function CartPage() {
   const { items, total, clear, lastAddedId, ready } = useCart();
   const toShop = !!lastAddedId && !lastAddedId.startsWith("svc-");
   const pending = items.some((i) => i.price == null || i.pending?.length);
+  const checkoutRef = useRef<HTMLDivElement>(null);
+  const [checkoutVisible, setCheckoutVisible] = useState(false);
+
+  useEffect(() => {
+    const target = checkoutRef.current;
+    if (!target || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setCheckoutVisible(entry.isIntersecting);
+    }, { threshold: 0.12 });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [items.length]);
 
   return (
     <section className="container-site min-h-[min(720px,75vh)] pb-28 pt-10 md:pb-16 md:pt-16">
@@ -70,21 +82,21 @@ function CartPage() {
 
 
             <div className="mt-4"><TrustBadges compact /></div>
-            <div id="online-checkout" className="scroll-mt-24"><MpesaStkCheckout items={items} /></div>
+            <div id="online-checkout" ref={checkoutRef} className="scroll-mt-24"><MpesaStkCheckout items={items} /></div>
             <div className="mt-4"><MpesaPayment /></div>
             <button onClick={clear} className="mt-3 w-full text-xs text-muted-foreground hover:text-foreground">Clear cart</button>
           </aside>
           <div className="lg:col-span-2"><CartRecommendations /></div>
-          <div className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-lg backdrop-blur sm:hidden">
+          {!checkoutVisible && <div className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-lg backdrop-blur sm:hidden">
             <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Items subtotal</p>
                 <p className="truncate text-lg font-extrabold tabular-nums">{formatKES(total)}</p>
                 <p className="text-[10px] text-muted-foreground">{pending ? "Estimated · confirm price" : "Delivery added if selected"}</p>
               </div>
-              <div className="flex shrink-0 items-center gap-2"><MpesaPayment compact /><a href="#online-checkout" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground shadow-sm"><CreditCard className="h-4 w-4" /> Pay</a></div>
+              <a href="#online-checkout" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground shadow-sm"><ArrowRight className="h-4 w-4" /> Proceed to Checkout</a>
             </div>
-          </div>
+          </div>}
         </div>
       )}
 
