@@ -156,7 +156,8 @@ export const verifyCheckoutEmailCode = createServerFn({ method: "POST" })
       token_hash: tokenHash, email, phone, session_hash: sessionHash, expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
     });
     if (tokenError) throw new Error("We couldn't complete email verification. Please request a new code.");
-    return { verificationToken };
+    const firstOrderDiscountEligible = !(await hasPreviousPaidOrder(supabaseAdmin, email, phone));
+    return { verificationToken, firstOrderDiscountEligible };
   });
 
 async function hasPreviousPaidOrder(supabaseAdmin: any, email: string, phone: string) {
