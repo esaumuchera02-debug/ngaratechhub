@@ -75,7 +75,7 @@ function CartPage() {
             <button onClick={clear} className="mt-3 w-full text-xs text-muted-foreground hover:text-foreground">Clear cart</button>
           </aside>
           <div className="lg:col-span-2"><CartRecommendations /></div>
-          <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 px-4 pb-3 pt-3 shadow-lg backdrop-blur sm:hidden">
+          <div className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-lg backdrop-blur sm:hidden">
             <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Items subtotal</p>

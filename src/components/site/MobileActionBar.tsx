@@ -23,7 +23,7 @@ export function MobileActionBar() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { count, total } = useCart();
 
-  if (path.startsWith("/admin") || path === "/auth" || isOrderPage(path) || isCheckoutRoute(path)) return null;
+  if (path.startsWith("/admin") || path === "/auth" || path === "/cart" || isOrderPage(path) || isCheckoutRoute(path)) return null;
 
   const homeActive = path === "/";
   const printingActive = isPrintingRoute(path);
