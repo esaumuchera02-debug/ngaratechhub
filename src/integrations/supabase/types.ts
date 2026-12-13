@@ -169,7 +169,9 @@ export type Database = {
           qualifying_order_id: string | null
           referral_code: string
           referred_email: string | null
-          referrer_email: string
+          referrer_email: string | null
+          referrer_phone: string | null
+          referred_phone: string | null
           rewarded_at: string | null
           status: string
         }
@@ -181,7 +183,9 @@ export type Database = {
           qualifying_order_id?: string | null
           referral_code: string
           referred_email?: string | null
-          referrer_email: string
+          referrer_email?: string | null
+          referrer_phone?: string | null
+          referred_phone?: string | null
           rewarded_at?: string | null
           status?: string
         }
@@ -192,7 +196,9 @@ export type Database = {
           qualifying_order_id?: string | null
           referral_code?: string
           referred_email?: string | null
-          referrer_email?: string
+          referrer_email?: string | null
+          referrer_phone?: string | null
+          referred_phone?: string | null
           rewarded_at?: string | null
           status?: string
         }
@@ -283,6 +289,8 @@ export type Database = {
       }
       enquiries: {
         Row: {
+          attachments: NonNullable<Json>
+          collection_reminder_48h_sent_at: string | null
           collection_reminder_sent_at: string | null
           created_at: string
           deposit_kes: number
@@ -303,6 +311,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          attachments?: NonNullable<Json>
+          collection_reminder_48h_sent_at?: string | null
           collection_reminder_sent_at?: string | null
           created_at?: string
           deposit_kes?: number
@@ -322,6 +332,8 @@ export type Database = {
           tracking_token_hash?: string | null
         }
         Update: {
+          attachments?: NonNullable<Json>
+          collection_reminder_48h_sent_at?: string | null
           collection_reminder_sent_at?: string | null
           created_at?: string
           deposit_kes?: number
@@ -441,10 +453,12 @@ export type Database = {
       orders: {
         Row: {
           amount_kes: number
+          attachments: NonNullable<Json>
           billing_address: string | null
           billing_contact_person: string | null
           billing_email: string | null
           cancellation_reason: string | null
+          collection_reminder_48h_sent_at: string | null
           collection_reminder_sent_at: string | null
           company_name: string | null
           completed_at: string | null
@@ -468,14 +482,18 @@ export type Database = {
           refund_status: string | null
           refunded_at: string | null
           status: string
+          welcome_discount_kes: number
+          loyalty_discount_kes: number
         }
         ComputedFields: never
         Insert: {
           amount_kes: number
+          attachments?: NonNullable<Json>
           billing_address?: string | null
           billing_contact_person?: string | null
           billing_email?: string | null
           cancellation_reason?: string | null
+          collection_reminder_48h_sent_at?: string | null
           collection_reminder_sent_at?: string | null
           company_name?: string | null
           completed_at?: string | null
@@ -499,9 +517,12 @@ export type Database = {
           refund_status?: string | null
           refunded_at?: string | null
           status?: string
+          welcome_discount_kes?: number
+          loyalty_discount_kes?: number
         }
         Update: {
           amount_kes?: number
+          attachments?: NonNullable<Json>
           billing_address?: string | null
           billing_contact_person?: string | null
           billing_email?: string | null
@@ -529,6 +550,8 @@ export type Database = {
           refund_status?: string | null
           refunded_at?: string | null
           status?: string
+          welcome_discount_kes?: number
+          loyalty_discount_kes?: number
         }
         Relationships: []
       }
