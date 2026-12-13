@@ -6,7 +6,7 @@ export function productMatchesSearch(p: Product, query: string): boolean {
   const term = query.trim().toLocaleLowerCase();
   if (!term) return true;
   const searchable = [p.name, p.description ?? "", p.category, productCategory(p), productBrand(p), ...(p.compatible_models ?? []), ...Object.keys(p.model_colours ?? {}), ...(p.available_colours ?? [])].join(" ").toLocaleLowerCase().replace(/[^a-z0-9]+/g, " ");
-  const terms = term.replace(/[^a-z0-9]+/g, " ").split(/\\s+/).filter(Boolean);
+  const terms = term.replace(/[^a-z0-9]+/g, " ").split(/\s+/).filter(Boolean);
   return terms.every((word) => searchable.includes(word));
 }
 
