@@ -3,11 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MpesaStkCheckout } from "@/components/site/MpesaStkCheckout";
 import { CartProvider, type CartItem } from "@/lib/cart";
 
-const mocks = vi.hoisted(() => ({ initiate: vi.fn(), status: vi.fn(), quote: vi.fn(), sendCode: vi.fn(), verifyCode: vi.fn() }));
+const mocks = vi.hoisted(() => ({ initiate: vi.fn(), status: vi.fn(), sendCode: vi.fn(), verifyCode: vi.fn() }));
 vi.mock("@/lib/mpesa.functions", () => ({
   initiateMpesaCheckout: mocks.initiate,
   getMpesaOrderStatus: mocks.status,
-  getDeliveryQuote: mocks.quote,
   sendCheckoutEmailCode: mocks.sendCode,
   verifyCheckoutEmailCode: mocks.verifyCode,
 }));
@@ -66,7 +65,6 @@ beforeEach(() => {
   mocks.sendCode.mockReset().mockResolvedValue({ sent: true });
   mocks.verifyCode.mockReset().mockResolvedValue({ verificationToken: "verified-token-for-test" });
   mocks.status.mockReset();
-  mocks.quote.mockReset();
   vi.useFakeTimers();
 });
 
@@ -76,6 +74,32 @@ afterEach(() => {
 });
 
 describe("M-PESA checkout status feedback", () => {
+  it("allows delivery checkout without a route quote and charges products only", async () => {
+    render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
+    fireEvent.click(screen.getByRole("button", { name: /Delivery/ }));
+    fireEvent.change(screen.getByLabelText("Area / zone *"), { target: { value: "other_nairobi" } });
+    fireEvent.change(screen.getByLabelText("Delivery address *"), { target: { value: "Apt 4, Jade Residency, Parklands" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue to customer details" }));
+    fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Delivery Customer" } });
+    fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "delivery@example.com" } });
+    fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pay KES 600 via M-PESA STK" })); await Promise.resolve(); });
+    expect(mocks.initiate).toHaveBeenCalledWith({
+      data: {
+        customerName: "Delivery Customer",
+        customerEmail: "delivery@example.com",
+        requestFirstOrderDiscount: false,
+        pointsToRedeem: 0,
+        phone: "0712345678",
+        items: [{ id: items[0]!.id, qty: 1, phoneModel: "", colour: "" }],
+        fulfilmentMethod: "delivery",
+        deliveryZone: "other_nairobi",
+        deliveryAddress: "Apt 4, Jade Residency, Parklands",
+      },
+    });
+    expect(screen.getByText("Confirmed via WhatsApp / Call")).toBeInTheDocument();
+  });
+
   it("automatically checks the matching CheckoutRequestID and shows a verified payment", async () => {
     mocks.status.mockResolvedValue({ status: "paid", amountKes: 600 });
     await startPayment();

@@ -6,27 +6,6 @@ import { normalizeKenyanPhone } from "./mpesa";
 
 const itemSchema = z.array(z.object({ id: z.string().uuid(), qty: z.number().int().min(1).max(50), phoneModel: z.string().trim().max(100).optional().default(""), colour: z.string().trim().max(60).optional().default("") })).min(1).max(30);
 const fulfilmentSchema = z.enum(["pickup", "delivery"]);
-const NAIROBI_DELIVERY_AREAS = [
-  "ngara", "parklands", "westlands", "nairobi", "highlands plaza", "qwetu", "cbd", "central business district", "upper hill",
-  "kilimani", "kileleshwa", "lavington", "hurlingham", "south b", "south c", "langata", "lang ata", "lang'ata",
-  "karen", "runda", "gigiri", "muthaiga", "kasarani", "roysambu", "kahawa", "embakasi",
-  "donholm", "umoja", "buruburu", "eastleigh", "pangani", "spring valley", "ridgeways",
-  "garden estate", "ruaka", "ruiru", "thome", "imara daima", "syokimau", "fedha", "pipeline",
-  "rongai", "ongata rongai", "ngong", "kikuyu", "kitengela", "kawangware", "dagoretti",
-  "kariobangi", "dandora", "mathare", "githurai", "kahawa west", "kahawa sukari", "juja",
-  "kiambu", "thika road", "mombasa road", "naivasha road",
-] as const;
-
-function isLikelyNairobiDeliveryAddress(value: string) {
-  const normalized = value.toLowerCase().replace(/[’']/g, " ");
-  const outsideNairobi = /\b(mombasa(?!\s+road)|kisumu|nakuru|eldoret|nyeri|meru|nanyuki|malindi|diani|voi|kakamega|kitale|bungoma|kericho|naivasha(?!\s+road))\b/i;
-  return !outsideNairobi.test(normalized) && NAIROBI_DELIVERY_AREAS.some((area) => normalized.includes(area));
-}
-
-const deliveryInput = z.object({ address: z.string().trim().min(5).max(300) })
-  .refine(({ address }) => isLikelyNairobiDeliveryAddress(address), {
-    message: "Enter a Nairobi estate, building, road or neighbourhood for online delivery pricing.",
-  });
 const checkoutInput = z.object({
   requestFirstOrderDiscount: z.boolean().default(false),
   pointsToRedeem: z.number().int().min(0).max(250000).default(0),
@@ -37,11 +16,10 @@ const checkoutInput = z.object({
   phone: z.string().trim().min(10).max(16),
   items: itemSchema,
   fulfilmentMethod: fulfilmentSchema.default("pickup"),
-  deliveryAddress: z.string().trim().max(300).optional().default(""),
+  deliveryZone: z.union([z.enum(["ngara_cbd", "other_nairobi", "outside_nairobi"]), z.literal("")]).default(""),
+  deliveryAddress: z.string().trim().max(250).optional().default(""),
 });
 
-const DELIVERY_ORIGIN = "Highlands Plaza, Ground Floor, Opposite Qwetu Parklands, Ngara, Nairobi, Kenya";
-const MIN_DELIVERY_FEE_KES = 150;
 const ONLINE_DISCOUNT_RATE = 0.05;
 
 
@@ -230,123 +208,6 @@ async function enforcePublicRateLimit(scope: string, limit: number, windowSecond
   await enforcePublicRateLimitForKey(scope, forwarded, limit, windowSeconds);
 }
 
-async function calculateRoadDelivery(origin: string, destination: string) {
-  const apiKey = process.env["GOOGLE_MAPS_API_KEY"];
-  if (!apiKey) throw new Error("Online delivery pricing is not yet activated. Please contact Ngara Tech Hub on WhatsApp.");
-  const response = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-Goog-Api-Key": apiKey,
-      "X-Goog-FieldMask": "routes.distanceMeters",
-    },
-    body: JSON.stringify({
-      origin: { address: origin },
-      destination: { address: destination },
-      regionCode: "KE",
-      travelMode: "DRIVE",
-      routingPreference: "TRAFFIC_UNAWARE",
-    }),
-    redirect: "manual",
-  });
-  if (!response.ok) {
-    const body = await response.text();
-    // Log provider diagnostics only; never log the API key or request headers.
-    console.error("[DELIVERY] Google Routes API request failed", {
-      status: response.status,
-      statusText: response.statusText,
-      contentType: response.headers.get("content-type"),
-      bodyPreview: body.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 500),
-    });
-    throw new Error("We couldn't calculate the road distance. Please check the location or contact us on WhatsApp.");
-  }
-  const result = await response.json() as {
-    routes?: Array<{ distanceMeters?: number }>;
-  };
-  const route = result.routes?.[0];
-  if (!route || typeof route.distanceMeters !== "number" || !Number.isFinite(route.distanceMeters) || route.distanceMeters <= 0) {
-    console.error("[DELIVERY] Google Routes API returned no usable route", {
-      routeCount: result.routes?.length ?? 0,
-      hasDistance: typeof route?.distanceMeters === "number",
-    });
-    throw new Error("We couldn't find that delivery location. Enter a more specific estate, building or road in Nairobi.");
-  }
-  const distanceKm = Math.round((route.distanceMeters / 1000) * 10) / 10;
-  // Keep online routing within the Nairobi delivery area; longer routes require manual confirmation.
-  if (distanceKm > 35) {
-    throw new Error("That location is outside our online Nairobi delivery area. Please contact us on WhatsApp.");
-  }
-  const baseFee = Number(process.env["DELIVERY_BASE_FEE_KES"] ?? MIN_DELIVERY_FEE_KES);
-  const perKmRate = Number(process.env["DELIVERY_PER_KM_KES"] ?? 30);
-  if (!Number.isFinite(baseFee) || !Number.isFinite(perKmRate) || baseFee < MIN_DELIVERY_FEE_KES || perKmRate < 0) {
-    throw new Error("Delivery pricing is not configured correctly. Please contact Ngara Tech Hub.");
-  }
-  const deliveryFeeKes = Math.ceil(baseFee + Math.ceil(distanceKm) * perKmRate);
-  if (!Number.isSafeInteger(deliveryFeeKes) || deliveryFeeKes > 20000) {
-    throw new Error("That delivery location is outside the current online delivery range. Please contact us on WhatsApp.");
-  }
-  return { distanceKm, deliveryFeeKes };
-}
-
-async function getCachedRoadDelivery(supabaseAdmin: any, address: string) {
-  const normalizedAddress = address.trim().toLowerCase().replace(/[^a-z0-9\s,-]/g, " ").replace(/\s+/g, " ").slice(0, 300);
-  if (normalizedAddress.length < 5 || !isLikelyNairobiDeliveryAddress(normalizedAddress)) {
-    throw new Error("Enter a Nairobi estate, building, road or neighbourhood for online delivery pricing.");
-  }
-  const pepper = process.env["SUPABASE_SERVICE_ROLE_KEY"];
-  const keyHash = pepper
-    ? createHash("sha256").update(pepper).update(":delivery:").update(normalizedAddress).digest("hex")
-    : null;
-  const freshSince = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-
-  // Routes API resolves addresses itself; the >35 km road-distance check below bounds the area.
-  const destinationAddress = `${normalizedAddress}, Nairobi, Kenya`;
-
-  // The cache is an optimization only. Missing tables, schema-cache lag, or cache
-  // outages must never prevent a fresh Google Routes quote from being calculated.
-  if (keyHash) {
-    const { data: cached, error: cacheReadError } = await (supabaseAdmin as any).from("delivery_quote_cache")
-      .select("distance_km,delivery_fee_kes").eq("key_hash", keyHash).gt("cached_at", freshSince).maybeSingle();
-    if (cacheReadError) {
-      console.warn("[DELIVERY] Cache lookup unavailable; calculating a fresh route", { code: cacheReadError.code ?? "unknown" });
-    } else if (cached) {
-      const distanceKm = Number(cached.distance_km);
-      const deliveryFeeKes = Number(cached.delivery_fee_kes);
-      if (Number.isFinite(distanceKm) && distanceKm > 0 && distanceKm <= 35 && Number.isSafeInteger(deliveryFeeKes) && deliveryFeeKes >= MIN_DELIVERY_FEE_KES && deliveryFeeKes <= 20000) {
-        return { distanceKm, deliveryFeeKes };
-      }
-      console.warn("[DELIVERY] Ignoring invalid cached quote and calculating a fresh route");
-    }
-  } else {
-    console.warn("[DELIVERY] Cache key unavailable; calculating a fresh route without caching");
-  }
-
-  const quote = await calculateRoadDelivery(DELIVERY_ORIGIN, destinationAddress);
-  if (keyHash) {
-    const { error: cacheWriteError } = await (supabaseAdmin as any).from("delivery_quote_cache").upsert({
-      key_hash: keyHash,
-      distance_km: quote.distanceKm,
-      delivery_fee_kes: quote.deliveryFeeKes,
-      cached_at: new Date().toISOString(),
-    }, { onConflict: "key_hash" });
-    if (cacheWriteError) {
-      console.warn("[DELIVERY] Cache write unavailable; returning the calculated quote", { code: cacheWriteError.code ?? "unknown" });
-    }
-  }
-  return quote;
-}
-export const getDeliveryQuote = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => deliveryInput.parse(input))
-  .handler(async ({ data }) => {
-    await enforcePublicRateLimit("delivery_quote", 5, 900);
-    await enforcePublicRateLimitForKey("delivery_quote_address", data.address.trim().toLowerCase(), 5, 900);
-    // Shop-wide daily cap bounds what paid route lookups can cost.
-    await enforcePublicRateLimitForKey("delivery_quote_daily_total", "all", 150, 86400);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { distanceKm, deliveryFeeKes } = await getCachedRoadDelivery(supabaseAdmin, data.address);
-    return { distanceKm, deliveryFeeKes };
-  });
-
 export const initiateMpesaCheckout = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => checkoutInput.parse(input))
   .handler(async ({ data }) => {
@@ -423,13 +284,11 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     let distanceKm: number | null = null;
     let normalizedAddress: string | null = null;
     if (data.fulfilmentMethod === "delivery") {
-      await enforcePublicRateLimit("delivery_checkout", 5, 900);
       normalizedAddress = data.deliveryAddress.trim();
-      await enforcePublicRateLimitForKey("delivery_checkout_address", normalizedAddress.toLowerCase(), 5, 900);
-      if (normalizedAddress.length < 5) throw new Error("Enter a complete delivery location.");
-      const quote = await getCachedRoadDelivery(supabaseAdmin, normalizedAddress);
-      deliveryFeeKes = quote.deliveryFeeKes;
-      distanceKm = quote.distanceKm;
+      if (!data.deliveryZone || normalizedAddress.length < 5) throw new Error("Choose a delivery area and enter a complete delivery address.");
+      // Delivery is quoted manually after checkout. Never add a rider fee to the M-PESA prompt.
+      deliveryFeeKes = 0;
+      distanceKm = null;
     }
     // Apply the 5% promotion only to a customer's first successfully paid order.
     // Match by either email or M-PESA phone so changing one contact detail does not repeat it.
@@ -464,6 +323,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       discount_kes: discountKes,
       status: "pending_payment",
       fulfilment_method: data.fulfilmentMethod,
+      delivery_zone: data.fulfilmentMethod === "delivery" ? data.deliveryZone : null,
       delivery_address: normalizedAddress,
       delivery_distance_km: distanceKm,
       delivery_fee_kes: deliveryFeeKes,

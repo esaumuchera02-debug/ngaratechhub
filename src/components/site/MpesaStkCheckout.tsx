@@ -3,7 +3,7 @@ import { Loader2, Smartphone, CircleCheck, CircleX, Store, Truck, MapPin } from 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { initiateMpesaCheckout, getMpesaOrderStatus, getDeliveryQuote, sendCheckoutEmailCode, verifyCheckoutEmailCode } from "@/lib/mpesa.functions";
+import { initiateMpesaCheckout, getMpesaOrderStatus, sendCheckoutEmailCode, verifyCheckoutEmailCode } from "@/lib/mpesa.functions";
 import type { CartItem } from "@/lib/cart";
 import { formatKES } from "@/lib/business";
 import { useCart } from "@/lib/cart";
@@ -12,7 +12,6 @@ import { normalizeKenyanPhone } from "@/lib/mpesa";
 type CheckoutState = { orderId: string; checkoutRequestId: string; amountKes: number; deliveryFeeKes: number; discountKes: number; loyaltyPointsRedeemed: number; distanceKm: number | null } | null;
 type PaymentState = "idle" | "pending" | "paid" | "failed" | "cancelled";
 type Fulfilment = "pickup" | "delivery";
-type DeliveryQuote = { distanceKm: number; deliveryFeeKes: number };
 
 const POLL_INTERVAL_MS = 3000;
 const MAX_POLLS = 20;
@@ -37,16 +36,13 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const [fulfilment, setFulfilment] = useState<Fulfilment>("pickup");
   const [deliveryStreet, setDeliveryStreet] = useState("");
   const [deliveryZone, setDeliveryZone] = useState("");
-  const deliveryAddress = deliveryStreet.trim().length >= 3 && deliveryZone.trim().length >= 2 ? `${deliveryStreet.trim()}, ${deliveryZone.trim()}` : "";
-  const [quote, setQuote] = useState<DeliveryQuote | null>(null);
-  const [quoting, setQuoting] = useState(false);
+  const deliveryAddress = deliveryStreet.trim();
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
   const [order, setOrder] = useState<CheckoutState>(null);
   const [paymentState, setPaymentState] = useState<PaymentState>("idle");
   const [message, setMessage] = useState("");
   // State disables controls for feedback; refs close the same-tick double-click race.
-  const quoteRequestInFlight = useRef(false);
   const emailRequestInFlight = useRef(false);
 
   useEffect(() => {
@@ -117,24 +113,6 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     </section>
   );
 
-  const calculateQuote = async () => {
-    // Delivery quotes are deliberately independent of email verification.
-    if (quoteRequestInFlight.current || deliveryAddress.trim().length < 5) return;
-    quoteRequestInFlight.current = true;
-    setQuoting(true);
-    setMessage("");
-    try {
-      const result = await getDeliveryQuote({ data: { address: deliveryAddress.trim() } });
-      setQuote(result);
-    } catch (error) {
-      setQuote(null);
-      setMessage(error instanceof Error ? error.message : "We couldn't calculate delivery. Please check the address.");
-    } finally {
-      quoteRequestInFlight.current = false;
-      setQuoting(false);
-    }
-  };
-
   const requestEmailCode = async () => {
     if (emailRequestInFlight.current) return;
     emailRequestInFlight.current = true;
@@ -154,8 +132,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const startPayment = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) { setMessage("Verify your email to use Ngara Rewards or claim the first-order discount."); return; }
-    if (fulfilment === "delivery" && !quote) {
-      setMessage("Calculate the delivery fee before continuing to payment.");
+    if (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5)) {
+      setMessage("Choose a delivery area and enter a complete delivery address.");
       return;
     }
     setBusy(true);
@@ -171,7 +149,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           phone,
           items: items.map((item) => ({ id: cartProductId(item)!, qty: item.qty, phoneModel: item.details?.find((detail) => detail.startsWith("Phone model:"))?.slice("Phone model:".length).trim() ?? "", colour: item.details?.find((detail) => detail.startsWith("Colour:"))?.slice("Colour:".length).trim() ?? "" })),
           fulfilmentMethod: fulfilment,
-          deliveryAddress: fulfilment === "delivery" ? deliveryAddress.trim() : "",
+          ...(fulfilment === "delivery" ? { deliveryZone, deliveryAddress } : { deliveryAddress: "" }),
         },
       });
       setOrder({ orderId: result.orderId, checkoutRequestId: result.checkoutRequestId, amountKes: result.amountKes, deliveryFeeKes: result.deliveryFeeKes, discountKes: result.discountKes, loyaltyPointsRedeemed: result.loyaltyPointsRedeemed ?? 0, distanceKm: result.distanceKm });
@@ -207,8 +185,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           <div className="rounded-lg bg-secondary/50 p-3 text-sm">
             {order.discountKes > 0 && <div className="flex justify-between"><span>First-order discount (5%)</span><strong className="text-primary">−{formatKES(order.discountKes)}</strong></div>}
             {order.loyaltyPointsRedeemed > 0 && <div className="flex justify-between"><span>Ngara Rewards ({order.loyaltyPointsRedeemed} points)</span><strong className="text-primary">−{formatKES(Math.floor(order.loyaltyPointsRedeemed / 10))}</strong></div>}
-            <div className="flex justify-between"><span>Delivery</span><strong>{formatKES(order.deliveryFeeKes)}</strong></div>
-            {order.distanceKm != null && <p className="mt-1 text-xs text-muted-foreground">Road distance: {order.distanceKm.toFixed(1)} km</p>}
+            {fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery</span><strong>Confirmed via WhatsApp / Call</strong></div>}
             <div className="mt-2 flex justify-between border-t pt-2"><span className="font-semibold">Total charged</span><strong>{formatKES(order.amountKes)}</strong></div>
           </div>
           <p className="text-sm" aria-live="polite">{message}</p>
@@ -236,55 +213,46 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
         <form onSubmit={startPayment} className="mt-4 space-y-3">
           <div className="grid grid-cols-2 gap-2" aria-label="Checkout steps">
             <button type="button" onClick={() => setCheckoutStep(1)} aria-current={checkoutStep === 1 ? "step" : undefined} className={`rounded-lg px-3 py-2 text-left text-xs font-semibold ${checkoutStep === 1 ? "bg-primary/10 text-primary ring-1 ring-primary/30" : "bg-secondary/50 text-muted-foreground"}`}><span className="block">STEP 1</span> Pickup or delivery</button>
-            <button type="button" onClick={() => setCheckoutStep(2)} disabled={fulfilment === "delivery" && !quote} aria-current={checkoutStep === 2 ? "step" : undefined} className={`rounded-lg px-3 py-2 text-left text-xs font-semibold ${checkoutStep === 2 ? "bg-primary/10 text-primary ring-1 ring-primary/30" : "bg-secondary/50 text-muted-foreground"}`}><span className="block">STEP 2</span> Details & payment</button>
+            <button type="button" onClick={() => setCheckoutStep(2)} disabled={fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5)} aria-current={checkoutStep === 2 ? "step" : undefined} className={`rounded-lg px-3 py-2 text-left text-xs font-semibold ${checkoutStep === 2 ? "bg-primary/10 text-primary ring-1 ring-primary/30" : "bg-secondary/50 text-muted-foreground"}`}><span className="block">STEP 2</span> Details & payment</button>
           </div>
           {checkoutStep === 1 && <div className="space-y-3">
           <fieldset className="space-y-2 border-0 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <legend className="px-1 text-sm font-semibold">1. Fulfilment</legend>
-            <p className="text-xs text-muted-foreground">Choose free shop pickup or delivery priced by road distance.</p>
+            <p className="text-xs text-muted-foreground">Choose free shop pickup or delivery. Delivery charges are confirmed separately before dispatch.</p>
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => { setFulfilment("pickup"); setQuote(null); setMessage(""); }} aria-pressed={fulfilment === "pickup"} className={`rounded-lg border p-3 text-left transition-colors ${fulfilment === "pickup" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
+              <button type="button" onClick={() => { setFulfilment("pickup"); setMessage(""); }} aria-pressed={fulfilment === "pickup"} className={`rounded-lg border p-3 text-left transition-colors ${fulfilment === "pickup" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
                 <Store className="mb-2 h-5 w-5 text-primary" /><span className="block text-sm font-semibold">Shop pickup</span><span className="mt-1 block text-xs text-muted-foreground">Free</span>
               </button>
-              <button type="button" onClick={() => { setFulfilment("delivery"); setQuote(null); setMessage(""); }} aria-pressed={fulfilment === "delivery"} className={`rounded-lg border p-3 text-left transition-colors ${fulfilment === "delivery" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
-                <Truck className="mb-2 h-5 w-5 text-primary" /><span className="block text-sm font-semibold">Delivery</span><span className="mt-1 block text-xs text-muted-foreground">Fee by road distance</span>
+              <button type="button" onClick={() => { setFulfilment("delivery"); setMessage(""); }} aria-pressed={fulfilment === "delivery"} className={`rounded-lg border p-3 text-left transition-colors ${fulfilment === "delivery" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
+                <Truck className="mb-2 h-5 w-5 text-primary" /><span className="block text-sm font-semibold">Delivery</span><span className="mt-1 block text-xs text-muted-foreground">Fee confirmed separately</span>
               </button>
             </div>
           </fieldset>
           {fulfilment === "delivery" && <div className="space-y-3 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <div>
               <p className="flex items-center text-sm font-semibold"><MapPin className="mr-1 h-4 w-4" /> Delivery location</p>
-              <p className="mt-1 text-xs text-muted-foreground">Give us enough detail to identify the exact drop-off point. A nearby landmark helps our rider find you.</p>
+              <p className="mt-1 text-xs text-muted-foreground">Choose the delivery area and provide the building, street, house or office number, or a nearby landmark.</p>
             </div>
-            <div className="space-y-1.5"><Label htmlFor="delivery-address">Building, street or estate *</Label>
-            <Input id="delivery-address" autoComplete="street-address" placeholder="e.g. Apt 4, Jade Residency, 3rd Parklands Ave" value={deliveryStreet} onChange={(event) => { setDeliveryStreet(event.target.value); setQuote(null); }} maxLength={180} required />
-            <p className="text-[11px] text-muted-foreground">Include building name, house/door number, road or estate where possible.</p></div>
-            <div className="space-y-1.5"><Label htmlFor="delivery-zone">Neighbourhood / area *</Label>
-            <Input id="delivery-zone" autoComplete="address-level2" placeholder="e.g. Parklands, Westlands, Nairobi CBD" value={deliveryZone} onChange={(event) => { setDeliveryZone(event.target.value); setQuote(null); }} maxLength={100} required /></div>
-            <div className="rounded-md bg-secondary/40 p-2.5 text-xs text-muted-foreground">
-              <p className="font-semibold text-foreground">Before you calculate</p>
-              <p className="mt-1">Use a Nairobi estate, road or building name—not just “Nairobi”. Add a recognisable landmark or gate name in the address field if the building is difficult to find.</p>
+            <div className="space-y-1.5">
+              <Label htmlFor="delivery-zone">Area / zone *</Label>
+              <select id="delivery-zone" value={deliveryZone} onChange={(event) => setDeliveryZone(event.target.value)} required className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+                <option value="">Select your delivery area</option>
+                <option value="ngara_cbd">Ngara & Nairobi CBD</option>
+                <option value="other_nairobi">Other Nairobi areas</option>
+                <option value="outside_nairobi">Outside Nairobi</option>
+              </select>
             </div>
-            <Button type="button" variant="outline" onClick={() => void calculateQuote()} disabled={quoting || deliveryAddress.trim().length < 5} className="w-full">
-              {quoting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <MapPin className="mr-2 h-4 w-4" />}
-              {quoting ? "Calculating road distance…" : "Calculate delivery fee"}
-            </Button>
-            {quote && <div className="rounded-md bg-secondary/60 p-3 text-sm">
-              <div className="flex justify-between"><span>Driving distance (fee calculation)</span><strong>{quote.distanceKm.toFixed(1)} km</strong></div>
-              <div className="mt-1 flex justify-between"><span>Products subtotal</span><strong>{formatKES(merchandiseSubtotal)}</strong></div>
-              
-              <div className="mt-1 flex justify-between"><span>Delivery fee</span><strong>{formatKES(quote.deliveryFeeKes)}</strong></div>
-              <div className="mt-2 flex justify-between border-t pt-2 font-semibold"><span>Estimated total before any first-order discount</span><span>{formatKES(merchandiseSubtotal + quote.deliveryFeeKes)}</span></div><p className="mt-2 text-xs text-muted-foreground">Your 5% first-order discount is checked and applied automatically at checkout if eligible.</p>
-            </div>}
+            <div className="space-y-1.5">
+              <Label htmlFor="delivery-address">Delivery address *</Label>
+              <Input id="delivery-address" autoComplete="street-address" placeholder="Building name, street, house / office number or landmark" value={deliveryStreet} onChange={(event) => setDeliveryStreet(event.target.value)} maxLength={250} required />
+            </div>
             <div className="rounded-md border border-primary/20 bg-primary/5 p-3 text-xs">
-              <p className="font-semibold text-foreground">Delivery timing</p>
-              <p className="mt-1 text-muted-foreground">The distance shown is used to calculate your delivery fee; it is not a live arrival-time estimate. We’ll confirm the delivery window with you after your order is placed.</p>
+              <p className="font-semibold text-foreground">Delivery fee confirmed separately</p>
+              <p className="mt-1 text-muted-foreground">Our team will confirm your delivery fee and timing with you on WhatsApp or by phone before dispatch. The M-PESA prompt covers your ordered items only. Pay the delivery fee directly to the rider.</p>
             </div>
-            <p className="text-xs text-muted-foreground">Delivery is calculated using driving distance from Ngara Tech Hub. Minimum delivery fee: KSh 150. Locations beyond the online Nairobi delivery area need a manual quote.</p>
-            <p className="text-[10px] text-muted-foreground">Powered by Google, ©2026 Google</p>
           </div>}
           {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
-          <Button type="button" onClick={() => setCheckoutStep(2)} disabled={fulfilment === "delivery" && !quote} className="w-full">Continue to customer details</Button>
+          <Button type="button" onClick={() => setCheckoutStep(2)} disabled={fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5)} className="w-full">Continue to customer details</Button>
           </div>}
           {checkoutStep === 2 && <div className="space-y-3">
           <div className="flex items-center justify-between border-t pt-3">
@@ -340,14 +308,14 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           </div>
           <section className="space-y-2 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <h4 className="text-sm font-semibold">3. Pay with M-PESA</h4>
-            <div className="space-y-1 text-sm"><div className="flex justify-between"><span>Subtotal</span><strong>{formatKES(merchandiseSubtotal)}</strong></div>{fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery</span><strong>{quote ? formatKES(quote.deliveryFeeKes) : "Calculate first"}</strong></div>}<div className="flex justify-between border-t pt-2 font-semibold"><span>Estimated total</span><strong>{formatKES(merchandiseSubtotal + (fulfilment === "delivery" ? quote?.deliveryFeeKes ?? 0 : 0))}</strong></div></div>
+            <div className="space-y-1 text-sm"><div className="flex justify-between"><span>Products subtotal</span><strong>{formatKES(merchandiseSubtotal)}</strong></div>{fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery</span><strong>Confirmed via WhatsApp / Call (KSh 0 added)</strong></div>}<div className="flex justify-between border-t pt-2 font-semibold"><span>Amount to pay now</span><strong>{formatKES(merchandiseSubtotal)}</strong></div></div>
           </section>
           {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
-          <Button type="submit" disabled={busy || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && !quote)} className="w-full bg-green-600 text-white hover:bg-green-700">
+          <Button type="submit" disabled={busy || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5))} className="w-full bg-green-600 text-white hover:bg-green-700">
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Smartphone className="mr-2 h-4 w-4" />}
-            {busy ? "Sending STK Push…" : "Pay " + formatKES(merchandiseSubtotal + (fulfilment === "delivery" ? quote?.deliveryFeeKes ?? 0 : 0)) + " via M-PESA STK"}
+            {busy ? "Sending STK Push…" : "Pay " + formatKES(merchandiseSubtotal) + " via M-PESA STK"}
           </Button>
-          <p className="text-xs text-muted-foreground">The server rechecks product prices, stock and delivery distance before requesting payment. Your order is marked paid only after Safaricom verifies the transaction.</p>
+          <p className="text-xs text-muted-foreground">The server rechecks product prices and stock before requesting payment. Delivery fees and timing are confirmed by our team on WhatsApp or call; the rider collects the delivery fee separately. Your order is marked paid only after Safaricom verifies the transaction.</p>
           </div>}
         </form>
       )}
