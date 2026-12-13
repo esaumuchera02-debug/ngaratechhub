@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Menu, ShoppingBag, User, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "./Logo";
 import { useCart } from "@/lib/cart";
@@ -87,14 +87,14 @@ export function SiteHeader() {
         <nav className="container-site flex flex-col py-3" aria-label="Mobile navigation">
           {NAV.map((n, index) => (
             <Link key={n.to} to={n.to} tabIndex={open ? 0 : -1} onClick={() => setOpen(false)}
-              activeOptions={{ exact: n.to === "/" }} style={{ "--nav-index": index } as React.CSSProperties}
+              activeOptions={{ exact: n.to === "/" }} style={{ "--nav-index": index } as CSSProperties}
               className="mobile-nav-link py-3 text-base font-medium text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-foreground">
               {n.label}
             </Link>
           ))}
           <a href={waLink("Hello Ngara Tech Hub! I have a question about your services.")} target="_blank" rel="noreferrer"
             tabIndex={open ? 0 : -1} className="mobile-nav-link mt-2 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-whatsapp px-4 py-3 text-sm font-semibold text-whatsapp-foreground transition-opacity hover:opacity-95"
-            style={{ "--nav-index": NAV.length } as React.CSSProperties}>
+            style={{ "--nav-index": NAV.length } as CSSProperties}>
             <WhatsAppIcon /> Chat with support
           </a>
         </nav>
