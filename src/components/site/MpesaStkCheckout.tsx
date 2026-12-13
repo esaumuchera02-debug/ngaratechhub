@@ -52,6 +52,19 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
 
   useEffect(() => {
     try {
+      const saved = window.localStorage.getItem("ngara_welcome_contact_v1");
+      if (!saved) return;
+      const contact = JSON.parse(saved) as { firstName?: string; email?: string; phone?: string };
+      if (contact.firstName) setName((current) => current || contact.firstName!.slice(0, 100));
+      if (contact.email) setEmail((current) => current || contact.email!.slice(0, 255));
+      if (contact.phone) setPhone((current) => current || contact.phone!.slice(0, 20));
+    } catch {
+      // Ignore malformed or unavailable browser storage; customers can enter details manually.
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
       let sessionId = window.sessionStorage.getItem("nth-checkout-session");
       if (!sessionId || !/^[0-9a-f-]{36}$/i.test(sessionId)) {
         sessionId = window.crypto.randomUUID();
