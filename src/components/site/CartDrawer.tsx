@@ -12,7 +12,7 @@ export function CartDrawer() {
   const toShop = !!lastAddedId && !lastAddedId.startsWith("svc-");
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetContent className="flex w-full flex-col sm:max-w-md">
+      <SheetContent side="bottom" className="flex h-[85dvh] max-h-[85dvh] w-full flex-col rounded-t-2xl px-0 sm:inset-y-0 sm:bottom-auto sm:left-auto sm:right-0 sm:h-full sm:max-h-full sm:w-full sm:max-w-md sm:rounded-none sm:border-l sm:border-t-0 sm:data-[state=open]:slide-in-from-right sm:data-[state=closed]:slide-out-to-right">
         <SheetHeader>
           <SheetTitle>Your cart</SheetTitle>
         </SheetHeader>
