@@ -27,7 +27,7 @@ export function CookieConsent() {
   };
 
   const isAuthPage = path === "/account" || path === "/auth";
-  const position = isOrderPage(path)
+  const position = isOrderPage(path) || path.startsWith("/shop/")
     ? "top-3 md:top-auto md:right-24"
     : isAuthPage
       ? "bottom-4 md:left-6 md:right-auto"
