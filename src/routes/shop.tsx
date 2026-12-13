@@ -13,6 +13,7 @@ import { PhoneBundleCustomizer } from "@/components/site/PhoneBundleCustomizer";
 import { ShopBundles } from "@/components/site/ShopBundles";
 import { SHOP_CATEGORIES, productCategory, productBrand, productCompatibility } from "@/lib/shop-catalogue";
 import { availablePhoneModels, productMatchesSearch } from "@/lib/product-discovery";
+import { productSlug } from "@/lib/products";
 
 const categoryIcons = {
   Chargers: Zap,
@@ -50,7 +51,10 @@ function ShopPage() {
   const [deviceBrand, setDeviceBrand] = useState("All brands");
   const deviceModels = availableModels.filter((model) => deviceBrand === "All brands" || (deviceBrand === "Apple" ? /^(iphone|apple)\b/i.test(model) : model.toLowerCase().startsWith(deviceBrand.toLowerCase())));
   const [inStockOnly, setInStockOnly] = useState(false);
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
+  const searchSuggestions = useMemo(() => q.trim() ? data.filter((p) => p.active && productMatchesSearch(p, q)).slice(0, 6) : [], [data, q]);
   const { category } = Route.useSearch();
   const cat = category ?? "All";
   const navigate = useNavigate();
@@ -66,21 +70,25 @@ function ShopPage() {
       const phoneMatches = phoneFilter === "All phones" || (phoneFilter === "Other" ? brand === "Other" : phoneFilter === "Oraimo" ? brand === "Oraimo" : productCompatibility(p).some((x) => x.toLowerCase() === phoneFilter.toLowerCase()) || name.toLowerCase().includes(phoneFilter.toLowerCase()) || desc.toLowerCase().includes(phoneFilter.toLowerCase()));
       const deviceBrandMatches = deviceBrand === "All brands" || (p.compatible_models ?? []).some((model) => deviceBrand === "Apple" ? /^(iphone|apple)\b/i.test(model) : model.toLowerCase().startsWith(deviceBrand.toLowerCase())) || Object.keys(p.model_colours ?? {}).some((model) => deviceBrand === "Apple" ? /^(iphone|apple)\b/i.test(model) : model.toLowerCase().startsWith(deviceBrand.toLowerCase()));
       const modelMatches = modelFilter === "All models" || (p.compatible_models ?? []).includes(modelFilter) || Object.prototype.hasOwnProperty.call(p.model_colours ?? {}, modelFilter);
-      return categoryMatches && textMatches && phoneMatches && deviceBrandMatches && modelMatches && (!inStockOnly || p.in_stock);
+      const price = p.price;
+      const minPriceMatches = !minPrice.trim() || (price !== null && price >= Number(minPrice));
+      const maxPriceMatches = !maxPrice.trim() || (price !== null && price <= Number(maxPrice));
+      return categoryMatches && textMatches && phoneMatches && deviceBrandMatches && modelMatches && (!inStockOnly || p.in_stock) && minPriceMatches && maxPriceMatches;
     });
     return [...matches].sort((a, b) => {
       if (a.in_stock !== b.in_stock) return a.in_stock ? -1 : 1;
       if (sort === "price-low") return (a.price ?? Number.MAX_SAFE_INTEGER) - (b.price ?? Number.MAX_SAFE_INTEGER);
       if (sort === "price-high") return (b.price ?? -1) - (a.price ?? -1);
+      if (sort === "name-az") return a.name.localeCompare(b.name);
       return 0;
     });
-  }, [data, q, cat, sort, phoneFilter, deviceBrand, modelFilter, inStockOnly]);
+  }, [data, q, cat, sort, phoneFilter, deviceBrand, modelFilter, inStockOnly, minPrice, maxPrice]);
 
   const chooseCategory = (c: string) => {
     void navigate({ to: "/shop", search: c === "All" ? {} : { category: c }, replace: true, resetScroll: false });
   };
 
-  const resetFilters = () => { setQ(""); setPhoneFilter("All phones"); setDeviceBrand("All brands"); setModelFilter("All models"); setInStockOnly(false); chooseCategory("All"); };
+  const resetFilters = () => { setQ(""); setPhoneFilter("All phones"); setDeviceBrand("All brands"); setModelFilter("All models"); setInStockOnly(false); setMinPrice(""); setMaxPrice(""); chooseCategory("All"); };
 
   return (
     <section className="container-site pb-16 pt-8 md:pt-10">
@@ -93,14 +101,15 @@ function ShopPage() {
             <div className="relative w-full sm:w-64">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setSearchFocused(true)} onBlur={() => window.setTimeout(() => setSearchFocused(false), 140)} placeholder="Search products, brands or phone models..." aria-label="Search products" className="h-11 pl-9 pr-9" />
-              {searchFocused && !q && <div className="absolute left-0 right-0 top-full z-30 mt-2 rounded-xl border bg-card p-3 shadow-xl"><p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Popular searches</p><div className="flex flex-wrap gap-2">{["Oraimo charger","iPhone Type-C cable","Samsung screen protector","Wireless earbuds","Fast charger"].map((term) => <button key={term} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => setQ(term)} className="rounded-full border px-2.5 py-1.5 text-xs font-medium hover:border-primary hover:bg-primary/5">{term}</button>)}</div></div>}
+              {searchFocused && !q && <div className="absolute left-0 right-0 top-full z-30 mt-2 rounded-xl border bg-card p-3 shadow-xl"><p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Popular searches</p><div className="flex flex-wrap gap-2">{["Oraimo charger","iPhone Type-C cable","Samsung screen protector","Wireless earbuds","Fast charger"].map((term) => <button key={term} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => setQ(term)} className="rounded-full border px-2.5 py-1.5 text-xs font-medium hover:border-primary hover:bg-primary/5">{term}</button>)}</div><p className="mt-3 text-[10px] text-muted-foreground">Search real products, brands, colours and compatible phone models.</p></div>}
+              {searchFocused && q.trim() && <div className="absolute left-0 right-0 top-full z-30 mt-2 max-h-96 overflow-y-auto rounded-xl border bg-card p-2 shadow-xl">{searchSuggestions.length ? <><p className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Matching products</p>{searchSuggestions.map((product) => <Link key={product.id} to="/shop/$productId" params={{ productId: productSlug(product) }} onMouseDown={() => setSearchFocused(false)} className="flex items-center gap-3 rounded-lg p-2 hover:bg-secondary"><span className="h-11 w-11 shrink-0 overflow-hidden rounded-md bg-secondary">{product.image_url ? <img src={product.image_url} alt="" className="h-full w-full object-contain" loading="lazy" /> : <Package className="m-3 h-5 w-5 text-muted-foreground" />}</span><span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold">{product.name}</span><span className="block truncate text-[10px] text-muted-foreground">{productBrand(product)} · {productCategory(product)}</span></span><span className="shrink-0 text-xs font-bold tabular-nums">{product.price == null ? "Ask for price" : `KES ${product.price.toLocaleString("en-KE")}`}</span></Link>)}</> : <div className="p-3 text-xs text-muted-foreground">No matching products yet. Try a shorter search or ask us to confirm availability.</div>}</div>}
               {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"><X className="h-4 w-4" /></button>}
             </div>
             <label className="flex h-11 items-center gap-2 rounded-md border bg-card px-3 text-sm">
               <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
               <span className="sr-only">Sort products</span>
               <select value={sort} onChange={(e) => setSort(e.target.value)} className="min-w-0 bg-transparent font-medium text-foreground outline-none">
-                <option value="newest">Newest first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option>
+                <option value="newest">Recommended</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name-az">Name: A to Z</option>
               </select>
             </label>
           </div>
@@ -134,10 +143,14 @@ function ShopPage() {
           <div className="flex min-w-0 items-center gap-2"><SlidersHorizontal className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Refine</span></div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
             <label className="inline-flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={inStockOnly} onChange={(e) => setInStockOnly(e.target.checked)} className="h-4 w-4 accent-primary" /> In stock only</label>
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+              <label className="text-[11px] font-medium text-muted-foreground">Min KES<input aria-label="Minimum price in KES" type="number" min="0" inputMode="numeric" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} placeholder="Any" className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm text-foreground sm:w-24" /></label>
+              <label className="text-[11px] font-medium text-muted-foreground">Max KES<input aria-label="Maximum price in KES" type="number" min="0" inputMode="numeric" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder="Any" className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm text-foreground sm:w-24" /></label>
+            </div>
           </div>
         </div>
 
-        {(cat !== "All" || phoneFilter !== "All phones" || deviceBrand !== "All brands" || modelFilter !== "All models" || inStockOnly || q.trim()) && <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-xs font-semibold text-muted-foreground">Active:</span>{q.trim() && <button onClick={() => setQ("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{q} ×</button>}{cat !== "All" && <button onClick={() => chooseCategory("All")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{cat} ×</button>}{phoneFilter !== "All phones" && <button onClick={() => setPhoneFilter("All phones")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{phoneFilter} ×</button>}{deviceBrand !== "All brands" && <button onClick={() => { setDeviceBrand("All brands"); setModelFilter("All models"); }} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{deviceBrand} ×</button>}{modelFilter !== "All models" && <button onClick={() => setModelFilter("All models")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{modelFilter} ×</button>}{inStockOnly && <button onClick={() => setInStockOnly(false)} className="rounded-full bg-secondary px-2.5 py-1 text-xs">In stock ×</button>}<button onClick={resetFilters} className="px-2 py-1 text-xs font-bold text-primary underline underline-offset-2">Clear all</button></div>}
+        {(cat !== "All" || phoneFilter !== "All phones" || deviceBrand !== "All brands" || modelFilter !== "All models" || inStockOnly || minPrice.trim() || maxPrice.trim() || q.trim()) && <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-xs font-semibold text-muted-foreground">Active:</span>{q.trim() && <button onClick={() => setQ("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{q} ×</button>}{cat !== "All" && <button onClick={() => chooseCategory("All")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{cat} ×</button>}{phoneFilter !== "All phones" && <button onClick={() => setPhoneFilter("All phones")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{phoneFilter} ×</button>}{deviceBrand !== "All brands" && <button onClick={() => { setDeviceBrand("All brands"); setModelFilter("All models"); }} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{deviceBrand} ×</button>}{modelFilter !== "All models" && <button onClick={() => setModelFilter("All models")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{modelFilter} ×</button>}{inStockOnly && <button onClick={() => setInStockOnly(false)} className="rounded-full bg-secondary px-2.5 py-1 text-xs">In stock ×</button>}{minPrice.trim() && <button onClick={() => setMinPrice("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">Min KES {minPrice} ×</button>}{maxPrice.trim() && <button onClick={() => setMaxPrice("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">Max KES {maxPrice} ×</button>}<button onClick={resetFilters} className="px-2 py-1 text-xs font-bold text-primary underline underline-offset-2">Clear all</button></div>}
         {filtered.length === 0 ? (
           <div className="mt-8 rounded-xl border border-dashed bg-card px-6 py-14 text-center">
             <Package className="mx-auto h-9 w-9 text-muted-foreground" />
