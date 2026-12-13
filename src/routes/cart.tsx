@@ -44,8 +44,17 @@ function CartPage() {
 
   return (
     <section className="container-site min-h-[min(720px,75vh)] pb-28 pt-10 md:pb-16 md:pt-16">
-      <p className="eyebrow">Cart</p>
-      <h1 className="display mt-2 text-4xl md:text-5xl">Your cart</h1>
+      <div className="flex flex-col gap-5 border-b pb-6 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p className="eyebrow">Your order</p>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <h1 className="display text-4xl md:text-5xl">Your cart</h1>
+            {ready && items.length > 0 && <span className="rounded-full border bg-card px-3 py-1 text-xs font-semibold text-muted-foreground">{items.reduce((sum, item) => sum + item.qty, 0)} items</span>}
+          </div>
+          <p className="mt-3 max-w-xl text-sm text-muted-foreground">Review your items, adjust quantities and choose how you would like to pay.</p>
+        </div>
+        {items.length > 0 && <ContinueShopping toShop={toShop} />}
+      </div>
 
       {!ready ? (
         <div className="mt-8 grid min-h-[min(560px,65vh)] gap-6 lg:grid-cols-[1fr_420px] lg:items-start" aria-label="Loading cart" aria-busy="true"><div className="space-y-4"><div className="h-7 w-40 animate-pulse rounded bg-surface" /><div className="h-28 animate-pulse rounded-xl bg-surface" /><div className="h-28 animate-pulse rounded-xl bg-surface" /></div><div className="h-[min(560px,65vh)] animate-pulse rounded-xl bg-surface" /></div>
@@ -60,12 +69,21 @@ function CartPage() {
           </div>
         </div>
       ) : (
-        <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_420px] lg:items-start">
-          <div><CartItemList items={items} highlightId={lastAddedId} roomy /></div>
+        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px] xl:gap-10 lg:items-start">
+          <div className="min-w-0">
+            <div className="mb-4 flex items-center justify-between gap-4">
+              <div>
+                <h2 className="text-lg font-bold tracking-tight">Items in your cart</h2>
+                <p className="mt-0.5 text-sm text-muted-foreground">Make any changes before checkout.</p>
+              </div>
+              <button onClick={clear} className="hidden rounded-md px-3 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive lg:inline-flex">Clear cart</button>
+            </div>
+            <CartItemList items={items} highlightId={lastAddedId} roomy />
+          </div>
 
-          <aside className="rounded-none border-0 bg-transparent p-0 sm:rounded-xl sm:border sm:bg-card sm:p-5 lg:sticky lg:top-24" aria-label="Cart summary">
+          <aside className="rounded-2xl border bg-card p-5 shadow-sm sm:p-6 lg:sticky lg:top-24" aria-label="Cart summary">
             <div className="mb-4 rounded-xl border border-primary/30 bg-primary/5 p-4"><p className="text-xs font-extrabold uppercase tracking-wider text-primary">ONLINE CHECKOUT OFFER</p><p className="mt-1 text-2xl font-black">GET 5% OFF</p><p className="mt-1 text-xs text-muted-foreground">Pay online with M-PESA and save 5% on your products. Discount applied automatically at checkout.</p></div>
-            <h2 className="text-sm font-semibold">Summary</h2>
+            <h2 className="text-lg font-bold tracking-tight">Order summary</h2>
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between gap-3">
                 <dt className="text-muted-foreground">Items</dt>
@@ -81,10 +99,10 @@ function CartPage() {
             </div>
 
 
-            <div className="mt-4"><TrustBadges compact /></div>
+            <div className="mt-5 border-t pt-4"><TrustBadges compact /></div>
             <div id="online-checkout" ref={checkoutRef} className="scroll-mt-24"><MpesaStkCheckout items={items} /></div>
             <div className="mt-4"><MpesaPayment /></div>
-            <button onClick={clear} className="mt-3 w-full text-xs text-muted-foreground hover:text-foreground">Clear cart</button>
+            <button onClick={clear} className="mt-3 w-full rounded-md py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive lg:hidden">Clear cart</button>
           </aside>
           <div className="lg:col-span-2"><CartRecommendations /></div>
           {!checkoutVisible && <div className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-lg backdrop-blur sm:hidden">
