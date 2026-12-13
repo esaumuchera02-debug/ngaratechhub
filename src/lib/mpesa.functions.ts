@@ -146,6 +146,7 @@ export const verifyCheckoutEmailCode = createServerFn({ method: "POST" })
       }
       throw new Error("That verification code is incorrect. Please try again.");
     }
+    const firstOrderDiscountEligible = !(await hasPreviousPaidOrder(supabaseAdmin, email, phone));
     const { data: consumedCode } = await (supabaseAdmin as any).from("checkout_email_verifications")
       .delete().eq("email", email).eq("session_hash", sessionHash).eq("code_hash", record.code_hash)
       .select("email").maybeSingle();
@@ -156,7 +157,6 @@ export const verifyCheckoutEmailCode = createServerFn({ method: "POST" })
       token_hash: tokenHash, email, phone, session_hash: sessionHash, expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
     });
     if (tokenError) throw new Error("We couldn't complete email verification. Please request a new code.");
-    const firstOrderDiscountEligible = !(await hasPreviousPaidOrder(supabaseAdmin, email, phone));
     return { verificationToken, firstOrderDiscountEligible };
   });
 
