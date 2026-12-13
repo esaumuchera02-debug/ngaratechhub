@@ -123,16 +123,20 @@ function colourHex(value: string) {
   const colours: Record<string, string> = {
     red: "#ef4444",
     blue: "#2563eb",
+    royalblue: "#2563eb",
     yellow: "#facc15",
     black: "#000000",
+    matteblack: "#000000",
     white: "#ffffff",
     clear: "#e5f4f8",
     pink: "#ec4899",
+    softpink: "#ec4899",
     hotpink: "#ff69b4",
     babypink: "#f4c2c2",
     lightpink: "#ffb6c1",
     green: "#16a34a",
     purple: "#9333ea",
+    vibrantpurple: "#9333ea",
     lightpurple: "#b19cd9",
     lavender: "#b19cd9",
     orange: "#f97316",
@@ -216,8 +220,8 @@ function ProductPage() {
                 })}</div> : <input required value={phoneModel} onChange={(e) => setPhoneModel(e.target.value)} placeholder="Enter your phone model" aria-label={`Phone model for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />}
                 {p.compatible_models?.length > 0 && <p className="mt-1.5 text-[11px] font-normal text-muted-foreground">Choose your exact phone model to see compatible colour options.</p>}
               </fieldset>}
-              {(availableColours.length > 0 || (p.compatible_models?.length && hasPerModelColours)) ? <div className="min-w-0 text-sm font-medium"><div className="flex min-h-[52px] items-center justify-between gap-3"><span>Colour *</span>{colour && <div className="flex items-center gap-2 rounded-lg border bg-background p-1.5 pr-2"><span className="h-10 w-10 shrink-0 overflow-hidden rounded-md border bg-secondary">{modelColourImage || (!hasPerModelColours && p.colour_images?.[colour]) ? <img src={modelColourImage || p.colour_images?.[colour]} alt={`${colour} ${name} selected colour preview`} className="h-full w-full object-cover" /> : <span className="block h-full w-full" style={{ backgroundColor: colourHex(colour) }} />}</span><span className="max-w-[110px] truncate text-xs font-semibold">{colour}</span></div>}</div>
-                {p.compatible_models?.length && !phoneModel ? <p className="mt-2 text-xs font-normal text-muted-foreground">Select your phone model first to see its available colours.</p> : availableColours.length ? <><div className="mt-2 flex flex-wrap items-center gap-3">{availableColours.map((value) => <button key={value} type="button" onClick={() => { setColour(value); setGalleryImage(null); }} aria-label={`Select ${value}`} aria-pressed={colour === value} title={value} className={`grid h-10 w-10 place-items-center rounded-full border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${colour === value ? "border-primary ring-2 ring-primary/25 ring-offset-2" : "border-border hover:scale-105"}`}>{(phoneModel ? p.variant_images?.[phoneModel]?.[value] : undefined) || p.colour_images?.[value] ? <img src={(phoneModel ? p.variant_images?.[phoneModel]?.[value] : undefined) || p.colour_images?.[value]} alt={`${value} ${name}`} loading="lazy" className="h-full w-full rounded-full object-cover" /> : <span className="h-7 w-7 rounded-full border border-black/10 shadow-inner" style={{ backgroundColor: colourHex(value) }} />}</button>)}</div><p className="mt-2 text-xs font-normal text-muted-foreground">Selected colour: <strong className="text-foreground">{colour || "Choose a colour"}</strong></p></> : <p className="mt-2 text-xs font-normal text-muted-foreground">No colours have been configured for this model yet.</p>}
+              {(availableColours.length > 0 || (p.compatible_models?.length && hasPerModelColours)) ? <div className="min-w-0 text-sm font-medium"><div className="flex min-h-[56px] items-center justify-between gap-3"><span>Colour *</span>{colour && <div className="flex items-center gap-2 rounded-lg border bg-background p-1.5 pr-2"><span className="h-[52px] w-[52px] shrink-0 overflow-hidden rounded-md border bg-secondary">{modelColourImage || (!hasPerModelColours && p.colour_images?.[colour]) ? <img src={modelColourImage || p.colour_images?.[colour]} alt={`${colour} ${name} selected colour preview`} className="h-full w-full object-contain" /> : <span className="block h-full w-full" style={{ backgroundColor: colourHex(colour) }} />}</span><span className="max-w-[110px] truncate text-xs font-semibold">Selected: {colour}</span></div>}</div>
+                {p.compatible_models?.length && !phoneModel ? <p className="mt-2 text-xs font-normal text-muted-foreground">Select your phone model first to see its available colours.</p> : availableColours.length ? <><div className="mt-2 flex flex-wrap items-center gap-3">{availableColours.map((value) => <button key={value} type="button" onClick={() => { setColour(value); setGalleryImage(null); }} aria-label={`Select ${value}`} aria-pressed={colour === value} title={value} className={`grid h-10 w-10 place-items-center rounded-full border-2 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${colour === value ? "border-primary ring-2 ring-primary/25 ring-offset-2" : "border-border hover:scale-105"}`}><span className="relative h-7 w-7 rounded-full border border-black/15 shadow-inner" style={{ backgroundColor: colourHex(value) }}>{colour === value && <Check className={`absolute inset-0 m-auto h-4 w-4 drop-shadow ${["white","yellow","clear","beige","silver"].includes(value.trim().toLowerCase()) ? "text-slate-900" : "text-white"}`} strokeWidth={3} />}</span></button>)}</div><p className="mt-2 text-xs font-normal text-muted-foreground">Selected colour: <strong className="text-foreground">{colour || "Choose a colour"}</strong></p></> : <p className="mt-2 text-xs font-normal text-muted-foreground">No colours have been configured for this model yet.</p>}
               </div> : (needsModel && <label className="text-sm font-medium">Colour (optional)
                 <input value={colour} onChange={(e) => setColour(e.target.value)} placeholder="Enter preferred colour" aria-label={`Colour for ${name}`} className="mt-1.5 h-11 w-full rounded-md border bg-background px-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" />
               </label>)}
