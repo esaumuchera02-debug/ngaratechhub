@@ -48,6 +48,7 @@ async function startPayment() {
       customerName: "Test Customer",
       customerEmail: "test@example.com",
       requestFirstOrderDiscount: true,
+      pointsToRedeem: 0,
       verificationToken: "verified-token-for-test",
       sessionId: "123e4567-e89b-42d3-a456-426614174002",
       phone: "0712345678",
