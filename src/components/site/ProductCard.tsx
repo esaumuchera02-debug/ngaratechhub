@@ -1,16 +1,33 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Check, ImageOff, ShoppingCart } from "lucide-react";
+import { Check, ImageOff, ShoppingCart, X, Eye } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { type Product, productSlug } from "@/lib/products";
 import { formatKES } from "@/lib/business";
 import { connectorLabels } from "@/lib/product-discovery";
-import { cleanProductName, productBenefit, productBrand, productCompatibility, productCategory } from "@/lib/shop-catalogue";
+import { cleanProductName, needsPhoneModel, productBenefit, productBrand, productCompatibility, productCategory } from "@/lib/shop-catalogue";
 import { ProductRating } from "@/components/site/ProductRating";
 
 export function ProductCard({ p, onCompare, isCompared = false, compareDisabled = false }: { p: Product; onCompare?: (product: Product) => void; isCompared?: boolean; compareDisabled?: boolean }) {
   const { add, setOpen } = useCart();
   const [justAdded, setJustAdded] = useState(false);
+  const [quickViewOpen, setQuickViewOpen] = useState(false);
+  const [quickModel, setQuickModel] = useState("");
+  const [quickColour, setQuickColour] = useState("");
+  const [quickCustomModel, setQuickCustomModel] = useState("");
+  const quickColours = quickModel && p.model_colours?.[quickModel] ? p.model_colours[quickModel] : (p.model_colours && Object.keys(p.model_colours).length ? [] : (p.available_colours ?? []));
+  const quickImage = (quickModel && quickColour && p.variant_images?.[quickModel]?.[quickColour]) || (!quickModel && quickColour && p.colour_images?.[quickColour]) || p.image_url;
+  const quickViewAdd = () => {
+    const selectedModel = quickModel || quickCustomModel.trim();
+    if ((p.compatible_models?.length || (needsPhoneModel(p) && !p.compatible_models?.length)) && !selectedModel) return;
+    if (quickColours.length && !quickColour) return;
+    const details = [selectedModel ? `Phone model: ${selectedModel}` : "", quickColour ? `Colour: ${quickColour}` : ""].filter(Boolean);
+    add({ id: details.length ? `${p.id}-${selectedModel.toLowerCase()}-${quickColour.toLowerCase()}` : p.id, productId: p.id, name, price: p.price, details });
+    setQuickViewOpen(false);
+    setJustAdded(true);
+    setOpen(true);
+    window.setTimeout(() => setJustAdded(false), 1400);
+  };
   const name = cleanProductName(p.name);
   const quickAdd = () => {
     add({ id: p.id, productId: p.id, name, price: p.price });
@@ -22,6 +39,7 @@ export function ProductCard({ p, onCompare, isCompared = false, compareDisabled 
   const detailLabel = hasOptions ? "View options" : "View product";
 
   return (
+    <>
     <article className="paper-stock-card group flex min-w-0 flex-col p-2.5 sm:p-3">
       <Link to="/shop/$productId" params={{ productId: productSlug(p) }} className="flex h-full flex-col rounded-lg focus-visible:outline-2 focus-visible:outline-ring">
         <div className="relative aspect-square overflow-hidden rounded-lg border border-foreground/5 bg-surface shadow-sm">
@@ -53,10 +71,29 @@ export function ProductCard({ p, onCompare, isCompared = false, compareDisabled 
         </span>
       </Link>
       {p.in_stock && !hasOptions && p.price != null && <button type="button" onClick={quickAdd} aria-live="polite" className={`quick-add-button mt-2 inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-primary/30 bg-primary/5 text-xs font-bold text-primary transition-colors hover:bg-primary hover:text-primary-foreground ${justAdded ? "is-added" : ""}`}>{justAdded ? <Check className="h-3.5 w-3.5" /> : <ShoppingCart className="h-3.5 w-3.5" />}{justAdded ? "Added!" : "Quick add"}</button>}
-      {p.in_stock && hasOptions && <p className="mt-2 text-center text-[11px] font-medium text-muted-foreground">Choose model / colour on product page</p>}
+      <button type="button" onClick={() => { setQuickModel(""); setQuickColour(""); setQuickCustomModel(""); setQuickViewOpen(true); }} className="mt-2 inline-flex h-9 w-full items-center justify-center gap-2 rounded-md border border-border bg-background text-xs font-semibold transition hover:border-primary hover:bg-primary/5"><Eye className="h-3.5 w-3.5" /> Quick view</button>
       {!p.in_stock && <Link to="/shop/$productId" params={{ productId: productSlug(p) }} className="mt-2 inline-flex h-8 items-center justify-center text-[11px] font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">Notify me when restocked</Link>}
       {onCompare && <button type="button" onClick={() => onCompare(p)} disabled={compareDisabled && !isCompared} aria-pressed={isCompared} className="mt-2 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition hover:border-primary hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-50">{isCompared ? "✓ Added to compare" : compareDisabled ? "Compare limit reached" : "＋ Compare"}</button>}
 
     </article>
+    {quickViewOpen && <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setQuickViewOpen(false); }}>
+      <section role="dialog" aria-modal="true" aria-label={`Quick view: ${name}`} className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-2xl bg-background p-4 shadow-2xl sm:rounded-2xl">
+        <div className="mb-3 flex items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-wider text-primary">Quick view</p><h2 className="text-base font-bold">{name}</h2></div><button type="button" onClick={() => setQuickViewOpen(false)} aria-label="Close quick view" className="rounded-full border p-2 hover:bg-muted"><X className="h-4 w-4" /></button></div>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+          <div className="flex min-h-48 items-center justify-center overflow-hidden rounded-xl bg-secondary/40">{quickImage ? <img src={quickImage} alt={name} className="max-h-64 w-full object-contain" /> : <ImageOff className="h-8 w-8 text-muted-foreground" />}</div>
+          <div className="min-w-0">
+            <p className="text-xl font-extrabold tabular-nums">{p.price == null ? "Price on request" : formatKES(p.price)}</p>
+            <p className={`mt-1 text-xs font-semibold ${p.in_stock ? "text-emerald-700" : "text-muted-foreground"}`}>{p.in_stock ? "In stock" : "Currently unavailable"}</p>
+            {needsPhoneModel(p) && !p.compatible_models?.length && <label className="mt-4 block text-xs font-bold">Enter phone model<input value={quickCustomModel} onChange={(event) => setQuickCustomModel(event.target.value)} maxLength={80} placeholder="e.g. Samsung Galaxy A17" className="mt-2 h-10 w-full rounded-md border bg-background px-3 text-sm font-normal" /></label>}
+            {Boolean(p.compatible_models?.length) && <fieldset className="mt-4"><legend className="text-xs font-bold">Choose phone model</legend><div className="mt-2 flex flex-wrap gap-2">{p.compatible_models!.map((model) => <button key={model} type="button" aria-pressed={quickModel === model} onClick={() => { setQuickModel(model); setQuickColour(""); }} className={`rounded-full border px-3 py-2 text-xs font-semibold ${quickModel === model ? "border-primary bg-primary text-primary-foreground" : "hover:border-primary"}`}>{model}</button>)}</div></fieldset>}
+            {(quickColours.length > 0 || (p.available_colours?.length ?? 0) > 0) && <fieldset className="mt-4"><legend className="text-xs font-bold">Choose colour</legend>{!quickColours.length ? <p className="mt-2 text-xs text-muted-foreground">Choose a phone model first to see its available colours.</p> : <div className="mt-2 flex flex-wrap gap-2">{quickColours.map((colour) => <button key={colour} type="button" aria-pressed={quickColour === colour} onClick={() => setQuickColour(colour)} className={`rounded-full border px-3 py-2 text-xs font-semibold ${quickColour === colour ? "border-primary bg-primary text-primary-foreground" : "hover:border-primary"}`}>{colour}</button>)}</div>}</fieldset>}
+            <p className="mt-4 text-xs text-muted-foreground">Your selected model and colour will be included in your cart.</p>
+            <button type="button" disabled={!p.in_stock || p.price == null || (Boolean(p.compatible_models?.length) && !quickModel) || (needsPhoneModel(p) && !p.compatible_models?.length && !quickCustomModel.trim()) || (quickColours.length > 0 && !quickColour)} onClick={quickViewAdd} className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-50"><ShoppingCart className="h-4 w-4" /> Add selected item to cart</button>
+            <Link to="/shop/$productId" params={{ productId: productSlug(p) }} onClick={() => setQuickViewOpen(false)} className="mt-2 block text-center text-xs font-semibold text-primary underline underline-offset-4">Full product details</Link>
+          </div>
+        </div>
+      </section>
+    </div>}
+    </>
   );
 }

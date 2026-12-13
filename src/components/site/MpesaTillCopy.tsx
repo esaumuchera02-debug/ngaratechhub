@@ -10,7 +10,7 @@ export function MpesaTillCopy() {
     try {
       await navigator.clipboard.writeText(BUSINESS.mpesaTill);
       setCopied(true);
-      toast.success("M-PESA Till number copied", { description: BUSINESS.mpesaTill });
+      toast.success("Till number copied", { description: "Open M-PESA → Lipa na M-PESA → Buy Goods. Till: " + BUSINESS.mpesaTill });
     } catch {
       setCopied(false);
       toast.error("Could not copy Till number", { description: "Tap and hold the Till number to copy it manually." });
@@ -22,11 +22,11 @@ export function MpesaTillCopy() {
       type="button"
       onClick={() => void copy()}
       aria-label={copied ? "M-PESA Till number copied" : `Copy M-PESA Till number ${BUSINESS.mpesaTill}`}
-      title="Copy M-PESA Till number"
+      title={copied ? "Copied. Open M-PESA and choose Lipa na M-PESA, then Buy Goods." : "Copy M-PESA Till number"}
       className={`till-copy-button inline-flex items-center gap-1 rounded-md border px-2 py-1 transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${copied ? "is-copied" : ""}`}
     >
       <span className="till-copy-icon" key={copied ? "copied" : "idle"}>{copied ? <Check className="h-3.5 w-3.5 text-whatsapp" /> : <Smartphone className="h-3.5 w-3.5" />}</span>
-      M-PESA Till {BUSINESS.mpesaTill}
+      {copied ? "Copied · Open M-PESA" : `M-PESA Till ${BUSINESS.mpesaTill}`}
       {!copied && <Copy className="h-3 w-3 opacity-60" />}
       {copied && <span className="sr-only">Copied</span>}
     </button>
