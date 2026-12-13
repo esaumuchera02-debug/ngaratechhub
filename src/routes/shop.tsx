@@ -171,7 +171,7 @@ function ShopPage() {
             <div className="mt-5 flex flex-wrap justify-center gap-3"><Button variant="outline" onClick={resetFilters}>Clear filters</Button><a href={waLink("Hello, I'm looking for a phone accessory. Could you confirm availability and price?")} target="_blank" rel="noreferrer" className="btn-lift inline-flex items-center gap-2 rounded-md bg-whatsapp px-4 py-2.5 text-sm font-semibold text-whatsapp-foreground"><WhatsAppIcon /> Ask on WhatsApp</a></div>
           </div>
         ) : (
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+          <div key={[cat, phoneFilter, deviceBrand, modelFilter, q, sort, inStockOnly, minPrice, maxPrice].join("|")} className="shop-product-grid-enter mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
             {filtered.map((p) => <ProductCard key={p.id} p={p} onCompare={toggleCompare} isCompared={compareIds.includes(p.id)} compareDisabled={compareIds.length >= 3} />)}
           </div>
         )}
