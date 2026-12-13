@@ -34,8 +34,17 @@ export const getMyReferralCode = createServerFn({ method: "GET" })
       .eq("referrer_phone", identity.phone)
       .is("referred_phone", null)
       .is("referred_email", null)
+      // Older deployments may contain duplicate seed rows from before the
+      // phone-first unique index was applied. Pick the oldest stable code.
+      .order("created_at", { ascending: true })
+      .limit(1)
       .maybeSingle();
-    if (existing.error) throw new Error("Referral details are temporarily unavailable.");
+    if (existing.error) {
+      console.error("[CUSTOMER REFERRALS] Existing phone seed lookup failed", {
+        code: existing.error.code, message: existing.error.message,
+      });
+      throw new Error("Referral details are temporarily unavailable. Please retry.");
+    }
     if (existing.data?.referral_code) return { code: existing.data.referral_code };
 
     // Reuse an older email-based seed code where the verified account email
@@ -44,8 +53,14 @@ export const getMyReferralCode = createServerFn({ method: "GET" })
       const legacy = await referrals.from("customer_referrals")
         .select("id,referral_code")
         .eq("referrer_email", identity.email)
-        .is("referred_email", null).is("referred_phone", null).maybeSingle();
-      if (legacy.error) throw new Error("Referral details are temporarily unavailable.");
+        .is("referred_email", null).is("referred_phone", null)
+        .order("created_at", { ascending: true }).limit(1).maybeSingle();
+      if (legacy.error) {
+        console.error("[CUSTOMER REFERRALS] Legacy email seed lookup failed", {
+          code: legacy.error.code, message: legacy.error.message,
+        });
+        throw new Error("Referral details are temporarily unavailable. Please retry.");
+      }
       if (legacy.data?.referral_code) {
         const linked = await referrals.from("customer_referrals")
           .update({ referrer_phone: identity.phone })
@@ -69,7 +84,8 @@ export const getMyReferralCode = createServerFn({ method: "GET" })
       if (created.error?.code === "23505") {
         const raced = await referrals.from("customer_referrals")
           .select("referral_code").eq("referrer_phone", identity.phone)
-          .is("referred_phone", null).is("referred_email", null).maybeSingle();
+          .is("referred_phone", null).is("referred_email", null)
+          .order("created_at", { ascending: true }).limit(1).maybeSingle();
         if (raced.data?.referral_code) return { code: raced.data.referral_code };
         continue;
       }
