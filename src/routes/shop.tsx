@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Search, X, Zap, Headphones, ShieldCheck, Smartphone, Cable, Package, ArrowUpDown, SlidersHorizontal } from "lucide-react";
 import { productsQuery } from "@/lib/products";
 import { waLink } from "@/lib/business";
@@ -13,6 +13,7 @@ import { PhoneBundleCustomizer } from "@/components/site/PhoneBundleCustomizer";
 import { ShopBundles } from "@/components/site/ShopBundles";
 import { SHOP_CATEGORIES, productCategory, productBrand, productCompatibility } from "@/lib/shop-catalogue";
 import { availablePhoneModels, productMatchesSearch } from "@/lib/product-discovery";
+import { parseRecentlyViewedProductIds, RECENTLY_VIEWED_PRODUCTS_KEY } from "@/lib/recently-viewed";
 import { productSlug } from "@/lib/products";
 
 const categoryIcons = {
@@ -41,6 +42,11 @@ export const Route = createFileRoute("/shop")({
 
 function ShopPage() {
   const { data } = useSuspenseQuery(productsQuery);
+  const [recentlyViewedIds, setRecentlyViewedIds] = useState<string[]>([]);
+  useEffect(() => {
+    try { setRecentlyViewedIds(parseRecentlyViewedProductIds(window.localStorage.getItem(RECENTLY_VIEWED_PRODUCTS_KEY))); } catch { setRecentlyViewedIds([]); }
+  }, []);
+  const recentlyViewed = useMemo(() => recentlyViewedIds.map((id) => data.find((item) => item.id === id)).filter((item): item is (typeof data)[number] => Boolean(item?.active)), [data, recentlyViewedIds]);
   const availablePhoneFilters = PHONE_FILTERS.filter((filter) => filter === "All phones" || data.some((p) => filter === "Oraimo" ? productBrand(p) === "Oraimo" : filter === "Other" ? productBrand(p) === "Other" : productCompatibility(p).some((x) => x.toLowerCase() === filter.toLowerCase()) || p.name.toLowerCase().includes(filter.toLowerCase()) || (p.description ?? "").toLowerCase().includes(filter.toLowerCase())));
   const availableModels = availablePhoneModels(data);
   const deviceBrands = ["Apple", "Samsung", "Tecno", "Infinix", "itel", "Xiaomi", "Redmi", "Oppo", "Vivo", "Huawei"] as const;
@@ -166,6 +172,7 @@ function ShopPage() {
       </div>
 
 
+      {recentlyViewed.length > 0 && <section className="mt-12 border-t pt-8" aria-labelledby="recently-viewed-title"><div className="flex flex-wrap items-end justify-between gap-2"><div><p className="eyebrow">PICK UP WHERE YOU LEFT OFF</p><h2 id="recently-viewed-title" className="display mt-2 text-2xl">Recently viewed</h2><p className="mt-1 text-sm text-muted-foreground">Products you have looked at on this device.</p></div><button type="button" onClick={() => { try { window.localStorage.removeItem(RECENTLY_VIEWED_PRODUCTS_KEY); } catch { /* Storage can be disabled by the browser. */ } setRecentlyViewedIds([]); }} className="text-xs font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground">Clear history</button></div><div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4">{recentlyViewed.slice(0, 4).map((item) => <ProductCard key={item.id} p={item} />)}</div></section>}
       <PhoneBundleCustomizer products={data} />
       <div className="mt-12 flex flex-col gap-4 rounded-xl border bg-secondary/40 p-5 md:flex-row md:items-center md:justify-between md:p-7">
         <div><p className="eyebrow">NEED A HAND?</p><h2 className="mt-2 text-lg font-bold">Not sure which accessory fits your phone?</h2><p className="mt-1 text-sm text-muted-foreground">Tell us your exact phone model and we’ll help confirm compatibility and stock.</p></div>
