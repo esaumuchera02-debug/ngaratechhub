@@ -113,18 +113,14 @@ export function ShopWelcomePopup() {
         <button type="button" onClick={dismiss} aria-label="Close welcome offer" className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full border border-black/10 bg-white text-black shadow-sm transition hover:bg-slate-50"><X className="h-4 w-4" /></button>
 
         <div className="relative flex min-h-44 flex-col justify-between overflow-hidden bg-white p-6 sm:min-h-[30rem] sm:p-8">
-          <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full border-[30px]" style={{ borderColor: `${BRAND_BLUE}30` }} />
-          <div className="absolute -bottom-20 -left-16 h-56 w-56 rounded-full blur-3xl" style={{ backgroundColor: `${BRAND_BLUE}25` }} />
           <div className="relative flex items-center gap-2 text-xs font-black tracking-[0.16em]">
             <span className="grid h-8 w-8 place-items-center rounded-lg text-black" style={{ backgroundColor: BRAND_BLUE }}>N</span>
             NGARA TECH HUB
           </div>
-          <div className="relative mt-8">
-            <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: "#168ACB" }}>A welcome treat</p>
-            <p className="mt-1 text-[5.5rem] font-black leading-none tracking-[-0.08em] sm:text-[7rem]">5<span style={{ color: BRAND_BLUE }}>%</span></p>
-            <p className="mt-2 max-w-xs text-sm font-semibold text-black/70">A little something off your first online order.</p>
+          <div className="relative mt-6 min-h-[10rem] flex-1 overflow-hidden rounded-2xl bg-[#f5f5f5] sm:min-h-0">
+            <img src="/images/ngara-welcome-photo.jpg" alt="Customer smiling while holding a teal smartphone" className="absolute inset-0 h-full w-full object-cover object-center" />
           </div>
-          <p className="relative mt-8 text-xs font-medium text-black/60">Accessories &amp; Prints<span style={{ color: BRAND_BLUE }}>.</span></p>
+          <p className="relative mt-4 text-xs font-medium text-black/60">Accessories &amp; Prints<span style={{ color: BRAND_BLUE }}>.</span></p>
         </div>
 
         <div className="bg-white p-5 sm:p-8">
