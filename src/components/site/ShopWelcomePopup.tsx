@@ -78,12 +78,15 @@ export function ShopWelcomePopup() {
     setSubmitting(true);
     try {
       const client = supabase as unknown as SupabaseClient;
-      const { error } = await client.from("welcome_offer_signups").insert({
+      const { error } = await client.from("welcome_offer_signups").upsert({
         first_name: firstName.trim().slice(0, 80),
         email: normalizedEmail,
         phone: normalizedPhone || null,
         whatsapp_marketing_opt_in: marketingOptIn,
         source: "shop_welcome_popup",
+      }, {
+        onConflict: "email",
+        ignoreDuplicates: true,
       });
       if (error) throw error;
       const contact: SavedContact = { firstName: firstName.trim(), email: normalizedEmail, phone: normalizedPhone, marketingOptIn };
@@ -93,7 +96,10 @@ export function ShopWelcomePopup() {
       toast.success("You're on the list! Your 5% welcome offer can be claimed at checkout after email verification.");
     } catch (error) {
       console.error("[ShopWelcomePopup] Could not save welcome offer signup", error);
-      toast.error("We couldn't save your details. Please try again.");
+      const message = error instanceof Error ? error.message : "Unknown signup error";
+      toast.error(message.includes("welcome_offer_signups")
+        ? "The welcome offer is temporarily unavailable. Please try again shortly."
+        : "We couldn't save your details. Please check your connection and try again.");
     } finally {
       setSubmitting(false);
     }
