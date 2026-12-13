@@ -36,7 +36,6 @@ export function ShopWelcomePopup() {
   useEffect(() => {
     const current = readPopupState();
     if (current.claimed || current.dismissedUntil > Date.now()) return;
-    let timer: number | undefined;
     let disposed = false;
     const show = () => {
       if (disposed || openedRef.current) return;
@@ -49,7 +48,7 @@ export function ShopWelcomePopup() {
       const scrollable = document.documentElement.scrollHeight - window.innerHeight;
       if (scrollable > 0 && window.scrollY / scrollable >= 0.2) show();
     };
-    timer = window.setTimeout(show, 5000);
+    const timer = window.setTimeout(show, 5000);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       disposed = true;
