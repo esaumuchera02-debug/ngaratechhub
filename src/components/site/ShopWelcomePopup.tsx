@@ -32,6 +32,7 @@ export function ShopWelcomePopup() {
   const [phone, setPhone] = useState("");
   const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [imageLoaded, setImageLoaded] = useState(false);
   const openedRef = useRef(false);
 
   useEffect(() => {
@@ -78,17 +79,16 @@ export function ShopWelcomePopup() {
     setSubmitting(true);
     try {
       const client = supabase as unknown as SupabaseClient;
-      const { error } = await client.from("welcome_offer_signups").upsert({
+      const { error } = await client.from("welcome_offer_signups").insert({
         first_name: firstName.trim().slice(0, 80),
         email: normalizedEmail,
         phone: normalizedPhone || null,
         whatsapp_marketing_opt_in: marketingOptIn,
         source: "shop_welcome_popup",
-      }, {
-        onConflict: "email",
-        ignoreDuplicates: true,
       });
-      if (error) throw error;
+      // A previously registered email is already captured. Treat the unique-key
+      // conflict as a successful signup without requiring UPDATE permission.
+      if (error && error.code !== "23505") throw error;
       const contact: SavedContact = { firstName: firstName.trim(), email: normalizedEmail, phone: normalizedPhone, marketingOptIn };
       try { window.localStorage.setItem(CONTACT_KEY, JSON.stringify(contact)); } catch { /* Contact capture is already saved server-side. */ }
       savePopupState({ dismissedUntil: 0, claimed: true });
@@ -118,7 +118,7 @@ export function ShopWelcomePopup() {
             NGARA TECH HUB
           </div>
           <div className="relative mt-6 min-h-[10rem] flex-1 overflow-hidden rounded-2xl bg-[#f5f5f5] sm:min-h-0">
-            <img src="/images/ngara-welcome-photo.jpg" alt="Customer smiling while holding a teal smartphone" className="absolute inset-0 h-full w-full object-cover object-center" />
+            <img src="/__l5e/assets-v1/e6f4ab34-d862-44fb-8dc6-20c1e2795f99/phone-accessories.jpg" alt="Phone accessories available at Ngara Tech Hub" onLoad={() => setImageLoaded(true)} className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700 ease-out ${imageLoaded ? "opacity-100" : "opacity-0"}`} />
           </div>
           <p className="relative mt-4 text-xs font-medium text-black/60">Accessories &amp; Prints<span style={{ color: BRAND_BLUE }}>.</span></p>
         </div>
