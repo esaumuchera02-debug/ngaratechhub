@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { connectorLabels, relatedProducts, homepageProducts, productMatchesSearch, availablePhoneModels } from "@/lib/product-discovery";
 import { BUSINESS } from "@/lib/business";
+import { parseRecentlyViewedProductIds, rememberRecentlyViewedProduct } from "@/lib/recently-viewed";
 import type { Product } from "@/lib/products";
 
 const product = (id: string, category: string, in_stock = true): Product => ({ id, name: id, category, in_stock, active: true, description: null, image_url: null, price: 100 });
@@ -34,3 +35,13 @@ describe("catalogue suggestions", () => {
   });
 });
 it("uses the owner's M-PESA Buy Goods Till 3393370", () => expect(BUSINESS.mpesaTill).toBe("3393370"));
+describe("recently viewed product history", () => {
+  it("safely parses, de-duplicates and bounds stored product IDs", () => {
+    expect(parseRecentlyViewedProductIds(JSON.stringify(["a", "b", "a", "", "c"]))).toEqual(["a", "b", "c"]);
+    expect(parseRecentlyViewedProductIds("not-json")).toEqual([]);
+    expect(parseRecentlyViewedProductIds(JSON.stringify({ product: "a" }))).toEqual([]);
+  });
+  it("moves the latest product to the front without duplicates", () => {
+    expect(rememberRecentlyViewedProduct(["a", "b", "c"], "b")).toEqual(["b", "a", "c"]);
+  });
+});
