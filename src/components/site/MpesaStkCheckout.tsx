@@ -149,8 +149,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           phone,
           items: items.map((item) => ({ id: cartProductId(item)!, qty: item.qty, phoneModel: item.details?.find((detail) => detail.startsWith("Phone model:"))?.slice("Phone model:".length).trim() ?? "", colour: item.details?.find((detail) => detail.startsWith("Colour:"))?.slice("Colour:".length).trim() ?? "" })),
           fulfilmentMethod: fulfilment,
-          deliveryZone: fulfilment === "delivery" ? deliveryZone : "",
-          deliveryAddress: fulfilment === "delivery" ? deliveryAddress : "",
+          ...(fulfilment === "delivery" ? { deliveryZone, deliveryAddress } : { deliveryAddress: "" }),
         },
       });
       setOrder({ orderId: result.orderId, checkoutRequestId: result.checkoutRequestId, amountKes: result.amountKes, deliveryFeeKes: result.deliveryFeeKes, discountKes: result.discountKes, loyaltyPointsRedeemed: result.loyaltyPointsRedeemed ?? 0, distanceKm: result.distanceKm });
@@ -214,17 +213,17 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
         <form onSubmit={startPayment} className="mt-4 space-y-3">
           <div className="grid grid-cols-2 gap-2" aria-label="Checkout steps">
             <button type="button" onClick={() => setCheckoutStep(1)} aria-current={checkoutStep === 1 ? "step" : undefined} className={`rounded-lg px-3 py-2 text-left text-xs font-semibold ${checkoutStep === 1 ? "bg-primary/10 text-primary ring-1 ring-primary/30" : "bg-secondary/50 text-muted-foreground"}`}><span className="block">STEP 1</span> Pickup or delivery</button>
-            <button type="button" onClick={() => setCheckoutStep(2)} disabled={fulfilment === "delivery" && !quote} aria-current={checkoutStep === 2 ? "step" : undefined} className={`rounded-lg px-3 py-2 text-left text-xs font-semibold ${checkoutStep === 2 ? "bg-primary/10 text-primary ring-1 ring-primary/30" : "bg-secondary/50 text-muted-foreground"}`}><span className="block">STEP 2</span> Details & payment</button>
+            <button type="button" onClick={() => setCheckoutStep(2)} disabled={fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5)} aria-current={checkoutStep === 2 ? "step" : undefined} className={`rounded-lg px-3 py-2 text-left text-xs font-semibold ${checkoutStep === 2 ? "bg-primary/10 text-primary ring-1 ring-primary/30" : "bg-secondary/50 text-muted-foreground"}`}><span className="block">STEP 2</span> Details & payment</button>
           </div>
           {checkoutStep === 1 && <div className="space-y-3">
           <fieldset className="space-y-2 border-0 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <legend className="px-1 text-sm font-semibold">1. Fulfilment</legend>
             <p className="text-xs text-muted-foreground">Choose free shop pickup or delivery. Delivery charges are confirmed separately before dispatch.</p>
             <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => { setFulfilment("pickup"); setQuote(null); setMessage(""); }} aria-pressed={fulfilment === "pickup"} className={`rounded-lg border p-3 text-left transition-colors ${fulfilment === "pickup" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
+              <button type="button" onClick={() => { setFulfilment("pickup"); setMessage(""); }} aria-pressed={fulfilment === "pickup"} className={`rounded-lg border p-3 text-left transition-colors ${fulfilment === "pickup" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
                 <Store className="mb-2 h-5 w-5 text-primary" /><span className="block text-sm font-semibold">Shop pickup</span><span className="mt-1 block text-xs text-muted-foreground">Free</span>
               </button>
-              <button type="button" onClick={() => { setFulfilment("delivery"); setQuote(null); setMessage(""); }} aria-pressed={fulfilment === "delivery"} className={`rounded-lg border p-3 text-left transition-colors ${fulfilment === "delivery" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
+              <button type="button" onClick={() => { setFulfilment("delivery"); setMessage(""); }} aria-pressed={fulfilment === "delivery"} className={`rounded-lg border p-3 text-left transition-colors ${fulfilment === "delivery" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
                 <Truck className="mb-2 h-5 w-5 text-primary" /><span className="block text-sm font-semibold">Delivery</span><span className="mt-1 block text-xs text-muted-foreground">Fee confirmed separately</span>
               </button>
             </div>

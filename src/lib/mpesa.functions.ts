@@ -16,7 +16,7 @@ const checkoutInput = z.object({
   phone: z.string().trim().min(10).max(16),
   items: itemSchema,
   fulfilmentMethod: fulfilmentSchema.default("pickup"),
-  deliveryZone: z.enum(["ngara_cbd", "other_nairobi", "outside_nairobi"]).optional().default(""),
+  deliveryZone: z.union([z.enum(["ngara_cbd", "other_nairobi", "outside_nairobi"]), z.literal("")]).default(""),
   deliveryAddress: z.string().trim().max(250).optional().default(""),
 });
 
