@@ -684,3 +684,29 @@ html.dark .admin-main img,
   .site-header, .mobile-nav-panel, .mobile-nav-link { transition: none !important; }
   .mobile-nav-panel, .mobile-nav-link { transform: none !important; }
 }
+
+
+/* M-PESA waiting feedback: calm radar rings around the phone icon */
+.mpesa-radar {
+  position: relative;
+  display: inline-grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: 0 0 auto;
+  place-items: center;
+  isolation: isolate;
+}
+.mpesa-radar::before, .mpesa-radar::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1.5px solid rgb(16 185 129 / .55);
+  border-radius: 9999px;
+  animation: nth-mpesa-radar 2s ease-out infinite;
+}
+.mpesa-radar::after { animation-delay: 1s; }
+@keyframes nth-mpesa-radar {
+  0% { transform: scale(.65); opacity: .85; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .mpesa-radar::before, .mpesa-radar::after { animation: none !important; opacity: .25; } }
