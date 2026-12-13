@@ -214,8 +214,9 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             <p className="text-xs text-muted-foreground">Checking automatically every few seconds for up to 60 seconds. Do not pay again while this request is pending.</p>
           </>}
           {paymentState === "paid" && <>
-            <div className="rounded-lg border border-primary/30 bg-primary/5 p-4">
-              <div className="flex items-center gap-2 font-semibold"><CircleCheck className="h-5 w-5 text-primary" /> Payment confirmed</div>
+            <div className="nth-payment-success rounded-lg border border-primary/30 bg-primary/5 p-4">
+              <div className="nth-payment-confetti" aria-hidden="true">{Array.from({ length: 8 }, (_, index) => <span key={index} />)}</div>
+              <div className="flex items-center gap-2 font-semibold"><CircleCheck className="nth-payment-check h-7 w-7 text-emerald-600" /> Payment confirmed</div>
               <p className="mt-2 text-sm text-muted-foreground">Your order is paid. We've sent your order confirmation and invoice to the email address you provided. Your M-PESA receipt will follow after confirmation.</p>
             </div>
             <Button type="button" onClick={clear} className="w-full">Clear paid cart</Button>
