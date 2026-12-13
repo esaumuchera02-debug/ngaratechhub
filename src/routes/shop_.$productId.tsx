@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, ImageOff, ShoppingBag, MessageCircle, X, ZoomIn, Truck, CreditCard, MapPin } from "lucide-react";
 import { productQuery, productsQuery, productSlug } from "@/lib/products";
 import { formatKES, waLink } from "@/lib/business";
@@ -16,6 +16,7 @@ import { FrequentlyBoughtTogether } from "@/components/site/FrequentlyBoughtToge
 import { supabase } from "@/integrations/supabase/client";
 import { ProductRating } from "@/components/site/ProductRating";
 import { MpesaTillCopy } from "@/components/site/MpesaTillCopy";
+import { parseRecentlyViewedProductIds, RECENTLY_VIEWED_PRODUCTS_KEY, rememberRecentlyViewedProduct } from "@/lib/recently-viewed";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -161,6 +162,13 @@ function ProductPage() {
   const [justAdded, setJustAdded] = useState(false);
   const [zoomOpen, setZoomOpen] = useState(false);
   const [galleryImage, setGalleryImage] = useState<string | null>(null);
+  useEffect(() => {
+    if (!p?.id) return;
+    try {
+      const existing = parseRecentlyViewedProductIds(window.localStorage.getItem(RECENTLY_VIEWED_PRODUCTS_KEY));
+      window.localStorage.setItem(RECENTLY_VIEWED_PRODUCTS_KEY, JSON.stringify(rememberRecentlyViewedProduct(existing, p.id)));
+    } catch { /* Browsers may disable local storage; product browsing must still work. */ }
+  }, [p?.id]);
   if (!p) return null;
   const hasPerModelColours = Boolean(p.model_colours && Object.keys(p.model_colours).length > 0);
   const availableColours = phoneModel && p.model_colours && Object.prototype.hasOwnProperty.call(p.model_colours, phoneModel)
