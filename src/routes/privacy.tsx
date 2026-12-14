@@ -46,7 +46,7 @@ const sections = [
     title: "Payments and service providers",
     paragraphs: [
       "M-PESA payments are initiated and confirmed through the payment services and Safaricom Daraja integration. We receive transaction and payment-status information needed to reconcile your order; we do not receive or store your M-PESA PIN.",
-      "The website uses Supabase/Lovable Cloud services for application data, authentication and secure file handling, and the configured email service for account and transactional messages. Google Ads technology may be used for advertising measurement only after marketing consent. Google Fonts and the embedded Google Map on the Contact page are loaded from Google. WhatsApp is opened when you choose a WhatsApp link.",
+      "The website uses Supabase/Lovable Cloud services for application data, authentication and secure file handling, and the configured email service for account and transactional messages. Google Ads technology may be used for advertising measurement only after marketing consent. Google Fonts is requested for typography. The Contact page loads the Google Map only after you select the map-loading control. WhatsApp is opened when you choose a WhatsApp link.",
       "These providers process information under their own terms and, where applicable, our service arrangements. Some providers may process information outside Kenya. We take steps to use appropriate safeguards for cross-border transfers where required by applicable data protection law.",
       "We do not sell personal information. We may disclose information where necessary to provide a service, comply with law, protect rights or respond to a lawful request.",
     ],
