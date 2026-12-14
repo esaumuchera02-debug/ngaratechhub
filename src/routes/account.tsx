@@ -229,13 +229,25 @@ function CustomerAccountPage() {
           return;
         }
       }
+      const referralHeaders = { Authorization: "Bearer " + accessToken };
+      // Load privacy requests with the rest of the customer workspace. Keep this
+      // request isolated so a privacy-request API issue cannot hide orders/rewards.
+      const privacyRequestsPromise = getMyPrivacyRequests({ headers: referralHeaders })
+        .then((requests) => ({ requests }))
+        .catch((privacyError: unknown) => ({ privacyError }));
       const result = await getCustomerPortalData({
         data: {},
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       setPortal(result);
       setSessionEmail(result.email);
-      const referralHeaders = { Authorization: "Bearer " + accessToken };
+      const privacyResult = await privacyRequestsPromise;
+      if ("requests" in privacyResult) {
+        setPrivacyRequests(privacyResult.requests);
+      } else {
+        console.warn("[CUSTOMER PORTAL] Privacy requests unavailable", privacyResult.privacyError);
+        setPrivacyRequests([]);
+      }
       const authUser = authData.user;
       setAccountPhone(authUser?.phone ?? "");
       const hasVerifiedReferralPhone = Boolean(authUser?.phone && authUser?.phone_confirmed_at);
@@ -303,6 +315,7 @@ function CustomerAccountPage() {
       } else {
         setPortal(null);
         setSessionEmail(null);
+        setPrivacyRequests([]);
         setLoading(false);
       }
     });
@@ -769,7 +782,20 @@ function CustomerAccountPage() {
               </form>
               <div className="mt-5 space-y-2">
                 <h3 className="text-sm font-bold">Your recent privacy requests</h3>
-                {privacyRequests.length ? privacyRequests.map((request) => <article key={request.id} className="rounded-lg border p-3 text-sm"><div className="flex flex-wrap items-center justify-between gap-2"><strong className="capitalize">{request.request_type.replaceAll("_", " ")}</strong><span className="rounded-full bg-muted px-2 py-1 text-xs font-semibold">{request.status.replaceAll("_", " ")}</span></div><p className="mt-1 text-xs text-muted-foreground">{new Date(request.created_at).toLocaleDateString("en-KE")}</p></article>) : <p className="text-xs text-muted-foreground">No privacy requests submitted.</p>}
+                {privacyRequests.length ? privacyRequests.map((request) => <article key={request.id} className="rounded-lg border p-3 text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2"><strong className="capitalize">{request.request_type.replaceAll("_", " ")}</strong><span className="rounded-full bg-muted px-2 py-1 text-xs font-semibold">{request.status.replaceAll("_", " ")}</span></div>
+                  <p className="mt-1 text-xs text-muted-foreground">Submitted {new Date(request.created_at).toLocaleDateString("en-KE")}{request.updated_at ? ` · Updated ${new Date(request.updated_at).toLocaleDateString("en-KE")}` : ""}</p>
+                  <p className="mt-2 whitespace-pre-wrap text-sm">{request.details}</p>
+                  {request.status === "identity_verification_required" && <div role="alert" className="mt-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
+                    <p className="font-bold text-amber-900 dark:text-amber-200">Action required: identity verification needed</p>
+                    <p className="mt-1 text-amber-900/90 dark:text-amber-100/90">To protect your personal data, we need to verify your identity before processing this request. Please follow the shop’s instructions below or contact us from your registered email address or verified phone number.</p>
+                    <a href={waLink("Hello Ngara Tech Hub, I am following up on my privacy request and need help with identity verification.")} target="_blank" rel="noreferrer" className="mt-2 inline-flex font-bold text-amber-900 underline dark:text-amber-200">Contact Ngara Tech Hub on WhatsApp</a>
+                  </div>}
+                  {request.admin_notes && <div className="mt-3 rounded-lg border bg-muted/40 p-3">
+                    <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Note from Ngara Tech Hub</p>
+                    <p className="mt-1 whitespace-pre-wrap text-sm">{request.admin_notes}</p>
+                  </div>}
+                </article>) : <p className="text-xs text-muted-foreground">No privacy requests submitted.</p>}
               </div>
             </div>
           </section>
