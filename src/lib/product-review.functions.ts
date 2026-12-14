@@ -16,7 +16,9 @@ export const submitProductReview = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { createHmac } = await import("node:crypto");
     const email = data.email.toLowerCase();
-    const rateLimitSecret = process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? "";\n    if (!rateLimitSecret) throw new Error("Review submission is temporarily unavailable.");\n    const emailHash = createHmac("sha256", rateLimitSecret).update(email).digest("hex");
+    const rateLimitSecret = process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? "";
+    if (!rateLimitSecret) throw new Error("Review submission is temporarily unavailable.");
+    const emailHash = createHmac("sha256", rateLimitSecret).update(email).digest("hex");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: allowed, error: rateError } = await (supabaseAdmin as any).rpc("consume_public_rate_limit", {
       p_scope: "product-review-submit", p_key_hash: emailHash, p_limit: 5, p_window_seconds: 3600,
