@@ -81,20 +81,16 @@ export function CookieConsent() {
       </button>
 
       {customizing && (
-        <div className="mt-3 space-y-3 border-t pt-3">
+        <div className="mt-3 space-y-3 border-t pt-3">\n          <p className="text-xs text-muted-foreground">No separate analytics service is currently enabled on this site. Analytics remains off.</p>
           <div className="flex items-start justify-between gap-4">
             <div><p className="text-xs font-semibold">Essential storage</p><p className="text-xs text-muted-foreground">Required for cart, security and core site functions.</p></div>
             <span className="text-xs font-semibold">Always on</span>
           </div>
           <label className="flex cursor-pointer items-start justify-between gap-4">
-            <span><span className="block text-xs font-semibold">Analytics</span><span className="block text-xs text-muted-foreground">Optional measurement tools, if enabled on this site.</span></span>
-            <input type="checkbox" checked={analytics} onChange={(event) => setAnalytics(event.target.checked)} className="mt-0.5 h-4 w-4 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
-          </label>
-          <label className="flex cursor-pointer items-start justify-between gap-4">
             <span><span className="block text-xs font-semibold">Marketing</span><span className="block text-xs text-muted-foreground">Google Ads measurement and advertising storage.</span></span>
             <input type="checkbox" checked={marketing} onChange={(event) => setMarketing(event.target.checked)} className="mt-0.5 h-4 w-4 accent-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </label>
-          <button type="button" onClick={() => save({ analytics, marketing })} className="min-h-10 w-full rounded-md bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Save my choices</button>
+          <button type="button" onClick={() => save({ analytics: false, marketing })} className="min-h-10 w-full rounded-md bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Save my choices</button>
         </div>
       )}
     </div>
