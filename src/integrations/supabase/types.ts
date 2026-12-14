@@ -283,6 +283,7 @@ export type Database = {
       }
       enquiries: {
         Row: {
+          collection_reminder_48h_sent_at: string | null
           collection_reminder_sent_at: string | null
           created_at: string
           deposit_kes: number
@@ -303,6 +304,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          collection_reminder_48h_sent_at?: string | null
           collection_reminder_sent_at?: string | null
           created_at?: string
           deposit_kes?: number
@@ -322,6 +324,7 @@ export type Database = {
           tracking_token_hash?: string | null
         }
         Update: {
+          collection_reminder_48h_sent_at?: string | null
           collection_reminder_sent_at?: string | null
           created_at?: string
           deposit_kes?: number
@@ -448,6 +451,7 @@ export type Database = {
           billing_contact_person: string | null
           billing_email: string | null
           cancellation_reason: string | null
+          collection_reminder_48h_sent_at: string | null
           collection_reminder_sent_at: string | null
           company_name: string | null
           completed_at: string | null
@@ -482,6 +486,7 @@ export type Database = {
           billing_contact_person?: string | null
           billing_email?: string | null
           cancellation_reason?: string | null
+          collection_reminder_48h_sent_at?: string | null
           collection_reminder_sent_at?: string | null
           company_name?: string | null
           completed_at?: string | null
@@ -515,6 +520,7 @@ export type Database = {
           billing_contact_person?: string | null
           billing_email?: string | null
           cancellation_reason?: string | null
+          collection_reminder_48h_sent_at?: string | null
           collection_reminder_sent_at?: string | null
           company_name?: string | null
           completed_at?: string | null
@@ -774,6 +780,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      confirm_mpesa_order_payment: {
+        Args: {
+          p_order_id: string
+          p_payment_id: string
+          p_receipt?: string
+          p_result_code?: number
+          p_result_description?: string
+          p_transaction_date?: string
+        }
+        Returns: boolean
+      }
       consume_public_rate_limit: {
         Args: {
           p_key_hash: string
