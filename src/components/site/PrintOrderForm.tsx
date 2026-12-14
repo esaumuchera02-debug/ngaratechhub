@@ -39,6 +39,7 @@ export function PrintOrderForm({ service }: { service: string }) {
     if (busy) return;
     setBusy(true);
     setError("");
+    if (!ageGuardianConfirmed) { setError("Please confirm the adult or parent/guardian declaration."); setBusy(false); return; }
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
     const name = String(form.get("name") ?? "").trim();
@@ -70,6 +71,7 @@ export function PrintOrderForm({ service }: { service: string }) {
       setResult({ reference: response.reference, trackingUrl: response.trackingUrl });
       setFiles([]);
       formElement.reset();
+      setAgeGuardianConfirmed(false);
     } catch (cause) {
       if (uploadedPaths.length) await supabase.storage.from("print-order-files").remove(uploadedPaths);
       setError(cause instanceof Error ? cause.message : "We couldn't submit your print order. Please try again.");
