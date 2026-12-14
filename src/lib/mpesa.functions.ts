@@ -244,7 +244,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         environment: config.environment,
         message: error instanceof Error ? error.message : "Unknown error",
       });
-      throw new Error("We couldn't start the M-PESA payment. Please try again or use the Till details.");
+      throw new Error("We couldn't start the M-PESA payment. Please try again.");
     }
 
     const ids = [...new Set(data.items.map((item) => item.id))];
@@ -498,7 +498,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         if (/Unable to lock subscriber|already in process/i.test(providerMessage)) {
           throw new Error("You already have an M-PESA prompt waiting on your phone. Complete or cancel it, wait about a minute, then try again.");
         }
-        throw new Error("We couldn't start the M-PESA payment. Please try again or use the Till details.");
+        throw new Error("We couldn't start the M-PESA payment. Please try again.");
       }
       throw new Error("The M-PESA request was sent, but status tracking is unavailable. Do not pay again; contact us on WhatsApp for help.");
     }
@@ -654,7 +654,7 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
         } else if (result.ResponseCode === "0" && matchesRequest && Number.isFinite(resultCode) && [1032, 1037, 2001].includes(resultCode)) {
           const failureReason = resultCode === 1032
             ? "Cancelled by customer. The M-PESA request was cancelled on the phone."
-            : "The M-PESA prompt timed out before PIN approval. Unlock your SIM and try again, or pay via Till 3393370.";
+            : "The M-PESA prompt timed out before your PIN was entered. Make sure your phone screen is unlocked, then send a fresh prompt.";
           const { data: failedPayment, error: failureError } = await supabaseAdmin.from("mpesa_payments")
             .update({ status: "failed", result_code: resultCode, result_description: failureReason, updated_at: new Date().toISOString() })
             .eq("id", payment.id).in("status", ["initiated", "pending"])
