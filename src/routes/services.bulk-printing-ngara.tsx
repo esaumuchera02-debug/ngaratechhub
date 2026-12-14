@@ -23,7 +23,7 @@ const jsonLd = {
   name: "Bulk Printing Services in Ngara, Nairobi",
   serviceType: "Bulk printing",
   description:
-    "Affordable bulk printing in Ngara, Nairobi — high-volume document printing in black & white or colour for students, offices, NGOs and businesses.",
+    "Bulk printing in Ngara, Nairobi — high-volume document printing in black & white or colour for students, offices, NGOs and businesses.",
   areaServed: [
     { "@type": "Place", name: "Ngara, Nairobi" },
     { "@type": "City", name: "Nairobi" },
@@ -37,7 +37,7 @@ export const Route = createFileRoute("/services/bulk-printing-ngara")({
     ...pageHead(
       PATH,
       "Bulk Printing Services in Ngara, Nairobi | Ngara Tech Hub",
-      "Affordable bulk printing in Ngara, Nairobi. High-volume document printing in black & white or colour for students, offices and businesses. Get a quote on WhatsApp.",
+      "Bulk printing in Ngara, Nairobi. High-volume document printing in black & white or colour for students, offices and businesses. Request a quotation on WhatsApp.",
       pexelsShare(357514),
     ),
     scripts: [{ type: "application/ld+json", children: JSON.stringify(jsonLd) }],
@@ -55,9 +55,9 @@ const INCLUDED = [
 ];
 
 const AUDIENCES = [
-  { title: "University & college students", text: "Affordable bulk printing and photocopying for notes, assignments, projects and revision materials — priced for a student budget.", img: audStudents, alt: "University students studying together with printed notes" },
+  { title: "University & college students", text: "Bulk printing and photocopying for notes, assignments, projects and revision materials, with pricing based on quantity and specifications.", img: audStudents, alt: "University students studying together with printed notes" },
   { title: "Businesses & offices", text: "Bulk document printing and photocopying in Nairobi for reports, manuals, forms and day-to-day office paperwork.", img: audOffice, alt: "Colleagues reviewing printed office documents" },
-  { title: "Corporate clients & NGOs", text: "Reliable high-volume printing and photocopying for trainings, events and programmes, in black & white or colour.", img: audCorporate, alt: "Printed contract being reviewed and signed" },
+  { title: "Corporate clients & NGOs", text: "High-volume printing and photocopying for trainings, events and programmes, in black & white or colour.", img: audCorporate, alt: "Printed contract being reviewed and signed" },
   { title: "The general public", text: "Anyone in Ngara and the surrounding areas with a big printing or photocopying job — walk in or send your file on WhatsApp.", img: audPublic, alt: "Customer paying at a shop counter" },
 ];
 
@@ -66,9 +66,9 @@ function BulkPrintingPage() {
     <>
       <section className="container-site pb-12 pt-16 md:pt-24">
         <p className="eyebrow">Printing services · Ngara, Nairobi</p>
-        <h1 className="display mt-3 max-w-3xl text-4xl md:text-6xl">Affordable Bulk Printing Services in Ngara, Nairobi</h1>
+        <h1 className="display mt-3 max-w-3xl text-4xl md:text-6xl">Bulk Printing Services in Ngara, Nairobi</h1>
         <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
-          Need a big stack of documents printed without a big bill? Ngara Tech Hub offers affordable bulk printing in Ngara, Nairobi — high-volume document printing in black &amp; white or colour, done quickly and done right.
+          Need a large document run? Ngara Tech Hub offers bulk printing in Ngara, Nairobi — high-volume document printing in black &amp; white or colour. We confirm specifications, pricing and turnaround before production.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild size="lg">
@@ -119,7 +119,7 @@ function BulkPrintingPage() {
         <div>
           <h2 className="display text-3xl md:text-4xl">What's included</h2>
           <p className="mt-4 text-muted-foreground">
-            Our bulk printing service covers colour and black-and-white bulk printing for school, office and business documents. Send your file on WhatsApp or bring it in — we print high volumes at affordable rates.
+            Our bulk printing service covers colour and black-and-white printing for school, office and business documents. Send your file on WhatsApp or bring it in for a quotation based on quantity and specifications.
           </p>
           <FeatureList items={INCLUDED} />
         </div>
@@ -136,7 +136,7 @@ function BulkPrintingPage() {
         <div>
           <h2 className="display text-3xl md:text-4xl">Choose black &amp; white or full-colour printing</h2>
           <p className="mt-4 text-muted-foreground">
-            Choose crisp black &amp; white for the most affordable bulk printing in Nairobi, or full colour when your charts, photos and presentations need to stand out. Either way, you get clean, consistent prints across the whole run.
+            Choose black &amp; white or full colour based on your charts, photos and presentation needs. We confirm the print specification with you before production.
           </p>
           <p className="mt-4 text-muted-foreground">
             We're based in {BUSINESS.location} — easy to reach from the CBD, Parklands and the surrounding estates. Send your document on WhatsApp and we'll confirm the price before we print.
