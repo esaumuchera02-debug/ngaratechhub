@@ -40,7 +40,7 @@
 | Dark text on WhatsApp green | 5.15:1 |
 | Dark text on admin active blue | 7.68:1 |
 | Light focus ring on white | 7.10:1 |
-| Dark focus ring on dark background | 8.12:1 |
+| Dark focus ring on dark background | 8.12:1 |\n| White text on dark destructive (updated) | 4.76:1 |\n| Light sidebar focus ring on white | 7.10:1 |\n| Dark sidebar focus ring on dark background | 8.12:1 |
 
 These are token-level spot checks, not proof that every rendered state meets WCAG. Check custom inline colours, disabled states, overlays, badges, charts, images and hover states in the browser.
 
