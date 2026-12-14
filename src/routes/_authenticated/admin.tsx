@@ -708,6 +708,8 @@ function Admin() {
                 {walkInPaymentMethod === "cash" && <p className="text-xs text-muted-foreground">Record cash received at the counter. The sale will be marked paid immediately.</p>}
                 <Button className="w-full sm:w-auto" disabled={walkInSending || (walkInMode === "products" ? Object.keys(walkInItems).length === 0 : walkInCustomItems.length === 0 || walkInCustomItems.some((item) => !item.description.trim() || !item.quantity || !item.unitPrice))} onClick={() => void sendWalkInPayment()}>{walkInSending ? "Processing…" : walkInIssueInvoice ? "Issue Proforma Invoice" : walkInPaymentMethod === "mpesa" ? "Send M-PESA Prompt" : "Record Paid Sale"}</Button>
               </div>
+            </aside>
+              </div>
             </>
           )}
         </section>
