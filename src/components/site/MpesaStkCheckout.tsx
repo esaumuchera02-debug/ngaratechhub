@@ -38,6 +38,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const [deliveryStreet, setDeliveryStreet] = useState("");
   const [deliveryZone, setDeliveryZone] = useState("");
   const [deliveryFeeAcknowledged, setDeliveryFeeAcknowledged] = useState(false);
+  const [ageGuardianConfirmed, setAgeGuardianConfirmed] = useState(false);
   const deliveryAddress = deliveryStreet.trim();
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -150,6 +151,10 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     if ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) { setMessage("Verify your email to use Ngara Rewards or claim the first-order discount."); return; }
     if (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5)) {
       setMessage("Choose a delivery area and enter a complete delivery address.");
+      return;
+    }
+    if (!ageGuardianConfirmed) {
+      setMessage("Please confirm that you are an adult customer or a parent/guardian submitting this order.");
       return;
     }
     if (fulfilment === "delivery" && !deliveryFeeAcknowledged) {
@@ -358,9 +363,10 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             <h4 className="text-sm font-semibold">3. Pay with M-PESA</h4>
             <div className="space-y-1 text-sm"><div className="flex justify-between"><span>Products subtotal</span><strong>{formatKES(merchandiseSubtotal)}</strong></div>{fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery fee</span><strong>Not included — KES 0 added to this prompt</strong></div>}<div className="flex justify-between border-t pt-2 font-semibold"><span>Amount to pay now</span><strong>{formatKES(merchandiseSubtotal)}</strong></div></div>
             {fulfilment === "delivery" && <label className="flex cursor-pointer items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-relaxed"><input type="checkbox" checked={deliveryFeeAcknowledged} onChange={(event) => setDeliveryFeeAcknowledged(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I understand the M-PESA amount above covers products only. The delivery fee is separate, will be confirmed with me before dispatch, and is paid to the rider only after I agree to the fee.</span></label>}
+            <label className="flex cursor-pointer items-start gap-2 rounded-md border p-3 text-xs leading-relaxed"><input type="checkbox" required checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I confirm I am 18 or older, or I am a parent/guardian placing this order and consenting to the processing of the child’s information needed to fulfil it.</span></label>
           </section>
           {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
-          <Button type="submit" disabled={busy || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5 || !deliveryFeeAcknowledged))} className="w-full bg-green-600 text-white hover:bg-green-700">
+          <Button type="submit" disabled={busy || !ageGuardianConfirmed || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5 || !deliveryFeeAcknowledged))} className="w-full bg-green-600 text-white hover:bg-green-700">
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Smartphone className="mr-2 h-4 w-4" />}
             {busy ? "Sending STK Push…" : "Pay " + formatKES(merchandiseSubtotal) + " via M-PESA STK"}
           </Button>
