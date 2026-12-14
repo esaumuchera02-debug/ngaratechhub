@@ -17,7 +17,7 @@ export const submitProductReview = createServerFn({ method: "POST" })
     const email = data.email.toLowerCase();
     const emailHash = createHash("sha256").update(email).digest("hex");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: allowed, error: rateError } = await supabaseAdmin.rpc("consume_public_rate_limit", {
+    const { data: allowed, error: rateError } = await (supabaseAdmin as any).rpc("consume_public_rate_limit", {
       p_scope: "product-review-submit", p_key_hash: emailHash, p_limit: 5, p_window_seconds: 3600,
     });
     if (rateError || !allowed) throw new Error("Too many review submissions. Please try again later.");
@@ -33,7 +33,7 @@ export const submitProductReview = createServerFn({ method: "POST" })
       order_id: null,
     }).select("id").single();
     if (error || !review) throw new Error("We could not submit your review. Please try again.");
-    const { data: verified, error: verifyError } = await supabaseAdmin.rpc("verify_product_review_purchase", { p_review_id: review.id });
+    const { data: verified, error: verifyError } = await (supabaseAdmin as any).rpc("verify_product_review_purchase", { p_review_id: review.id });
     if (verifyError) console.error("[REVIEWS] Purchase verification unavailable", { reviewId: review.id, code: verifyError.code });
     return { submitted: true, verifiedPurchase: verified === true };
   });
