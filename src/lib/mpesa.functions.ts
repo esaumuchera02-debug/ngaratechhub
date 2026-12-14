@@ -541,7 +541,7 @@ export const retryMpesaOrderPayment = createServerFn({ method: "POST" })
       .insert({ order_id: order.id, phone_number: phone, amount_kes: order.amount_kes, status: "initiated" })
       .select("id").single();
     if (paymentError || !payment) {
-      await supabaseAdmin.from("orders").update({ status: "payment_failed" }).eq("id", order.id).eq("status", "pending_payment");
+      await supabaseAdmin.from("orders").update({ status: "payment_failed", customer_phone: originalPhone }).eq("id", order.id).eq("status", "pending_payment");
       throw new Error("We couldn't prepare a new M-PESA prompt. Please try again.");
     }
     let accepted = false;
@@ -576,7 +576,7 @@ export const retryMpesaOrderPayment = createServerFn({ method: "POST" })
           status: "failed", result_description: "The retry STK request was not accepted.",
           updated_at: new Date().toISOString(),
         }).eq("id", payment.id);
-        await supabaseAdmin.from("orders").update({ status: "payment_failed" }).eq("id", order.id).eq("status", "pending_payment");
+        await supabaseAdmin.from("orders").update({ status: "payment_failed", customer_phone: originalPhone }).eq("id", order.id).eq("status", "pending_payment");
       }
       const detail = error instanceof Error ? error.message : "Unknown provider error";
       if (/already in process|Unable to lock subscriber/i.test(detail)) {
