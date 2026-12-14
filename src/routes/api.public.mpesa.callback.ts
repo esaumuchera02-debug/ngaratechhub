@@ -187,7 +187,9 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
             const { error: paymentError } = await supabaseAdmin.from("mpesa_payments").update({
               status: "failed",
               result_code: callback.ResultCode,
-              result_description: callback.ResultDesc ?? (outcome === "cancelled" ? "Cancelled by customer" : "Payment failed"),
+              result_description: outcome === "cancelled"
+                ? "Cancelled by customer (Safaricom result code 1032)."
+                : callback.ResultDesc ?? "Payment failed",
               callback_payload: callbackPayload,
               updated_at: now,
             }).eq("id", payment.id).eq("status", "pending");

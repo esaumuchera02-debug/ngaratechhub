@@ -182,7 +182,7 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
       .eq("id", data.orderId).maybeSingle();
     if (error || !order) throw new Error("Walk-in sale not found.");
     const { data: payments } = await supabaseAdmin.from("mpesa_payments")
-      .select("id,status,mpesa_receipt_number,transaction_date,amount_kes,checkout_request_id,result_description")
+      .select("id,status,mpesa_receipt_number,transaction_date,amount_kes,checkout_request_id,result_code,result_description")
       .eq("order_id", order.id).order("created_at", { ascending: false }).limit(1);
     let payment = payments?.[0] ?? null;
     let orderForResponse = order;
@@ -217,7 +217,9 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
         } else if (result.ResponseCode === "0" && matchesRequest && Number.isFinite(resultCode) && resultCode !== 0) {
           // A non-zero ResultCode is a terminal Safaricom rejection/cancellation.
           // Persist it so the counter stops polling and can offer a safe retry/fallback.
-          const failureReason = String(result.ResultDesc ?? "Safaricom did not complete the M-PESA payment").slice(0, 500);
+          const failureReason = resultCode === 1032
+            ? "Cancelled by customer (Safaricom result code 1032)."
+            : String(result.ResultDesc ?? "Safaricom did not complete the M-PESA payment").slice(0, 500);
           const { data: failedPayment, error: failureUpdateError } = await supabaseAdmin.from("mpesa_payments")
             .update({ status: "failed", result_description: failureReason, updated_at: new Date().toISOString() })
             .eq("id", payment.id).in("status", ["initiated", "pending"])
@@ -233,7 +235,7 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
           if (refreshed.error || !refreshed.data) throw new Error("Could not reload the failed counter sale.");
           orderForResponse = refreshed.data;
           const refreshedPayments = await supabaseAdmin.from("mpesa_payments")
-            .select("id,status,mpesa_receipt_number,transaction_date,amount_kes,checkout_request_id,result_description")
+            .select("id,status,mpesa_receipt_number,transaction_date,amount_kes,checkout_request_id,result_code,result_description")
             .eq("order_id", order.id).order("created_at", { ascending: false }).limit(1);
           payment = refreshedPayments.data?.[0] ?? payment;
         }
