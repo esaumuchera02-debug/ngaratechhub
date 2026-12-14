@@ -10,6 +10,7 @@ import { useCart } from "@/lib/cart";
 import { waLink } from "@/lib/business";
 import { applyReferralCode, getMyReferralCode } from "@/lib/customer-referrals.functions";
 import { getMyWhatsAppConsent, saveMyWhatsAppConsent } from "@/lib/customer-whatsapp-consent.functions";
+import { getMyPrivacyRequests, submitPrivacyRequest } from "@/lib/privacy-requests.functions";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
 
 type PortalData = Awaited<ReturnType<typeof getCustomerPortalData>>;
@@ -139,6 +140,10 @@ function CustomerAccountPage() {
   const [whatsAppPhone, setWhatsAppPhone] = useState("");
   const [whatsAppOptIn, setWhatsAppOptIn] = useState(false);
   const [whatsAppSaving, setWhatsAppSaving] = useState(false);
+  const [privacyRequestType, setPrivacyRequestType] = useState<"access" | "correction" | "deletion" | "restriction" | "objection" | "portability" | "consent_withdrawal" | "other">("access");
+  const [privacyRequestDetails, setPrivacyRequestDetails] = useState("");
+  const [privacyRequestSaving, setPrivacyRequestSaving] = useState(false);
+  const [privacyRequests, setPrivacyRequests] = useState<Awaited<ReturnType<typeof getMyPrivacyRequests>>>([]);
   const [accountTab, setAccountTab] = useState<"orders" | "prints" | "invoices" | "rewards" | "settings">("orders");
   const accountTabHash = { orders: "shop-orders", prints: "print-jobs", invoices: "invoices", rewards: "rewards", settings: "account-preferences" } as const;
 
@@ -734,6 +739,37 @@ function CustomerAccountPage() {
             <label className="mt-4 flex items-start gap-3 text-sm"><input type="checkbox" checked={whatsAppOptIn} onChange={(event) => setWhatsAppOptIn(event.target.checked)} className="mt-0.5 h-4 w-4 accent-primary" /><span>I agree to receive occasional marketing messages from Ngara Tech Hub on WhatsApp. I can opt out at any time.</span></label>
             {whatsAppOptIn && <label className="mt-3 block text-sm font-medium">WhatsApp mobile number<input type="tel" value={whatsAppPhone} onChange={(event) => setWhatsAppPhone(event.target.value)} placeholder="0712 345 678" className="mt-1.5 h-11 w-full max-w-sm rounded-lg border bg-background px-3" /></label>}
             <button type="button" disabled={whatsAppSaving} onClick={async () => { setWhatsAppSaving(true); try { const session = await supabase.auth.getSession(); const accessToken = session.data.session?.access_token; if (!accessToken) throw new Error("Please sign in again."); const saved = await saveMyWhatsAppConsent({ data: { optedIn: whatsAppOptIn, phone: whatsAppPhone }, headers: { Authorization: "Bearer " + accessToken } }); setWhatsAppPhone(saved.phone); setWhatsAppOptIn(saved.optedIn); toast.success(saved.optedIn ? "WhatsApp marketing consent saved." : "WhatsApp marketing messages turned off."); } catch (cause) { toast.error(cause instanceof Error ? cause.message : "Could not save your preference."); } finally { setWhatsAppSaving(false); } }} className="mt-4 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-primary-foreground disabled:opacity-60">{whatsAppSaving ? "Saving…" : "Save WhatsApp preference"}</button>
+            <div className="mt-8 border-t pt-6">
+              <p className="eyebrow">YOUR DATA RIGHTS</p>
+              <h2 className="mt-1 text-xl font-extrabold">Request access, correction or deletion</h2>
+              <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Submit a request about personal information linked to this signed-in account. We may contact you to verify your identity. Deletion is subject to records we must retain by law and does not automatically cancel orders or erase legally required payment records.</p>
+              <form className="mt-4 grid max-w-2xl gap-3" onSubmit={async (event) => {
+                event.preventDefault(); setPrivacyRequestSaving(true);
+                try {
+                  const session = await supabase.auth.getSession(); const accessToken = session.data.session?.access_token;
+                  if (!accessToken) throw new Error("Please sign in again.");
+                  await submitPrivacyRequest({ data: { requestType: privacyRequestType, details: privacyRequestDetails }, headers: { Authorization: "Bearer " + accessToken } });
+                  setPrivacyRequestDetails("");
+                  setPrivacyRequests(await getMyPrivacyRequests({ data: {}, headers: { Authorization: "Bearer " + accessToken } }));
+                  toast.success("Your privacy request has been submitted securely.");
+                } catch (cause) { toast.error(cause instanceof Error ? cause.message : "Could not submit your request."); }
+                finally { setPrivacyRequestSaving(false); }
+              }}>
+                <label className="grid gap-1 text-sm font-medium">Request type
+                  <select value={privacyRequestType} onChange={(event) => setPrivacyRequestType(event.target.value as typeof privacyRequestType)} className="h-11 rounded-lg border bg-background px-3">
+                    <option value="access">Access my data</option><option value="correction">Correct my data</option><option value="deletion">Delete my data</option><option value="restriction">Restrict processing</option><option value="objection">Object to processing</option><option value="portability">Receive a copy / portability</option><option value="consent_withdrawal">Withdraw consent</option><option value="other">Other privacy request</option>
+                  </select>
+                </label>
+                <label className="grid gap-1 text-sm font-medium">Tell us what you need
+                  <textarea value={privacyRequestDetails} onChange={(event) => setPrivacyRequestDetails(event.target.value)} required minLength={10} maxLength={2000} rows={4} placeholder="Describe the information or processing your request concerns…" className="rounded-lg border bg-background px-3 py-2 text-sm" />
+                </label>
+                <button type="submit" disabled={privacyRequestSaving || privacyRequestDetails.trim().length < 10} className="h-11 w-fit rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-50">{privacyRequestSaving ? "Submitting…" : "Submit privacy request"}</button>
+              </form>
+              <div className="mt-5 space-y-2">
+                <h3 className="text-sm font-bold">Your recent privacy requests</h3>
+                {privacyRequests.length ? privacyRequests.map((request) => <article key={request.id} className="rounded-lg border p-3 text-sm"><div className="flex flex-wrap items-center justify-between gap-2"><strong className="capitalize">{request.request_type.replaceAll("_", " ")}</strong><span className="rounded-full bg-muted px-2 py-1 text-xs font-semibold">{request.status.replaceAll("_", " ")}</span></div><p className="mt-1 text-xs text-muted-foreground">{new Date(request.created_at).toLocaleDateString("en-KE")}</p>{request.admin_notes && <p className="mt-2 text-xs text-muted-foreground">Update: {request.admin_notes}</p>}</article>) : <p className="text-xs text-muted-foreground">No privacy requests submitted.</p>}
+              </div>
+            </div>
           </section>
 
           </div>
