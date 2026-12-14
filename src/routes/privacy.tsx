@@ -110,6 +110,7 @@ function Privacy() {
           </section>
         ))}
       </div>
+      <p className="mt-8 max-w-3xl text-sm leading-relaxed text-muted-foreground">Signed-in customers can submit and track an access, correction, deletion or other privacy request from the Data Rights section of their <Link to="/account" className="font-semibold underline">account</Link>. You can also contact us by email if you cannot sign in.</p>
       <p className="mt-10 text-sm"><Link to="/cookies" className="font-semibold underline">Cookie Policy</Link> · <Link to="/terms" className="font-semibold underline">Terms of Service</Link> · <Link to="/refunds" className="font-semibold underline">Returns & Refunds</Link></p>
     </section>
   );
