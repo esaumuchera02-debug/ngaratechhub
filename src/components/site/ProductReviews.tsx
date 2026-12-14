@@ -3,7 +3,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { submitProductReview } from "@/lib/product-review.functions";
 import { useQuery } from "@tanstack/react-query";
 import { Star, ChevronDown, ChevronUp } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
