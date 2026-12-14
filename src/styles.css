@@ -960,3 +960,123 @@ html.dark .account-portal .account-desktop-nav .account-desktop-nav-active,
   .account-portal .account-content button,
   .account-portal .account-content a { transition: none !important; }
 }
+
+
+/* Customer portal dark theme: scope every surface and text override to the
+   portal. The previous refresh hard-coded light-mode colors on the root
+   .account-portal selector, so the dark theme remained unreadable on every
+   device even though the global theme tokens changed. */
+html.dark .account-portal,
+.dark .account-portal {
+  color: #F4F7FA !important;
+  color-scheme: dark;
+}
+html.dark .account-portal h1,
+html.dark .account-portal h2,
+html.dark .account-portal h3,
+html.dark .account-portal h4,
+.dark .account-portal h1,
+.dark .account-portal h2,
+.dark .account-portal h3,
+.dark .account-portal h4 {
+  color: #F8FAFC !important;
+}
+html.dark .account-portal p:not(.text-muted-foreground),
+html.dark .account-portal label,
+html.dark .account-portal strong,
+html.dark .account-portal li,
+.dark .account-portal p:not(.text-muted-foreground),
+.dark .account-portal label,
+.dark .account-portal strong,
+.dark .account-portal li {
+  color: inherit;
+}
+html.dark .account-portal .text-muted-foreground,
+.dark .account-portal .text-muted-foreground {
+  color: #AEBBC9 !important;
+}
+html.dark .account-portal .account-sidebar,
+html.dark .account-portal .account-content,
+html.dark .account-portal .account-content article,
+html.dark .account-portal .account-login-card,
+html.dark .account-portal .account-mobile-tabs,
+.dark .account-portal .account-sidebar,
+.dark .account-portal .account-content,
+.dark .account-portal .account-content article,
+.dark .account-portal .account-login-card,
+.dark .account-portal .account-mobile-tabs {
+  background-color: #111B27 !important;
+  border-color: #2B3A4B !important;
+  color: #F4F7FA !important;
+  box-shadow: 0 12px 34px rgba(0,0,0,.20);
+}
+html.dark .account-portal .account-sidebar > div:first-child,
+.dark .account-portal .account-sidebar > div:first-child {
+  background: #172536 !important;
+  border-color: #2B3A4B !important;
+}
+html.dark .account-portal .account-content .bg-white,
+html.dark .account-portal .account-content .bg-card,
+html.dark .account-portal .account-content .bg-muted,
+.dark .account-portal .account-content .bg-white,
+.dark .account-portal .account-content .bg-card,
+.dark .account-portal .account-content .bg-muted {
+  background-color: #1A2938 !important;
+}
+html.dark .account-portal .account-content button,
+html.dark .account-portal .account-content a,
+html.dark .account-portal .account-sidebar button,
+html.dark .account-portal .account-sidebar a,
+.dark .account-portal .account-content button,
+.dark .account-portal .account-content a,
+.dark .account-portal .account-sidebar button,
+.dark .account-portal .account-sidebar a {
+  color: inherit;
+}
+html.dark .account-portal .account-desktop-nav button[aria-current="page"],
+html.dark .account-portal .account-desktop-nav .account-desktop-nav-active,
+.dark .account-portal .account-desktop-nav button[aria-current="page"],
+.dark .account-portal .account-desktop-nav .account-desktop-nav-active {
+  background: rgba(255,111,97,.16) !important;
+  color: #FF9A90 !important;
+  box-shadow: inset 3px 0 0 #FF6F61;
+}
+html.dark .account-portal .account-desktop-nav button:hover,
+html.dark .account-portal .account-desktop-nav a:hover,
+.dark .account-portal .account-desktop-nav button:hover,
+.dark .account-portal .account-desktop-nav a:hover {
+  background: #223346 !important;
+  color: #FFFFFF !important;
+}
+html.dark .account-portal .account-mobile-tab-active,
+.dark .account-portal .account-mobile-tab-active {
+  background: #FF6F61 !important;
+  color: #101820 !important;
+}
+html.dark .account-portal input,
+html.dark .account-portal select,
+html.dark .account-portal textarea,
+.dark .account-portal input,
+.dark .account-portal select,
+.dark .account-portal textarea {
+  background-color: #0D1620 !important;
+  border-color: #35485B !important;
+  color: #F4F7FA !important;
+}
+html.dark .account-portal input::placeholder,
+html.dark .account-portal textarea::placeholder,
+.dark .account-portal input::placeholder,
+.dark .account-portal textarea::placeholder {
+  color: #91A1B2 !important;
+}
+html.dark .account-portal .account-login-card button[type="submit"],
+.dark .account-portal .account-login-card button[type="submit"] {
+  background: #FF6F61 !important;
+  color: #101820 !important;
+}
+html.dark .account-portal .account-content .border-t,
+html.dark .account-portal .account-content .border-b,
+.dark .account-portal .account-content .border-t,
+.dark .account-portal .account-content .border-b {
+  border-color: #2B3A4B !important;
+}
