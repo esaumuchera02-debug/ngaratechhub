@@ -96,7 +96,8 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
   c += text(42, 750, 24, "Accessories & Prints", BLUE, true);
   c += text(42, 729, 9, "NGARA TECH HUB", "1 1 1", true);
   c += text(325, 729, 9, "+254 769 705 399  |  www.ngaratech.co.ke", "1 1 1");
-  const isPendingInvoice = kind === "invoice" && order.status === "pending_payment";
+  const isPaidInvoice = kind === "invoice" && (order.status === "paid" || Boolean(order.paid_at));
+  const isPendingInvoice = kind === "invoice" && !isPaidInvoice;
   c += text(42, 673, 10, kind === "receipt" ? "OFFICIAL COUNTER PAYMENT RECEIPT" : isPendingInvoice ? "PROFORMA INVOICE" : "OFFICIAL CUSTOMER INVOICE", BLUE, true);
   c += text(42, 642, 22, kind === "receipt" ? "PAYMENT RECEIVED" : isPendingInvoice ? "PAYMENT REQUEST" : "INVOICE", BLACK, true);
   const isWalkIn = (order.items ?? []).some((item) => item.sale_type?.startsWith("walk_in"));
@@ -132,17 +133,18 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
   }
   const shipY = startY - (kind === "invoice" ? 126 : 74);
   if (kind === "invoice") {
-    c += rect(315, 432, 255, 140, "0.95 0.96 0.97");
+    c += rect(315, 415, 255, 157, "0.95 0.96 0.97");
     c += rect(315, 552, 255, 20, BLACK);
     c += text(328, 559, 9, isPendingInvoice ? "HOW TO PAY  |  LIPA NA M-PESA" : "PAYMENT CONFIRMED", "1 1 1", true);
     if (isPendingInvoice) {
       c += text(328, 535, 8, "BUY GOODS AND SERVICES", GREY, true);
       c += text(328, 508, 21, "TILL 3393370", BLUE, true);
       c += text(328, 491, 8, "Store name: Ngara Tech Hub", BLACK, true);
-      c += text(328, 475, 8, "1. Open M-PESA on your phone", GREY);
-      c += text(328, 462, 8, "2. Select Lipa na M-PESA > Buy Goods", GREY);
-      c += text(328, 449, 8, "3. Enter Till 3393370 and amount", GREY);
-      c += text(328, 436, 7, `4. Reference: ${invoiceNumber}`, GREY);
+      c += text(328, 478, 8, `Amount due: ${money(order.amount_kes)}`, BLACK, true);
+      c += text(328, 462, 8, "1. Open M-PESA > Lipa na M-PESA", GREY);
+      c += text(328, 449, 8, "2. Choose Buy Goods and Services", GREY);
+      c += text(328, 436, 8, "3. Enter Till 3393370 and amount", GREY);
+      c += text(328, 423, 7, `Reference: ${invoiceNumber}  |  Help: +254 769 705 399`, GREY);
     } else {
       c += text(328, 530, 16, "PAID IN FULL", BLUE, true);
       const method = order.payment_method === "cash" ? "Cash" : order.payment_method === "direct_till" ? "M-PESA Till 3393370" : payment?.mpesa_receipt_number ? "M-PESA STK Push" : "M-PESA / recorded payment";
