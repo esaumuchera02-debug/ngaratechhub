@@ -39,7 +39,7 @@ const sections = [
   {
     title: "Pickup and delivery",
     paragraphs: [
-      "Available fulfilment methods, delivery areas, fees and estimated timing are shown during the ordering process or confirmed with you before payment where a quote is required. Delivery estimates are not guarantees unless expressly confirmed as such.",
+      "For shop pickup, no delivery fee applies. For delivery, the checkout identifies that the delivery fee is separate from the M-PESA amount for products. We confirm the exact fee and timing with you before dispatch; the rider collects the agreed delivery fee separately. We will not dispatch at a fee you have not agreed to. You may contact us to cancel before dispatch if you do not accept the quoted fee, subject to applicable law. Delivery estimates are not guarantees unless expressly confirmed as such.",
       `Pickup is from Ngara Tech Hub at ${BUSINESS.location}. Please wait for a ready-for-collection notification before travelling to collect an order.`,
     ],
   },
