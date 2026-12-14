@@ -123,7 +123,7 @@ function PrintHeroEstimator() {
   const estimateMessage = [
     "Hello Ngara Tech Hub, I'd like to place a print order.",
     `Service: ${service}`,
-    jobType !== "cards" ? `Colour: ${colour}` : "Paper: Quality card stock",
+    jobType !== "cards" ? `Colour: ${colour}` : "Paper: Card stock options confirmed in quote",
     jobType === "bulk" ? `Sides: ${sides === 1 ? "Single-sided" : "Double-sided"}` : null,
     binding !== "none" ? `Binding: ${binding}` : null,
     `Quantity: ${pages} ${unit}`,
@@ -171,7 +171,7 @@ function PrintHeroEstimator() {
           <button type="button" onClick={() => adjust(1)} aria-label="Increase quantity" className="grid h-full w-12 shrink-0 place-items-center text-muted-foreground transition-colors hover:bg-secondary"><Plus className="h-4 w-4" /></button>
         </div>
         {jobType === "bulk" && <p className="mt-1.5 text-xs text-muted-foreground">Minimum {BULK_MIN_PAGES} total pages · white 80gsm paper · no binding</p>}
-        {jobType === "document" && <p className="mt-1.5 text-xs text-muted-foreground">Small document jobs · usually ready while you wait</p>}
+        {jobType === "document" && <p className="mt-1.5 text-xs text-muted-foreground">Ask us to confirm same-visit availability for small jobs</p>}
         {jobType === "cards" && <p className="mt-1.5 text-xs text-muted-foreground">Quality card stock · design and finishing confirmed separately</p>}
         {!validQuantity && <p role="alert" className="mt-1 text-xs text-destructive">Enter at least {minimum} {unit}.</p>}
       </div>
