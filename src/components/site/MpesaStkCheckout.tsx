@@ -168,6 +168,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
         data: {
           customerName: name,
           customerEmail: email,
+      ageGuardianConfirmed: true,
           requestFirstOrderDiscount,
           pointsToRedeem: redeemLoyalty ? Math.max(0, Math.floor(Number(pointsToRedeem) || 0)) : 0,
           ...((requestFirstOrderDiscount || redeemLoyalty) ? { verificationToken, sessionId: checkoutSessionId } : {}),
