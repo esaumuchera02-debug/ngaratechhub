@@ -525,6 +525,7 @@ function Admin() {
               ["walkin", "Walk-in checkout", "↗"],
               ["print", "Print orders", "▧"],
               ["enquiries", "Enquiries", "✉"],
+              ["privacy-requests", "Privacy requests", "⚿"],
             ] as const).map(([key, label, glyph]) => (
               <button key={key} type="button" onClick={() => setTab(key)} className={`flex items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition-colors ${tab === key ? "bg-[#38B6F8] text-white shadow-lg shadow-black/10" : "text-white/70 hover:bg-white/10 hover:text-white"}`}>
                 <span className="flex items-center gap-3"><span className="w-5 text-center text-base">{glyph}</span>{label}</span>
@@ -534,6 +535,7 @@ function Admin() {
                 {key === "enquiries" && newEnquiryCount > 0 && <span className="rounded-full bg-[#DDF3FF] px-2 py-0.5 text-[10px] font-bold text-[#000000]">{newEnquiryCount}</span>}
               </button>
             ))}
+            <a href="/admin/privacy-requests" className="flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white"><span className="w-5 text-center text-base">⚿</span>Privacy requests</a>
           </nav>
           <div className="mt-auto hidden rounded-2xl border border-white/10 bg-white/[0.06] p-4 lg:block">
             <p className="text-xs font-bold text-white">Ngara Tech Hub</p>
