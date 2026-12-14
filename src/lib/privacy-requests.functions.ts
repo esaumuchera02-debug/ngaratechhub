@@ -31,6 +31,36 @@ const updateInput = z.object({
 });
 const exportInput = z.object({ requestId: z.string().uuid() });
 
+const PRIVACY_ACCOUNT_URL = "https://www.ngaratech.co.ke/account";
+const PRIVACY_ADMIN_EMAIL = "NGARATECHHUB18@GMAIL.COM";
+
+async function sendPrivacyCustomerEmail(to: string, templateData: Record<string, unknown>, idempotencyKey: string) {
+  try {
+    const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
+    await sendTemplateEmail("privacy_request_customer", to, { templateData, idempotencyKey });
+  } catch (error) {
+    console.error("[PRIVACY_EMAIL] Customer notification failed", {
+      reference: templateData.reference,
+      status: templateData.status,
+      message: error instanceof Error ? error.message : "Unknown error",
+    });
+  }
+}
+
+async function sendPrivacyAdminEmail(templateData: Record<string, unknown>, idempotencyKey: string) {
+  try {
+    const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
+    const recipient = process.env["ADMIN_NOTIFICATION_EMAIL"] || PRIVACY_ADMIN_EMAIL;
+    await sendTemplateEmail("admin_privacy_request", recipient, { templateData, idempotencyKey });
+  } catch (error) {
+    console.error("[PRIVACY_EMAIL] Admin notification failed", {
+      reference: templateData.reference,
+      status: templateData.status,
+      message: error instanceof Error ? error.message : "Unknown error",
+    });
+  }
+}
+
 async function assertAdmin(userId: string, supabase: typeof import("@/integrations/supabase/client.server").supabaseAdmin) {
   const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
   if (error || !data) throw new Error("You don't have permission to manage privacy requests.");
@@ -52,6 +82,23 @@ export const submitPrivacyRequest = createServerFn({ method: "POST" })
       user_id: context.userId, email, request_type: data.requestType, details: data.details,
     }).select("id,request_type,status,created_at").single();
     if (error || !request) throw new Error("We couldn't submit your privacy request. Please try again.");
+    const { data: authResult } = await supabaseAdmin.auth.admin.getUserById(context.userId);
+    const verifiedEmail = authResult?.user?.email_confirmed_at && authResult.user.email?.trim().toLowerCase() === email
+      ? authResult.user.email.trim().toLowerCase()
+      : null;
+    const reference = request.id.slice(0, 8).toUpperCase();
+    const templateData = {
+      name: typeof authResult?.user?.user_metadata?.full_name === "string" ? authResult.user.user_metadata.full_name : "Customer",
+      reference, requestType: data.requestType, status: "received", adminNotes: null,
+      accountUrl: PRIVACY_ACCOUNT_URL, responseWindow: "30 days",
+    };
+    if (verifiedEmail) {
+      await sendPrivacyCustomerEmail(verifiedEmail, templateData, `privacy-customer-received:${request.id}`);
+    }
+    await sendPrivacyAdminEmail({
+      customerEmail: email, reference, requestType: data.requestType, status: "received",
+      details: data.details, accountUrl: PRIVACY_ACCOUNT_URL,
+    }, `privacy-admin-received:${request.id}`);
     return request;
   });
 
@@ -222,6 +269,10 @@ export const updateAdminPrivacyRequest = createServerFn({ method: "POST" })
         throw new Error("Generate and attach the customer's data package before marking this access request completed.");
       }
     }
+    const { data: previous, error: previousError } = await (supabaseAdmin as any).from("privacy_requests")
+      .select("id,user_id,email,request_type,details,status")
+      .eq("id", data.requestId).maybeSingle();
+    if (previousError || !previous) throw new Error("We couldn't find this privacy request.");
     const { data: updated, error } = await (supabaseAdmin as any).from("privacy_requests").update({
       status: data.status,
       admin_notes: data.adminNotes || null,
@@ -229,5 +280,21 @@ export const updateAdminPrivacyRequest = createServerFn({ method: "POST" })
       completed_at: data.status === "completed" || data.status === "declined" ? now : null,
     }).eq("id", data.requestId).select("id,status,updated_at,completed_at").single();
     if (error || !updated) throw new Error("We couldn't update this privacy request.");
+    if (previous.status !== data.status) {
+      const { data: authResult } = await supabaseAdmin.auth.admin.getUserById(previous.user_id);
+      const verifiedEmail = authResult?.user?.email_confirmed_at && authResult.user.email?.trim().toLowerCase() === previous.email.toLowerCase()
+        ? authResult.user.email.trim().toLowerCase()
+        : null;
+      if (verifiedEmail) {
+        await sendPrivacyCustomerEmail(verifiedEmail, {
+          name: typeof authResult?.user?.user_metadata?.full_name === "string" ? authResult.user.user_metadata.full_name : "Customer",
+          reference: previous.id.slice(0, 8).toUpperCase(),
+          requestType: previous.request_type,
+          status: data.status,
+          adminNotes: data.adminNotes || null,
+          accountUrl: PRIVACY_ACCOUNT_URL,
+        }, `privacy-customer-${data.status}:${previous.id}`);
+      }
+    }
     return updated;
   });
