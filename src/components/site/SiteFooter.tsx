@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { BUSINESS, waLink } from "@/lib/business";
+import { OPEN_COOKIE_SETTINGS_EVENT } from "@/lib/consent";
 import { TrustBadges } from "./TrustBadges";
 import { Logo } from "./Logo";
 
@@ -44,6 +45,7 @@ export function SiteFooter() {
             <Link to="/terms" className="hover:text-foreground">Terms of Service</Link>
             <Link to="/refunds" className="hover:text-foreground">Returns &amp; Refunds</Link>
             <a href="mailto:ngaratechhub18@gmail.com?subject=Privacy%20request" className="hover:text-foreground">Privacy Requests</a>
+            <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_COOKIE_SETTINGS_EVENT))} className="text-left hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Cookie Settings</button>
           </div>
         </div>
       </div>
