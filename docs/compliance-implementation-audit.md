@@ -61,7 +61,7 @@ Migration 0044 removes direct public INSERT rights on product reviews. The appli
 - Actual provider DPAs, processing regions, subprocessors, retention and AI model settings.
 - Approved retention periods, with accounting advice on tax and payment records.
 - Written confirmation that local images/artwork are owned or licensed.
-- Legal review of Terms, Refunds, Privacy, child-data safeguards and the age/guardian verification approach.
+- Legal review of Terms, Refunds, Privacy, child-data safeguards and the age/guardian verification approach. Section 33 of the Data Protection Act requires parent/guardian consent and appropriate age-verification mechanisms for child data; section 32 places the burden of proving consent on the controller/processor. See https://new.kenyalaw.org/akn/ke/act/2019/24/eng%402022-12-31/source.pdf and ODPC registration guidance at https://www.odpc.go.ke/faqs/.
 
 ## Final validation gate
 
