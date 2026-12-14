@@ -10,7 +10,7 @@ import { useCart } from "@/lib/cart";
 import { waLink } from "@/lib/business";
 import { applyReferralCode, getMyReferralCode } from "@/lib/customer-referrals.functions";
 import { getMyWhatsAppConsent, saveMyWhatsAppConsent } from "@/lib/customer-whatsapp-consent.functions";
-import { getMyPrivacyRequests, submitPrivacyRequest } from "@/lib/privacy-requests.functions";
+import { getMyPrivacyDataExportUrl, getMyPrivacyRequests, submitPrivacyRequest } from "@/lib/privacy-requests.functions";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
 
 type PortalData = Awaited<ReturnType<typeof getCustomerPortalData>>;
@@ -794,6 +794,11 @@ function CustomerAccountPage() {
                   {request.admin_notes && <div className="mt-3 rounded-lg border bg-muted/40 p-3">
                     <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Note from Ngara Tech Hub</p>
                     <p className="mt-1 whitespace-pre-wrap text-sm">{request.admin_notes}</p>
+                  </div>}
+                  {request.status === "completed" && request.export_generated_at && ["access", "portability"].includes(request.request_type) && <div className="mt-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3">
+                    <p className="text-sm font-bold">Your data report is ready</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Generated {new Date(request.export_generated_at).toLocaleDateString("en-KE")}. Your private download link expires after five minutes.</p>
+                    <button type="button" onClick={async () => { try { const session = await supabase.auth.getSession(); const accessToken = session.data.session?.access_token; if (!accessToken) throw new Error("Please sign in again."); const result = await getMyPrivacyDataExportUrl({ data: { requestId: request.id }, headers: { Authorization: "Bearer " + accessToken } }); window.open(result.url, "_blank", "noopener,noreferrer"); } catch (cause) { toast.error(cause instanceof Error ? cause.message : "Your data report could not be downloaded."); } }} className="mt-3 inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground"><ArrowDownToLine className="h-4 w-4" /> Download my data report</button>
                   </div>}
                 </article>) : <p className="text-xs text-muted-foreground">No privacy requests submitted.</p>}
               </div>
