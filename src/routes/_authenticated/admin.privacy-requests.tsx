@@ -23,7 +23,7 @@ function PrivacyRequestsAdmin() {
   const fetchRequests = useServerFn(getAdminPrivacyRequests);
   const saveRequest = useServerFn(updateAdminPrivacyRequest);
   const authHeaders = async () => { const { data } = await supabase.auth.getSession(); const token = data.session?.access_token; if (!token) throw new Error("Please sign in again."); return { Authorization: `Bearer ${token}` }; };
-  const requests = useQuery({ queryKey: ["admin-privacy-requests"], queryFn: async () => fetchRequests({ data: {}, headers: await authHeaders() }), refetchInterval: 30_000 });
+  const requests = useQuery({ queryKey: ["admin-privacy-requests"], queryFn: async () => fetchRequests({ headers: await authHeaders() }), refetchInterval: 30_000 });
   const [drafts, setDrafts] = useState<Record<string, { status: "received" | "identity_verification_required" | "in_progress" | "completed" | "declined"; notes: string }>>({});
   const [saving, setSaving] = useState<string | null>(null);
   const rows = requests.data ?? [];

@@ -211,7 +211,7 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
           if (refreshed.error || !refreshed.data) throw new Error("Could not reload the confirmed counter sale.");
           orderForResponse = refreshed.data;
           const refreshedPayments = await supabaseAdmin.from("mpesa_payments")
-            .select("id,status,mpesa_receipt_number,transaction_date,amount_kes,checkout_request_id")
+            .select("id,status,mpesa_receipt_number,transaction_date,amount_kes,checkout_request_id,result_code,result_description")
             .eq("order_id", order.id).order("created_at", { ascending: false }).limit(1);
           payment = refreshedPayments.data?.[0] ?? payment;
         } else if (result.ResponseCode === "0" && matchesRequest && Number.isFinite(resultCode) && resultCode !== 0) {
