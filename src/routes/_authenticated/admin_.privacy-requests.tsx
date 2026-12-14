@@ -7,7 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getAdminPrivacyRequests, updateAdminPrivacyRequest } from "@/lib/privacy-requests.functions";
 import { privatePageHead } from "@/lib/seo";
 
-export const Route = createFileRoute("/_authenticated/admin/privacy-requests")({
+export const Route = createFileRoute("/_authenticated/admin_/privacy-requests")({
   head: () => privatePageHead("/admin/privacy-requests", "Privacy Requests — Ngara Tech Hub Admin", "Restricted data rights request management."),
   beforeLoad: async () => {
     const { data } = await supabase.auth.getUser();
