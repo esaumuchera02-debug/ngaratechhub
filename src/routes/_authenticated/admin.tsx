@@ -526,7 +526,7 @@ function Admin() {
               ["print", "Print orders", "▧"],
               ["enquiries", "Enquiries", "✉"],
             ] as const).map(([key, label, glyph]) => (
-              <button key={key} type="button" onClick={() => setTab(key)} className={`flex items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition-colors ${tab === key ? "bg-[#38B6F8] text-white shadow-lg shadow-black/10" : "text-white/70 hover:bg-white/10 hover:text-white"}`}>
+              <button key={key} type="button" onClick={() => setTab(key)} className={`flex items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition-colors ${tab === key ? "bg-[#38B6F8] text-[#071B2A] shadow-lg shadow-black/10" : "text-white/70 hover:bg-white/10 hover:text-white"}`}>
                 <span className="flex items-center gap-3"><span className="w-5 text-center text-base">{glyph}</span>{label}</span>
                 {key === "orders" && newOrderCount > 0 && <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#000000]">{newOrderCount}</span>}
                 {key === "print" && newPrintOrderCount > 0 && <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#000000]">{newPrintOrderCount}</span>}
@@ -833,7 +833,7 @@ function Admin() {
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div><h2 className="text-xl font-bold">Sales analytics</h2><p className="mt-1 text-sm text-muted-foreground">Shop orders plus admin-recorded print deposits. Only paid shop orders and recorded deposits are counted.</p></div>
               <div className="flex rounded-lg border bg-white p-1" aria-label="Sales chart date range">
-                {([{ value: "7d", label: "7 days" }, { value: "30d", label: "30 days" }, { value: "month", label: "This month" }] as const).map((option) => <button key={option.value} onClick={() => setSalesRange(option.value)} className={"rounded-md px-3 py-2 text-xs font-semibold transition-colors " + (salesRange === option.value ? "bg-[#38B6F8] text-white" : "text-muted-foreground hover:bg-muted")}>{option.label}</button>)}
+                {([{ value: "7d", label: "7 days" }, { value: "30d", label: "30 days" }, { value: "month", label: "This month" }] as const).map((option) => <button key={option.value} onClick={() => setSalesRange(option.value)} className={"rounded-md px-3 py-2 text-xs font-semibold transition-colors " + (salesRange === option.value ? "bg-[#38B6F8] text-[#071B2A]" : "text-muted-foreground hover:bg-muted")}>{option.label}</button>)}
               </div>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
