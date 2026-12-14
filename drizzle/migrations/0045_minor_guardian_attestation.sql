@@ -8,3 +8,6 @@ alter table public.orders
 alter table public.product_reviews
   add column if not exists age_guardian_confirmed_at timestamptz;
 notify pgrst, 'reload schema';
+
+alter table public.welcome_offer_signups
+  add column if not exists age_guardian_confirmed_at timestamptz;
