@@ -17,7 +17,7 @@ const storage = [
   { name: "Shopping cart", purpose: "Remembers products and printing services you add so the cart works as you navigate the website.", type: "Essential browser storage" },
   { name: "Theme preference", purpose: "Remembers your light or dark display preference.", type: "Preference storage" },
   { name: "Recent order history", purpose: "Keeps a small order-again list in the browser on the device where you placed the order.", type: "Local browser storage" },
-  { name: "Cookie preferences", purpose: `Stores your essential, analytics and marketing choices under ${CONSENT_KEY}, including the policy version and time saved.`, type: "Preference storage" },
+  { name: "Cookie preferences", purpose: `Stores your essential and marketing choices under ${CONSENT_KEY}, including the policy version and time saved.`, type: "Preference storage" },
 ];
 
 function Cookies() {
@@ -43,13 +43,13 @@ function Cookies() {
       <h2 className="mt-10 text-lg font-bold">Optional marketing technology</h2>
       <div className="mt-3 max-w-3xl space-y-2 text-sm leading-relaxed text-muted-foreground">
         <p><strong className="text-foreground">Google Ads:</strong> the website can load Google's advertising tag after you enable the Marketing category. The tag is used for advertising measurement and may use advertising storage subject to your selection and Google's own terms.</p>
-        <p><strong className="text-foreground">Analytics:</strong> the preference control is provided separately. It does not activate an analytics provider unless one is configured on the website.</p>
+        <p>No separate analytics SDK or analytics tag was found in the current source inventory. Google Ads advertising storage is controlled by the Marketing preference and remains denied unless you opt in.</p>
       </div>
 
       <h2 className="mt-10 text-lg font-bold">Third-party services and external content</h2>
       <div className="mt-3 max-w-3xl space-y-2 text-sm leading-relaxed text-muted-foreground">
-        <p>Google Fonts is requested to display the site's typography. The Contact page embeds Google Maps. WhatsApp opens only when you choose a WhatsApp link. These external providers may receive technical information such as your IP address when your browser connects to them and may apply their own privacy and cookie terms.</p>
-        <p>We are reviewing whether these resources can be served locally or loaded only when needed. This list describes integrations identified in the current website code and may change as providers change.</p>
+        <p>Google Fonts is requested to display the site's typography. The Contact page loads Google Maps only after you select “Load Google Map”. WhatsApp opens only when you choose a WhatsApp link. These external providers may receive technical information such as your IP address when your browser connects to them and may apply their own privacy and cookie terms.</p>
+        <p>Google Fonts is currently requested by the page to display typography; the map is click-to-load. We are reviewing whether the font can be self-hosted. This list describes integrations identified in the current website code and may change as providers change.</p>
       </div>
 
       <h2 className="mt-10 text-lg font-bold">Change or withdraw your choice</h2>
