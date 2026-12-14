@@ -124,7 +124,7 @@ describe("M-PESA checkout status feedback", () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(9000); });
 
     expect(mocks.status).toHaveBeenCalledTimes(1);
-    expect(screen.getByText("You cancelled the M-PESA request. No payment was confirmed; you can start again.")).toBeInTheDocument();
+    expect(screen.getByText("M-PESA request cancelled on your phone. No payment was taken. You can retry or pay directly via Till 3393370.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
   });
 
@@ -134,7 +134,7 @@ describe("M-PESA checkout status feedback", () => {
 
     await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
 
-    expect(screen.getByText("The payment was not completed. You can try again or contact us on WhatsApp.")).toBeInTheDocument();
+    expect(screen.getByText("The payment was not completed. You can try again or pay via Till 3393370.")).toBeInTheDocument();
     expect(screen.queryByText(/Payment confirmed/)).not.toBeInTheDocument();
   });
 

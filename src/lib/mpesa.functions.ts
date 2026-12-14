@@ -516,7 +516,7 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
     ]);
     const { data: payment, error: paymentError } = await supabaseAdmin
       .from("mpesa_payments")
-      .select("id,order_id,status,mpesa_receipt_number")
+      .select("id,order_id,status,mpesa_receipt_number,result_code,result_description")
       .eq("order_id", data.orderId)
       .eq("checkout_request_id", data.checkoutRequestId)
       .maybeSingle();
@@ -555,11 +555,9 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
     if (order.status === "pending_payment" && ["initiated", "pending"].includes(payment.status)) {
       try {
         const result = await queryDarajaStkPayment(data.checkoutRequestId);
-        if (
-          result.ResponseCode === "0" &&
-          String(result.ResultCode) === "0" &&
-          result.CheckoutRequestID === data.checkoutRequestId
-        ) {
+        const matchesRequest = result.CheckoutRequestID === data.checkoutRequestId;
+        const resultCode = Number(result.ResultCode);
+        if (result.ResponseCode === "0" && matchesRequest && Number.isFinite(resultCode) && resultCode === 0) {
           const { data: confirmed, error: confirmationError } = await (supabaseAdmin as any).rpc("confirm_mpesa_order_payment", {
             p_order_id: data.orderId,
             p_payment_id: payment.id,
@@ -571,6 +569,20 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
           if (confirmationError || confirmed !== true) {
             throw new Error("Could not complete the Safaricom-confirmed order.");
           }
+        } else if (result.ResponseCode === "0" && matchesRequest && Number.isFinite(resultCode) && [1032, 1037, 2001].includes(resultCode)) {
+          const failureReason = resultCode === 1032
+            ? "Cancelled by customer. The M-PESA request was cancelled on the phone."
+            : "The M-PESA prompt timed out before PIN approval. Unlock your SIM and try again, or pay via Till 3393370.";
+          const { data: failedPayment, error: failureError } = await supabaseAdmin.from("mpesa_payments")
+            .update({ status: "failed", result_code: resultCode, result_description: failureReason, updated_at: new Date().toISOString() })
+            .eq("id", payment.id).in("status", ["initiated", "pending"])
+            .select("id").maybeSingle();
+          if (failureError) throw new Error("Could not save the terminal M-PESA payment result.");
+          if (failedPayment) {
+            const { error: orderUpdateError } = await supabaseAdmin.from("orders").update({ status: "payment_failed" })
+              .eq("id", data.orderId).eq("status", "pending_payment");
+            if (orderUpdateError) throw new Error("Could not update the order after the M-PESA payment ended.");
+          }
         }
       } catch (error) {
         // A query timeout or a still-processing response must never be treated as a failed payment.
@@ -581,5 +593,13 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
     const { data: latestOrder, error: latestOrderError } = await supabaseAdmin
       .from("orders").select("status,amount_kes").eq("id", data.orderId).maybeSingle();
     if (latestOrderError || !latestOrder) throw new Error("Order not found.");
-    return { status: latestOrder.status, amountKes: latestOrder.amount_kes };
+    const { data: latestPayment } = await supabaseAdmin.from("mpesa_payments")
+      .select("status,result_code,result_description").eq("id", payment.id).maybeSingle();
+    const terminalCancelled = latestPayment?.status === "failed" && Number(latestPayment.result_code) === 1032;
+    return {
+      status: terminalCancelled ? "cancelled" : latestOrder.status,
+      amountKes: latestOrder.amount_kes,
+      resultCode: latestPayment?.result_code ?? null,
+      resultDescription: latestPayment?.result_description ?? null,
+    };
   });

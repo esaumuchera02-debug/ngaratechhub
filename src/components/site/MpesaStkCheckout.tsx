@@ -72,16 +72,16 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     }
   }, []);
 
-  const applyOrderStatus = useCallback((status: string) => {
+  const applyOrderStatus = useCallback((status: string, resultCode?: number | string | null, resultDescription?: string | null) => {
     if (status === "paid") {
       setPaymentState("paid");
       setMessage("Payment confirmed by Safaricom. Thank you — your order is paid.");
     } else if (status === "cancelled") {
       setPaymentState("cancelled");
-      setMessage("You cancelled the M-PESA request. No payment was confirmed; you can start again.");
+      setMessage("M-PESA request cancelled on your phone. No payment was taken. You can retry or pay directly via Till 3393370.");
     } else if (status === "payment_failed") {
       setPaymentState("failed");
-      setMessage("The payment was not completed. You can try again or contact us on WhatsApp.");
+      setMessage(Number(resultCode) === 1037 || Number(resultCode) === 2001 ? "The M-PESA prompt timed out before PIN approval. Unlock your SIM and phone, then retry, or pay directly via Till 3393370." : resultDescription || "The payment was not completed. You can try again or pay via Till 3393370.");
     } else {
       setMessage("We haven't received payment confirmation yet. Keep this page open while we check automatically.");
     }
@@ -98,7 +98,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
       try {
         const result = await getMpesaOrderStatus({ data: { orderId: order.orderId, checkoutRequestId: order.checkoutRequestId } });
         if (!active) return;
-        if (result.status !== "pending_payment") { applyOrderStatus(result.status); return; }
+        if (result.status !== "pending_payment") { applyOrderStatus(result.status, result.resultCode, result.resultDescription); return; }
         polls += 1;
         if (polls >= MAX_POLLS) {
           setMessage("Safaricom has not confirmed the payment yet. Do not pay again; use Check payment status later or contact us on WhatsApp.");
@@ -180,7 +180,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     setChecking(true);
     try {
       const result = await getMpesaOrderStatus({ data: { orderId: order.orderId, checkoutRequestId: order.checkoutRequestId } });
-      applyOrderStatus(result.status);
+      applyOrderStatus(result.status, result.resultCode, result.resultDescription);
     } catch { setMessage("Unable to check payment status right now. Please try again shortly; do not start another payment yet."); }
     finally { setChecking(false); }
   };
@@ -222,7 +222,11 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             </div>
             <Button type="button" onClick={clear} className="w-full">Clear paid cart</Button>
           </>}
-          {(paymentState === "failed" || paymentState === "cancelled") && <Button type="button" variant="outline" onClick={resetPayment} className="w-full"><CircleX className="mr-2 h-4 w-4" /> Try again</Button>}
+          {(paymentState === "failed" || paymentState === "cancelled") && <div className="space-y-3 rounded-xl border border-amber-500/40 bg-amber-500/5 p-4">
+            <p className="text-sm font-semibold">{paymentState === "cancelled" ? "No payment was taken — request cancelled." : "No payment has been confirmed."}</p>
+            <p className="text-sm text-muted-foreground">You can retry the M-PESA prompt or pay directly using Buy Goods and Services, Till 3393370. Use your order reference if paying at the Till.</p>
+            <Button type="button" variant="outline" onClick={resetPayment} className="w-full"><CircleX className="mr-2 h-4 w-4" /> Try again</Button>
+          </div>}
         </div>
       ) : (
         <form onSubmit={startPayment} className="mt-4 space-y-3">

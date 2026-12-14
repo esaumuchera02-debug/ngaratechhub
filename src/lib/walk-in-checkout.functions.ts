@@ -218,10 +218,12 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
           // A non-zero ResultCode is a terminal Safaricom rejection/cancellation.
           // Persist it so the counter stops polling and can offer a safe retry/fallback.
           const failureReason = resultCode === 1032
-            ? "Cancelled by customer (Safaricom result code 1032)."
-            : String(result.ResultDesc ?? "Safaricom did not complete the M-PESA payment").slice(0, 500);
+            ? "Cancelled by customer. The M-PESA request was cancelled on the phone."
+            : [1037, 2001].includes(resultCode)
+              ? "The M-PESA prompt timed out before PIN approval. Ask the customer to unlock their SIM and phone, then retry or pay via Till 3393370."
+              : String(result.ResultDesc ?? "Safaricom did not complete the M-PESA payment").slice(0, 500);
           const { data: failedPayment, error: failureUpdateError } = await supabaseAdmin.from("mpesa_payments")
-            .update({ status: "failed", result_description: failureReason, updated_at: new Date().toISOString() })
+            .update({ status: "failed", result_code: resultCode, result_description: failureReason, updated_at: new Date().toISOString() })
             .eq("id", payment.id).in("status", ["initiated", "pending"])
             .select("id").maybeSingle();
           if (failureUpdateError) throw new Error("Could not save the Safaricom payment failure.");
