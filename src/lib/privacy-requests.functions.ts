@@ -29,7 +29,7 @@ export const submitPrivacyRequest = createServerFn({ method: "POST" })
       .in("status", ["received","identity_verification_required","in_progress"]).limit(1);
     if (existingError) throw new Error("We couldn't check your existing privacy request. Please try again.");
     if (existing?.length) throw new Error("You already have an open privacy request. Please contact us if you need to add information.");
-    const { data: request, error } = await supabaseAdmin.from("privacy_requests").insert({
+    const { data: request, error } = await (supabaseAdmin as any).from("privacy_requests").insert({
       user_id: context.userId, email, request_type: data.requestType, details: data.details,
     }).select("id,request_type,status,created_at").single();
     if (error || !request) throw new Error("We couldn't submit your privacy request. Please try again.");
@@ -40,7 +40,7 @@ export const getMyPrivacyRequests = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data, error } = await supabaseAdmin.from("privacy_requests")
+    const { data, error } = await (supabaseAdmin as any).from("privacy_requests")
       .select("id,request_type,status,details,created_at,updated_at,completed_at")
       .eq("user_id", context.userId).order("created_at", { ascending: false }).limit(10);
     if (error) throw new Error("We couldn't load your privacy requests.");
@@ -52,7 +52,7 @@ export const getAdminPrivacyRequests = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await assertAdmin(context.userId, supabaseAdmin);
-    const { data, error } = await supabaseAdmin.from("privacy_requests")
+    const { data, error } = await (supabaseAdmin as any).from("privacy_requests")
       .select("id,user_id,email,request_type,details,status,admin_notes,created_at,updated_at,completed_at")
       .order("created_at", { ascending: false }).limit(250);
     if (error) throw new Error("We couldn't load privacy requests.");
@@ -66,7 +66,7 @@ export const updateAdminPrivacyRequest = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await assertAdmin(context.userId, supabaseAdmin);
     const now = new Date().toISOString();
-    const { data: updated, error } = await supabaseAdmin.from("privacy_requests").update({
+    const { data: updated, error } = await (supabaseAdmin as any).from("privacy_requests").update({
       status: data.status,
       admin_notes: data.adminNotes || null,
       updated_at: now,
