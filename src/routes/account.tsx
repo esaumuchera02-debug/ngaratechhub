@@ -767,7 +767,7 @@ function CustomerAccountPage() {
               </form>
               <div className="mt-5 space-y-2">
                 <h3 className="text-sm font-bold">Your recent privacy requests</h3>
-                {privacyRequests.length ? privacyRequests.map((request) => <article key={request.id} className="rounded-lg border p-3 text-sm"><div className="flex flex-wrap items-center justify-between gap-2"><strong className="capitalize">{request.request_type.replaceAll("_", " ")}</strong><span className="rounded-full bg-muted px-2 py-1 text-xs font-semibold">{request.status.replaceAll("_", " ")}</span></div><p className="mt-1 text-xs text-muted-foreground">{new Date(request.created_at).toLocaleDateString("en-KE")}</p>{request.admin_notes && <p className="mt-2 text-xs text-muted-foreground">Update: {request.admin_notes}</p>}</article>) : <p className="text-xs text-muted-foreground">No privacy requests submitted.</p>}
+                {privacyRequests.length ? privacyRequests.map((request) => <article key={request.id} className="rounded-lg border p-3 text-sm"><div className="flex flex-wrap items-center justify-between gap-2"><strong className="capitalize">{request.request_type.replaceAll("_", " ")}</strong><span className="rounded-full bg-muted px-2 py-1 text-xs font-semibold">{request.status.replaceAll("_", " ")}</span></div><p className="mt-1 text-xs text-muted-foreground">{new Date(request.created_at).toLocaleDateString("en-KE")}</p></article>) : <p className="text-xs text-muted-foreground">No privacy requests submitted.</p>}
               </div>
             </div>
           </section>
