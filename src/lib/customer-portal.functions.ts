@@ -36,16 +36,19 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    // Rewards are optional to the rest of the portal. Resolve one shared balance
-    // from either verified account email or the account's Kenyan phone number.
-    const loyaltyQueries = phone
-      ? [supabaseAdmin.from("loyalty_points_ledger")
-          .select("id,points,reason,created_at,order_id")
-          .eq("customer_phone", phone).order("created_at", { ascending: false }).limit(10000)]
-      : verifiedEmail ? [supabaseAdmin.from("loyalty_points_ledger")
-          .select("id,points,reason,created_at,order_id")
-          .eq("customer_email", verifiedEmail).is("customer_phone", null)
-          .order("created_at", { ascending: false }).limit(10000)] : [];
+    // Rewards can be attached to either verified account identifier.
+    // Query both independently, then deduplicate by ledger row ID so entries
+    // containing both email and phone are counted exactly once.
+    const loyaltyQueries = [
+      ...(verifiedEmail ? [supabaseAdmin.from("loyalty_points_ledger")
+        .select("id,points,reason,created_at,order_id")
+        .eq("customer_email", verifiedEmail)
+        .order("created_at", { ascending: false }).limit(10000)] : []),
+      ...(phone ? [supabaseAdmin.from("loyalty_points_ledger")
+        .select("id,points,reason,created_at,order_id")
+        .eq("customer_phone", phone)
+        .order("created_at", { ascending: false }).limit(10000)] : []),
+    ];
     const loyaltyResults = await Promise.all(loyaltyQueries);
     const loyaltyError = loyaltyResults.find((result) => result.error)?.error ?? null;
     const loyaltyRows = [...new Map(loyaltyResults.flatMap((result) => result.data ?? []).map((entry) => [entry.id, entry] as const)).values()]
