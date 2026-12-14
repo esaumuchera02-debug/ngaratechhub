@@ -7,9 +7,18 @@ alter table public.orders
   add column if not exists loyalty_discount_kes integer not null default 0
     check (loyalty_discount_kes >= 0);
 
--- Backfill the loyalty component from the immutable ledger. Only M-PESA orders
--- can have carried the online welcome offer; manual counter discounts remain
--- in the legacy combined field and are not reclassified.
+-- Historical pending checkouts are not permanent welcome-offer reservations.
+-- STK prompts expire quickly; release reservations older than 30 minutes so
+-- abandoned/test attempts cannot block a customer's next checkout. Keep the
+-- combined discount_kes unchanged for receipts and historical reporting.
+update public.orders
+set welcome_discount_kes = 0
+where status = 'pending_payment'
+  and created_at < now() - interval '30 minutes';
+
+-- Backfill the loyalty component from the immutable ledger. Only successfully
+-- paid, non-counter orders are eligible for historical welcome-offer backfill.
+-- New pending checkouts explicitly write welcome_discount_kes at creation.
 with redeemed as (
   select order_id, greatest(0, -sum(points))::integer / 10 as loyalty_kes
   from public.loyalty_points_ledger
@@ -19,7 +28,8 @@ with redeemed as (
 update public.orders o
 set loyalty_discount_kes = coalesce(r.loyalty_kes, 0),
     welcome_discount_kes = case
-      when not exists (
+      when o.paid_at is not null
+        and not exists (
           select 1
           from jsonb_array_elements(
             case when jsonb_typeof(o.items) = 'array' then o.items else '[]'::jsonb end
