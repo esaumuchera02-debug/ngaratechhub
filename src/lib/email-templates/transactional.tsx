@@ -393,3 +393,65 @@ export function CollectionReminderEmail({ name, reference, kind, service, remind
     <Text style={copy}>Thank you for choosing Ngara Tech Hub. We look forward to seeing you.</Text>
   </Layout>;
 }
+
+
+export function PrivacyRequestCustomerEmail({ name, reference, requestType, status, adminNotes, accountUrl, responseWindow }: {
+  name: string; reference: string; requestType: string; status: string; adminNotes?: string | null;
+  accountUrl: string; responseWindow?: string;
+}) {
+  const isVerification = status === "identity_verification_required";
+  const isCompleted = status === "completed";
+  const isDeclined = status === "declined";
+  const title = isVerification ? "We need to verify your identity" : isCompleted ? "Your data request is complete" : isDeclined ? "An update about your data request" : "We received your data request";
+  const intro = isVerification
+    ? "Before we can proceed, we need to confirm that you are the person entitled to this information. Please follow the instructions below."
+    : isCompleted
+      ? "We have completed the review and processing of your data request."
+      : isDeclined
+        ? "We are unable to fulfil this request. The reason and any applicable retention explanation are included below."
+        : "Your privacy request has been safely received by Ngara Tech Hub. We will review it and keep you updated.";
+  return <Layout preview={title + " — Ngara Tech Hub"} eyebrow="Privacy request update" title={title}>
+    <Text style={copy}>Hello {name || "there"},</Text>
+    <Text style={copy}>{intro}</Text>
+    <Section style={{ backgroundColor: BLACK, borderRadius: "8px", padding: "14px", marginTop: "16px" }}>
+      <Text style={{ color: "#AAB5BF", fontSize: "10px", letterSpacing: "1px", margin: 0 }}>REQUEST REFERENCE</Text>
+      <Text style={{ color: BLUE, fontSize: "19px", fontWeight: 700, margin: "5px 0 0" }}>{reference}</Text>
+      <Text style={{ color: WHITE, fontSize: "12px", margin: "7px 0 0" }}>Request type: {requestType.replaceAll("_", " ")}</Text>
+    </Section>
+    {responseWindow && !isVerification && !isCompleted && !isDeclined ? <Text style={copy}>We aim to respond within 30 days, in line with the applicable data protection requirements. If a lawful extension or exception applies, we will let you know.</Text> : null}
+    {adminNotes ? <Section style={{ backgroundColor: PALE_BLUE, borderRadius: "8px", padding: "14px", marginTop: "14px" }}>
+      <Text style={label}>{isVerification ? "WHAT YOU NEED TO DO" : isDeclined ? "REASON / EXPLANATION" : "NOTE FROM NGARA TECH HUB"}</Text>
+      <Text style={{ ...copy, whiteSpace: "pre-wrap" }}>{adminNotes}</Text>
+    </Section> : null}
+    {isCompleted ? <Section style={{ marginTop: "18px" }}>
+      <a href={accountUrl} style={{ display: "block", backgroundColor: BLUE, borderRadius: "7px", color: BLACK, fontSize: "14px", fontWeight: 700, padding: "14px 18px", textAlign: "center", textDecoration: "none" }}>SIGN IN TO YOUR ACCOUNT</a>
+      <Text style={muted}>If a data export was generated for your access request, sign in and download it from your privacy requests section. We never attach sensitive personal data to ordinary email.</Text>
+    </Section> : null}
+    <Text style={copy}>If you need help, contact us on WhatsApp at +254 769 705 399 or visit Ngara Tech Hub, Highlands Plaza, Ngara, Nairobi.</Text>
+  </Layout>;
+}
+
+export function AdminPrivacyRequestEmail({ customerEmail, reference, requestType, status, details, adminNotes, accountUrl }: {
+  customerEmail: string; reference: string; requestType: string; status: string;
+  details?: string | null; adminNotes?: string | null; accountUrl: string;
+}) {
+  const isNew = status === "received";
+  const title = isNew ? "New privacy request received" : status === "export_generated" ? "Customer data export generated" : "Privacy request status changed";
+  return <Layout preview={title + " — Ngara Tech Hub"} eyebrow="Admin privacy alert" title={title}>
+    <Text style={copy}>A privacy request requires your attention in the Ngara Tech Hub admin portal.</Text>
+    <Section style={{ border: `1px solid ${BORDER}`, borderRadius: "8px", padding: "14px", marginTop: "14px" }}>
+      <Text style={value}><strong>Reference:</strong> {reference}</Text>
+      <Text style={value}><strong>Customer:</strong> {customerEmail}</Text>
+      <Text style={value}><strong>Request type:</strong> {requestType.replaceAll("_", " ")}</Text>
+      <Text style={value}><strong>Status:</strong> {status.replaceAll("_", " ")}</Text>
+    </Section>
+    {details ? <Section style={{ backgroundColor: PALE_BLUE, borderRadius: "8px", padding: "14px", marginTop: "14px" }}>
+      <Text style={label}>CUSTOMER DETAILS</Text>
+      <Text style={{ ...copy, whiteSpace: "pre-wrap" }}>{details}</Text>
+    </Section> : null}
+    {adminNotes ? <Text style={copy}>Admin note: {adminNotes}</Text> : null}
+    <Section style={{ marginTop: "18px" }}>
+      <a href={accountUrl.replace("/account", "/admin/privacy-requests")} style={{ display: "block", backgroundColor: BLUE, borderRadius: "7px", color: BLACK, fontSize: "14px", fontWeight: 700, padding: "14px 18px", textAlign: "center", textDecoration: "none" }}>OPEN PRIVACY REQUESTS</a>
+    </Section>
+  </Layout>;
+}
