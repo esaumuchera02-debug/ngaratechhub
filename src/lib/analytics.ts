@@ -60,7 +60,7 @@ export function loadGoogleAdsTag() {
 
 /** Load the tag only when the visitor has accepted cookies. */
 export function loadGoogleAdsTagIfConsented() {
-  if (readConsent() === "accepted") loadGoogleAdsTag();
+  if (readConsent()?.marketing) loadGoogleAdsTag();
 }
 
 /** Report an interaction to Google Ads (page views, conversion actions). */
