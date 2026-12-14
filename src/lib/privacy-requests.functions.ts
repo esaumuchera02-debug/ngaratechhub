@@ -37,7 +37,12 @@ const PRIVACY_ADMIN_EMAIL = "NGARATECHHUB18@GMAIL.COM";
 async function sendPrivacyCustomerEmail(to: string, templateData: Record<string, unknown>, idempotencyKey: string) {
   try {
     const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
-    await sendTemplateEmail("privacy_request_customer", to, { templateData, idempotencyKey });
+    const result = await sendTemplateEmail("privacy_request_customer", to, { templateData, idempotencyKey });
+    if (result.sent === false) {
+      console.warn("[PRIVACY_EMAIL] Customer notification suppressed by email provider", {
+        recipient: to, reference: templateData.reference, status: templateData.status,
+      });
+    }
   } catch (error) {
     console.error("[PRIVACY_EMAIL] Customer notification failed", {
       reference: templateData.reference,
@@ -83,18 +88,16 @@ export const submitPrivacyRequest = createServerFn({ method: "POST" })
     }).select("id,request_type,status,created_at").single();
     if (error || !request) throw new Error("We couldn't submit your privacy request. Please try again.");
     const { data: authResult } = await supabaseAdmin.auth.admin.getUserById(context.userId);
-    const verifiedEmail = authResult?.user?.email_confirmed_at && authResult.user.email?.trim().toLowerCase() === email
-      ? authResult.user.email.trim().toLowerCase()
-      : null;
     const reference = request.id.slice(0, 8).toUpperCase();
     const templateData = {
       name: typeof authResult?.user?.user_metadata?.full_name === "string" ? authResult.user.user_metadata.full_name : "Customer",
       reference, requestType: data.requestType, status: "received", adminNotes: null,
       accountUrl: PRIVACY_ACCOUNT_URL, responseWindow: "30 days",
     };
-    if (verifiedEmail) {
-      await sendPrivacyCustomerEmail(verifiedEmail, templateData, `privacy-customer-received:${request.id}`);
-    }
+    // context.claims.email is the authenticated email claim already required above.
+    // Use the submitted verified address directly rather than silently skipping
+    // the notification when the admin-user lookup returns incomplete metadata.
+    await sendPrivacyCustomerEmail(email, templateData, `privacy-customer-received:${request.id}`);
     await sendPrivacyAdminEmail({
       customerEmail: email, reference, requestType: data.requestType, status: "received",
       details: data.details, accountUrl: PRIVACY_ACCOUNT_URL,
@@ -286,20 +289,20 @@ export const updateAdminPrivacyRequest = createServerFn({ method: "POST" })
     }).eq("id", data.requestId).select("id,status,updated_at,completed_at").single();
     if (error || !updated) throw new Error("We couldn't update this privacy request.");
     if (previous.status !== data.status) {
-      const { data: authResult } = await supabaseAdmin.auth.admin.getUserById(previous.user_id);
-      const verifiedEmail = authResult?.user?.email_confirmed_at && authResult.user.email?.trim().toLowerCase() === previous.email.toLowerCase()
-        ? authResult.user.email.trim().toLowerCase()
-        : null;
-      if (verifiedEmail) {
-        await sendPrivacyCustomerEmail(verifiedEmail, {
-          name: typeof authResult?.user?.user_metadata?.full_name === "string" ? authResult.user.user_metadata.full_name : "Customer",
-          reference: previous.id.slice(0, 8).toUpperCase(),
-          requestType: previous.request_type,
-          status: data.status,
-          adminNotes: data.adminNotes || null,
-          accountUrl: PRIVACY_ACCOUNT_URL,
-        }, `privacy-customer-${data.status}:${previous.id}`);
-      }
+      const { data: authResult } = previous.user_id
+        ? await supabaseAdmin.auth.admin.getUserById(previous.user_id)
+        : { data: null };
+      // The request email was captured from the authenticated email claim when
+      // the customer submitted it. Send to that stored address; do not silently
+      // suppress lifecycle updates because auth-admin metadata is incomplete.
+      await sendPrivacyCustomerEmail(previous.email.trim().toLowerCase(), {
+        name: typeof authResult?.user?.user_metadata?.full_name === "string" ? authResult.user.user_metadata.full_name : "Customer",
+        reference: previous.id.slice(0, 8).toUpperCase(),
+        requestType: previous.request_type,
+        status: data.status,
+        adminNotes: data.adminNotes || null,
+        accountUrl: PRIVACY_ACCOUNT_URL,
+      }, `privacy-customer-${data.status}:${previous.id}`);
     }
     return updated;
   });
