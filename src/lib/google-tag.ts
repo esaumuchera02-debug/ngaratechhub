@@ -24,7 +24,7 @@ function ensureGoogleTag() {
     const script = document.createElement("script");
     script.async = true;
     script.src = GOOGLE_TAG_SRC;
-    script.dataset.ngaraGoogleAds = "true";
+    script.dataset["ngaraGoogleAds"] = "true";
     document.head.appendChild(script);
   }
 }
