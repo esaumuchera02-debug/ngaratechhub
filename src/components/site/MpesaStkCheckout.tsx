@@ -224,7 +224,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   };
 
   return (
-    <section className="mt-4 rounded-none border-0 bg-transparent p-0 sm:rounded-xl sm:border sm:bg-card sm:p-4" aria-label="Online checkout with M-PESA">
+    <section className="mt-4 rounded-none border-0 bg-transparent p-0 sm:rounded-xl sm:border sm:bg-card sm:p-5" aria-label="Online checkout with M-PESA">
       <div className="flex items-center gap-2">
         <Smartphone className="h-5 w-5 text-primary" />
         <h3 className="font-semibold">Order online · Pay with M-PESA</h3>
@@ -277,7 +277,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             <p className="text-sm font-semibold">{paymentState === "cancelled" ? "No funds were deducted." : "No payment has been confirmed."}</p>
             <div className="space-y-1.5">
               <Label htmlFor="retry-mpesa-phone">M-PESA phone number</Label>
-              <Input id="retry-mpesa-phone" type="tel" inputMode="tel" autoComplete="tel" value={retryPhone} onChange={(event) => setRetryPhone(event.target.value)} placeholder="07XX XXX XXX" />
+              <Input id="retry-mpesa-phone" type="tel" inputMode="tel" autoComplete="tel" value={retryPhone} onChange={(event) => setRetryPhone(event.target.value)} placeholder="07XX XXX XXX" className="h-12 px-4" />
               <p className="text-xs text-muted-foreground">You can update the number if you entered it incorrectly.</p>
             </div>
             <Button type="button" onClick={() => void retryPayment()} disabled={busy || retryPhone.trim().length < 10} className="w-full">
@@ -287,7 +287,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           </div>}
         </div>
       ) : (
-        <form onSubmit={startPayment} className="mt-4 space-y-3">
+        <form onSubmit={startPayment} className="mt-4 space-y-4">
           <div className="grid grid-cols-2 gap-2" aria-label="Checkout steps">
             <button type="button" onClick={() => setCheckoutStep(1)} aria-current={checkoutStep === 1 ? "step" : undefined} className={`rounded-lg px-3 py-2 text-left text-xs font-semibold ${checkoutStep === 1 ? "bg-primary/10 text-primary ring-1 ring-primary/30" : "bg-secondary/50 text-muted-foreground"}`}><span className="block">STEP 1</span> Pickup or delivery</button>
             <button type="button" onClick={() => setCheckoutStep(2)} disabled={fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5)} aria-current={checkoutStep === 2 ? "step" : undefined} className={`rounded-lg px-3 py-2 text-left text-xs font-semibold ${checkoutStep === 2 ? "bg-primary/10 text-primary ring-1 ring-primary/30" : "bg-secondary/50 text-muted-foreground"}`}><span className="block">STEP 2</span> Details & payment</button>
@@ -312,7 +312,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="delivery-zone">Area / zone *</Label>
-              <select id="delivery-zone" value={deliveryZone} onChange={(event) => { setDeliveryZone(event.target.value); setDeliveryFeeAcknowledged(false); }} required className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+              <select id="delivery-zone" value={deliveryZone} onChange={(event) => { setDeliveryZone(event.target.value); setDeliveryFeeAcknowledged(false); }} required className="h-12 w-full rounded-md border border-input bg-background px-4 text-sm">
                 <option value="">Select your delivery area</option>
                 <option value="ngara_cbd">Ngara & Nairobi CBD</option>
                 <option value="other_nairobi">Other Nairobi areas</option>
@@ -321,7 +321,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="delivery-address">Delivery address *</Label>
-              <Input id="delivery-address" autoComplete="street-address" placeholder="Building name, street, house / office number or landmark" value={deliveryStreet} onChange={(event) => { setDeliveryStreet(event.target.value); setDeliveryFeeAcknowledged(false); }} maxLength={250} required />
+              <Input id="delivery-address" autoComplete="street-address" placeholder="Building name, street, house / office number or landmark" value={deliveryStreet} onChange={(event) => { setDeliveryStreet(event.target.value); setDeliveryFeeAcknowledged(false); }} maxLength={250} required className="h-12 px-4" />
             </div>
             <div className="rounded-md border border-primary/20 bg-primary/5 p-3 text-xs">
               <p className="font-semibold text-foreground">Delivery fee confirmed separately</p>
@@ -338,9 +338,9 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           </div>
           <fieldset className="space-y-3 border-0 p-0 sm:rounded-lg sm:border sm:p-3">
           <legend className="px-1 text-sm font-semibold">2. Contact details</legend>
-          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-name">Your name</Label><Input id="mpesa-customer-name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required /></div>
-          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-email">Email address (for your order invoice and receipt)</Label><Input id="mpesa-customer-email" type="email" autoComplete="email" value={email} onChange={(event) => { setEmail(event.target.value); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setFirstOrderDiscountUnavailable(false); }} maxLength={255} required /></div>
-          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-phone">M-PESA phone number</Label><Input id="mpesa-customer-phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="07XX XXX XXX or +254 7XX XXX XXX" value={phone} onChange={(event) => { setPhone(event.target.value); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setEmailCode(""); setFirstOrderDiscountUnavailable(false); }} required />{(() => { try { normalizeKenyanPhone(phone); return <p className="flex items-center gap-1 text-xs font-semibold text-green-700"><CircleCheck className="h-3.5 w-3.5" /> Safaricom M-PESA number ready</p>; } catch { return phone.trim().length >= 10 ? <p className="text-xs text-destructive">Enter a valid Kenyan number starting 07, 01, 254 or +254.</p> : <p className="text-xs text-muted-foreground">Accepts 07XX, 01XX, 254 or +254 formats.</p>; } })()}</div>
+          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-name">Your name</Label><Input id="mpesa-customer-name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required className="h-12 px-4" /></div>
+          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-email">Email address (for your order invoice and receipt)</Label><Input id="mpesa-customer-email" type="email" autoComplete="email" value={email} onChange={(event) => { setEmail(event.target.value); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setFirstOrderDiscountUnavailable(false); }} maxLength={255} required className="h-12 px-4" /></div>
+          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-phone">M-PESA phone number</Label><Input id="mpesa-customer-phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="07XX XXX XXX or +254 7XX XXX XXX" value={phone} onChange={(event) => { setPhone(event.target.value); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setEmailCode(""); setFirstOrderDiscountUnavailable(false); }} required className="h-12 px-4" />{(() => { try { normalizeKenyanPhone(phone); return <p className="flex items-center gap-1 text-xs font-semibold text-green-700"><CircleCheck className="h-3.5 w-3.5" /> Safaricom M-PESA number ready</p>; } catch { return phone.trim().length >= 10 ? <p className="text-xs text-destructive">Enter a valid Kenyan number starting 07, 01, 254 or +254.</p> : <p className="text-xs text-muted-foreground">Accepts 07XX, 01XX, 254 or +254 formats.</p>; } })()}</div>
           </fieldset>
           <div className="space-y-3 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <label className="flex cursor-pointer items-start gap-3">
@@ -402,7 +402,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             <label className="flex cursor-pointer items-start gap-2 rounded-md border p-3 text-xs leading-relaxed"><input type="checkbox" required checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I confirm I am 18 or older, or I am a parent/guardian placing this order and consenting to the processing of the child’s information needed to fulfil it.</span></label>
           </section>
           {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
-          <Button type="submit" disabled={busy || !ageGuardianConfirmed || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5 || !deliveryFeeAcknowledged))} className="w-full bg-green-600 text-white hover:bg-green-700">
+          <Button type="submit" disabled={busy || !ageGuardianConfirmed || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5 || !deliveryFeeAcknowledged))} className="h-12 w-full bg-green-600 text-white hover:bg-green-700">
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Smartphone className="mr-2 h-4 w-4" />}
             {busy ? "Sending STK Push…" : redeemLoyalty || (requestFirstOrderDiscount && !emailVerified) ? "Continue to M-PESA payment" : "Pay " + formatKES(estimatedAmountAfterFirstOrderDiscount) + " via M-PESA STK"}
           </Button>
