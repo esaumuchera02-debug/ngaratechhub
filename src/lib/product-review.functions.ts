@@ -22,7 +22,7 @@ export const submitProductReview = createServerFn({ method: "POST" })
       p_scope: "product-review-submit", p_key_hash: emailHash, p_limit: 5, p_window_seconds: 3600,
     });
     if (rateError || !allowed) throw new Error("Too many review submissions. Please try again later.");
-    const { data: review, error } = await supabaseAdmin.from("product_reviews").insert({
+    const { data: review, error } = await (supabaseAdmin as any).from("product_reviews").insert({
       product_id: data.productId,
       age_guardian_confirmed_at: new Date().toISOString(),
       customer_name: data.name,
