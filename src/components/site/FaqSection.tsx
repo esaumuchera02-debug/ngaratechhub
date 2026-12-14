@@ -3,7 +3,7 @@ import { BUSINESS } from "@/lib/business";
 
 export const FAQS = [
   { q: "How do I send my documents for printing?", a: `Send your PDF, Word file or photo on WhatsApp to ${BUSINESS.phoneDisplay}, or bring it to the shop on a flash disk.` },
-  { q: "How fast will my printing be ready?", a: "Most small printing jobs are ready while you wait. For big or special orders we'll confirm the pickup time on WhatsApp." },
+  { q: "How fast will my printing be ready?", a: "Ask us to confirm whether a simple job can be completed while you wait. Larger or special orders have a pickup time confirmed with the team." },
   { q: "What are your opening hours?", a: "We're open every day from 9:00 AM to 7:00 PM." },
   { q: "How can I pay?", a: `We accept ${BUSINESS.payments.join(", ")}.` },
   { q: "Where are you located?", a: "We're in Ngara, Nairobi. Use the Get Directions button on our Contact page for Google Maps directions." },

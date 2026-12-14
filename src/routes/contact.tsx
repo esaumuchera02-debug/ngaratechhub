@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { MapPin, Phone, Mail, Clock } from "lucide-react";
 import { BUSINESS, waLink } from "@/lib/business";
 import { EnquiryForm } from "@/components/site/EnquiryForm";
@@ -18,11 +19,12 @@ export const Route = createFileRoute("/contact")({
 });
 
 function Contact() {
+  const [mapLoaded, setMapLoaded] = useState(false);
   return (
     <section className="container-site pb-10 pt-16 md:pt-24">
       <p className="eyebrow">Contact</p>
       <h1 className="display mt-3 text-5xl md:text-6xl">Contact Ngara Tech Hub.</h1>
-      <p className="mt-4 max-w-lg text-lg text-muted-foreground">WhatsApp is the fastest way to reach us — send a message, a photo or your print file.</p>
+      <p className="mt-4 max-w-lg text-lg text-muted-foreground">WhatsApp is a convenient way to reach us — send a message, a photo or your print file.</p>
 
       <a href={waLink("Hello Ngara Tech Hub!")} target="_blank" rel="noreferrer" className="btn-lift mt-8 inline-flex items-center gap-2 rounded-md bg-whatsapp px-6 py-3.5 font-semibold text-whatsapp-foreground hover:opacity-95">
         <WhatsAppIcon className="h-5 w-5" /> Chat on WhatsApp
@@ -48,7 +50,7 @@ function Contact() {
           <div className="overflow-hidden rounded-lg border">
             <img src={shopfront.url} alt="Ngara Tech Hub shopfront at Highlands Plaza" loading="lazy" className="aspect-[4/3] w-full object-cover" />
             <p className="border-y px-4 py-3 text-sm font-medium">Our shop · Ground floor, opposite Qwetu Parklands</p>
-            <iframe title="Map to Ngara Tech Hub" src={BUSINESS.mapEmbed} className="h-72 w-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+            {mapLoaded ? <iframe title="Map to Ngara Tech Hub" src={BUSINESS.mapEmbed} className="h-72 w-full" loading="lazy" referrerPolicy="no-referrer-when-downgrade" /> : <div className="flex min-h-40 flex-col items-center justify-center gap-3 bg-muted/30 p-5 text-center"><p className="text-sm text-muted-foreground">Load the Google Map only if you want the interactive map. Google may receive your IP address when it loads.</p><button type="button" onClick={() => setMapLoaded(true)} className="rounded-lg border bg-card px-4 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Load Google Map</button></div>}
           </div>
           <a href={BUSINESS.directions} target="_blank" rel="noreferrer" className="btn-lift flex w-full items-center justify-center gap-2 rounded-md bg-primary px-5 py-3 sm:inline-flex sm:w-auto text-sm font-semibold text-primary-foreground">
             <MapPin className="h-4 w-4" /> Get Directions

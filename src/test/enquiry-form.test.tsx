@@ -11,6 +11,8 @@ afterEach(() => {
 });
 
 function fill(values: Record<string, string>) {
+  const ageConsent = document.querySelector('input[type="checkbox"][required]') as HTMLInputElement | null;
+  if (ageConsent && !ageConsent.checked) fireEvent.click(ageConsent);
   for (const [name, value] of Object.entries(values)) {
     const el = document.querySelector(`[name="${name}"]`) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
     fireEvent.change(el, { target: { value } });
@@ -38,6 +40,7 @@ describe("website enquiry form", () => {
         service: "Stickers & Labels",
         message: "I need 500 roll stickers",
         kind: "enquiry",
+        ageGuardianConfirmed: true,
       },
     });
     expect(await screen.findByText(/we've received your enquiry/i)).toBeInTheDocument();

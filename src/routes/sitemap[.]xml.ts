@@ -31,6 +31,8 @@ export const STATIC_PATHS = [
   ["/contact", "0.8"],
   ["/privacy", "0.4"],
   ["/cookies", "0.4"],
+  ["/terms", "0.3"],
+  ["/refunds", "0.3"],
 ] as const;
 
 function escapeXml(value: string): string {

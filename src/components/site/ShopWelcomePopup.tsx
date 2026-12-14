@@ -31,6 +31,7 @@ export function ShopWelcomePopup() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [marketingOptIn, setMarketingOptIn] = useState(false);
+  const [ageGuardianConfirmed, setAgeGuardianConfirmed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
   const openedRef = useRef(false);
@@ -68,6 +69,7 @@ export function ShopWelcomePopup() {
     event.preventDefault();
     const normalizedEmail = email.trim().toLowerCase();
     const normalizedPhone = phone.trim().replace(/[\s()-]/g, "");
+    if (!ageGuardianConfirmed) { toast.error("Please confirm the adult or parent/guardian declaration."); return; }
     if (!firstName.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       toast.error("Enter your first name and a valid email address.");
       return;
@@ -84,6 +86,7 @@ export function ShopWelcomePopup() {
         email: normalizedEmail,
         phone: normalizedPhone || null,
         whatsapp_marketing_opt_in: marketingOptIn,
+        age_guardian_confirmed_at: new Date().toISOString(),
         source: "shop_welcome_popup",
       });
       // A previously registered email is already captured. Treat the unique-key
@@ -132,9 +135,11 @@ export function ShopWelcomePopup() {
             <label className="block text-xs font-semibold text-black">Email address <span style={{ color: "#168ACB" }}>*</span><input required type="email" maxLength={254} autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className="mt-1.5 h-11 w-full rounded-xl border border-black/15 bg-white px-3 text-sm text-black outline-none transition placeholder:text-black/40 focus:border-[#3AB7FF] focus:ring-2 focus:ring-[#3AB7FF]/20" /></label>
             <label className="block text-xs font-semibold text-black">WhatsApp number <span className="font-normal text-black/50">(optional)</span><input type="tel" maxLength={20} autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="07XX XXX XXX" className="mt-1.5 h-11 w-full rounded-xl border border-black/15 bg-white px-3 text-sm text-black outline-none transition placeholder:text-black/40 focus:border-[#3AB7FF] focus:ring-2 focus:ring-[#3AB7FF]/20" /></label>
             <label className="flex items-start gap-2 text-[11px] leading-4 text-black/60"><input type="checkbox" checked={marketingOptIn} onChange={(event) => setMarketingOptIn(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0" style={{ accentColor: BRAND_BLUE }} /><span>I'd like to receive occasional offers and updates on WhatsApp. Optional; I can opt out any time.</span></label>
+            <label className="flex items-start gap-2 text-[11px] leading-4 text-black/60"><input type="checkbox" required checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0" style={{ accentColor: BRAND_BLUE }} /><span>I confirm I am 18 or older, or I am the parent/guardian submitting this welcome-offer request and consenting to the processing needed to manage it.</span></label>
             <button type="submit" disabled={submitting} className="flex h-12 w-full items-center justify-center rounded-xl px-4 text-sm font-extrabold text-black shadow-lg transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60" style={{ backgroundColor: BRAND_BLUE }}>{submitting ? "Saving your details…" : "Claim my 5% discount"}</button>
           </form>
           <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[10px] text-black/55"><ShieldCheck className="h-3.5 w-3.5 shrink-0" /> One welcome offer per eligible first-time customer. Email verification is required at checkout.</p>
+          <p className="mt-2 text-center text-[10px] leading-4 text-black/55">Your details are used to manage the welcome offer and verify eligibility. WhatsApp marketing is optional. Read our <a href="/privacy" className="font-semibold underline">Privacy Policy</a>.</p>
           <button type="button" onClick={dismiss} className="mt-3 w-full text-center text-xs text-black/55 underline underline-offset-4">No thanks</button>
         </div>
       </section>
