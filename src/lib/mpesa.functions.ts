@@ -504,6 +504,88 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     }
   });
 
+
+export const retryMpesaOrderPayment = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({
+    orderId: z.string().uuid(),
+    originalPhone: z.string().trim().min(10).max(16),
+    phone: z.string().trim().min(10).max(16),
+  }).parse(input))
+  .handler(async ({ data }) => {
+    const originalPhone = normalizeKenyanPhone(data.originalPhone);
+    const phone = normalizeKenyanPhone(data.phone);
+    await enforcePublicRateLimitForKey("mpesa_stk_phone", phone, 3, 900);
+    await enforcePublicRateLimit("mpesa_stk_ip", 15, 900);
+    const [{ supabaseAdmin }, { createDarajaPassword, getDarajaAccessToken, getDarajaConfig, postDarajaJson }] = await Promise.all([
+      import("@/integrations/supabase/client.server"),
+      import("./mpesa.server"),
+    ]);
+    const { data: order, error: orderError } = await supabaseAdmin.from("orders")
+      .select("id,customer_phone,amount_kes,status").eq("id", data.orderId).maybeSingle();
+    if (orderError || !order || order.status !== "payment_failed" ||
+        normalizeKenyanPhone(order.customer_phone) !== originalPhone) {
+      throw new Error("This payment can no longer be retried from this checkout. Please refresh your order or contact the shop.");
+    }
+    const { data: payments, error: paymentsError } = await supabaseAdmin.from("mpesa_payments")
+      .select("status").eq("order_id", order.id);
+    if (paymentsError || !payments?.length || payments.some((payment) => ["initiated", "pending", "success"].includes(payment.status))) {
+      throw new Error("A payment request is still active or already confirmed. Check its status before retrying.");
+    }
+    // Claim the failed order before creating a fresh provider request. This prevents
+    // two rapid retry clicks from creating parallel STK prompts for the same order.
+    const { data: claimed, error: claimError } = await supabaseAdmin.from("orders")
+      .update({ status: "pending_payment", customer_phone: phone })
+      .eq("id", order.id).eq("status", "payment_failed").select("id").maybeSingle();
+    if (claimError || !claimed) throw new Error("This order is already being retried. Please wait a moment.");
+    const { data: payment, error: paymentError } = await supabaseAdmin.from("mpesa_payments")
+      .insert({ order_id: order.id, phone_number: phone, amount_kes: order.amount_kes, status: "initiated" })
+      .select("id").single();
+    if (paymentError || !payment) {
+      await supabaseAdmin.from("orders").update({ status: "payment_failed" }).eq("id", order.id).eq("status", "pending_payment");
+      throw new Error("We couldn't prepare a new M-PESA prompt. Please try again.");
+    }
+    let accepted = false;
+    try {
+      const config = getDarajaConfig();
+      const token = await getDarajaAccessToken(config);
+      const { timestamp, password } = createDarajaPassword(config);
+      const { response, result } = await postDarajaJson<{
+        MerchantRequestID?: string; CheckoutRequestID?: string; ResponseCode?: string;
+        ResponseDescription?: string; errorCode?: string; errorMessage?: string;
+      }>(config, token, "/mpesa/stkpush/v1/processrequest", {
+        BusinessShortCode: config.shortcode, Password: password, Timestamp: timestamp,
+        TransactionType: config.transactionType, Amount: Math.round(Number(order.amount_kes)),
+        PartyA: phone, PartyB: config.partyB, PhoneNumber: phone,
+        CallBackURL: config.callbackUrl, AccountReference: `NTH-${order.id.slice(0, 8)}`,
+        TransactionDesc: "Ngara Tech Hub shop order",
+      }, "M-PESA STK retry");
+      if (!response.ok || result.ResponseCode !== "0" || !result.CheckoutRequestID) {
+        throw new Error(result.errorMessage ?? result.ResponseDescription ?? "Safaricom did not accept the new prompt.");
+      }
+      accepted = true;
+      const { error: trackingError } = await supabaseAdmin.from("mpesa_payments").update({
+        merchant_request_id: result.MerchantRequestID ?? null,
+        checkout_request_id: result.CheckoutRequestID,
+        status: "pending", updated_at: new Date().toISOString(),
+      }).eq("id", payment.id);
+      if (trackingError) throw new Error("The new M-PESA prompt could not be tracked.");
+      return { orderId: order.id, checkoutRequestId: result.CheckoutRequestID, amountKes: Number(order.amount_kes) };
+    } catch (error) {
+      if (!accepted) {
+        await supabaseAdmin.from("mpesa_payments").update({
+          status: "failed", result_description: "The retry STK request was not accepted.",
+          updated_at: new Date().toISOString(),
+        }).eq("id", payment.id);
+        await supabaseAdmin.from("orders").update({ status: "payment_failed" }).eq("id", order.id).eq("status", "pending_payment");
+      }
+      const detail = error instanceof Error ? error.message : "Unknown provider error";
+      if (/already in process|Unable to lock subscriber/i.test(detail)) {
+        throw new Error("Your SIM is busy with another M-PESA prompt. Unlock your phone, finish or dismiss the earlier prompt, then try again.");
+      }
+      throw new Error("We couldn't send a fresh M-PESA prompt. Please check your number and try again.");
+    }
+  });
+
 export const getMpesaOrderStatus = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => z.object({
     orderId: z.string().uuid(),
