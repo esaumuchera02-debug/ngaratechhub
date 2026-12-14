@@ -191,8 +191,8 @@ export const generatePrivacyDataExport = createServerFn({ method: "POST" })
       byEmail("loyalty_points_ledger", "id,customer_email,customer_phone,order_id,points,reason,created_at", "customer_email"),
       byPhone("loyalty_points_ledger", "id,customer_email,customer_phone,order_id,points,reason,created_at", "customer_phone"),
       (async () => { const r = await db.from("customer_whatsapp_consents").select("email,phone,opted_in,consented_at,revoked_at,updated_at").eq("user_id", request.user_id).maybeSingle(); if (r.error) throw new Error("WhatsApp consent records could not be included. No partial export was created."); return r.data ? [r.data] : []; })(),
-      email ? (async () => { const r = await db.from("customer_referrals").select("id,referrer_email,referrer_phone,referral_code,referred_email,referred_phone,status,qualifying_order_id,created_at,attributed_at,rewarded_at").or(`referrer_email.eq.${email},referred_email.eq.${email}`).limit(1000); if (r.error) throw new Error("Referral records could not be included. No partial export was created."); return r.data ?? []; })() : Promise.resolve([]),
-      phone ? (async () => { const r = await db.from("customer_referrals").select("id,referrer_email,referrer_phone,referral_code,referred_email,referred_phone,status,qualifying_order_id,created_at,attributed_at,rewarded_at").or(`referrer_phone.eq.${phone},referred_phone.eq.${phone}`).limit(1000); if (r.error) throw new Error("Referral records could not be included. No partial export was created."); return r.data ?? []; })() : Promise.resolve([]),
+      email ? (async () => { const r = await db.from("customer_referrals").select("id,referrer_email,referral_code,referred_email,status,qualifying_order_id,created_at,attributed_at,rewarded_at").or(`referrer_email.eq.${email},referred_email.eq.${email}`).limit(1000); if (r.error) throw new Error("Referral records could not be included. No partial export was created."); return r.data ?? []; })() : Promise.resolve([]),
+      Promise.resolve([]),
       byEmail("welcome_offer_signups", "first_name,email,phone,whatsapp_marketing_opt_in,source,created_at"),
     ]);
 
