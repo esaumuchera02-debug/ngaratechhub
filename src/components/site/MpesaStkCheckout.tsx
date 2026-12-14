@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Loader2, Smartphone, CircleCheck, CircleX, Store, Truck, MapPin } from "lucide-react";
+import { Loader2, Smartphone, CircleCheck, Store, Truck, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { initiateMpesaCheckout, getMpesaOrderStatus, sendCheckoutEmailCode, verifyCheckoutEmailCode } from "@/lib/mpesa.functions";
+import { initiateMpesaCheckout, retryMpesaOrderPayment, getMpesaOrderStatus, sendCheckoutEmailCode, verifyCheckoutEmailCode } from "@/lib/mpesa.functions";
 import type { CartItem } from "@/lib/cart";
 import { formatKES } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
 
-type CheckoutState = { orderId: string; checkoutRequestId: string; amountKes: number; deliveryFeeKes: number; discountKes: number; loyaltyPointsRedeemed: number; distanceKm: number | null } | null;
+type CheckoutState = { orderId: string; checkoutRequestId: string; amountKes: number; deliveryFeeKes: number; discountKes: number; loyaltyPointsRedeemed: number; distanceKm: number | null; phone: string } | null;
 type PaymentState = "idle" | "pending" | "paid" | "failed" | "cancelled";
 type Fulfilment = "pickup" | "delivery";
 
@@ -40,6 +40,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const deliveryAddress = deliveryStreet.trim();
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
+  const [retryPhone, setRetryPhone] = useState("");
   const [order, setOrder] = useState<CheckoutState>(null);
   const [paymentState, setPaymentState] = useState<PaymentState>("idle");
   const [message, setMessage] = useState("");
@@ -78,10 +79,10 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
       setMessage("Payment confirmed by Safaricom. Thank you — your order is paid.");
     } else if (status === "cancelled") {
       setPaymentState("cancelled");
-      setMessage("M-PESA request cancelled on your phone. No payment was taken. You can retry or pay directly via Till 3393370.");
+      setMessage("M-PESA prompt was cancelled on your phone. No funds were deducted.");
     } else if (status === "payment_failed") {
       setPaymentState("failed");
-      setMessage(Number(resultCode) === 1037 || Number(resultCode) === 2001 ? "The M-PESA prompt timed out before PIN approval. Unlock your SIM and phone, then retry, or pay directly via Till 3393370." : resultDescription || "The payment was not completed. You can try again or pay via Till 3393370.");
+      setMessage(Number(resultCode) === 1037 || Number(resultCode) === 2001 ? "The prompt timed out before your PIN was entered. Make sure your phone screen is unlocked, then send a fresh prompt." : resultDescription || "The payment was not completed. You can send a fresh M-PESA prompt.");
     } else {
       setMessage("We haven't received payment confirmation yet. Keep this page open while we check automatically.");
     }
@@ -166,7 +167,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           ...(fulfilment === "delivery" ? { deliveryZone, deliveryAddress } : { deliveryAddress: "" }),
         },
       });
-      setOrder({ orderId: result.orderId, checkoutRequestId: result.checkoutRequestId, amountKes: result.amountKes, deliveryFeeKes: result.deliveryFeeKes, discountKes: result.discountKes, loyaltyPointsRedeemed: result.loyaltyPointsRedeemed ?? 0, distanceKm: result.distanceKm });
+      setOrder({ orderId: result.orderId, checkoutRequestId: result.checkoutRequestId, amountKes: result.amountKes, deliveryFeeKes: result.deliveryFeeKes, discountKes: result.discountKes, loyaltyPointsRedeemed: result.loyaltyPointsRedeemed ?? 0, distanceKm: result.distanceKm, phone: normalizeKenyanPhone(phone) });
+      setRetryPhone(phone);
       setPaymentState("pending");
       setMessage("STK Push sent. Check your phone and enter your M-PESA PIN to approve the payment.");
     } catch (error) {
@@ -185,7 +187,20 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     finally { setChecking(false); }
   };
 
-  const resetPayment = () => { setOrder(null); setPaymentState("idle"); setMessage(""); };
+  const retryPayment = async () => {
+    if (!order) return;
+    setBusy(true); setMessage("");
+    try {
+      const result = await retryMpesaOrderPayment({ data: {
+        orderId: order.orderId, originalPhone: order.phone, phone: retryPhone,
+      } });
+      setOrder({ ...order, checkoutRequestId: result.checkoutRequestId, amountKes: result.amountKes, phone: normalizeKenyanPhone(retryPhone) });
+      setPaymentState("pending");
+      setMessage("Fresh M-PESA prompt sent. Check your phone and enter your PIN to approve.");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "We couldn't send a fresh M-PESA prompt. Please try again.");
+    } finally { setBusy(false); }
+  };
 
   return (
     <section className="mt-4 rounded-none border-0 bg-transparent p-0 sm:rounded-xl sm:border sm:bg-card sm:p-4" aria-label="Online checkout with M-PESA">
@@ -223,9 +238,16 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             <Button type="button" onClick={clear} className="w-full">Clear paid cart</Button>
           </>}
           {(paymentState === "failed" || paymentState === "cancelled") && <div className="space-y-3 rounded-xl border border-amber-500/40 bg-amber-500/5 p-4">
-            <p className="text-sm font-semibold">{paymentState === "cancelled" ? "No payment was taken — request cancelled." : "No payment has been confirmed."}</p>
-            <p className="text-sm text-muted-foreground">You can retry the M-PESA prompt or pay directly using Buy Goods and Services, Till 3393370. Use your order reference if paying at the Till.</p>
-            <Button type="button" variant="outline" onClick={resetPayment} className="w-full"><CircleX className="mr-2 h-4 w-4" /> Try again</Button>
+            <p className="text-sm font-semibold">{paymentState === "cancelled" ? "No funds were deducted." : "No payment has been confirmed."}</p>
+            <div className="space-y-1.5">
+              <Label htmlFor="retry-mpesa-phone">M-PESA phone number</Label>
+              <Input id="retry-mpesa-phone" type="tel" inputMode="tel" autoComplete="tel" value={retryPhone} onChange={(event) => setRetryPhone(event.target.value)} placeholder="07XX XXX XXX" />
+              <p className="text-xs text-muted-foreground">You can update the number if you entered it incorrectly.</p>
+            </div>
+            <Button type="button" onClick={() => void retryPayment()} disabled={busy || retryPhone.trim().length < 10} className="w-full">
+              {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Smartphone className="mr-2 h-4 w-4" />}
+              {busy ? "Sending fresh prompt…" : paymentState === "cancelled" ? "Retry M-PESA prompt" : "Send fresh prompt"}
+            </Button>
           </div>}
         </div>
       ) : (

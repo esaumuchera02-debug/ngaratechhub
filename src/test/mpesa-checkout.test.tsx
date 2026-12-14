@@ -3,9 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MpesaStkCheckout } from "@/components/site/MpesaStkCheckout";
 import { CartProvider, type CartItem } from "@/lib/cart";
 
-const mocks = vi.hoisted(() => ({ initiate: vi.fn(), status: vi.fn(), sendCode: vi.fn(), verifyCode: vi.fn() }));
+const mocks = vi.hoisted(() => ({ initiate: vi.fn(), retry: vi.fn(), status: vi.fn(), sendCode: vi.fn(), verifyCode: vi.fn() }));
 vi.mock("@/lib/mpesa.functions", () => ({
   initiateMpesaCheckout: mocks.initiate,
+  retryMpesaOrderPayment: mocks.retry,
   getMpesaOrderStatus: mocks.status,
   sendCheckoutEmailCode: mocks.sendCode,
   verifyCheckoutEmailCode: mocks.verifyCode,
@@ -66,6 +67,7 @@ beforeEach(() => {
   window.sessionStorage.clear();
   window.sessionStorage.setItem("nth-checkout-session", "123e4567-e89b-42d3-a456-426614174002");
   mocks.initiate.mockReset().mockResolvedValue(checkoutResult);
+  mocks.retry.mockReset().mockResolvedValue({ ...checkoutResult, checkoutRequestId: "ws_CO_RETRY_456" });
   mocks.sendCode.mockReset().mockResolvedValue({ sent: true });
   mocks.verifyCode.mockReset().mockResolvedValue({ verificationToken: "verified-token-for-test", firstOrderDiscountEligible: true });
   mocks.status.mockReset();
@@ -124,8 +126,8 @@ describe("M-PESA checkout status feedback", () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(9000); });
 
     expect(mocks.status).toHaveBeenCalledTimes(1);
-    expect(screen.getByText("M-PESA request cancelled on your phone. No payment was taken. You can retry or pay directly via Till 3393370.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
+    expect(screen.getByText("M-PESA prompt was cancelled on your phone. No funds were deducted.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Retry M-PESA prompt" })).toBeInTheDocument();
   });
 
   it("shows failed payment feedback without claiming payment", async () => {
@@ -134,8 +136,28 @@ describe("M-PESA checkout status feedback", () => {
 
     await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
 
-    expect(screen.getByText("The payment was not completed. You can try again or pay via Till 3393370.")).toBeInTheDocument();
+    expect(screen.getByText("The payment was not completed. You can send a fresh M-PESA prompt.")).toBeInTheDocument();
     expect(screen.queryByText(/Payment confirmed/)).not.toBeInTheDocument();
+  });
+
+  it("retries a cancelled payment with a fresh STK request and allows a corrected phone number", async () => {
+    mocks.status.mockResolvedValue({ status: "cancelled", amountKes: 600, resultCode: 1032 });
+    await startPayment();
+    await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+    fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0711222333" } });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Retry M-PESA prompt" })); await Promise.resolve(); });
+    expect(mocks.retry).toHaveBeenCalledWith({ data: {
+      orderId: checkoutResult.orderId, originalPhone: "254712345678", phone: "0711222333",
+    } });
+    expect(screen.getByText("Fresh M-PESA prompt sent. Check your phone and enter your PIN to approve.")).toBeInTheDocument();
+  });
+
+  it("shows the SIM-unlocked instruction after an STK timeout", async () => {
+    mocks.status.mockResolvedValue({ status: "payment_failed", amountKes: 600, resultCode: 1037 });
+    await startPayment();
+    await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+    expect(screen.getByText(/prompt timed out before your PIN was entered/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Send fresh prompt" })).toBeInTheDocument();
   });
 
   it("stops automatic polling after 60 seconds while leaving a manual check available", async () => {
