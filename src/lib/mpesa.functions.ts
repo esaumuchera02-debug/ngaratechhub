@@ -525,6 +525,7 @@ export const retryMpesaOrderPayment = createServerFn({ method: "POST" })
     const { data: order, error: orderError } = await supabaseAdmin.from("orders")
       .select("id,customer_phone,amount_kes,status").eq("id", data.orderId).maybeSingle();
     if (orderError || !order || order.status !== "payment_failed" ||
+        typeof order.customer_phone !== "string" || !order.customer_phone ||
         normalizeKenyanPhone(order.customer_phone) !== originalPhone) {
       throw new Error("This payment can no longer be retried from this checkout. Please refresh your order or contact the shop.");
     }
