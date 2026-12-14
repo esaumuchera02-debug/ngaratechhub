@@ -36,7 +36,7 @@ const sections = [
   },
   {
     title: "Order cancellation",
-    body: "Contact us as soon as possible with your order reference. We will check the fulfilment and production stage and confirm whether cancellation is possible. If payment has been taken for an order that is cancelled or cannot be supplied, any refund due will be handled in accordance with applicable law.",
+    body: "Contact us as soon as possible with your order reference. We will check the fulfilment and production stage and confirm whether cancellation is possible. For delivery orders, the delivery fee is agreed separately before dispatch; if you do not accept the quoted fee, contact us before dispatch and we will not send the order out at that fee. If payment has been taken for an order that is cancelled or cannot be supplied, any refund due will be handled in accordance with applicable law.",
   },
   {
     title: "Refund method and timing",
