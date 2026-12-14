@@ -495,17 +495,17 @@ function CustomerAccountPage() {
   };
 
   return (
-    <section className="container-site w-full min-w-0 max-w-5xl overflow-x-clip py-6 sm:py-10 md:py-16">
+    <section className="account-portal container-site w-full min-w-0 max-w-7xl overflow-x-clip py-5 sm:py-8 lg:py-10">
       {(sessionEmail || loading) && (
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div><p className="eyebrow">CUSTOMER SELF-SERVICE</p><h1 className="display mt-2 text-3xl md:text-4xl">My Orders & Files</h1><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Track print jobs, view shop orders and access your documents in one place.</p></div>
+          <div><p className="eyebrow">CUSTOMER SELF-SERVICE</p><h1 className="display mt-2 text-3xl md:text-4xl">Your account</h1><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Track print jobs, view shop orders and access your documents in one place.</p></div>
           {sessionEmail && <button type="button" onClick={() => void signOut()} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold hover:bg-muted"><LogOut className="h-4 w-4" /> Sign out</button>}
         </div>
       )}
 
       {!sessionEmail && !loading && (
         <div className="mx-auto mt-3 grid w-full max-w-6xl items-stretch gap-5 md:mt-8 md:grid-cols-[0.92fr_1.08fr]">
-          <div className="relative hidden min-h-[640px] flex-col justify-between overflow-hidden rounded-[2rem] border border-border/70 bg-slate-950 p-8 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)] md:flex lg:p-10">
+          <div className="account-login-visual relative hidden min-h-[640px] flex-col justify-between overflow-hidden rounded-[2rem] border border-border/70 bg-black p-8 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)] md:flex lg:p-10">
             <img
               src="https://images.unsplash.com/photo-1523726491678-bf852e717f6a?auto=format&fit=crop&w=1400&q=85"
               alt="Creative workspace with professional design and print materials"
@@ -527,7 +527,7 @@ function CustomerAccountPage() {
               </div>
             </div>
           </div>
-          <div className="min-w-0 overflow-hidden rounded-[2rem] border border-border/70 bg-card shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)]">
+          <div className="account-login-card min-w-0 overflow-hidden rounded-[2rem] border border-border/70 bg-card shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)]">
             <div className="flex flex-col px-5 pb-6 pt-6 sm:px-10 sm:pb-8 sm:pt-8">
               <div className="mb-5 flex items-center justify-between">
                 <Link to="/" aria-label="Ngara Tech Hub home" className="inline-flex items-center gap-3">
@@ -654,8 +654,8 @@ function CustomerAccountPage() {
       {sessionEmail && portal && !loading && (
         <>
           <style>{`@keyframes accountPanelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } } .account-tab-panel:not(.hidden) { animation: accountPanelIn 220ms ease-out both; }  .account-milestone-list > li { min-width: 0; } @media (max-width: 639px) { .account-milestone-list { grid-template-columns: 1fr !important; gap: .65rem; } .account-milestone-list > li > button { flex-direction: row; justify-content: flex-start; gap: .75rem; text-align: left; } .account-milestone-list > li > button > span:last-child { margin-top: 0; font-size: .75rem; line-height: 1.25rem; } .account-milestone-track > div { display: none; } } @media (prefers-reduced-motion: reduce) { .account-tab-panel:not(.hidden) { animation: none; } }`}</style>
-          <div className="mt-5 grid w-full min-w-0 gap-4 sm:mt-6 sm:gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
-            <aside className="order-2 h-fit min-w-0 overflow-hidden rounded-2xl border bg-card p-3 sm:p-4 lg:order-1 lg:sticky lg:top-6">
+          <div className="account-dashboard-grid mt-5 grid w-full min-w-0 gap-4 sm:mt-6 sm:gap-5 lg:grid-cols-[260px_minmax(0,1fr)] xl:gap-6">
+            <aside className="account-sidebar order-2 h-fit min-w-0 overflow-hidden rounded-2xl border bg-card p-3 sm:p-4 lg:order-1 lg:sticky lg:top-6">
               <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-3">
                 <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-black text-primary">{(sessionEmail.split("@")[0]?.[0] || "C").toUpperCase()}</div>
                 <div className="min-w-0"><p className="text-sm font-bold">My account</p><p className="truncate text-xs text-muted-foreground">{sessionEmail}</p></div>
@@ -667,7 +667,7 @@ function CustomerAccountPage() {
 
               <div className="mt-3 border-t pt-3"><Link to="/shop" className="flex min-h-11 w-full items-center justify-center rounded-xl bg-primary px-3 py-2.5 text-center text-sm font-bold text-primary-foreground hover:opacity-90">Continue shopping</Link></div>
             </aside>
-            <div className="order-1 min-w-0 space-y-4 rounded-2xl border bg-card p-3 shadow-sm sm:space-y-5 sm:p-5 lg:order-2">
+            <div className="account-content order-1 min-w-0 space-y-4 rounded-2xl border bg-card p-3 shadow-sm sm:space-y-5 sm:p-6 lg:order-2">
               {portal.orders.filter((order) => ["paid","processing","ready_for_collection","ready_for_dispatch","shipped"].includes(order.status)).slice(0,1).map((order) => <section key={order.id} className="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-3.5 shadow-sm" aria-label="Active shop order">
                 <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Active order · {order.reference}</p><span className="rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">{statusLabel[order.status] || order.status}</span></div>
                 <p className="mt-1 text-sm font-bold">{order.status === "ready_for_collection" ? "Ready for pickup at Highlands Plaza" : "We’re preparing your order"}</p>
