@@ -7,52 +7,89 @@ export const Route = createFileRoute("/privacy")({
     ...pageHead(
       "/privacy",
       "Privacy Policy — Ngara Tech Hub, Ngara, Nairobi",
-      "How Ngara Tech Hub handles information on this website: what is stored in your browser, how orders reach the shop, and the third-party services the pages use.",
+      "How Ngara Tech Hub collects, uses, stores and shares personal information when you shop, order printing, contact us or use a customer account.",
     ),
   }),
   component: Privacy,
 });
 
-const SECTIONS = [
+const sections = [
   {
-    h: "What this site stores in your browser",
-    p: [
-      "Your shopping cart, your light/dark theme choice and your answer to the cookie notice are kept in your own browser (localStorage). They never leave your device, and clearing your browser data removes them.",
-      "If you create an account, your email address and a secure password record are stored so you can sign in and see your saved details.",
+    title: "Who we are and how to contact us",
+    paragraphs: [
+      `This notice applies to the Ngara Tech Hub website and the phone accessories, online ordering and printing services offered through it. Our shop is at ${BUSINESS.location}. For privacy questions or to exercise your data rights, contact ${BUSINESS.email} or WhatsApp ${BUSINESS.phoneDisplay}.`,
+      "This website identifies the trading name Ngara Tech Hub. It does not publish a company registration number or separate legal-entity name; we will provide verified entity details through the appropriate business channel where required.",
     ],
   },
   {
-    h: "How your order or enquiry reaches us",
-    p: [
-      "The enquiry and order buttons on this site open WhatsApp with your message pre-filled. That message goes to us on WhatsApp — it is not written to this website's database.",
-      "If you use the bulk printing or bulk photocopying tools, the same applies: the details you type are placed into a WhatsApp message for you to send.",
+    title: "Personal information we may collect",
+    paragraphs: [
+      "Depending on how you use the site, information may include your name, email address, phone number, account and authentication identifiers, order details, products and quantities, billing and delivery details, payment status and M-PESA transaction references, customer support messages, printing specifications and files you choose to upload.",
+      "We may also process product reviews, loyalty and rewards activity, referral or discount eligibility records, consent preferences, and technical information needed to operate and secure the website, such as device, browser, log and security-event information.",
+      "Do not send us your M-PESA PIN, account password, one-time passcode or other authentication secret. We do not need these to process an order.",
     ],
   },
   {
-    h: "Third-party services used by these pages",
-    p: [
-      "Google Fonts — page text styles are loaded from Google, which can see your IP address as part of delivering them.",
-      "Google Maps — the Contact page shows an embedded Google map, and Google may set its own cookies when that map loads.",
-      "WhatsApp — clicking any chat button takes you to WhatsApp, whose own privacy terms then apply.",
+    title: "Why we use information",
+    paragraphs: [
+      "We use information to create and manage customer accounts; process orders and payments; send payment, collection, delivery and receipt updates; arrange printing work; respond to enquiries; provide customer support; administer loyalty rewards and discounts; moderate reviews; prevent fraud and protect the website; maintain business and accounting records; and meet legal obligations.",
+      "Where you separately choose marketing messages, we may use your contact details for that purpose. Marketing is optional and is not a condition of buying from us. You can withdraw marketing permission or unsubscribe at any time.",
     ],
   },
   {
-    h: "Advertising and analytics",
-    p: [
-      "This site includes the Google Ads tag. Until you tap Accept on the cookie notice it sets no advertising cookies and only sends Google anonymous signals; after you accept, it may set advertising cookies to measure our ads. We do not sell visitor information.",
+    title: "Lawful grounds for processing",
+    paragraphs: [
+      "Depending on the purpose, we rely on taking steps to enter into or perform a contract with you, compliance with legal obligations, legitimate interests such as securing and improving the service and handling customer enquiries, or your consent where consent is the appropriate legal basis. We do not treat every processing activity as consent-based.",
     ],
   },
   {
-    h: "Your choices",
-    p: [
-      "You can decline the cookie notice at any time; the site still works because nothing non-essential is loaded.",
-      "You can ask us what we hold about you, or ask us to delete it, by emailing or messaging us below.",
+    title: "Payments and service providers",
+    paragraphs: [
+      "M-PESA payments are initiated and confirmed through the payment services and Safaricom Daraja integration. We receive transaction and payment-status information needed to reconcile your order; we do not receive or store your M-PESA PIN.",
+      "The website uses Supabase/Lovable Cloud services for application data, authentication and secure file handling, and the configured email service for account and transactional messages. Google Ads technology may be used for advertising measurement only after marketing consent. Google Fonts and the embedded Google Map on the Contact page are loaded from Google. WhatsApp is opened when you choose a WhatsApp link.",
+      "These providers process information under their own terms and, where applicable, our service arrangements. Some providers may process information outside Kenya. We take steps to use appropriate safeguards for cross-border transfers where required by applicable data protection law.",
+      "We do not sell personal information. We may disclose information where necessary to provide a service, comply with law, protect rights or respond to a lawful request.",
     ],
   },
   {
-    h: "Contact",
-    p: [
-      `Questions about this notice: ${BUSINESS.email} or WhatsApp ${BUSINESS.phoneDisplay}. Ngara Tech Hub, ${BUSINESS.location}.`,
+    title: "Printing files and customer documents",
+    paragraphs: [
+      "Files submitted for printing are used to review, quote, produce and fulfil the requested job, and to provide related support. Access should be limited to personnel who need the files to perform the work. Do not upload identity documents or other sensitive material unless it is necessary for the service you requested.",
+      "Printing files are not intended for public display. Contact us if you believe a file has been exposed or accessed improperly.",
+    ],
+  },
+  {
+    title: "Cookies and browser storage",
+    paragraphs: [
+      "The site uses essential browser storage for core functions such as the shopping cart, theme and recent order convenience features. Optional Google Ads marketing technology is controlled by your cookie preferences. You can review or change those preferences using Cookie Settings in the footer.",
+      "The Cookie Policy describes the browser storage and third-party resources identified in the current website implementation.",
+    ],
+  },
+  {
+    title: "How long we keep information",
+    paragraphs: [
+      "We keep personal information only for as long as it is reasonably needed for the purpose for which it was collected, including order fulfilment, customer support, security, accounting, tax and other legal obligations, and the establishment or defence of legal claims. Retention periods vary by record type. We are reviewing and documenting a formal retention schedule; please contact us if you need information about a particular record.",
+      "When information is no longer required, we take reasonable steps to delete it or remove identifying details, subject to legal retention duties and other lawful exceptions.",
+    ],
+  },
+  {
+    title: "Your data protection rights",
+    paragraphs: [
+      "Subject to applicable law, you may ask for access to your personal data, correction of inaccurate or incomplete information, deletion where erasure is available, restriction of processing, objection to processing, or withdrawal of consent. You may also raise a complaint with the Office of the Data Protection Commissioner in Kenya.",
+      "To make a request, email ${BUSINESS.email} with the subject “Privacy request” and describe what you need. We may need to verify your identity before disclosing or changing information. We will respond within the time required by applicable law. Some records may need to be retained where the law requires it.",
+    ],
+  },
+  {
+    title: "Children's personal data",
+    paragraphs: [
+      "The website is not designed to profile children or market products directly to them. Where we process a child's personal data, we will apply the protections required by Kenyan law, including obtaining verifiable parental or guardian consent where required and considering the child's best interests. Please contact us if you believe a child has provided personal information without the necessary permission.",
+    ],
+  },
+  {
+    title: "Security and changes to this notice",
+    paragraphs: [
+      "We use access controls and technical and organisational measures intended to protect personal information. No internet service can guarantee absolute security. If you suspect a privacy or security issue, contact us promptly.",
+      "We may update this notice when our services, providers or legal obligations change. The effective date below identifies the version currently published.",
     ],
   },
 ];
@@ -62,31 +99,18 @@ function Privacy() {
     <section className="container-site pb-16 pt-16 md:pt-24">
       <p className="eyebrow">Legal</p>
       <h1 className="display mt-3 text-4xl md:text-5xl">Privacy Policy</h1>
-      <p className="mt-4 max-w-2xl text-sm text-muted-foreground">
-        A plain-language description of what this website does with information today.
-        Please have it checked by a legal adviser before relying on it formally.
-      </p>
-      <div className="mt-10 max-w-2xl space-y-8">
-        {SECTIONS.map((s) => (
-          <div key={s.h}>
-            <h2 className="text-lg font-bold">{s.h}</h2>
-            {s.p.map((t) => (
-              <p key={t.slice(0, 24)} className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {t}
-              </p>
+      <p className="mt-4 max-w-3xl text-sm text-muted-foreground">Effective date: 14 December 2026. This notice explains how personal information is handled when you browse, shop, create an account, request printing or contact Ngara Tech Hub. It is written for transparency and should be reviewed by a qualified Kenyan privacy adviser before being treated as a final legal opinion.</p>
+      <div className="mt-10 max-w-3xl space-y-8">
+        {sections.map((section) => (
+          <section key={section.title}>
+            <h2 className="text-lg font-bold">{section.title}</h2>
+            {section.paragraphs.map((paragraph) => (
+              <p key={paragraph} className="mt-2 text-sm leading-relaxed text-muted-foreground">{paragraph}</p>
             ))}
-          </div>
+          </section>
         ))}
       </div>
-      <p className="mt-10 text-sm">
-        <Link to="/cookies" className="font-semibold underline underline-offset-2">
-          Read our Cookie Policy
-        </Link>{" "}
-        ·{" "}
-        <Link to="/" className="font-semibold underline underline-offset-2">
-          Back to home
-        </Link>
-      </p>
+      <p className="mt-10 text-sm"><Link to="/cookies" className="font-semibold underline">Cookie Policy</Link> · <Link to="/terms" className="font-semibold underline">Terms of Service</Link> · <Link to="/refunds" className="font-semibold underline">Returns & Refunds</Link></p>
     </section>
   );
 }
