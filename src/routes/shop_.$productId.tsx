@@ -64,7 +64,7 @@ export const Route = createFileRoute("/shop_/$productId")({
     if (!loaderData) return { meta: [{ title: "Product | Ngara Tech Hub" }, { name: "robots", content: "noindex" }] };
 
     const path = `/shop/${productSlug({ id: loaderData.id, name: loaderData.rawName })}`;
-    const desc = loaderData.description?.slice(0, 155) || `${loaderData.name} at Ngara Tech Hub, Ngara, Nairobi. Shop online with secure M-PESA checkout.`;
+    const desc = loaderData.description?.slice(0, 155) || `${loaderData.name} at Ngara Tech Hub, Ngara, Nairobi. Shop online with M-PESA checkout.`;
     const img = loaderData.image?.startsWith("https://") ? loaderData.image : undefined;
     const canonicalUrl = `${SITE_URL}${path}`;
     const productData = {

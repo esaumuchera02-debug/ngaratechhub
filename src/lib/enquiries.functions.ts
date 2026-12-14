@@ -9,19 +9,21 @@ const enquiryInput = z.object({
   service: z.string().trim().max(100).optional(),
   message: z.string().trim().min(1).max(2000),
   kind: z.enum(["enquiry", "quote"]).default("enquiry"),
+  ageGuardianConfirmed: z.literal(true),
 });
 
 export const submitEnquiry = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => enquiryInput.parse(input))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: enquiry, error } = await supabaseAdmin.from("enquiries").insert({
+    const { data: enquiry, error } = await (supabaseAdmin as any).from("enquiries").insert({
       name: data.name,
       phone: data.phone,
       email: data.email || null,
       service: data.service || null,
       message: data.message,
       kind: data.kind,
+      age_guardian_confirmed_at: new Date().toISOString(),
       status: "new",
     }).select("id").single();
     if (error || !enquiry) {

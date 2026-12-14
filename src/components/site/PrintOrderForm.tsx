@@ -18,6 +18,7 @@ export function PrintOrderForm({ service }: { service: string }) {
   const [error, setError] = useState("");
   const [result, setResult] = useState<{ reference: string; trackingUrl: string } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [ageGuardianConfirmed, setAgeGuardianConfirmed] = useState(false);
 
   function addFiles(list: FileList | null) {
     if (!list) return;
@@ -38,6 +39,7 @@ export function PrintOrderForm({ service }: { service: string }) {
     if (busy) return;
     setBusy(true);
     setError("");
+    if (!ageGuardianConfirmed) { setError("Please confirm the adult or parent/guardian declaration."); setBusy(false); return; }
     const formElement = event.currentTarget;
     const form = new FormData(formElement);
     const name = String(form.get("name") ?? "").trim();
@@ -64,11 +66,12 @@ export function PrintOrderForm({ service }: { service: string }) {
         attachments.push({ path, name: file.name, size: file.size, type: file.type || mimeByExtension[file.name.split(".").pop()?.toLowerCase() ?? ""] || "application/octet-stream" });
       }
       const response = await submitPrintOrder({ data: {
-        name, phone, email, service, details, attachments, uploadFolder: folder,
+        name, phone, email, service, details, attachments, uploadFolder: folder, ageGuardianConfirmed: true,
       } });
       setResult({ reference: response.reference, trackingUrl: response.trackingUrl });
       setFiles([]);
       formElement.reset();
+      setAgeGuardianConfirmed(false);
     } catch (cause) {
       if (uploadedPaths.length) await supabase.storage.from("print-order-files").remove(uploadedPaths);
       setError(cause instanceof Error ? cause.message : "We couldn't submit your print order. Please try again.");
@@ -111,6 +114,7 @@ export function PrintOrderForm({ service }: { service: string }) {
           </button>
           {files.length > 0 && <ul className="grid gap-2">{files.map((file, index) => <li key={file.name + file.size + file.lastModified} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm"><span className="min-w-0 truncate">{file.name} <span className="text-xs text-muted-foreground">({(file.size / 1024 / 1024).toFixed(1)} MB)</span></span><Button type="button" variant="ghost" size="icon" aria-label={`Remove ${file.name}`} onClick={() => setFiles((old) => old.filter((_, i) => i !== index))}><Trash2 className="h-4 w-4" /></Button></li>)}</ul>}
         </div>
+        <label className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><input type="checkbox" required checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I confirm I am 18 or older, or I am the parent/guardian submitting this print request and consenting to the processing of the information and files needed for this job.</span></label>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <Button type="submit" size="lg" disabled={busy} className="w-full sm:w-auto">{busy ? <><Loader2 className="h-4 w-4 animate-spin" />Uploading & submitting…</> : "Submit print order request"}</Button>
         <p className="text-xs text-muted-foreground">Your uploaded files are stored privately. Only authorised Ngara Tech Hub administrators can access them.</p>

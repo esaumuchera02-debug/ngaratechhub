@@ -4,7 +4,7 @@ import { BUSINESS } from "@/lib/business";
 const BADGES = [
   { icon: Smartphone, text: `Pay with ${BUSINESS.payments.join(", ")}` },
   { icon: MapPin, text: "Walk-in shop in Ngara, Nairobi" },
-  { icon: Zap, text: "Most small prints ready while you wait" },
+  { icon: Zap, text: "Ask about same-visit printing for simple jobs" },
 ];
 
 export function TrustBadges({ compact = false }: { compact?: boolean }) {

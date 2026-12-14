@@ -8,10 +8,10 @@ import {
 export type Service = { name: string; desc: string; icon: LucideIcon };
 
 export const PRINTING: Service[] = [
-  { name: "Bulk Printing & Photocopying", desc: "High-volume document printing and photocopying in black & white or colour — notes, assignments, reports, manuals and office documents at affordable rates.", icon: Layers },
+  { name: "Bulk Printing & Photocopying", desc: "High-volume document printing and photocopying in black & white or colour — notes, assignments, reports, manuals and office documents with bulk rates based on quantity and specifications.", icon: Layers },
   { name: "Document Printing", desc: "Crisp black & white and colour prints for school, office and personal documents.", icon: FileText },
   { name: "Photocopying", desc: "Quick, clean copies in single or bulk runs while you wait.", icon: Copy },
-  { name: "Business Cards", desc: "Sharp, professional cards on quality card stock that leave a lasting impression.", icon: IdCard },
+  { name: "Business Cards", desc: "Business cards printed on selected card-stock options, with design and finishing confirmed in your quotation.", icon: IdCard },
   { name: "Posters & Flyers", desc: "Eye-catching posters and flyers for events, promotions and announcements.", icon: Image },
   { name: "Stickers & Labels", desc: "Custom-cut stickers and product labels in any shape and size.", icon: Sticker },
   { name: "Water Bottle Labels", desc: "Durable, water-resistant labels that make your bottled product stand out.", icon: Droplets },
@@ -29,13 +29,13 @@ export type CampaignService = Service & { img: string; alt: string };
 
 export const CAMPAIGN: CampaignService[] = [
   { name: "Campaign Posters", desc: "Bold, high-impact posters for candidates, parties and campaign teams.", icon: Megaphone, img: campaignPostersImg, alt: "Colourful poster coming off a large-format printer" },
-  { name: "Candidate Flyers & Brochures", desc: "Clear, professional flyers and brochures that carry your message door to door.", icon: Newspaper, img: campaignFlyersImg, alt: "A printed flyer being handed to a passer-by" },
+  { name: "Candidate Flyers & Brochures", desc: "Flyers and brochures for campaigns, events and business communication.", icon: Newspaper, img: campaignFlyersImg, alt: "A printed flyer being handed to a passer-by" },
   { name: "Campaign Stickers & Branded Materials", desc: "Stickers and branded campaign materials in any quantity.", icon: Sticker, img: campaignStickersImg, alt: "Assorted printed stickers spread across a table" },
   { name: "Party & Candidate Promotional Materials", desc: "Print support for parties, candidates and organizations throughout the election period.", icon: Flag, img: campaignPromoImg, alt: "Campaigner speaking through a megaphone at an outdoor rally" },
 ];
 
 export const ACCESSORIES: Service[] = [
-  { name: "Phone Chargers", desc: "Reliable fast chargers for Android and iPhone.", icon: Plug },
+  { name: "Phone Chargers", desc: "Chargers for Android and iPhone devices.", icon: Plug },
   { name: "Earbuds & Earphones", desc: "Wired and wireless audio for every budget.", icon: Headphones },
   { name: "Screen Protectors", desc: "Tempered glass fitted for popular phone models.", icon: Shield },
   { name: "Phone Cases", desc: "Protective and stylish cases for many models.", icon: Smartphone },
@@ -69,8 +69,8 @@ const bulkScanningImg = PHOTOS.bulkScanning;
 export type ShowcaseService = { name: string; desc: string; img: string; alt: string; cta: "quote" | "whatsapp" };
 
 export const SHOWCASE: ShowcaseService[] = [
-  { name: "Bulk Printing", desc: "High-volume printing for notes, assignments, reports and office documents at affordable rates.", img: bulkImg, alt: "Binders packed with bulk printed documents", cta: "quote" },
-  { name: "Bulk Photocopying", desc: "Large photocopy runs of notes, past papers, handouts and forms — affordable and handled in one visit.", img: bulkCopyImg, alt: "Man running a copy job on an office photocopier", cta: "quote" },
+  { name: "Bulk Printing", desc: "High-volume printing for notes, assignments, reports and office documents with bulk rates based on quantity and specifications.", img: bulkImg, alt: "Binders packed with bulk printed documents", cta: "quote" },
+  { name: "Bulk Photocopying", desc: "Large photocopy runs of notes, past papers, handouts and forms, with quantity and collection timing confirmed before the job.", img: bulkCopyImg, alt: "Man running a copy job on an office photocopier", cta: "quote" },
   { name: "Bulk Scanning", desc: "Large scanning runs of files, records, registers, photos and ID documents — searchable PDFs and images ready to email, print or archive.", img: bulkScanningImg, alt: "Hands placing a stack of documents onto a flatbed scanner", cta: "quote" },
   { name: "Photocopying", desc: "Quick, clean copies in single or bulk runs while you wait.", img: photocopyImg, alt: "Document being placed on a photocopier", cta: "quote" },
   { name: "Document Printing", desc: "Crisp black & white and colour prints for school, office and personal documents.", img: documentImg, alt: "Hands holding freshly printed document pages", cta: "quote" },
@@ -78,13 +78,13 @@ export const SHOWCASE: ShowcaseService[] = [
   { name: "Construction Printing & Document Protection", desc: "A3 architectural drawings, site plans, safety notices, inspection checklists and project schedules for construction teams. Printing and lamination are charged separately.", img: a3Img, alt: "A3 architectural construction drawings and site plans ready for printing", cta: "quote" },
   { name: "Photo Printing", desc: "Sharp, vibrant prints of your photos — portraits, family pictures and event memories.", img: colourImg, alt: "Hand holding a stack of printed photographs", cta: "quote" },
   { name: "Lamination", desc: "A3, A4 and ID lamination for architectural drawings, site plans, safety notices, inspection checklists, project schedules, certificates and photos. Bulk rates available for construction teams. Printing charged separately.", img: laminationImg, alt: "Laminated construction plans and site safety documents", cta: "quote" },
-  { name: "Business Cards", desc: "Sharp, professional cards on quality card stock.", img: cardsImg, alt: "Two printed business cards being exchanged", cta: "quote" },
+  { name: "Business Cards", desc: "Business cards printed on selected card-stock options.", img: cardsImg, alt: "Two printed business cards being exchanged", cta: "quote" },
   { name: "Envelopes", desc: "Branded envelopes printed with your logo and address.", img: envelopesImg, alt: "Neatly fanned paper envelopes", cta: "quote" },
   { name: "Certificates", desc: "Certificates for schools, workshops, events and awards.", img: certificatesImg, alt: "Stack of framed printed certificates", cta: "quote" },
   { name: "Letterheads", desc: "Professional letterheads that make every letter look official.", img: letterheadsImg, alt: "Printed company stationery on a clipboard", cta: "quote" },
   { name: "Stickers & Product Labels", desc: "Custom-cut stickers and product and bottle labels in any shape and size.", img: stickersImg, alt: "Custom printed label on a water bottle", cta: "quote" },
   { name: "Posters & Flyers", desc: "Eye-catching posters and flyers for events, promotions and announcements.", img: postersImg, alt: "Stacks of freshly printed leaflets", cta: "quote" },
-  { name: "Brochures", desc: "Clear, professional folded brochures that carry your message.", img: brochuresImg, alt: "Folded printed programme brochures", cta: "quote" },
+  { name: "Brochures", desc: "Folded brochures for events and business communication.", img: brochuresImg, alt: "Folded printed programme brochures", cta: "quote" },
   { name: "Election & Campaign Printing", desc: "Posters, flyers, stickers and branded materials for candidates and campaign teams.", img: campaignImg, alt: "Megaphone raised at a campaign rally", cta: "quote" },
   { name: "Corporate Printing & Branding", desc: "Branded materials that keep your business consistent and recognisable.", img: corporateImg, alt: "Printed brand materials laid out on a desk", cta: "quote" },
   { name: "Phone Accessories", desc: "Chargers, earbuds, cases, screen protectors, cables and genuine Oraimo gear.", img: accessoriesImg, alt: "Phone accessories including chargers and earbuds", cta: "whatsapp" },

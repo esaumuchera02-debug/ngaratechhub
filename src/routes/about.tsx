@@ -11,7 +11,7 @@ import { useFlowReveal } from "@/hooks/use-flow-reveal";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
-    ...pageHead('/about', 'About Us — Ngara Tech Hub, Printing & Accessories Shop in Ngara, Nairobi', 'Learn about Ngara Tech Hub, a local Ngara, Nairobi business offering reliable printing, photocopying, branding and quality phone accessories.'),
+    ...pageHead('/about', 'About Us — Ngara Tech Hub, Printing & Accessories Shop in Ngara, Nairobi', 'Learn about Ngara Tech Hub, a local Ngara, Nairobi business offering printing, photocopying, branding and phone accessories.'),
     scripts: [{ type: "application/ld+json", children: JSON.stringify(localBusinessJsonLd) }],
   }),
   component: About,
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/about")({
 
 const VALUES = [
   { t: "Accessibility", d: "Technology and print should be within reach of everyone — students, families and growing businesses." },
-  { t: "Reliability", d: "We keep our word on quality, timelines and pricing so you can plan with confidence." },
+  { t: "Reliability", d: "We aim to confirm the job scope, timeline and price before production begins." },
   { t: "Craft", d: "Every print is checked, every accessory chosen with care. Details matter." },
   { t: "Community", d: "We're proudly part of Ngara, and we serve our neighbours like family." },
 ];
@@ -31,11 +31,11 @@ function About() {
       <section className="container-site grid gap-12 pb-16 pt-16 md:pt-24 lg:grid-cols-2">
         <div>
           <p className="eyebrow">About us</p>
-          <h1 className="display mt-3 text-5xl md:text-6xl">Practical tech. Reliable print. Right here in Ngara.</h1>
+          <h1 className="display mt-3 text-5xl md:text-6xl">Everyday tech. Printing in Ngara.</h1>
         </div>
         <div className="space-y-5 text-lg text-muted-foreground lg:pt-12">
-          <p>Ngara Tech Hub is a neighbourhood shop built around two things people need every day: phone accessories that work, and printing that looks professional.</p>
-          <p>We started with a simple idea — that getting a reliable charger, a protective case or a stack of business cards shouldn't mean crossing town or overpaying. So we brought it all under one roof, with honest advice and quick turnaround.</p>
+          <p>Ngara Tech Hub is a neighbourhood shop built around two things people need every day: phone accessories and everyday printing services.</p>
+          <p>We started with a simple idea — that getting a charger, a protective case or a stack of business cards should be easy to find in Ngara. We brought these services under one roof, with advice and job timelines confirmed before production.</p>
         </div>
       </section>
 

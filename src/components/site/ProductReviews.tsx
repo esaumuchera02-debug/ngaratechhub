@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { submitProductReview } from "@/lib/product-review.functions";
 import { useQuery } from "@tanstack/react-query";
-import { Star, ChevronDown, ChevronUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { Star, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -15,9 +17,11 @@ export function ProductReviews({ productId }: { productId: string }) {
   const [phone, setPhone] = useState("");
   const [rating, setRating] = useState(5);
   const [reviewText, setReviewText] = useState("");
+  const [ageGuardianConfirmed, setAgeGuardianConfirmed] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [filter, setFilter] = useState<number | null>(null);
+  const saveReview = useServerFn(submitProductReview);
   const reviews = useQuery({
     queryKey: ["product-reviews", productId],
     queryFn: async () => {
@@ -32,21 +36,17 @@ export function ProductReviews({ productId }: { productId: string }) {
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!ageGuardianConfirmed) { toast.error("Please confirm the adult or parent/guardian declaration."); return; }
     setSaving(true);
-    const { error } = await supabase.from("product_reviews").insert({
-      product_id: productId,
-      customer_name: name.trim(),
-      customer_email: email.trim().toLowerCase(),
-      customer_phone: phone.trim() || null,
-      rating,
-      review_text: reviewText.trim(),
-      status: "pending",
-      verified_purchase: false,
-      order_id: null,
-    });
+    try {
+      await saveReview({ data: { productId, name: name.trim(), email: email.trim(), phone: phone.trim(), rating, reviewText: reviewText.trim(), ageGuardianConfirmed: true } });
+    } catch {
+      setSaving(false);
+      toast.error("We couldn't submit your review. Please try again.");
+      return;
+    }
     setSaving(false);
-    if (error) { toast.error("We couldn't submit your review. Please try again."); return; }
-    setName(""); setEmail(""); setPhone(""); setReviewText(""); setRating(5); setFormOpen(false);
+    setName(""); setEmail(""); setPhone(""); setReviewText(""); setRating(5); setAgeGuardianConfirmed(false); setFormOpen(false);
     toast.success("Thanks! Your review has been sent for approval.");
   }
 
@@ -71,6 +71,7 @@ export function ProductReviews({ productId }: { productId: string }) {
         <div className="grid gap-3 sm:grid-cols-2"><Input value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" aria-label="Your name" required maxLength={80} /><Input value={email} onChange={(e) => setEmail(e.target.value)} type="email" placeholder="Email address (not shown)" aria-label="Email address" required maxLength={255} /><Input value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" placeholder="Phone number (optional, for order matching)" aria-label="Phone number (optional)" maxLength={20} /></div>
         <fieldset><legend className="text-sm font-medium">Your rating</legend><div className="mt-2 flex items-center gap-2" role="radiogroup" aria-label="Choose a star rating">{[1,2,3,4,5].map((value)=><button key={value} type="button" role="radio" aria-checked={rating===value} aria-label={`${value} stars`} onClick={()=>setRating(value)} className="rounded p-1 text-amber-500 focus-visible:outline-2 focus-visible:outline-ring"><Star className={`h-8 w-8 ${value<=rating?"fill-current":"opacity-35"}`} /></button>)}</div></fieldset>
         <Textarea value={reviewText} onChange={(e) => setReviewText(e.target.value)} placeholder="What did you think of this product?" required minLength={10} maxLength={1200} rows={4} />
+        <label className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><input type="checkbox" required checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I confirm I am 18 or older, or I am the parent/guardian submitting this review and consenting to the processing needed to moderate it.</span></label>
         <p className="text-xs text-muted-foreground">Your email and optional phone number are used for moderation and order matching only; neither is displayed publicly.</p>
         <Button type="submit" disabled={saving}>{saving ? "Submitting…" : "Submit review"}</Button>
       </form>}

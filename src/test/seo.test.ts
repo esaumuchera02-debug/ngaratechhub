@@ -26,10 +26,10 @@ describe("Search indexing policy", () => {
     }
   });
 
-  it("lists exactly the 28 public content URLs, excluding cart and admin", () => {
+  it("lists exactly the 30 public content URLs, excluding cart and admin", () => {
     const urls = STATIC_PATHS.map(([path]) => `${SITE_URL}${path}`);
-    const paths = ["/", "/services", "/construction-printing-nairobi", "/services/bulk-printing-ngara", "/services/photocopying-ngara", "/shop", "/about", "/contact", "/privacy", "/cookies", ...Object.values(SERVICE_SLUGS).map((slug) => `/services/printing/${slug}`)];
-    expect(urls).toHaveLength(28);
+    const paths = ["/", "/services", "/construction-printing-nairobi", "/services/bulk-printing-ngara", "/services/photocopying-ngara", "/shop", "/about", "/contact", "/privacy", "/cookies", "/terms", "/refunds", ...Object.values(SERVICE_SLUGS).map((slug) => `/services/printing/${slug}`)];
+    expect(urls).toHaveLength(30);
     expect(new Set(urls)).toEqual(new Set(paths.map((path) => `${SITE_URL}${path}`)));
     expect(urls).not.toContain(`${SITE_URL}/cart`);
     expect(urls).not.toContain(`${SITE_URL}/admin`);
