@@ -850,3 +850,113 @@ html.dark .admin-sidebar,.dark .admin-sidebar { background:#111d2a !important; b
 html.dark .admin-main > div:first-child,.dark .admin-main > div:first-child { background:#162331 !important; border-color:#293b4e !important; }
 html.dark .admin-main h1,html.dark .admin-main h2,.dark .admin-main h1,.dark .admin-main h2 { color:#f4f7fa !important; }
 @media (prefers-reduced-motion:reduce) { .admin-main button.rounded-xl.border { transition:none !important; } }
+
+
+/* Ngara Tech Hub customer portal refresh — sky blue, black and white. */
+.account-portal { max-width: 1440px !important; color: #111827; }
+.account-portal > div:first-child h1 { letter-spacing: -.045em; }
+.account-portal .account-dashboard-grid { align-items: start; }
+.account-portal .account-sidebar {
+  border-color: #e5e7eb; border-radius: 22px; background: #fff;
+  box-shadow: 0 12px 34px rgba(0,0,0,.045);
+}
+.account-portal .account-sidebar > div:first-child {
+  border: 1px solid #e7edf2; background: #f7fbfe; border-radius: 16px;
+  padding: 14px;
+}
+.account-portal .account-sidebar > div:first-child > div:first-child {
+  background: #4AB1EC; color: #000;
+}
+.account-portal .account-desktop-nav { gap: 6px; }
+.account-portal .account-desktop-nav button,
+.account-portal .account-desktop-nav a {
+  min-height: 46px; border-radius: 12px; padding: 11px 13px;
+  transition: background .18s ease, color .18s ease, transform .18s ease;
+}
+.account-portal .account-desktop-nav button[aria-current="page"],
+.account-portal .account-desktop-nav .account-desktop-nav-active {
+  color: #000 !important; background: #e8f6fd !important;
+  box-shadow: inset 3px 0 0 #4AB1EC;
+}
+.account-portal .account-desktop-nav button:hover,
+.account-portal .account-desktop-nav a:hover { background: #f1f8fc; color: #000; }
+.account-portal .account-content {
+  border-color: #e5e7eb; border-radius: 22px; background: #fff;
+  box-shadow: 0 12px 34px rgba(0,0,0,.045);
+}
+.account-portal .account-mobile-tabs {
+  border-color: #e3eaf0; border-radius: 15px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.07);
+}
+.account-portal .account-mobile-tab { min-height: 42px; padding-inline: 14px; }
+.account-portal .account-mobile-tab-active {
+  color: #000 !important; background: #4AB1EC !important;
+  box-shadow: 0 4px 12px rgba(74,177,236,.25);
+}
+.account-portal .account-content > section,
+.account-portal .account-content article { scroll-margin-top: 100px; }
+.account-portal .account-content article {
+  border-color: #e5eaf0; border-radius: 16px; background: #fff;
+  box-shadow: 0 5px 18px rgba(0,0,0,.025);
+}
+.account-portal .account-content button,
+.account-portal .account-content a { transition: background-color .18s ease, border-color .18s ease, transform .18s ease; }
+.account-portal .account-content button:focus-visible,
+.account-portal .account-content a:focus-visible,
+.account-portal .account-sidebar button:focus-visible,
+.account-portal .account-sidebar a:focus-visible {
+  outline: 3px solid rgba(74,177,236,.6); outline-offset: 2px;
+}
+.account-portal .account-content input:focus,
+.account-portal .account-content select:focus,
+.account-portal .account-content textarea:focus {
+  border-color: #4AB1EC; outline: 3px solid rgba(74,177,236,.16); outline-offset: 0;
+}
+.account-portal .account-login-visual { background: #000; border-color: #171717; }
+.account-portal .account-login-visual img { opacity: .12; filter: grayscale(1); }
+.account-portal .account-login-visual > div:nth-child(2) {
+  background: linear-gradient(145deg,rgba(0,0,0,.76),rgba(0,0,0,.94)) !important;
+}
+.account-portal .account-login-visual p.text-xs { color: #4AB1EC !important; }
+.account-portal .account-login-card { border-color: #e5e7eb; border-radius: 22px; }
+.account-portal .account-login-card > div:first-child img { border-radius: 10px; }
+.account-portal .account-login-card button[type="submit"] { background: #4AB1EC; color: #000; }
+.account-portal .account-login-card button[type="submit"]:hover { background: #2da2e2; }
+@media (min-width: 1024px) {
+  .account-portal .account-sidebar { top: 22px; padding: 18px; }
+  .account-portal .account-content { padding: 26px; }
+  .account-portal .account-mobile-tabs { display: none; }
+}
+@media (max-width: 1023px) {
+  .account-portal .account-sidebar { order: 2; }
+  .account-portal .account-content { order: 1; }
+  .account-portal .account-mobile-tabs { top: 8px; margin-inline: -2px; }
+}
+@media (max-width: 640px) {
+  .account-portal { padding-top: 14px !important; }
+  .account-portal > div:first-child { align-items: center; }
+  .account-portal > div:first-child h1 { font-size: 1.8rem; }
+  .account-portal .account-content { padding: 12px; border-radius: 18px; }
+  .account-portal .account-sidebar { border-radius: 18px; }
+  .account-portal .account-mobile-tabs { gap: 6px; padding: 7px; }
+  .account-portal .account-mobile-tab { min-height: 40px; padding-inline: 11px; font-size: 11px; }
+  .account-portal .account-content article { padding: 13px; }
+}
+html.dark .account-portal .account-sidebar,
+html.dark .account-portal .account-content,
+html.dark .account-portal .account-content article,
+.dark .account-portal .account-sidebar,
+.dark .account-portal .account-content,
+.dark .account-portal .account-content article { background: #111827; border-color: #263445; }
+html.dark .account-portal .account-sidebar > div:first-child,
+.dark .account-portal .account-sidebar > div:first-child { background: #172536; border-color: #263445; }
+html.dark .account-portal .account-desktop-nav button[aria-current="page"],
+html.dark .account-portal .account-desktop-nav .account-desktop-nav-active,
+.dark .account-portal .account-desktop-nav button[aria-current="page"],
+.dark .account-portal .account-desktop-nav .account-desktop-nav-active { background: rgba(74,177,236,.18) !important; color: #8bd2f7 !important; }
+@media (prefers-reduced-motion: reduce) {
+  .account-portal .account-desktop-nav button,
+  .account-portal .account-desktop-nav a,
+  .account-portal .account-content button,
+  .account-portal .account-content a { transition: none !important; }
+}
