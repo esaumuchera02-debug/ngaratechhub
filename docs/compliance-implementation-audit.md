@@ -1,70 +1,77 @@
 # Ngara Tech Hub — compliance implementation audit
 
-**Audit snapshot:** 14 December 2026  
+**Snapshot:** 14 December 2026  
 **Repository:** `esaumuchera02-debug/ngaratechhub`  
-**Branch:** `compliance/privacy-trust-accessibility`
+**Working branch:** `compliance/privacy-trust-accessibility`  
+**Status:** Engineering work substantially advanced; not a legal certification or production sign-off.
 
-This is an implementation record, not a legal certification. Statuses distinguish code changes from items that still require live testing, business-owner facts or qualified Kenyan legal review.
+## Remaining seven areas — current result
 
-## Twenty-point status
-
-| # | Requirement | Current finding / implementation | Status |
+| # | Area | Work completed in this branch | What still prevents a full sign-off |
 |---:|---|---|---|
-| 1 | Privacy policy | Rewritten to describe customer accounts, orders, M-PESA references, printing files, rewards, providers, lawful grounds, retention and data rights. Retention schedule and provider contracts still need owner verification. | Partial |
-| 2 | Terms of service | Added `/terms`, including orders, payments, printing, fulfilment, reviews, cancellations and Kenyan governing law. Legal review required. | Added; review |
-| 3 | Refund policy | Added `/refunds`, preserving statutory remedies and explaining faulty goods, customised printing and M-PESA refund handling. Actual operational timelines still need owner confirmation. | Added; review |
-| 4 | Cookie policy | Updated to describe essential browser storage, Google Ads marketing consent and observed external resources. Full browser/network scan remains outstanding. | Partial |
-| 5 | Cookie consent banner | Added separate essential, analytics and marketing preferences, Reject Non-Essential, Accept All, Save choices and persistent Cookie Settings access. Google Ads tag now loads only after marketing opt-in. | Implemented; test |
-| 6 | Form consents/notices | Added privacy notices to enquiry, account registration and welcome-offer capture. WhatsApp marketing opt-in is optional and unchecked by default; transactional messages are separate. Audit every remaining form before sign-off. | Partial |
-| 7 | Data minimisation | Privacy notice now documents the data categories seen in the app. Full table-by-table and field-by-field minimisation and retention review remains outstanding. | Pending audit |
-| 8 | Third-party SDKs | Initial inventory below. Unused package audit, processor contracts, international transfer assessment and complete network scan remain outstanding. | Partial |
-| 9 | Dark patterns | Cookie accept/reject options are explicit; discount eligibility is described as optional. Full review of all promotions, cancellation and checkout flows remains outstanding. | Partial |
-| 10 | Hidden fees | Delivery is explicitly shown as excluded from the M-PESA product amount. Delivery customers must acknowledge the separate fee and that it will be agreed before dispatch. Test all totals and edge cases. | Implemented; test |
-| 11 | Fake reviews | Public review component reads only approved customer review records. The underlying review data and purchase-verification claims have not been independently audited. | Partial |
-| 12 | Unsupported claims | No full marketing-copy claim audit has been completed. | Pending audit |
-| 13 | Image alt text | Existing components include descriptive alt text in inspected areas; a complete image-by-image audit is outstanding. | Pending audit |
-| 14 | Colour contrast | No complete WCAG 2.2 AA automated and manual contrast audit has been run. | Pending audit |
-| 15 | Keyboard navigation | New cookie controls have semantic buttons, labels and visible focus styling. Whole-site keyboard and focus-management audit remains outstanding. | Partial |
-| 16 | Business details | Verified website contact details, location, phone, email and hours are drawn from the existing business configuration. Legal entity and registration details are not present in the repository and must not be invented. | Partial |
-| 17 | Children's data | Privacy notice explains child-data safeguards. No age gate or parental-consent flow has been added because the site does not currently request date of birth or target children. Confirm service audience and legal requirements with counsel. | Review required |
-| 18 | Email unsubscribe | Code review found transactional/authentication email templates and a separate optional WhatsApp marketing opt-in, but no email newsletter or marketing email campaign. Do not add unsubscribe links to essential transactional notices. If email marketing is introduced, implement one-click unsubscribe and suppression before sending. | Not applicable to current email flows |
-| 19 | Font/image licences | `src/lib/photos.ts` records Pexels source IDs and describes Pexels-licensed stock photography. Google Fonts is externally loaded. Verify current licence terms, font usage and every other asset source. | Partial |
-| 20 | Data deletion requests | Privacy notice explains how to contact the business and request rights. A secure structured request intake, verification, admin workflow and audit trail have not yet been implemented. | Outstanding |
+| 1 | Secure data deletion request form and admin workflow | Added authenticated account data-rights form for access, correction, deletion, restriction, objection, portability and consent withdrawal. Added a restricted admin queue with identity-verification status, processing status and internal action notes. Table has RLS enabled and no direct client grants; server functions check the signed-in user or admin role. | Apply migration `0043_privacy_requests.sql`. Identity verification and actual deletion/anonymisation are manual admin duties; no automated erasure job or third-party deletion orchestration is claimed. Test with customer and non-admin accounts. |
+| 2 | Third-party SDK and data-retention audit | Added `docs/third-party-and-asset-register.md` and `docs/privacy-data-retention-schedule.md`. Inventory includes Supabase/Lovable Cloud, managed email, Lovable AI Gateway/OpenAI, Safaricom Daraja, Google Ads, Google Fonts, Google Maps, Google Routes, WhatsApp and stock-image sources. Privacy notice now discloses admin-triggered AI drafting of enquiry replies. | Provider DPAs, data-region evidence, subprocessor lists, AI retention/training settings, international transfer safeguards and production HAR/network inspection require account/provider access. Proposed retention periods need owner/accountant approval and cleanup jobs. |
+| 3 | WCAG contrast, alt text and keyboard audit | Scanned 73 route/component TSX files for native `<img>` tags: 39 image elements had an `alt` attribute; no missing-alt native image was found. Two empty-alt account logos are decorative next to visible brand text. Added product names as alt text in shop search suggestions. Added global `:focus-visible` outlines. Fixed high-contrast text on active admin blue and WhatsApp green controls. | This is not a complete WCAG 2.2 AA audit. CSS background images, SVG accessible names, all custom controls, focus order, zoom/reflow, screen-reader output and reduced-motion behavior need automated and manual testing. |
+| 4 | Marketing claims and review authenticity | Removed or softened unsubstantiated claims about fastest response, affordable/fair prices, guaranteed/quick turnaround, reliability, and secure checkout in the homepage, About, bulk-printing, photocopying, shop and product SEO copy. Review submissions now pass through a server function with an email-based rate limit; the verified-buyer flag is set only through the paid-order matching database function. Public direct INSERT privilege is revoked in migration `0044_product_review_server_intake.sql`; public display remains approved-only. | Copy scan covered the principal public sales pages and selected components, not every possible runtime string. Verify the review-verification RPC and approved-review dataset against live paid orders; test moderation and abuse controls after applying migration 0044. |
+| 5 | Children's data safeguards | Added adult/parent/guardian declarations to account registration, online M-PESA checkout, enquiries, print requests, product reviews and welcome-offer capture. Minimal timestamps are recorded in account metadata and database columns; no date of birth or identity document is collected. Privacy notice explains the parent/guardian submission approach. | The declaration is self-attested. It does not independently verify the adult's age or parent/guardian relationship. ODPC guidance expects reasonable age/parental-consent verification appropriate to risk. A Kenyan privacy adviser must approve the verification approach and any higher-risk cases. Apply migration `0045_minor_guardian_attestation.sql`. |
+| 6 | Business details | Legal pages identify the trading name Ngara Tech Hub and use the configured shop location, phone and email. | No verified registered legal entity name, registration number, business registration certificate or ODPC registration certificate is present in the repository. Do not invent or publish these. Owner must supply the actual documents and confirm whether ODPC registration is required or an exemption applies. |
+| 7 | Font/image licences | Added a 31-entry Pexels source-ID/creator register and flagged five local artwork/photo assets whose ownership evidence is not in the repository. Checked the current Pexels licence terms and recorded its restrictions. Google Fonts is disclosed as externally loaded. | Match each downloaded stock file to its actual Pexels source page and keep licence evidence; confirm the five local assets are business-owned or permissioned; retain the font licence or self-host the font. |
 
-## Initial third-party inventory
+## Other compliance work in this branch
 
-This list records integrations found in the inspected source files; it is not yet a complete software-bill-of-materials or processor assessment.
+- Privacy, Terms, Refunds and Cookie pages added/updated.
+- Cookie banner has equally weighted Reject Non-Essential and Accept All actions, a custom Marketing choice and persistent Cookie Settings access. No separate analytics SDK/tag was found in the inspected source; analytics is kept off. Google Ads loads only after Marketing opt-in.
+- Google Maps on the Contact page is now click-to-load.
+- Delivery checkout states that the delivery fee is excluded from the M-PESA amount and requires acknowledgement that the fee will be agreed before dispatch.
+- Enquiry, account, print, checkout and welcome-offer forms link to the privacy information or show purpose-specific notices.
+- Current email templates are transactional/authentication messages; no email-marketing campaign or newsletter was found. Do not add unsubscribe to essential transactional mail. If marketing email is introduced, add one-click unsubscribe and suppression before sending.
+- Public native image scan: 73 TSX route/component files; 39 `<img>` elements; 0 missing `alt` attributes; 2 intentionally decorative empty-alt account logos.
 
-| Provider / service | Observed purpose | Source locations | Follow-up |
-|---|---|---|---|
-| Supabase / Lovable Cloud | Authentication, application database, customer and order records, protected file handling | `src/integrations/supabase/`, server functions | Confirm processor terms, region, backups, retention and access controls |
-| Safaricom Daraja / M-PESA | STK Push, payment callbacks and transaction reconciliation | `src/components/site/MpesaStkCheckout.tsx`, `src/routes/api.public.mpesa.callback.ts` | Confirm payment data fields and retention |
-| Configured transactional email service | Authentication, order and service emails | `src/lib/email-templates/`, `src/lib/email-templates/send-email.ts` | Confirm provider, region, retention and contractual safeguards |
-| Google Ads | Advertising measurement | `src/lib/google-tag.ts` | Tag is now gated on marketing preference; verify with browser network inspection |
-| Google Fonts | Typography stylesheet and font files | `src/routes/__root.tsx` | Consider self-hosting to reduce third-party requests |
-| Google Maps | Embedded map on contact page | `src/lib/business.ts`, `src/routes/contact.tsx` | Consider click-to-load consent-aware map |
-| WhatsApp | Customer-initiated support links and separately opted-in marketing messages | `src/lib/business.ts`, `src/lib/customer-whatsapp-consent.functions.ts` | Verify opt-out and provider terms |
-| Pexels CDN | Stock photography | `src/lib/photos.ts`, `src/assets/stock/` | Verify licence records for every asset |
-| Google Routes API | Delivery route/distance calculation, where enabled | Delivery server integration | Confirm request fields, billing and retention |
+## Contrast spot-check (computed from current theme tokens)
 
-## Items requiring owner confirmation
+| Pair | Approx. contrast |
+|---|---:|
+| Light theme muted text on light background | 6.44:1 |
+| Dark theme muted text on dark background | 7.84:1 |
+| Light theme accent text on light background | 10.69:1 |
+| Dark theme accent text on dark background | 12.48:1 |
+| White text on dark primary (light theme) | 19.40:1 |
+| Dark text on light primary (dark theme) | 16.78:1 |
+| Dark text on WhatsApp green | 5.15:1 |
+| Dark text on admin active blue | 7.68:1 |
+| Light focus ring on white | 7.10:1 |
+| Dark focus ring on dark background | 8.12:1 |
 
-- Registered legal entity name and any business registration details that should be published.
-- Whether Ngara Tech Hub is required to register with ODPC for the actual processing activities and any applicable exemption.
-- Actual retention periods for order, tax, payment, customer-account, printing-file and enquiry records.
-- Confirmed refund processing expectations and return logistics.
-- Current email provider and data-processing agreement.
-- Whether any analytics provider other than the Google Ads tag is enabled in production.
-- Whether children are likely to use any service that collects personal data.
+These are token-level spot checks, not proof that every rendered state meets WCAG. Check custom inline colours, disabled states, overlays, badges, charts, images and hover states in the browser.
 
-## Validation still required
+## Database migrations that must be applied before deploying these features
 
-- Run lint, tests and production build in CI.
-- Verify route generation for `/terms` and `/refunds`.
-- Test fresh visitor, legacy accepted/declined consent, reject, accept, custom preferences, withdrawal and browser storage failure.
-- Inspect network requests before and after marketing consent.
-- Verify delivery acknowledgement and final amount in M-PESA STK.
-- Complete WCAG 2.2 AA automated and manual checks.
-- Test the live checkout, customer account, printing order, rewards and admin workflows after deployment.
+Apply in order using the project's approved Supabase migration process / SQL editor:
 
-**Do not mark this audit complete until the outstanding rows have been implemented or formally documented as not applicable, and the required tests have passed.**
+1. `drizzle/migrations/0043_privacy_requests.sql`
+2. `drizzle/migrations/0044_product_review_server_intake.sql`
+3. `drizzle/migrations/0045_minor_guardian_attestation.sql`
+
+Migration 0044 removes direct public INSERT rights on product reviews. The application review form now submits through the server-side rate-limit and verification path. Migration 0045 adds minimal guardian-attestation timestamps to enquiries, orders, reviews and welcome-offer signups. Do not deploy the corresponding UI before the schema is applied.
+
+## Owner / legal evidence still required
+
+- Verified legal entity and business registration particulars, plus the exact public-facing business address.
+- Annual turnover and employee count, and whether the business is mainly engaged in direct marketing or another non-exempt category, to determine ODPC registration status under the current regulations.
+- Actual provider DPAs, processing regions, subprocessors, retention and AI model settings.
+- Approved retention periods, with accounting advice on tax and payment records.
+- Written confirmation that local images/artwork are owned or licensed.
+- Legal review of Terms, Refunds, Privacy, child-data safeguards and the age/guardian verification approach.
+
+## Final validation gate
+
+- CI must pass lint, unit tests and production build.
+- Apply migrations 0043–0045 and verify RLS/privileges in the production Supabase project.
+- Test privacy requests as customer, admin and non-admin; confirm customers cannot read admin notes or other users' requests.
+- Test review submission, rate limits, paid-order matching, public approval and verified-buyer display.
+- Test age/guardian declarations on each form and confirm timestamps are stored.
+- Capture production network traffic before consent, after Marketing opt-in, and after withdrawal.
+- Run axe/WCAG automated checks plus keyboard-only, screen-reader, 200% zoom/reflow and manual contrast tests.
+- Test checkout, M-PESA, delivery fee, account, printing uploads, rewards and admin after deployment.
+
+**Do not merge or describe this as fully compliant until CI, migrations, production tests, provider evidence, owner details and legal review are complete.**
