@@ -82,7 +82,7 @@ const sections = [
   {
     title: "Children's personal data",
     paragraphs: [
-      "The website is not designed to profile children or market products directly to them. Where we process a child's personal data, we will apply the protections required by Kenyan law, including obtaining verifiable parental or guardian consent where required and considering the child's best interests. Please contact us if you believe a child has provided personal information without the necessary permission.",
+      "The website is not designed to profile children or market products directly to them. Account registration and online checkout require an adult declaration; a parent or guardian may submit an account or order on a child's behalf and confirm consent to the processing needed for that service. Children should not create independent accounts or submit personal details or files without a parent or guardian. We will seek additional verification where the circumstances or risk require it, and will consider the child's best interests. Please contact us if you believe a child has provided personal information without the necessary permission.",
     ],
   },
   {
