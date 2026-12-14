@@ -124,6 +124,12 @@ function Admin() {
     refetchInterval: (query) => query.state.data && query.state.data.status !== "pending_payment" ? false : 2500,
     queryFn: () => fetchWalkInCounterStatus({ data: { orderId: walkInCounterOrderId! } }),
   });
+  useEffect(() => {
+    if (counterStatus.data?.status !== "payment_failed" || counterStatus.data?.payment?.status !== "failed") return;
+    const reason = counterStatus.data.payment.result_description || "Safaricom did not complete the payment.";
+    toast.error(`M-PESA payment not completed: ${reason}`);
+  }, [counterStatus.data?.status, counterStatus.data?.payment?.status, counterStatus.data?.payment?.result_description]);
+
   const loyaltyCustomers = useQuery({
     queryKey: ["admin-loyalty-summary"],
     enabled: role.data === true,
@@ -578,6 +584,10 @@ function Admin() {
                   <div className={`rounded-xl border p-5 ${counterStatus.data.paid ? "border-emerald-500/40 bg-emerald-500/5" : "border-amber-500/40 bg-amber-500/5"}`}>
                     <p className="text-lg font-bold">{counterStatus.data.paid ? "✓ Payment received" : counterStatus.data.status === "payment_failed" || counterStatus.data.status === "cancelled" ? "Payment not completed" : !counterStatus.data.payment_method ? "Proforma invoice issued — payment pending" : "Waiting for customer to enter PIN…"}</p>
                     <p className="mt-1 text-sm text-muted-foreground">{counterStatus.data.customer_phone || "No phone recorded"} · {formatKES(counterStatus.data.amount_kes)}</p>
+                    {counterStatus.data.status === "payment_failed" && <div role="alert" className="mt-3 rounded-lg border border-amber-600/40 bg-amber-500/10 p-3 text-sm">
+                      <p className="font-semibold text-amber-800 dark:text-amber-300">Safaricom response: {counterStatus.data.payment?.result_description || "Payment was not completed."}</p>
+                      <p className="mt-1 text-muted-foreground">No payment has been confirmed. Ask the customer whether they want to retry or pay using Till 3393370 or cash. Confirm receipt before recording a manual payment.</p>
+                    </div>}
                     {counterStatus.data.paid && <p className="mt-2 text-sm font-semibold">{counterStatus.data.payment?.mpesa_receipt_number ? `M-PESA Code: ${counterStatus.data.payment.mpesa_receipt_number}` : counterStatus.data.payment_reference ? `Till Reference: ${counterStatus.data.payment_reference}` : `Payment method: ${String(counterStatus.data.payment_method ?? "cash").replaceAll("_", " ")}`}</p>}
                     {!counterStatus.data.paid && <p className="mt-2 text-xs text-muted-foreground">This screen checks payment status automatically. Do not release goods until payment is confirmed.</p>}
                   </div>

@@ -182,7 +182,7 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
       .eq("id", data.orderId).maybeSingle();
     if (error || !order) throw new Error("Walk-in sale not found.");
     const { data: payments } = await supabaseAdmin.from("mpesa_payments")
-      .select("id,status,mpesa_receipt_number,transaction_date,amount_kes,checkout_request_id")
+      .select("id,status,mpesa_receipt_number,transaction_date,amount_kes,checkout_request_id,result_description")
       .eq("order_id", order.id).order("created_at", { ascending: false }).limit(1);
     let payment = payments?.[0] ?? null;
     let orderForResponse = order;
@@ -193,8 +193,9 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
       try {
         const { queryDarajaStkPayment } = await import("@/lib/mpesa.server");
         const result = await queryDarajaStkPayment(payment.checkout_request_id);
-        if (result.ResponseCode === "0" && String(result.ResultCode) === "0" &&
-            result.CheckoutRequestID === payment.checkout_request_id) {
+        const resultCode = Number(result.ResultCode);
+        const matchesRequest = result.CheckoutRequestID === payment.checkout_request_id;
+        if (result.ResponseCode === "0" && matchesRequest && Number.isFinite(resultCode) && resultCode === 0) {
           const { data: confirmed, error: confirmationError } = await (supabaseAdmin as any).rpc("confirm_mpesa_order_payment", {
             p_order_id: order.id,
             p_payment_id: payment.id,
@@ -211,6 +212,28 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
           orderForResponse = refreshed.data;
           const refreshedPayments = await supabaseAdmin.from("mpesa_payments")
             .select("id,status,mpesa_receipt_number,transaction_date,amount_kes,checkout_request_id")
+            .eq("order_id", order.id).order("created_at", { ascending: false }).limit(1);
+          payment = refreshedPayments.data?.[0] ?? payment;
+        } else if (result.ResponseCode === "0" && matchesRequest && Number.isFinite(resultCode) && resultCode !== 0) {
+          // A non-zero ResultCode is a terminal Safaricom rejection/cancellation.
+          // Persist it so the counter stops polling and can offer a safe retry/fallback.
+          const failureReason = String(result.ResultDesc ?? "Safaricom did not complete the M-PESA payment").slice(0, 500);
+          const { data: failedPayment, error: failureUpdateError } = await supabaseAdmin.from("mpesa_payments")
+            .update({ status: "failed", result_description: failureReason, updated_at: new Date().toISOString() })
+            .eq("id", payment.id).in("status", ["initiated", "pending"])
+            .select("id").maybeSingle();
+          if (failureUpdateError) throw new Error("Could not save the Safaricom payment failure.");
+          if (failedPayment) {
+            await supabaseAdmin.from("orders").update({ status: "payment_failed" })
+              .eq("id", order.id).eq("status", "pending_payment");
+          }
+          const refreshed = await supabaseAdmin.from("orders")
+            .select("id,customer_name,customer_email,customer_phone,items,amount_kes,discount_kes,status,created_at,paid_at,payment_method,payment_reference,company_name,kra_pin,billing_contact_person,billing_email,billing_address")
+            .eq("id", order.id).maybeSingle();
+          if (refreshed.error || !refreshed.data) throw new Error("Could not reload the failed counter sale.");
+          orderForResponse = refreshed.data;
+          const refreshedPayments = await supabaseAdmin.from("mpesa_payments")
+            .select("id,status,mpesa_receipt_number,transaction_date,amount_kes,checkout_request_id,result_description")
             .eq("order_id", order.id).order("created_at", { ascending: false }).limit(1);
           payment = refreshedPayments.data?.[0] ?? payment;
         }
