@@ -132,6 +132,9 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
   }
   const shipY = startY - (kind === "invoice" ? 126 : 74);
   if (kind === "invoice") {
+    const fulfilment = order.fulfilment_method === "delivery" ? order.delivery_address || "Delivery address not supplied" : "Ngara Tech Hub shop pickup, Highlands Plaza, Ngara";
+    c += text(42, 432, 8, order.fulfilment_method === "delivery" ? "DELIVERY TO" : "COLLECTION", BLUE, true);
+    wrap(fulfilment, 43).slice(0, 2).forEach((l, i) => { c += text(42, 419 - i * 10, 7, l, GREY); });
     c += rect(315, 415, 255, 157, "0.95 0.96 0.97");
     c += rect(315, 552, 255, 20, BLACK);
     c += text(328, 559, 9, isPendingInvoice ? "HOW TO PAY  |  LIPA NA M-PESA" : "PAYMENT CONFIRMED", "1 1 1", true);
