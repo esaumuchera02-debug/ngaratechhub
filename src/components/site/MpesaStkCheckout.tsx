@@ -241,7 +241,22 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           <p className="text-sm" aria-live="polite">{message}</p>
           {paymentState === "pending" && <div className="rounded-xl border border-green-200 bg-green-50 p-4 text-green-950">
             <div className="flex items-center gap-3"><span className="mpesa-radar"><Smartphone className="relative z-10 h-8 w-8" /></span><div><p className="font-semibold">Approve the M-PESA prompt</p><p className="text-xs text-green-800">Your payment status is checked automatically every 3 seconds.</p></div></div>
-            <ol aria-label="M-PESA payment progress" className="mt-4 grid gap-2 sm:grid-cols-3">{[{ title: "Prompt sent", detail: "Check your phone", complete: true }, { title: "Approve on phone", detail: "Enter your M-PESA PIN", complete: false }, { title: "Payment confirmed", detail: "Safaricom verifies it", complete: false }].map((step, index) => <li key={step.title} className="flex min-w-0 items-start gap-2 rounded-lg border border-emerald-200/80 bg-white/70 p-2.5 text-green-950"><span className={`mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold ${step.complete ? "bg-emerald-600 text-white" : "border border-emerald-300 bg-white text-emerald-800"}`}>{step.complete ? <CircleCheck className="h-4 w-4" /> : index + 1}</span><span className="min-w-0"><span className="block text-xs font-bold">{step.title}</span><span className="mt-0.5 block text-[10px] leading-snug text-green-800">{step.detail}</span></span></li>)}</ol>
+            <ol aria-label="M-PESA payment progress" className="mt-5 space-y-0">
+  <li className="relative flex gap-3 pb-5 text-green-950">
+    <span aria-hidden="true" className="absolute left-[11px] top-6 h-[calc(100%-0.5rem)] w-px bg-emerald-300" />
+    <span className="relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-600 text-white shadow-sm"><CircleCheck className="h-4 w-4" /></span>
+    <span className="min-w-0 pt-0.5"><span className="block text-sm font-bold leading-5">Prompt sent</span><span className="mt-0.5 block text-xs leading-relaxed text-green-800">Check your phone for the M-PESA request.</span></span>
+  </li>
+  <li className="relative flex gap-3 pb-5 text-green-950">
+    <span aria-hidden="true" className="absolute left-[11px] top-6 h-[calc(100%-0.5rem)] w-px bg-emerald-200" />
+    <span className="relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 border-emerald-500 bg-emerald-50 text-emerald-700 shadow-[0_0_0_4px_rgba(16,185,129,0.10)]"><span className="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-500" /></span>
+    <span className="min-w-0 pt-0.5"><span className="flex flex-wrap items-center gap-2 text-sm font-bold leading-5">Approve on phone <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-800">Your action</span></span><span className="mt-0.5 block text-xs leading-relaxed text-green-800">Enter your M-PESA PIN to approve the payment.</span></span>
+  </li>
+  <li className="relative flex gap-3 text-muted-foreground">
+    <span className="relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-border bg-background text-xs font-semibold">3</span>
+    <span className="min-w-0 pt-0.5"><span className="block text-sm font-semibold leading-5">Payment confirmed</span><span className="mt-0.5 block text-xs leading-relaxed">Safaricom verifies the transaction securely.</span></span>
+  </li>
+</ol>
           </div>}
           {paymentState === "pending" && <>
             <Button type="button" onClick={() => void checkStatus()} disabled={checking} className="w-full">
