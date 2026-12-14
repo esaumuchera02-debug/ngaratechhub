@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { normalizeKenyanPhone } from "@/lib/mpesa";
 
 export type MyPrivacyRequestRow = {
   id: string;
@@ -11,12 +12,12 @@ export type MyPrivacyRequestRow = {
   updated_at: string | null;
   completed_at: string | null;
   admin_notes: string | null;
+  export_generated_at: string | null;
 };
 
 export type AdminPrivacyRequestRow = MyPrivacyRequestRow & {
   user_id: string;
   email: string;
-  admin_notes: string | null;
 };
 
 const requestInput = z.object({
@@ -28,6 +29,37 @@ const updateInput = z.object({
   status: z.enum(["received","identity_verification_required","in_progress","completed","declined"]),
   adminNotes: z.string().trim().max(2000).optional().default(""),
 });
+const exportInput = z.object({ requestId: z.string().uuid() });
+
+const PRIVACY_ACCOUNT_URL = "https://www.ngaratech.co.ke/account";
+const PRIVACY_ADMIN_EMAIL = "NGARATECHHUB18@GMAIL.COM";
+
+async function sendPrivacyCustomerEmail(to: string, templateData: Record<string, unknown>, idempotencyKey: string) {
+  try {
+    const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
+    await sendTemplateEmail("privacy_request_customer", to, { templateData, idempotencyKey });
+  } catch (error) {
+    console.error("[PRIVACY_EMAIL] Customer notification failed", {
+      reference: templateData.reference,
+      status: templateData.status,
+      message: error instanceof Error ? error.message : "Unknown error",
+    });
+  }
+}
+
+async function sendPrivacyAdminEmail(templateData: Record<string, unknown>, idempotencyKey: string) {
+  try {
+    const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
+    const recipient = process.env["ADMIN_NOTIFICATION_EMAIL"] || PRIVACY_ADMIN_EMAIL;
+    await sendTemplateEmail("admin_privacy_request", recipient, { templateData, idempotencyKey });
+  } catch (error) {
+    console.error("[PRIVACY_EMAIL] Admin notification failed", {
+      reference: templateData.reference,
+      status: templateData.status,
+      message: error instanceof Error ? error.message : "Unknown error",
+    });
+  }
+}
 
 async function assertAdmin(userId: string, supabase: typeof import("@/integrations/supabase/client.server").supabaseAdmin) {
   const { data, error } = await supabase.rpc("has_role", { _user_id: userId, _role: "admin" });
@@ -50,6 +82,23 @@ export const submitPrivacyRequest = createServerFn({ method: "POST" })
       user_id: context.userId, email, request_type: data.requestType, details: data.details,
     }).select("id,request_type,status,created_at").single();
     if (error || !request) throw new Error("We couldn't submit your privacy request. Please try again.");
+    const { data: authResult } = await supabaseAdmin.auth.admin.getUserById(context.userId);
+    const verifiedEmail = authResult?.user?.email_confirmed_at && authResult.user.email?.trim().toLowerCase() === email
+      ? authResult.user.email.trim().toLowerCase()
+      : null;
+    const reference = request.id.slice(0, 8).toUpperCase();
+    const templateData = {
+      name: typeof authResult?.user?.user_metadata?.full_name === "string" ? authResult.user.user_metadata.full_name : "Customer",
+      reference, requestType: data.requestType, status: "received", adminNotes: null,
+      accountUrl: PRIVACY_ACCOUNT_URL, responseWindow: "30 days",
+    };
+    if (verifiedEmail) {
+      await sendPrivacyCustomerEmail(verifiedEmail, templateData, `privacy-customer-received:${request.id}`);
+    }
+    await sendPrivacyAdminEmail({
+      customerEmail: email, reference, requestType: data.requestType, status: "received",
+      details: data.details, accountUrl: PRIVACY_ACCOUNT_URL,
+    }, `privacy-admin-received:${request.id}`);
     return request;
   });
 
@@ -58,10 +107,28 @@ export const getMyPrivacyRequests = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await (supabaseAdmin as any).from("privacy_requests")
-      .select("id,request_type,status,details,admin_notes,created_at,updated_at,completed_at")
+      .select("id,request_type,status,details,admin_notes,created_at,updated_at,completed_at,export_generated_at")
       .eq("user_id", context.userId).order("created_at", { ascending: false }).limit(10);
     if (error) throw new Error("We couldn't load your privacy requests.");
     return (data ?? []) as MyPrivacyRequestRow[];
+  });
+
+export const getMyPrivacyDataExportUrl = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => exportInput.parse(input))
+  .handler(async ({ context, data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: request, error } = await (supabaseAdmin as any).from("privacy_requests")
+      .select("id,request_type,status,export_storage_path")
+      .eq("id", data.requestId).eq("user_id", context.userId).maybeSingle();
+    if (error || !request) throw new Error("We couldn't find that privacy request.");
+    if (!["access", "portability"].includes(request.request_type) || request.status !== "completed" || !request.export_storage_path) {
+      throw new Error("Your data report is not ready to download yet.");
+    }
+    const { data: signed, error: signError } = await supabaseAdmin.storage
+      .from("privacy-data-exports").createSignedUrl(request.export_storage_path, 300, { download: "ngara-tech-hub-my-data.json" });
+    if (signError || !signed?.signedUrl) throw new Error("Your download link could not be created. Please contact Ngara Tech Hub.");
+    return { url: signed.signedUrl };
   });
 
 export const getAdminPrivacyRequests = createServerFn({ method: "GET" })
@@ -70,10 +137,125 @@ export const getAdminPrivacyRequests = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await assertAdmin(context.userId, supabaseAdmin);
     const { data, error } = await (supabaseAdmin as any).from("privacy_requests")
-      .select("id,user_id,email,request_type,details,status,admin_notes,created_at,updated_at,completed_at")
+      .select("id,user_id,email,request_type,details,status,admin_notes,created_at,updated_at,completed_at,export_generated_at")
       .order("created_at", { ascending: false }).limit(250);
     if (error) throw new Error("We couldn't load privacy requests.");
     return (data ?? []) as AdminPrivacyRequestRow[];
+  });
+
+export const generatePrivacyDataExport = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => exportInput.parse(input))
+  .handler(async ({ context, data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await assertAdmin(context.userId, supabaseAdmin);
+    const db = supabaseAdmin as any;
+    const { data: request, error: requestError } = await db.from("privacy_requests")
+      .select("id,user_id,email,request_type,status")
+      .eq("id", data.requestId).maybeSingle();
+    if (requestError || !request) throw new Error("We couldn't find this privacy request.");
+    if (!["access", "portability"].includes(request.request_type)) {
+      throw new Error("Data packages can only be generated for access or portability requests.");
+    }
+    if (!["in_progress", "completed"].includes(request.status)) {
+      throw new Error("Verify the customer's identity and move the request to In progress before generating a data package.");
+    }
+    if (!request.user_id) throw new Error("This request is not linked to a customer account and needs manual identity review.");
+
+    const { data: authResult, error: authError } = await supabaseAdmin.auth.admin.getUserById(request.user_id);
+    const user = authResult?.user;
+    if (authError || !user) throw new Error("The customer account could not be verified. No export was generated.");
+    const email = user.email && user.email_confirmed_at ? user.email.trim().toLowerCase() : null;
+    let phone: string | null = null;
+    if (user.phone && user.phone_confirmed_at) { try { phone = normalizeKenyanPhone(user.phone); } catch { phone = null; } }
+    if (!email && !phone) throw new Error("The customer must have a verified email address or phone number before export.");
+    if (email && email !== request.email.toLowerCase()) throw new Error("The verified account email does not match this privacy request. Resolve the identity mismatch before exporting.");
+
+    const byEmail = async (table: string, columns: string, field = "email") => {
+      if (!email) return [];
+      const result = await db.from(table).select(columns).eq(field, email).limit(1000);
+      if (result.error) throw new Error(`The ${table} records could not be included. No partial export was created.`);
+      return result.data ?? [];
+    };
+    const byPhone = async (table: string, columns: string, field: string) => {
+      if (!phone) return [];
+      const result = await db.from(table).select(columns).eq(field, phone).limit(1000);
+      if (result.error) throw new Error(`The ${table} records could not be included. No partial export was created.`);
+      return result.data ?? [];
+    };
+
+    const [emailOrders, phoneOrders, printJobs, emailLedger, phoneLedger, whatsappConsent, referralsByEmail, referralsByPhone, welcomeSignups] = await Promise.all([
+      byEmail("orders", "id,customer_name,customer_email,customer_phone,items,amount_kes,status,created_at,paid_at,fulfilment_method,delivery_address,delivery_distance_km,delivery_fee_kes,delivery_zone,discount_kes,attachments", "customer_email"),
+      byPhone("orders", "id,customer_name,customer_email,customer_phone,items,amount_kes,status,created_at,paid_at,fulfilment_method,delivery_address,delivery_distance_km,delivery_fee_kes,delivery_zone,discount_kes,attachments", "customer_phone"),
+      email ? (async () => { const r = await db.from("enquiries").select("id,name,email,kind,service,message,created_at,print_reference,print_status,quote_kes,deposit_kes,print_updated_at,attachments").in("email", [email, email.toUpperCase()]).limit(1000); if (r.error) throw new Error("Print and enquiry records could not be included. No partial export was created."); return r.data ?? []; })() : Promise.resolve([]),
+      byEmail("loyalty_points_ledger", "id,customer_email,customer_phone,order_id,points,reason,created_at", "customer_email"),
+      byPhone("loyalty_points_ledger", "id,customer_email,customer_phone,order_id,points,reason,created_at", "customer_phone"),
+      (async () => { const r = await db.from("customer_whatsapp_consents").select("email,phone,opted_in,consented_at,revoked_at,updated_at").eq("user_id", request.user_id).maybeSingle(); if (r.error) throw new Error("WhatsApp consent records could not be included. No partial export was created."); return r.data ? [r.data] : []; })(),
+      email ? (async () => { const r = await db.from("customer_referrals").select("id,referrer_email,referrer_phone,referral_code,referred_email,referred_phone,status,qualifying_order_id,created_at,attributed_at,rewarded_at").or(`referrer_email.eq.${email},referred_email.eq.${email}`).limit(1000); if (r.error) throw new Error("Referral records could not be included. No partial export was created."); return r.data ?? []; })() : Promise.resolve([]),
+      phone ? (async () => { const r = await db.from("customer_referrals").select("id,referrer_email,referrer_phone,referral_code,referred_email,referred_phone,status,qualifying_order_id,created_at,attributed_at,rewarded_at").or(`referrer_phone.eq.${phone},referred_phone.eq.${phone}`).limit(1000); if (r.error) throw new Error("Referral records could not be included. No partial export was created."); return r.data ?? []; })() : Promise.resolve([]),
+      byEmail("welcome_offer_signups", "first_name,email,phone,whatsapp_marketing_opt_in,source,created_at"),
+    ]);
+
+    const orders = [...new Map([...emailOrders, ...phoneOrders].map((row: any) => [row.id, row])).values()];
+    const orderIds = orders.map((row: any) => row.id);
+    let payments: any[] = [];
+    if (orderIds.length) {
+      const result = await db.from("mpesa_payments")
+        .select("id,order_id,mpesa_receipt_number,transaction_date,phone_number,amount_kes,status,created_at,updated_at")
+        .in("order_id", orderIds).limit(2000);
+      if (result.error) throw new Error("M-PESA payment records could not be included. No partial export was created.");
+      payments = result.data ?? [];
+    }
+    const referrals = [...new Map([...referralsByEmail, ...referralsByPhone].map((row: any) => [row.id, row])).values()];
+    const ledger = [...new Map([...emailLedger, ...phoneLedger].map((row: any) => [row.id, row])).values()];
+    const payload = {
+      report: { title: "Ngara Tech Hub — Personal Data Export", generatedAt: new Date().toISOString(), requestId: request.id, formatVersion: 1 },
+      customer: {
+        name: typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : typeof user.user_metadata?.name === "string" ? user.user_metadata.name : null,
+        registeredEmail: user.email ?? null,
+        emailVerifiedAt: user.email_confirmed_at ?? null,
+        verifiedPhone: user.phone_confirmed_at ? user.phone : null,
+        phoneVerifiedAt: user.phone_confirmed_at ?? null,
+        accountCreatedAt: user.created_at,
+        lastSignInAt: user.last_sign_in_at ?? null,
+      },
+      data: {
+        shopOrders: orders,
+        mpesaPayments: payments,
+        printEnquiriesAndJobs: printJobs,
+        loyaltyPointsLedger: ledger,
+        referralRecords: referrals,
+        whatsappMarketingConsent: whatsappConsent,
+        welcomeOfferSignups: welcomeSignups,
+      },
+      notes: [
+        "This export contains records linked to the verified email address and/or verified phone number on the signed-in account.",
+        "Payment callback payloads, authentication secrets, passwords, access tokens, and private file contents are not included.",
+        "Artwork and order attachments are represented by stored metadata only; original file contents are not embedded in this JSON report.",
+      ],
+    };
+    const generatedAt = new Date().toISOString();
+    const storagePath = `${request.id}/${Date.now()}.json`;
+    const upload = await supabaseAdmin.storage.from("privacy-data-exports")
+      .upload(storagePath, JSON.stringify({ ...payload, report: { ...payload.report, generatedAt } }, null, 2), {
+        contentType: "application/json", upsert: false,
+      });
+    if (upload.error) throw new Error("The data package could not be stored securely. Please retry.");
+    const { error: saveError } = await db.from("privacy_requests").update({
+      export_storage_path: storagePath,
+      export_generated_at: generatedAt,
+      updated_at: generatedAt,
+    }).eq("id", request.id);
+    if (saveError) {
+      await supabaseAdmin.storage.from("privacy-data-exports").remove([storagePath]);
+      throw new Error("The data package was generated but could not be attached to the request. Please retry.");
+    }
+    await sendPrivacyAdminEmail({
+      customerEmail: request.email, reference: request.id.slice(0, 8).toUpperCase(),
+      requestType: request.request_type, status: "export_generated",
+      accountUrl: PRIVACY_ACCOUNT_URL,
+    }, `privacy-admin-export-generated:${request.id}:${generatedAt}`);
+    return { generatedAt };
   });
 
 export const updateAdminPrivacyRequest = createServerFn({ method: "POST" })
@@ -83,6 +265,19 @@ export const updateAdminPrivacyRequest = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     await assertAdmin(context.userId, supabaseAdmin);
     const now = new Date().toISOString();
+    if (data.status === "completed") {
+      const { data: existing, error: exportError } = await (supabaseAdmin as any).from("privacy_requests")
+        .select("request_type,export_storage_path")
+        .eq("id", data.requestId).maybeSingle();
+      if (exportError || !existing) throw new Error("We couldn't verify the privacy request before completing it.");
+      if (["access", "portability"].includes(existing.request_type) && !existing.export_storage_path) {
+        throw new Error("Generate and attach the customer's data package before marking this access request completed.");
+      }
+    }
+    const { data: previous, error: previousError } = await (supabaseAdmin as any).from("privacy_requests")
+      .select("id,user_id,email,request_type,details,status")
+      .eq("id", data.requestId).maybeSingle();
+    if (previousError || !previous) throw new Error("We couldn't find this privacy request.");
     const { data: updated, error } = await (supabaseAdmin as any).from("privacy_requests").update({
       status: data.status,
       admin_notes: data.adminNotes || null,
@@ -90,5 +285,21 @@ export const updateAdminPrivacyRequest = createServerFn({ method: "POST" })
       completed_at: data.status === "completed" || data.status === "declined" ? now : null,
     }).eq("id", data.requestId).select("id,status,updated_at,completed_at").single();
     if (error || !updated) throw new Error("We couldn't update this privacy request.");
+    if (previous.status !== data.status) {
+      const { data: authResult } = await supabaseAdmin.auth.admin.getUserById(previous.user_id);
+      const verifiedEmail = authResult?.user?.email_confirmed_at && authResult.user.email?.trim().toLowerCase() === previous.email.toLowerCase()
+        ? authResult.user.email.trim().toLowerCase()
+        : null;
+      if (verifiedEmail) {
+        await sendPrivacyCustomerEmail(verifiedEmail, {
+          name: typeof authResult?.user?.user_metadata?.full_name === "string" ? authResult.user.user_metadata.full_name : "Customer",
+          reference: previous.id.slice(0, 8).toUpperCase(),
+          requestType: previous.request_type,
+          status: data.status,
+          adminNotes: data.adminNotes || null,
+          accountUrl: PRIVACY_ACCOUNT_URL,
+        }, `privacy-customer-${data.status}:${previous.id}`);
+      }
+    }
     return updated;
   });
