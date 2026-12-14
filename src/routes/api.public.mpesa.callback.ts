@@ -80,6 +80,32 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
             .select("status").eq("id", payment.order_id).maybeSingle();
           if (currentOrderError || !currentOrder) throw new Error("Could not read the order state.");
 
+          // Safaricom's cancellation callback (1032) is itself the terminal negative outcome.
+          // Do not block recording it on an STK query that may continue reporting "processing".
+          // This branch can only fail a still-pending payment; it can never mark an order paid
+          // or downgrade a payment that has already been confirmed.
+          if (
+            callbackOutcome(callback.ResultCode) === "cancelled" &&
+            ["initiated", "pending"].includes(payment.status) &&
+            currentOrder.status === "pending_payment"
+          ) {
+            const { data: cancelledPayment, error: cancellationError } = await supabaseAdmin.from("mpesa_payments").update({
+              status: "failed",
+              result_code: callback.ResultCode,
+              result_description: "Cancelled by customer (Safaricom result code 1032).",
+              callback_payload: callbackPayload,
+              updated_at: now,
+            }).eq("id", payment.id).in("status", ["initiated", "pending"])
+              .select("id").maybeSingle();
+            if (cancellationError) throw new Error("Could not record the customer-cancelled M-PESA prompt.");
+            if (cancelledPayment) {
+              const { error: orderUpdateError } = await supabaseAdmin.from("orders").update({ status: "payment_failed" })
+                .eq("id", payment.order_id).eq("status", "pending_payment");
+              if (orderUpdateError) throw new Error("Could not update the cancelled counter order.");
+            }
+            return callbackResponse(0, "Accepted");
+          }
+
           // Even an already-successful payment must be confirmed with Daraja before this
           // public request can trigger a customer receipt email.
           await verifyStkCallback(callback.CheckoutRequestID, callback.ResultCode);
