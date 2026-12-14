@@ -495,11 +495,11 @@ function CustomerAccountPage() {
   };
 
   return (
-    <section className="account-portal container-site w-full min-w-0 max-w-7xl overflow-x-clip py-5 sm:py-8 lg:py-10">
+    <section className="account-portal container-site w-full min-w-0 max-w-7xl overflow-x-clip py-5 text-foreground sm:py-8 lg:py-10">
       {(sessionEmail || loading) && (
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div><p className="eyebrow">CUSTOMER SELF-SERVICE</p><h1 className="display mt-2 text-3xl md:text-4xl">Your account</h1><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Track print jobs, view shop orders and access your documents in one place.</p></div>
-          {sessionEmail && <button type="button" onClick={() => void signOut()} className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold hover:bg-muted"><LogOut className="h-4 w-4" /> Sign out</button>}
+          <div><p className="eyebrow">CUSTOMER SELF-SERVICE</p><h1 className="display mt-2 text-3xl text-foreground md:text-4xl">Your account</h1><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Track print jobs, view shop orders and access your documents in one place.</p></div>
+          {sessionEmail && <button type="button" onClick={() => void signOut()} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"><LogOut className="h-4 w-4" /> Sign out</button>}
         </div>
       )}
 
@@ -638,8 +638,8 @@ function CustomerAccountPage() {
         </div>
       )}
 
-      {loading && <div className="mt-8 rounded-xl border p-8 text-center text-sm text-muted-foreground"><RefreshCw className="mx-auto mb-3 h-5 w-5 animate-spin" />Loading your account…</div>}
-      {error && <div className="mt-6 rounded-xl border border-destructive/30 bg-destructive/5 p-4 text-sm">{error}<button type="button" onClick={() => void supabase.auth.getSession().then(({data}) => data.session && loadPortal(data.session.access_token))} className="ml-2 font-bold underline">Try again</button></div>}
+      {loading && <div role="status" aria-live="polite" className="mt-6 flex min-h-36 flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card/90 px-5 py-8 text-center text-sm text-muted-foreground shadow-sm sm:mt-8"><RefreshCw className="h-6 w-6 animate-spin text-[#FF6F61]" /><span className="font-medium text-foreground">Loading your account…</span><span className="text-xs">Your orders, print jobs and rewards will appear here.</span></div>}
+      {error && <div role="alert" className="mt-6 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-foreground"><p>{error}</p><button type="button" onClick={() => void supabase.auth.getSession().then(({data}) => data.session && loadPortal(data.session.access_token))} className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 font-bold text-foreground underline-offset-4 hover:bg-muted">Try again</button></div>}
 
       {recoveryMode && (
         <form onSubmit={saveNewPassword} className="mt-8 max-w-lg rounded-2xl border bg-card p-6 shadow-sm">
