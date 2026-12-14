@@ -33,7 +33,7 @@ const sections = [
     title: "Why we use information",
     paragraphs: [
       "We use information to create and manage customer accounts; process orders and payments; send payment, collection, delivery and receipt updates; arrange printing work; respond to enquiries; provide customer support; administer loyalty rewards and discounts; moderate reviews; prevent fraud and protect the website; maintain business and accounting records; and meet legal obligations.",
-      "Where you separately choose marketing messages, we may use your contact details for that purpose. Marketing is optional and is not a condition of buying from us. You can withdraw marketing permission or unsubscribe at any time.",
+      "Marketing is optional and is not a condition of buying from us. The current customer-facing marketing opt-in is for WhatsApp messages; you can withdraw it through your account WhatsApp preferences or by contacting us. Order confirmations, receipts, payment notices and other service emails are transactional, not marketing. We do not currently operate an email newsletter or marketing email campaign.",
     ],
   },
   {
