@@ -78,7 +78,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
       setMessage("Payment confirmed by Safaricom. Thank you — your order is paid.");
     } else if (status === "cancelled") {
       setPaymentState("cancelled");
-      setMessage("M-PESA request cancelled on your phone. No payment was taken. You can send a fresh M-PESA prompt.");
+      setMessage("M-PESA prompt was cancelled on your phone. No funds were deducted.");
     } else if (status === "payment_failed") {
       setPaymentState("failed");
       setMessage(Number(resultCode) === 1037 || Number(resultCode) === 2001 ? "The prompt timed out before your PIN was entered. Make sure your phone screen is unlocked, then send a fresh prompt." : resultDescription || "The payment was not completed. You can send a fresh M-PESA prompt.");
