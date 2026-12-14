@@ -66,7 +66,7 @@ export function PrintOrderForm({ service }: { service: string }) {
         attachments.push({ path, name: file.name, size: file.size, type: file.type || mimeByExtension[file.name.split(".").pop()?.toLowerCase() ?? ""] || "application/octet-stream" });
       }
       const response = await submitPrintOrder({ data: {
-        name, phone, email, service, details, attachments, uploadFolder: folder,
+        name, phone, email, service, details, attachments, uploadFolder: folder, ageGuardianConfirmed: true,
       } });
       setResult({ reference: response.reference, trackingUrl: response.trackingUrl });
       setFiles([]);
