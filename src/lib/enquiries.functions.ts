@@ -16,7 +16,7 @@ export const submitEnquiry = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => enquiryInput.parse(input))
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: enquiry, error } = await supabaseAdmin.from("enquiries").insert({
+    const { data: enquiry, error } = await (supabaseAdmin as any).from("enquiries").insert({
       name: data.name,
       phone: data.phone,
       email: data.email || null,
