@@ -69,7 +69,7 @@ export const submitPrintOrder = createServerFn({ method: "POST" })
     const trackingToken = randomBytes(32).toString("base64url");
     const reference = `NTH-${randomBytes(8).toString("hex").toUpperCase()}`;
     const attachments = data.attachments.map(({ path, name, size, type }) => ({ path, name, size, type }));
-    const { data: order, error } = await supabaseAdmin.from("enquiries").insert({
+    const { data: order, error } = await (supabaseAdmin as any).from("enquiries").insert({
       kind: "print_order",
       age_guardian_confirmed_at: new Date().toISOString(),
       name: data.name,
