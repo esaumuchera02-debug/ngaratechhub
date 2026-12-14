@@ -15,7 +15,7 @@ export const Route = createFileRoute("/api/public/documents/$token")({
           if (error || !order) return new Response("Document not found.", { status: 404 });
 
           let payment: { amount_kes: number; mpesa_receipt_number?: string | null; transaction_date?: string | null; payment_method?: string | null; payment_reference?: string | null } | undefined;
-          if (claims.type === "invoice" && order.status !== "pending_payment") {
+          if (claims.type === "invoice" && (order.status === "paid" || Boolean(order.paid_at))) {
             if (order.payment_method === "cash" || order.payment_method === "direct_till") {
               payment = { amount_kes: Number(order.amount_kes), payment_method: order.payment_method, payment_reference: order.payment_reference, transaction_date: order.paid_at };
             } else {
