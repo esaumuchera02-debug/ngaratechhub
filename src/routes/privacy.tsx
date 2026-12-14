@@ -76,7 +76,7 @@ const sections = [
     title: "Your data protection rights",
     paragraphs: [
       "Subject to applicable law, you may ask for access to your personal data, correction of inaccurate or incomplete information, deletion where erasure is available, restriction of processing, objection to processing, or withdrawal of consent. You may also raise a complaint with the Office of the Data Protection Commissioner in Kenya.",
-      "To make a request, email ${BUSINESS.email} with the subject “Privacy request” and describe what you need. We may need to verify your identity before disclosing or changing information. We will respond within the time required by applicable law. Some records may need to be retained where the law requires it.",
+      `To make a request, email ${BUSINESS.email} with the subject “Privacy request” and describe what you need. We may need to verify your identity before disclosing or changing information. We will respond within the time required by applicable law. Some records may need to be retained where the law requires it.`,
     ],
   },
   {
