@@ -2,6 +2,22 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+export type MyPrivacyRequestRow = {
+  id: string;
+  request_type: string;
+  status: string;
+  details: string;
+  created_at: string;
+  updated_at: string | null;
+  completed_at: string | null;
+};
+
+export type AdminPrivacyRequestRow = MyPrivacyRequestRow & {
+  user_id: string;
+  email: string;
+  admin_notes: string | null;
+};
+
 const requestInput = z.object({
   requestType: z.enum(["access","correction","deletion","restriction","objection","portability","consent_withdrawal","other"]),
   details: z.string().trim().min(10).max(2000),
@@ -24,7 +40,7 @@ export const submitPrivacyRequest = createServerFn({ method: "POST" })
     const email = typeof context.claims.email === "string" ? context.claims.email.trim().toLowerCase() : "";
     if (!email) throw new Error("Your account needs a verified email address before submitting a privacy request.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: existing, error: existingError } = await supabaseAdmin
+    const { data: existing, error: existingError } = await (supabaseAdmin as any)
       .from("privacy_requests").select("id").eq("user_id", context.userId)
       .in("status", ["received","identity_verification_required","in_progress"]).limit(1);
     if (existingError) throw new Error("We couldn't check your existing privacy request. Please try again.");
@@ -44,7 +60,7 @@ export const getMyPrivacyRequests = createServerFn({ method: "GET" })
       .select("id,request_type,status,details,created_at,updated_at,completed_at")
       .eq("user_id", context.userId).order("created_at", { ascending: false }).limit(10);
     if (error) throw new Error("We couldn't load your privacy requests.");
-    return data ?? [];
+    return (data ?? []) as MyPrivacyRequestRow[];
   });
 
 export const getAdminPrivacyRequests = createServerFn({ method: "GET" })
@@ -56,7 +72,7 @@ export const getAdminPrivacyRequests = createServerFn({ method: "GET" })
       .select("id,user_id,email,request_type,details,status,admin_notes,created_at,updated_at,completed_at")
       .order("created_at", { ascending: false }).limit(250);
     if (error) throw new Error("We couldn't load privacy requests.");
-    return data ?? [];
+    return (data ?? []) as AdminPrivacyRequestRow[];
   });
 
 export const updateAdminPrivacyRequest = createServerFn({ method: "POST" })
