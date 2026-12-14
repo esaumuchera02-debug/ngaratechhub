@@ -10,6 +10,7 @@ export type MyPrivacyRequestRow = {
   created_at: string;
   updated_at: string | null;
   completed_at: string | null;
+  admin_notes: string | null;
 };
 
 export type AdminPrivacyRequestRow = MyPrivacyRequestRow & {
@@ -57,7 +58,7 @@ export const getMyPrivacyRequests = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data, error } = await (supabaseAdmin as any).from("privacy_requests")
-      .select("id,request_type,status,details,created_at,updated_at,completed_at")
+      .select("id,request_type,status,details,admin_notes,created_at,updated_at,completed_at")
       .eq("user_id", context.userId).order("created_at", { ascending: false }).limit(10);
     if (error) throw new Error("We couldn't load your privacy requests.");
     return (data ?? []) as MyPrivacyRequestRow[];
