@@ -39,7 +39,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const [deliveryZone, setDeliveryZone] = useState("");
   const deliveryAddress = deliveryStreet.trim();
   const [busy, setBusy] = useState(false);
-  const [checking, setChecking] = useState(false);\n  const [retryPhone, setRetryPhone] = useState("");
+  const [checking, setChecking] = useState(false);
+  const [retryPhone, setRetryPhone] = useState("");
   const [order, setOrder] = useState<CheckoutState>(null);
   const [paymentState, setPaymentState] = useState<PaymentState>("idle");
   const [message, setMessage] = useState("");
@@ -166,7 +167,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           ...(fulfilment === "delivery" ? { deliveryZone, deliveryAddress } : { deliveryAddress: "" }),
         },
       });
-      setOrder({ orderId: result.orderId, checkoutRequestId: result.checkoutRequestId, amountKes: result.amountKes, deliveryFeeKes: result.deliveryFeeKes, discountKes: result.discountKes, loyaltyPointsRedeemed: result.loyaltyPointsRedeemed ?? 0, distanceKm: result.distanceKm, phone: normalizeKenyanPhone(phone) });\n      setRetryPhone(phone);
+      setOrder({ orderId: result.orderId, checkoutRequestId: result.checkoutRequestId, amountKes: result.amountKes, deliveryFeeKes: result.deliveryFeeKes, discountKes: result.discountKes, loyaltyPointsRedeemed: result.loyaltyPointsRedeemed ?? 0, distanceKm: result.distanceKm, phone: normalizeKenyanPhone(phone) });
+      setRetryPhone(phone);
       setPaymentState("pending");
       setMessage("STK Push sent. Check your phone and enter your M-PESA PIN to approve the payment.");
     } catch (error) {
