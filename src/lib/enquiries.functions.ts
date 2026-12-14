@@ -9,6 +9,7 @@ const enquiryInput = z.object({
   service: z.string().trim().max(100).optional(),
   message: z.string().trim().min(1).max(2000),
   kind: z.enum(["enquiry", "quote"]).default("enquiry"),
+  ageGuardianConfirmed: z.literal(true),
 });
 
 export const submitEnquiry = createServerFn({ method: "POST" })
@@ -22,6 +23,7 @@ export const submitEnquiry = createServerFn({ method: "POST" })
       service: data.service || null,
       message: data.message,
       kind: data.kind,
+      age_guardian_confirmed_at: new Date().toISOString(),
       status: "new",
     }).select("id").single();
     if (error || !enquiry) {
