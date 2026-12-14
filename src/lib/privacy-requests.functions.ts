@@ -119,7 +119,8 @@ export const generatePrivacyDataExport = createServerFn({ method: "POST" })
     const user = authResult?.user;
     if (authError || !user) throw new Error("The customer account could not be verified. No export was generated.");
     const email = user.email && user.email_confirmed_at ? user.email.trim().toLowerCase() : null;
-    const phone = user.phone && user.phone_confirmed_at ? normalizeKenyanPhone(user.phone) : null;
+    let phone: string | null = null;
+    if (user.phone && user.phone_confirmed_at) { try { phone = normalizeKenyanPhone(user.phone); } catch { phone = null; } }
     if (!email && !phone) throw new Error("The customer must have a verified email address or phone number before export.");
     if (email && email !== request.email.toLowerCase()) throw new Error("The verified account email does not match this privacy request. Resolve the identity mismatch before exporting.");
 
@@ -139,7 +140,7 @@ export const generatePrivacyDataExport = createServerFn({ method: "POST" })
     const [emailOrders, phoneOrders, printJobs, emailLedger, phoneLedger, whatsappConsent, referralsByEmail, referralsByPhone, welcomeSignups] = await Promise.all([
       byEmail("orders", "id,customer_name,customer_email,customer_phone,items,amount_kes,status,created_at,paid_at,fulfilment_method,delivery_address,delivery_distance_km,delivery_fee_kes,delivery_zone,discount_kes,attachments", "customer_email"),
       byPhone("orders", "id,customer_name,customer_email,customer_phone,items,amount_kes,status,created_at,paid_at,fulfilment_method,delivery_address,delivery_distance_km,delivery_fee_kes,delivery_zone,discount_kes,attachments", "customer_phone"),
-      byEmail("enquiries", "id,name,email,kind,service,message,created_at,print_reference,print_status,quote_kes,deposit_kes,print_updated_at,attachments"),
+      email ? (async () => { const r = await db.from("enquiries").select("id,name,email,kind,service,message,created_at,print_reference,print_status,quote_kes,deposit_kes,print_updated_at,attachments").in("email", [email, email.toUpperCase()]).limit(1000); if (r.error) throw new Error("Print and enquiry records could not be included. No partial export was created."); return r.data ?? []; })() : Promise.resolve([]),
       byEmail("loyalty_points_ledger", "id,customer_email,customer_phone,order_id,points,reason,created_at", "customer_email"),
       byPhone("loyalty_points_ledger", "id,customer_email,customer_phone,order_id,points,reason,created_at", "customer_phone"),
       (async () => { const r = await db.from("customer_whatsapp_consents").select("email,phone,opted_in,consented_at,revoked_at,updated_at").eq("user_id", request.user_id).maybeSingle(); if (r.error) throw new Error("WhatsApp consent records could not be included. No partial export was created."); return r.data ? [r.data] : []; })(),
