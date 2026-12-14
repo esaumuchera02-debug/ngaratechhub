@@ -108,7 +108,6 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
   if (kind === "invoice") {
     const created = order.created_at ? new Date(order.created_at) : new Date();
     const due = new Date(created.getTime() + 14 * 86400000);
-    const year = new Intl.DateTimeFormat("en-KE", { timeZone: "Africa/Nairobi", year: "numeric" }).format(created);
     c += text(325, 620, 10, `Invoice No: ${invoiceNumber}`, GREY, true);
     c += text(325, 604, 9, `Due: ${formatDocumentDate(due.toISOString()).split(",")[0]} (14 days)`, GREY);
   }
