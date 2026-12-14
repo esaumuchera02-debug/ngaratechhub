@@ -22,6 +22,7 @@ import { productImageRequestUrl, productImageStoragePath } from "@/lib/product-i
 import { ProductBundlesAdmin } from "@/components/site/ProductBundlesAdmin";
 import { AdminReferralPanel } from "@/components/site/AdminReferralPanel";
 import { AdminWhatsAppFollowupPanel } from "@/components/site/AdminWhatsAppFollowupPanel";
+import { AdminPrivacyRequestsPanel } from "@/components/site/AdminPrivacyRequestsPanel";
 import { Bell, ChevronDown } from "lucide-react";
 import { CartesianGrid, Cell, Line, LineChart, Pie, PieChart, Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
@@ -33,7 +34,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 function Admin() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const [tab, setTab] = useState<"products" | "orders" | "print" | "enquiries" | "analytics" | "reviews" | "bundles" | "walkin" | "loyalty">("products");
+  const [tab, setTab] = useState<"products" | "orders" | "print" | "enquiries" | "analytics" | "reviews" | "bundles" | "walkin" | "loyalty" | "privacy">("products");
   const [salesRange, setSalesRange] = useState<"7d" | "30d" | "month">("7d");
   const [reviewFilter, setReviewFilter] = useState<"pending" | "approved" | "rejected">("pending");
   const [orderOverviewFilter, setOrderOverviewFilter] = useState<"all" | "new" | "incomplete" | "completed" | "cancelled" | "refunds" | "processing" | "collection" | "dispatch">("all");
@@ -525,6 +526,7 @@ function Admin() {
               ["walkin", "Walk-in checkout", "↗"],
               ["print", "Print orders", "▧"],
               ["enquiries", "Enquiries", "✉"],
+              ["privacy", "Privacy requests", "⚿"],
             ] as const).map(([key, label, glyph]) => (
               <button key={key} type="button" onClick={() => setTab(key)} className={`flex items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition-colors ${tab === key ? "bg-[#38B6F8] text-[#071B2A] shadow-lg shadow-black/10" : "text-white/70 hover:bg-white/10 hover:text-white"}`}>
                 <span className="flex items-center gap-3"><span className="w-5 text-center text-base">{glyph}</span>{label}</span>
@@ -534,7 +536,6 @@ function Admin() {
                 {key === "enquiries" && newEnquiryCount > 0 && <span className="rounded-full bg-[#DDF3FF] px-2 py-0.5 text-[10px] font-bold text-[#000000]">{newEnquiryCount}</span>}
               </button>
             ))}
-            <a href="/admin/privacy-requests" className="flex items-center gap-3 rounded-xl px-3.5 py-3 text-sm font-semibold text-white/70 transition-colors hover:bg-white/10 hover:text-white"><span className="w-5 text-center text-base">⚿</span>Privacy requests</a>
           </nav>
           <div className="mt-auto hidden rounded-2xl border border-white/10 bg-white/[0.06] p-4 lg:block">
             <p className="text-xs font-bold text-white">Ngara Tech Hub</p>
@@ -816,6 +817,8 @@ function Admin() {
           {printOrders.isError && <p className="rounded-xl border bg-white p-6 text-sm text-destructive">Could not load print orders. Please refresh.</p>}
           {printOrders.data?.length === 0 && !printOrders.isError && <p className="rounded-xl border bg-white p-6 text-sm text-muted-foreground">No online print orders yet.</p>}
         </section>
+      ) : tab === "privacy" ? (
+        <AdminPrivacyRequestsPanel />
       ) : tab === "analytics" ? (
         <section className="mt-8 space-y-6">
       <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
