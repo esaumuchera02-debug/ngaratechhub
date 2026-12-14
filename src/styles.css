@@ -960,3 +960,149 @@ html.dark .account-portal .account-desktop-nav .account-desktop-nav-active,
   .account-portal .account-content button,
   .account-portal .account-content a { transition: none !important; }
 }
+
+
+/* Customer portal: deliberate dark theme overrides. */
+.dark .account-portal,
+html.dark .account-portal {
+  color: #edf4f8 !important;
+  background: transparent;
+  color-scheme: dark;
+}
+.dark .account-portal .account-sidebar,
+.dark .account-portal .account-content,
+.dark .account-portal .account-content article,
+.dark .account-portal .account-login-card,
+html.dark .account-portal .account-sidebar,
+html.dark .account-portal .account-content,
+html.dark .account-portal .account-content article,
+html.dark .account-portal .account-login-card {
+  background: #141c25 !important;
+  border-color: #2a3948 !important;
+  color: #edf4f8 !important;
+  box-shadow: 0 14px 38px rgba(0,0,0,.22);
+}
+.dark .account-portal .account-sidebar > div:first-child,
+html.dark .account-portal .account-sidebar > div:first-child {
+  background: #1b2732 !important;
+  border-color: #304253 !important;
+}
+.dark .account-portal .account-content .bg-card,
+.dark .account-portal .account-content .bg-background,
+.dark .account-portal .account-content .bg-muted,
+.dark .account-portal .account-content .bg-muted\/50,
+.dark .account-portal .account-content .bg-muted\/40,
+.dark .account-portal .account-content .bg-muted\/35,
+.dark .account-portal .account-content .bg-muted\/30,
+html.dark .account-portal .account-content .bg-card,
+html.dark .account-portal .account-content .bg-background,
+html.dark .account-portal .account-content .bg-muted,
+html.dark .account-portal .account-content .bg-muted\/50,
+html.dark .account-portal .account-content .bg-muted\/40,
+html.dark .account-portal .account-content .bg-muted\/35,
+html.dark .account-portal .account-content .bg-muted\/30 {
+  background-color: #1b2732 !important;
+}
+.dark .account-portal .text-foreground,
+.dark .account-portal .account-content .font-bold,
+.dark .account-portal .account-content .font-extrabold,
+.dark .account-portal .account-content h1,
+.dark .account-portal .account-content h2,
+.dark .account-portal .account-content h3,
+.dark .account-portal .account-content strong,
+html.dark .account-portal .text-foreground,
+html.dark .account-portal .account-content .font-bold,
+html.dark .account-portal .account-content .font-extrabold,
+html.dark .account-portal .account-content h1,
+html.dark .account-portal .account-content h2,
+html.dark .account-portal .account-content h3,
+html.dark .account-portal .account-content strong {
+  color: #f3f7fa;
+}
+.dark .account-portal .text-muted-foreground,
+html.dark .account-portal .text-muted-foreground { color: #a9bac8 !important; }
+.dark .account-portal .text-primary,
+html.dark .account-portal .text-primary { color: #79c9f2 !important; }
+.dark .account-portal .account-desktop-nav button,
+.dark .account-portal .account-desktop-nav a,
+html.dark .account-portal .account-desktop-nav button,
+html.dark .account-portal .account-desktop-nav a { color: #c3d0da; }
+.dark .account-portal .account-desktop-nav button:hover,
+.dark .account-portal .account-desktop-nav a:hover,
+html.dark .account-portal .account-desktop-nav button:hover,
+html.dark .account-portal .account-desktop-nav a:hover {
+  background: #223342 !important; color: #fff !important;
+}
+.dark .account-portal .account-desktop-nav button[aria-current="page"],
+.dark .account-portal .account-desktop-nav .account-desktop-nav-active,
+html.dark .account-portal .account-desktop-nav button[aria-current="page"],
+html.dark .account-portal .account-desktop-nav .account-desktop-nav-active {
+  color: #eaf7ff !important;
+  background: rgba(74,177,236,.19) !important;
+  box-shadow: inset 3px 0 0 #4AB1EC;
+}
+.dark .account-portal .account-mobile-tabs,
+html.dark .account-portal .account-mobile-tabs {
+  background: rgba(20,28,37,.96) !important; border-color: #304253 !important;
+}
+.dark .account-portal .account-mobile-tab,
+html.dark .account-portal .account-mobile-tab { color: #c3d0da; }
+.dark .account-portal .account-mobile-tab-active,
+html.dark .account-portal .account-mobile-tab-active {
+  background: #4AB1EC !important; color: #07131b !important;
+}
+.dark .account-portal .account-content input,
+.dark .account-portal .account-content select,
+.dark .account-portal .account-content textarea,
+html.dark .account-portal .account-content input,
+html.dark .account-portal .account-content select,
+html.dark .account-portal .account-content textarea {
+  background: #0f1720 !important; color: #f3f7fa !important;
+  border-color: #3a4b5b !important; color-scheme: dark;
+}
+.dark .account-portal .account-content input::placeholder,
+.dark .account-portal .account-content textarea::placeholder,
+html.dark .account-portal .account-content input::placeholder,
+html.dark .account-portal .account-content textarea::placeholder { color: #91a3b2 !important; }
+.dark .account-portal .account-content button:not(.bg-primary),
+.dark .account-portal .account-content a:not(.bg-primary),
+html.dark .account-portal .account-content button:not(.bg-primary),
+html.dark .account-portal .account-content a:not(.bg-primary) {
+  border-color: #3a4b5b;
+}
+.dark .account-portal .account-content .bg-primary,
+.dark .account-portal .account-login-card .bg-primary,
+html.dark .account-portal .account-content .bg-primary,
+html.dark .account-portal .account-login-card .bg-primary {
+  background: #4AB1EC !important; color: #07131b !important;
+}
+.dark .account-portal .account-content .text-primary-foreground,
+html.dark .account-portal .account-content .text-primary-foreground { color: #07131b !important; }
+.dark .account-portal .account-content .border-dashed,
+html.dark .account-portal .account-content .border-dashed {
+  border-color: #3a4b5b !important; background: #17222d !important;
+}
+.dark .account-portal .account-content .account-milestone-track .bg-muted,
+html.dark .account-portal .account-content .account-milestone-track .bg-muted { background: #354657 !important; }
+.dark .account-portal .account-content .bg-emerald-500\/5,
+html.dark .account-portal .account-content .bg-emerald-500\/5 { background: rgba(16,185,129,.10) !important; }
+.dark .account-portal .account-content .text-emerald-800,
+.dark .account-portal .account-content .text-emerald-900,
+html.dark .account-portal .account-content .text-emerald-800,
+html.dark .account-portal .account-content .text-emerald-900 { color: #86efac !important; }
+.dark .account-portal .account-content .text-amber-900,
+html.dark .account-portal .account-content .text-amber-900 { color: #fcd58a !important; }
+.dark .account-portal .account-content .text-amber-900\/90,
+html.dark .account-portal .account-content .text-amber-900\/90 { color: #f6dba9 !important; }
+.dark .account-portal .account-login-card .border-t,
+html.dark .account-portal .account-login-card .border-t { border-color: #2a3948 !important; }
+.dark .account-portal .account-login-card .bg-muted\/35,
+html.dark .account-portal .account-login-card .bg-muted\/35 { background: #1b2732 !important; }
+.dark .account-portal .account-login-visual,
+html.dark .account-portal .account-login-visual { background: #05080b !important; }
+.dark .account-portal .account-login-card .text-black,
+html.dark .account-portal .account-login-card .text-black { color: #f3f7fa !important; }
+.dark .account-portal .account-content a:hover,
+.dark .account-portal .account-content button:hover,
+html.dark .account-portal .account-content a:hover,
+html.dark .account-portal .account-content button:hover { border-color: #4AB1EC; }
