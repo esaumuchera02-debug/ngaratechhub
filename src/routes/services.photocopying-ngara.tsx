@@ -55,7 +55,7 @@ const INCLUDED = [
 ];
 
 const AUDIENCES = [
-  { title: "University & college students", text: "Affordable bulk printing and photocopying for notes, assignments, projects and revision materials — priced for a student budget.", img: audStudents, alt: "Student working through notes in a library" },
+  { title: "University & college students", text: "Bulk printing and photocopying for notes, assignments, projects and revision materials, with pricing based on quantity and specifications.", img: audStudents, alt: "Student working through notes in a library" },
   { title: "Businesses & offices", text: "Bulk document printing and photocopying in Nairobi for reports, manuals, forms and day-to-day office paperwork.", img: audOffice, alt: "Office worker making copies on a photocopier" },
   { title: "Corporate clients & NGOs", text: "High-volume printing and photocopying for trainings, events and programmes, in black & white or colour.", img: audCorporate, alt: "Team planning over printed documents" },
   { title: "The general public", text: "Anyone in Ngara and the surrounding areas with a big printing or photocopying job — walk in or send your file on WhatsApp.", img: audPublic, alt: "Two people collecting copies at a photocopier" },
