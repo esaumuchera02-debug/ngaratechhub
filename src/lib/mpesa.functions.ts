@@ -13,6 +13,7 @@ const checkoutInput = z.object({
   sessionId: z.string().uuid().optional(),
   customerName: z.string().trim().min(1).max(100),
   customerEmail: z.string().trim().email().max(255),
+  ageGuardianConfirmed: z.literal(true),
   phone: z.string().trim().min(10).max(16),
   items: itemSchema,
   fulfilmentMethod: fulfilmentSchema.default("pickup"),
@@ -318,6 +319,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     const orderPayload = {
       customer_name: data.customerName,
       customer_email: email,
+      age_guardian_confirmed_at: new Date().toISOString(),
       customer_phone: phone,
       items: snapshot,
       amount_kes: amountKes,
