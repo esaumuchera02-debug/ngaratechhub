@@ -34,7 +34,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 function Admin() {
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const [tab, setTab] = useState<"products" | "orders" | "print" | "enquiries" | "analytics" | "reviews" | "bundles" | "walkin" | "loyalty" | "privacy">("products");
+  const [tab, setTab] = useState<"products" | "orders" | "print" | "enquiries" | "analytics" | "reviews" | "bundles" | "walkin" | "loyalty" | "privacy">("analytics");
   const [salesRange, setSalesRange] = useState<"7d" | "30d" | "month">("7d");
   const [reviewFilter, setReviewFilter] = useState<"pending" | "approved" | "rejected">("pending");
   const [orderOverviewFilter, setOrderOverviewFilter] = useState<"all" | "new" | "incomplete" | "completed" | "cancelled" | "refunds" | "processing" | "collection" | "dispatch">("all");
@@ -528,7 +528,7 @@ function Admin() {
               ["enquiries", "Enquiries", "✉"],
               ["privacy", "Privacy requests", "⚿"],
             ] as const).map(([key, label, glyph]) => (
-              <button key={key} type="button" onClick={() => setTab(key)} className={`flex items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition-colors ${tab === key ? "bg-[#38B6F8] text-[#071B2A] shadow-lg shadow-black/10" : "text-white/70 hover:bg-white/10 hover:text-white"}`}>
+              <button key={key} type="button" aria-current={tab === key ? "page" : undefined} onClick={() => setTab(key)} className={`flex items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition-colors ${tab === key ? "bg-[#38B6F8] text-[#071B2A] shadow-lg shadow-black/10" : "text-white/70 hover:bg-white/10 hover:text-white"}`}>
                 <span className="flex items-center gap-3"><span className="w-5 text-center text-base">{glyph}</span>{label}</span>
                 {key === "orders" && newOrderCount > 0 && <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#000000]">{newOrderCount}</span>}
                 {key === "print" && newPrintOrderCount > 0 && <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#000000]">{newPrintOrderCount}</span>}
