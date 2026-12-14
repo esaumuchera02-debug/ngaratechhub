@@ -576,6 +576,7 @@ function CustomerAccountPage() {
                   {sending ? "Please wait…" : authMode === "signup" ? "Create Account" : authMode === "forgot" ? "Send Reset Link" : authMode === "otp" ? (otpSent ? "Verify Code & Sign In" : "Send One-Time Code") : authMode === "magic" ? "Email Me a Sign-in Link" : "Login"}
                   {!sending && <ShieldCheck size={17} />}
                 </button>
+                {authMode === "signup" && <p className="text-center text-xs leading-relaxed text-muted-foreground">We use your details to create your account and provide order and print-job services. By creating an account, you acknowledge our <a href="/privacy" className="font-semibold underline">Privacy Policy</a> and <a href="/terms" className="font-semibold underline">Terms of Service</a>.</p>}
               </form>
               {authMode === "password" && (
                 <div className="order-1 mx-auto mt-0 w-full max-w-md">
