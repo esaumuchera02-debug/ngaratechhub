@@ -23,7 +23,7 @@ const jsonLd = {
   name: "Photocopying Services in Ngara, Nairobi",
   serviceType: "Photocopying",
   description:
-    "Professional photocopying services in Ngara, Nairobi — quick, clean document copies in single or bulk runs for students, offices and the general public.",
+    "Photocopying services in Ngara, Nairobi — document copies in single or bulk runs for students, offices and the general public.",
   areaServed: [
     { "@type": "Place", name: "Ngara, Nairobi" },
     { "@type": "City", name: "Nairobi" },
@@ -37,7 +37,7 @@ export const Route = createFileRoute("/services/photocopying-ngara")({
     ...pageHead(
       PATH,
       "Photocopying Services in Ngara, Nairobi | Ngara Tech Hub",
-      "Professional photocopying services in Ngara, Nairobi. Affordable single and bulk document photocopying near Parklands for students, offices and the public. Walk in or WhatsApp us.",
+      "Photocopying services in Ngara, Nairobi. Single and bulk document photocopying near Parklands for students, offices and the public. Walk in or WhatsApp us.",
       pexelsShare(9301887),
     ),
     scripts: [{ type: "application/ld+json", children: JSON.stringify(jsonLd) }],
@@ -57,7 +57,7 @@ const INCLUDED = [
 const AUDIENCES = [
   { title: "University & college students", text: "Affordable bulk printing and photocopying for notes, assignments, projects and revision materials — priced for a student budget.", img: audStudents, alt: "Student working through notes in a library" },
   { title: "Businesses & offices", text: "Bulk document printing and photocopying in Nairobi for reports, manuals, forms and day-to-day office paperwork.", img: audOffice, alt: "Office worker making copies on a photocopier" },
-  { title: "Corporate clients & NGOs", text: "Reliable high-volume printing and photocopying for trainings, events and programmes, in black & white or colour.", img: audCorporate, alt: "Team planning over printed documents" },
+  { title: "Corporate clients & NGOs", text: "High-volume printing and photocopying for trainings, events and programmes, in black & white or colour.", img: audCorporate, alt: "Team planning over printed documents" },
   { title: "The general public", text: "Anyone in Ngara and the surrounding areas with a big printing or photocopying job — walk in or send your file on WhatsApp.", img: audPublic, alt: "Two people collecting copies at a photocopier" },
 ];
 
@@ -66,9 +66,9 @@ function PhotocopyingPage() {
     <>
       <section className="container-site pb-12 pt-16 md:pt-24">
         <p className="eyebrow">Printing services · Ngara, Nairobi</p>
-        <h1 className="display mt-3 max-w-3xl text-4xl md:text-6xl">Professional Photocopying Services in Ngara, Nairobi</h1>
+        <h1 className="display mt-3 max-w-3xl text-4xl md:text-6xl">Photocopying Services in Ngara, Nairobi</h1>
         <p className="mt-6 max-w-2xl text-lg text-muted-foreground">
-          Looking for a photocopy shop in Ngara, Nairobi? Ngara Tech Hub offers quick, affordable photocopying — from a single page to bulk photocopying services for offices and schools.
+          Looking for a photocopy shop in Ngara, Nairobi? Ngara Tech Hub offers single-page and bulk photocopying for offices and schools.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild size="lg">
@@ -116,10 +116,10 @@ function PhotocopyingPage() {
         <div>
           <h2 className="display text-3xl md:text-4xl">Easy to reach, quick to serve</h2>
           <p className="mt-4 text-muted-foreground">
-            We're based in {BUSINESS.location} — a convenient photocopy shop for anyone in Ngara, near Parklands, the CBD and the surrounding estates. Most jobs are ready while you wait, and larger runs are turned around quickly.
+            We're based in {BUSINESS.location} — a convenient photocopy shop for anyone in Ngara, near Parklands, the CBD and the surrounding estates. Ask us to confirm the collection time for your job.
           </p>
           <p className="mt-4 text-muted-foreground">
-            For affordable photocopying in Nairobi, send your document on WhatsApp and we'll confirm the price before we start.
+            For photocopying in Nairobi, send your document on WhatsApp and we will confirm the price before we start.
           </p>
           <div className="mt-8">
             <Button asChild size="lg">
@@ -148,7 +148,7 @@ function PhotocopyingPage() {
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             <Link to="/services/bulk-printing-ngara" className="group rounded-md border bg-background p-5 transition-colors hover:border-brand">
               <h3 className="font-bold group-hover:text-brand">Bulk printing in Ngara</h3>
-              <p className="mt-1 text-sm text-muted-foreground">High-volume document printing at affordable rates.</p>
+              <p className="mt-1 text-sm text-muted-foreground">High-volume document printing with quotations based on quantity and specifications.</p>
             </Link>
             <Link to="/services" className="group rounded-md border bg-background p-5 transition-colors hover:border-brand">
               <h3 className="font-bold group-hover:text-brand">All printing services</h3>
