@@ -68,7 +68,7 @@ function Index() {
             Printing &amp; photocopying, made easy<span className="text-brand">.</span>
           </h1>
           <p className="mt-5 max-w-xl text-base text-muted-foreground sm:mt-6 sm:text-lg">
-            From everyday document prints to high-volume jobs, stickers and business branding — get quality printing and photocopying in Ngara, Nairobi. Plus phone accessories for your everyday tech.
+            From everyday document prints to high-volume jobs, stickers and business branding — get document printing and photocopying in Ngara, Nairobi. Plus phone accessories for your everyday tech.
           </p>
           <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
             <Button asChild size="lg" className="h-12 w-full sm:h-11 sm:w-auto">
@@ -112,9 +112,9 @@ function Index() {
         <div className="container-site py-14 md:py-20">
           <div className="max-w-2xl">
             <p className="eyebrow">Bulk printing &amp; photocopying</p>
-            <h2 className="display mt-3 text-[2rem] leading-tight sm:text-4xl md:text-5xl">Big jobs, fair prices, ready fast.</h2>
+            <h2 className="display mt-3 text-[2rem] leading-tight sm:text-4xl md:text-5xl">Bulk printing for work and study.</h2>
             <p className="mt-5 text-muted-foreground">
-              Affordable high-volume printing and photocopying for university and college students, offices, NGOs and businesses — in black &amp; white or colour, with reliable turnaround.
+              High-volume printing and photocopying for university and college students, offices, NGOs and businesses — in black &amp; white or colour, with turnaround confirmed for each job.
             </p>
             <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
               <Button asChild size="lg" className="h-12 w-full sm:h-11 sm:w-auto">
@@ -131,7 +131,7 @@ function Index() {
               { text: "Academic notes, assignments and reports", icon: GraduationCap },
               { text: "Manuals and office documents", icon: FileText },
               { text: "Black & white and colour printing", icon: Palette },
-              { text: "Affordable rates for high-volume jobs", icon: Wallet },
+              { text: "Bulk rates for qualifying quantities", icon: Wallet },
             ]}
           />
           <p className="mt-5 text-sm font-semibold text-brand">200+ printed pages · Combine multiple documents and copies</p>
@@ -183,7 +183,7 @@ function Index() {
           <p className="eyebrow">Election &amp; campaign printing</p>
           <h2 className="display mt-3 text-[2rem] leading-tight sm:text-4xl md:text-5xl">Campaign materials that get you noticed.</h2>
           <p className="mt-5 text-muted-foreground">
-            Professional printing for candidates, campaign teams, political parties and organizations — from posters and flyers to stickers and branded campaign materials.
+            Printing for candidates, campaign teams, political parties and organizations — from posters and flyers to stickers and branded campaign materials.
           </p>
           <div className="mt-8">
             <Button asChild size="lg" className="btn-lift h-12 w-full sm:h-11 sm:w-auto">
@@ -201,7 +201,7 @@ function Index() {
           <h2 className="display text-2xl sm:text-3xl md:text-4xl">Printing, photocopy &amp; phone accessories in Ngara, Nairobi</h2>
           <div className="space-y-4 text-muted-foreground">
             <p>
-              Looking for reliable <Link to="/services" className="font-medium text-foreground underline underline-offset-4">printing services in Ngara, Nairobi</Link>? Walk in like you would at a cyber cafe in Ngara for document printing and <Link to="/services/photocopying-ngara" className="font-medium text-foreground underline underline-offset-4">photocopy services in Ngara</Link>, or send your file on WhatsApp and pick it up ready. We specialise in <Link to="/services/bulk-printing-ngara" className="font-medium text-foreground underline underline-offset-4">bulk printing in Ngara</Link> for students and businesses.
+              Looking for <Link to="/services" className="font-medium text-foreground underline underline-offset-4">printing services in Ngara, Nairobi</Link>? Walk in like you would at a cyber cafe in Ngara for document printing and <Link to="/services/photocopying-ngara" className="font-medium text-foreground underline underline-offset-4">photocopy services in Ngara</Link>, or send your file on WhatsApp and pick it up ready. We specialise in <Link to="/services/bulk-printing-ngara" className="font-medium text-foreground underline underline-offset-4">bulk printing in Ngara</Link> for students and businesses.
             </p>
             <p>
               We handle sticker printing for Nairobi businesses, bottle label printing for brands across Kenya, business cards, posters, flyers, custom branding and <Link to="/services" className="font-medium text-foreground underline underline-offset-4">campaign printing in Nairobi</Link> for the election season. We also stock <Link to="/shop" className="font-medium text-foreground underline underline-offset-4">phone accessories in Ngara</Link> — chargers, earbuds, cases, screen protectors and Oraimo gear.
