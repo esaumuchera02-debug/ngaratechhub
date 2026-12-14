@@ -573,7 +573,7 @@ function Admin() {
         </div>
       </div>
       {tab === "walkin" ? (
-        <section className="mt-8 max-w-none space-y-5">
+        <section className="mt-8 max-w-4xl space-y-5">
           {walkInCounterOrderId ? (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -632,11 +632,8 @@ function Admin() {
               <div><h2 className="text-xl font-bold">Walk-in Quick Checkout</h2><p className="mt-1 text-sm text-muted-foreground">Fast counter sales for accessories, printing and other services. Customer name is optional.</p></div>
               <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(360px,2fr)]">
                 <div className="min-w-0 space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">Build sale</h3>
-                    <span className="text-xs text-muted-foreground">Items & quantities</span>
-                  </div>
-                  <div className="flex flex-wrap gap-2" role="group" aria-label="Walk-in sale type">
+                  <h3 className="text-sm font-bold uppercase tracking-wide text-muted-foreground">Build sale</h3>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Walk-in sale type">
                 <Button type="button" variant={walkInMode === "products" ? "default" : "outline"} onClick={() => setWalkInMode("products")}>Shop products</Button>
                 <Button type="button" variant={walkInMode === "custom" ? "default" : "outline"} onClick={() => setWalkInMode("custom")}>Custom amount</Button>
               </div>
@@ -666,19 +663,17 @@ function Admin() {
                   <div className="flex justify-end border-t pt-3 text-sm font-bold">Custom subtotal: {formatKES(walkInCustomItems.reduce((sum, item) => sum + Number(item.quantity || 0) * Number(item.unitPrice || 0), 0))}</div>
                 </div>
               )}
-              
                 </div>
                 <aside className="min-w-0 space-y-4 xl:sticky xl:top-5">
                   <div className="rounded-xl border bg-card p-4">
                     <h3 className="mb-3 text-sm font-bold uppercase tracking-wide text-muted-foreground">Customer</h3>
-                    <div className="grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-2">
-                <div className="grid gap-1.5"><Label htmlFor="walkin-customer-name">Customer name (optional)</Label><Input id="walkin-customer-name" value={walkInName} onChange={(event) => setWalkInName(event.target.value)} placeholder="Walk-in Customer" maxLength={100} /></div>
-                <div className="grid gap-1.5"><Label htmlFor="walkin-customer-phone">{walkInPaymentMethod === "mpesa" ? "M-PESA phone number (required)" : "Customer WhatsApp / phone (optional)"}</Label><Input id="walkin-customer-phone" value={walkInPhone} onChange={(event) => setWalkInPhone(event.target.value)} placeholder="07XX XXX XXX" inputMode="tel" maxLength={16} /></div>
-                <div className="grid gap-1.5 sm:col-span-2"><Label htmlFor="walkin-billing-email">Customer email (optional)</Label><Input id="walkin-billing-email" type="email" autoComplete="email" value={walkInBillingEmail} onChange={(event) => setWalkInBillingEmail(event.target.value)} maxLength={254} placeholder="client@example.com" /></div>
-              </div>
-              
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="grid gap-1.5"><Label htmlFor="walkin-customer-name">Customer name (optional)</Label><Input id="walkin-customer-name" value={walkInName} onChange={(event) => setWalkInName(event.target.value)} placeholder="Walk-in Customer" maxLength={100} /></div>
+                      <div className="grid gap-1.5"><Label htmlFor="walkin-customer-phone">{walkInPaymentMethod === "mpesa" ? "M-PESA phone number (required)" : "Customer WhatsApp / phone (optional)"}</Label><Input id="walkin-customer-phone" value={walkInPhone} onChange={(event) => setWalkInPhone(event.target.value)} placeholder="07XX XXX XXX" inputMode="tel" maxLength={16} /></div>
+                      <div className="grid gap-1.5 sm:col-span-2"><Label htmlFor="walkin-billing-email">Customer email (optional)</Label><Input id="walkin-billing-email" type="email" autoComplete="email" value={walkInBillingEmail} onChange={(event) => setWalkInBillingEmail(event.target.value)} maxLength={254} placeholder="client@example.com" /></div>
+                    </div>
                   </div>
-                  <div className="rounded-xl border bg-card p-4 space-y-3">
+              <div className="rounded-xl border bg-card p-4 space-y-3">
                 <label className="flex items-center gap-2 text-sm font-semibold">
                   <input type="checkbox" checked={walkInIssueInvoice} onChange={(event) => setWalkInIssueInvoice(event.target.checked)} />
                   Issue proforma invoice (payment pending)
@@ -708,7 +703,7 @@ function Admin() {
                 {walkInPaymentMethod === "cash" && <p className="text-xs text-muted-foreground">Record cash received at the counter. The sale will be marked paid immediately.</p>}
                 <Button className="w-full sm:w-auto" disabled={walkInSending || (walkInMode === "products" ? Object.keys(walkInItems).length === 0 : walkInCustomItems.length === 0 || walkInCustomItems.some((item) => !item.description.trim() || !item.quantity || !item.unitPrice))} onClick={() => void sendWalkInPayment()}>{walkInSending ? "Processing…" : walkInIssueInvoice ? "Issue Proforma Invoice" : walkInPaymentMethod === "mpesa" ? "Send M-PESA Prompt" : "Record Paid Sale"}</Button>
               </div>
-            </aside>
+                </aside>
               </div>
             </>
           )}
@@ -754,13 +749,74 @@ function Admin() {
                   {paid ? (o.status === "completed" ? <p className="text-xs font-medium text-emerald-700">Fulfilment complete — this order has been marked as completed.</p> : <><Label className="text-xs">Fulfilment status</Label>
                     <select value={o.status} onChange={(e) => { const nextStatus = e.target.value; if (nextStatus === "cancelled") { setCancellationTarget(o); setRefundChoice(paid ? "pending" : "not_required"); } else { void applyOrderStatus(o.id, nextStatus); } }} className="h-9 rounded-md border bg-background px-3 text-sm">
                       {(o.fulfilment_method === "delivery" ? ["paid", "processing", "ready_for_dispatch", "shipped", "delivered", ...(o.status === "delivered" ? ["completed"] : []), "cancelled"] : ["paid", "processing", "ready_for_collection", "delivered", ...(o.status === "delivered" ? ["completed"] : []), "cancelled"]).map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}
-                    </select>
-                </aside>
+                    </select></>) : <p className="text-xs text-muted-foreground">Payment is not confirmed. Fulfilment status updates are available after payment confirmation.</p>}
+                  {paid && o.status !== "completed" && o.status !== "cancelled" && <div className="flex flex-wrap gap-2">
+                    {o.fulfilment_method === "delivery" && ["paid", "processing"].includes(o.status) && <Button size="sm" onClick={() => void applyOrderStatus(o.id, "ready_for_dispatch")}>Ready for Dispatch</Button>}
+                    {o.fulfilment_method !== "delivery" && ["paid", "processing"].includes(o.status) && <Button size="sm" onClick={() => void applyOrderStatus(o.id, "ready_for_collection")}>Ready for Collection</Button>}
+                    {o.fulfilment_method === "delivery" && o.status === "ready_for_dispatch" && <Button size="sm" onClick={() => void applyOrderStatus(o.id, "shipped")}>Mark Dispatched</Button>}
+                    {o.fulfilment_method === "delivery" && o.status === "shipped" && <Button size="sm" onClick={() => void applyOrderStatus(o.id, "delivered")}>Mark Delivered</Button>}
+                    {o.fulfilment_method !== "delivery" && o.status === "ready_for_collection" && <Button size="sm" onClick={() => void applyOrderStatus(o.id, "delivered")}>Handed Over</Button>}
+                    {o.status === "delivered" && <Button size="sm" onClick={() => void applyOrderStatus(o.id, "completed")}>Mark Completed</Button>}
+                  </div>}
+                  {o.status === "ready_for_collection" && o.customer_email && !o.collection_reminder_sent_at && <Button size="sm" variant="outline" onClick={async () => { try { const result = await sendShopReminder({ data: { orderId: o.id } }); if (result.sent) toast.success("Collection reminder email sent."); else toast.warning("Email was suppressed; use WhatsApp."); await qc.invalidateQueries({ queryKey: ["admin-orders"] }); } catch (error) { toast.error(error instanceof Error ? error.message : "Could not send reminder."); } }}>Send Pickup Reminder Email</Button>}
+                  {phone && <a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent(o.fulfilment_method === "delivery" ? "Hello " + (o.customer_name || "there") + ", this is Ngara Tech Hub regarding order " + String(o.id).slice(0, 8).toUpperCase() + ".\nItems: " + items.map((item: any) => (item.name ?? "Product") + " × " + (item.quantity ?? 1)).join(", ") + "\nDelivery zone: " + (o.delivery_zone === "ngara_cbd" ? "Ngara & Nairobi CBD" : o.delivery_zone === "other_nairobi" ? "Other Nairobi areas" : o.delivery_zone === "outside_nairobi" ? "Outside Nairobi" : "Not recorded") + "\nDelivery address: " + (o.delivery_address ?? "Not supplied") + "\nOrder total: " + formatKES(o.amount_kes) + "\nPlease confirm the rider delivery fee and estimated delivery time before dispatch." : "Hello " + (o.customer_name || "there") + ", " + (o.status === "ready_for_collection" ? "your order at Ngara Tech Hub is packed and ready for collection." : o.status === "ready_for_dispatch" || o.status === "shipped" ? "your order is being prepared for dispatch. We will coordinate delivery with you." : "this is Ngara Tech Hub regarding your order " + String(o.id).slice(0, 8).toUpperCase() + "."))} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-whatsapp px-3 py-2 text-xs font-semibold text-whatsapp-foreground">{o.fulfilment_method === "delivery" ? "Confirm Delivery on WhatsApp" : o.status === "ready_for_collection" ? "Notify Ready on WhatsApp" : o.status === "ready_for_dispatch" || o.status === "shipped" ? "Send Dispatch Update" : "Contact on WhatsApp"}</a>}
+                </div>
+              </li>;
+            })}
+            {cancellationTarget && <li className="list-none border-t bg-background p-4 sm:p-5">
+              <div className="mx-auto max-w-xl rounded-xl border border-destructive/30 bg-card p-5 shadow-sm">
+                <div className="flex items-start justify-between gap-3"><div><p className="text-lg font-bold">Confirm order cancellation</p><p className="mt-1 text-sm text-muted-foreground">Order {String(cancellationTarget.id).slice(0, 8).toUpperCase()} · {formatKES(cancellationTarget.amount_kes)}</p></div><span className="rounded-full bg-destructive/10 px-2 py-1 text-xs font-semibold text-destructive">Cannot be undone here</span></div>
+                <p className="mt-3 rounded-lg bg-secondary/60 p-3 text-sm">Cancelling stops fulfilment. It does <strong>not</strong> reverse the M-Pesa payment or automatically send money back to the customer.</p>
+                <div className="mt-4 grid gap-3">
+                  <div className="grid gap-1.5"><Label>Reason for cancellation</Label><select value={cancellationReason} onChange={(e) => setCancellationReason(e.target.value)} className="h-10 rounded-md border bg-background px-3 text-sm"><option value="customer_request">Customer requested cancellation</option><option value="item_unavailable">Product unavailable</option><option value="payment_or_order_issue">Payment or order issue</option><option value="other">Other</option></select></div>
+                  <div className="grid gap-1.5"><Label>Refund handling</Label><select value={refundChoice} onChange={(e) => setRefundChoice(e.target.value)} className="h-10 rounded-md border bg-background px-3 text-sm"><option value="pending">Refund pending — money still owed</option><option value="completed">Refund completed — money already returned</option><option value="not_required">No refund agreed / required</option></select></div>
+                  {refundChoice === "completed" && <div className="grid gap-1.5"><Label>Refund transaction reference (optional)</Label><Input value={refundReference} onChange={(e) => setRefundReference(e.target.value)} placeholder="Enter M-Pesa refund reference" maxLength={120} /></div>}
+                  <p className="text-xs text-muted-foreground">Only select “Refund completed” after you have actually sent and verified the refund.</p>
+                  <div className="flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" disabled={cancellationSaving} onClick={() => setCancellationTarget(null)}>Go back</Button><Button type="button" variant="destructive" disabled={cancellationSaving} onClick={() => void confirmCancellation()}>{cancellationSaving ? "Cancelling…" : "Confirm cancellation"}</Button></div>
+                </div>
               </div>
-            </>
-          )}
+            </li>}
+            {orders.isError && <li className="p-6 text-sm text-destructive">Could not load shop orders: {orders.error instanceof Error ? orders.error.message : "Please refresh and try again."}</li>}
+            {orders.data?.length === 0 && !orders.isError && <li className="p-6 text-sm text-muted-foreground">No shop orders yet.</li>}
+            {orders.data && orders.data.length > 0 && !orders.data.some((o) => orderOverviewFilter === "all" || (orderOverviewFilter === "new" && ["pending_payment", "paid"].includes(o.status)) || (orderOverviewFilter === "completed" && o.status === "completed") || (orderOverviewFilter === "cancelled" && o.status === "cancelled") || (orderOverviewFilter === "refunds" && o.status === "cancelled" && o.refund_status === "pending") || (orderOverviewFilter === "processing" && o.status === "processing") || (orderOverviewFilter === "collection" && o.status === "ready_for_collection") || (orderOverviewFilter === "dispatch" && o.status === "ready_for_dispatch")) && <li className="p-6 text-sm text-muted-foreground">No orders match this overview filter.</li>}
+          </ul>
+        </div>
+      ) : tab === "print" ? (
+        <section className="mt-8 space-y-4">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div><h2 className="text-xl font-bold">Print orders</h2><p className="mt-1 text-sm text-muted-foreground">Review customer requirements and artwork, prepare quotations, record deposits and update production progress. These are separate from Shop checkout orders.</p></div>
+            <Button size="sm" variant="outline" onClick={() => qc.invalidateQueries({ queryKey: ["admin-print-orders"] })}>Refresh print orders</Button>
+          </div>
+          {(printOrders.data ?? []).map((order: any) => {
+            const edit = printEdits[order.id] ?? { quote: order.quote_kes == null ? "" : String(order.quote_kes), deposit: String(order.deposit_kes ?? 0), email: String(order.email ?? "") };
+            const statuses = ["received","reviewing","quoted","awaiting_deposit","approved","in_production","tape_binding","ready_for_collection","completed","cancelled"];
+            const phone = String(order.phone ?? "").replace(/\D/g, "").replace(/^0/, "254");
+            return <article key={order.id} className={"rounded-xl border bg-white p-5 shadow-sm " + (order.print_status === "received" ? "border-l-4 border-l-[#FF6F61]" : "")}>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div><p className="font-semibold">{order.name} <span className="ml-2 text-xs font-normal text-muted-foreground">· {order.print_reference}</span></p><p className="mt-1 text-xs text-muted-foreground">{order.phone} · {order.email} · {new Date(order.created_at).toLocaleString("en-KE")}</p><p className="mt-1 text-sm font-medium">{order.service}</p></div>
+                <span className="rounded-full bg-[#eef6fb] px-3 py-1 text-xs font-semibold capitalize">{String(order.print_status ?? "received").replaceAll("_", " ")}</span>
+              </div>
+              <p className="mt-4 whitespace-pre-wrap rounded-lg bg-[#f7f9fc] p-3 text-sm">{order.message}</p>
+              {Array.isArray(order.attachments) && order.attachments.length > 0 && <div className="mt-3 flex flex-wrap gap-2"><p className="w-full text-xs font-semibold text-muted-foreground">Uploaded artwork & documents</p>{order.attachments.map((file: any, index: number) => <Button key={file.path ?? index} size="sm" variant="outline" onClick={async () => { const preview = window.open("about:blank", "_blank"); if (!preview) { toast.error("Allow pop-ups to open this attachment"); return; } try { const { data: sessionData } = await supabase.auth.getSession(); const accessToken = sessionData.session?.access_token; if (!accessToken) throw new Error("Your admin session has expired"); const response = await fetch("/api/admin/print-files?path=" + encodeURIComponent(file.path), { headers: { Authorization: "Bearer " + accessToken } }); if (!response.ok) throw new Error("Attachment access was denied"); const blob = await response.blob(); const objectUrl = URL.createObjectURL(blob); preview.location.href = objectUrl; window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000); } catch (cause) { preview.close(); toast.error(cause instanceof Error ? cause.message : "Could not open attachment"); } }}>{file.name || "Print attachment"}</Button>)}</div>}
+              <div className="mt-5 grid gap-3 rounded-lg border bg-[#fbfcfe] p-4 md:grid-cols-3">
+                <div className="grid gap-1.5"><Label htmlFor={"print-status-" + order.id}>Production status</Label><select id={"print-status-" + order.id} defaultValue={order.print_status ?? "received"} className="h-10 rounded-md border bg-background px-3 text-sm">{statuses.map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}</select></div>
+                <div className="grid gap-1.5"><Label htmlFor={"print-email-" + order.id}>Customer email for updates</Label><Input id={"print-email-" + order.id} type="email" maxLength={255} autoComplete="email" value={edit.email} onChange={(e) => setPrintEdits((old) => ({ ...old, [order.id]: { ...edit, email: e.target.value } }))} placeholder="client@example.com" /></div>
+                <div className="grid gap-1.5"><Label htmlFor={"print-quote-" + order.id}>Quotation (KES)</Label><Input id={"print-quote-" + order.id} type="number" min="0" step="1" value={edit.quote} onChange={(e) => setPrintEdits((old) => ({ ...old, [order.id]: { ...edit, quote: e.target.value } }))} placeholder="Not quoted yet" /></div>
+                <div className="grid gap-1.5"><Label htmlFor={"print-deposit-" + order.id}>Deposit recorded (KES)</Label><Input id={"print-deposit-" + order.id} type="number" min="0" step="1" value={edit.deposit} onChange={(e) => setPrintEdits((old) => ({ ...old, [order.id]: { ...edit, deposit: e.target.value } }))} /></div>
+                <div className="md:col-span-3 flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-xs text-muted-foreground">{order.quote_kes == null ? "No quotation sent" : "Balance: " + formatKES(Math.max(0, Number(order.quote_kes) - Number(order.deposit_kes ?? 0)))} · Last updated {new Date(order.print_updated_at || order.created_at).toLocaleString("en-KE")}</p>
+                  <Button size="sm" onClick={async () => { const status = (document.getElementById("print-status-" + order.id) as HTMLSelectElement | null)?.value ?? "received"; const quoteKes = edit.quote.trim() === "" ? null : Number(edit.quote); const depositKes = Number(edit.deposit || 0); if ((quoteKes !== null && (!Number.isSafeInteger(quoteKes) || quoteKes < 0)) || !Number.isSafeInteger(depositKes) || depositKes < 0 || (quoteKes === null && depositKes > 0) || (quoteKes !== null && depositKes > quoteKes)) { toast.error("Enter a valid quotation and a deposit that does not exceed it."); return; } try { const email = edit.email.trim(); if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast.error("Enter a valid customer email address."); return; } const result = await savePrintOrder({ data: { id: order.id, status: status as "received" | "reviewing" | "quoted" | "awaiting_deposit" | "approved" | "in_production" | "tape_binding" | "ready_for_collection" | "completed" | "cancelled", quoteKes, depositKes, email: email || null } }); if (status === "ready_for_collection") { if (result.customerEmailSent) toast.success("Print order updated. Ready-for-collection email sent to the customer."); else if (!order.email) toast.success("Print order updated. No customer email was provided."); else toast.warning("Print order updated, but the customer email could not be sent. Check the email configuration/logs."); } else toast.success("Print order updated."); await qc.invalidateQueries({ queryKey: ["admin-print-orders"] }); } catch (cause) { toast.error(cause instanceof Error ? cause.message : "Could not update print order."); } }}>Save status & quotation</Button>
+                </div>
+              </div>
+              {order.print_status === "ready_for_collection" && order.email && !order.collection_reminder_sent_at && <Button size="sm" variant="outline" onClick={async () => { try { const result = await sendPrintReminder({ data: { id: order.id } }); if (result.sent) toast.success("Collection reminder email sent."); else toast.warning("Email was suppressed; use WhatsApp."); await qc.invalidateQueries({ queryKey: ["admin-print-orders"] }); } catch (error) { toast.error(error instanceof Error ? error.message : "Could not send reminder."); } }}>Send Pickup Reminder Email</Button>}
+              {phone && <div className="mt-3 flex flex-wrap gap-2"><a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + order.name + ", this is Ngara Tech Hub regarding print order " + order.print_reference + ".")} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-whatsapp px-3 py-2 text-xs font-semibold text-whatsapp-foreground">Contact on WhatsApp</a>{order.print_status === "ready_for_collection" && <a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + order.name + ", your print job is ready for collection!\n\nReference: " + order.print_reference + "\nService: " + order.service + "\n" + (order.quote_kes != null ? "Quoted total: " + formatKES(Number(order.quote_kes)) + "\nDeposit recorded: " + formatKES(Number(order.deposit_kes ?? 0)) + "\nBalance: " + formatKES(Math.max(0, Number(order.quote_kes) - Number(order.deposit_kes ?? 0))) + "\n" : "") + "\nPlease collect it from Ngara Tech Hub, Highlands Plaza, Ngara (opposite Qwetu Parklands). Kindly share your reference when you arrive. Thank you!")} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-whatsapp px-3 py-2 text-xs font-bold text-whatsapp-foreground">Notify Ready for Collection</a>}{edit.quote.trim() !== "" && Number.isSafeInteger(Number(edit.quote)) && Number(edit.quote) >= 0 && <a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + order.name + ", thank you for choosing Ngara Tech Hub.\n\nQuotation for " + order.service + " (Ref: " + order.print_reference + ")\nTotal: " + formatKES(Number(edit.quote)) + "\nDeposit: " + formatKES(Number(edit.deposit || 0)) + "\nBalance: " + formatKES(Math.max(0, Number(edit.quote) - Number(edit.deposit || 0))) + "\nTurnaround: to be confirmed after final artwork and production review.\n\nPlease confirm if you would like us to proceed.")} target="_blank" rel="noreferrer" className="inline-flex rounded-md border border-primary px-3 py-2 text-xs font-semibold text-primary">Send WhatsApp Quotation</a>}</div>}
+            </article>;
+          })}
+          {printOrders.isLoading && <p className="rounded-xl border bg-white p-6 text-sm text-muted-foreground">Loading print orders…</p>}
+          {printOrders.isError && <p className="rounded-xl border bg-white p-6 text-sm text-destructive">Could not load print orders. Please refresh.</p>}
+          {printOrders.data?.length === 0 && !printOrders.isError && <p className="rounded-xl border bg-white p-6 text-sm text-muted-foreground">No online print orders yet.</p>}
         </section>
-      ) : tab === "orders" ? (? (
+      ) : tab === "analytics" ? (
         <section className="mt-8 space-y-6">
       <div className="rounded-2xl border border-border bg-card p-4 sm:p-5">
         <div className="mb-3 flex items-center justify-between"><h2 className="text-lg font-bold text-foreground">Business overview</h2><p className="text-xs text-muted-foreground">Auto-refreshes every 30 seconds</p></div>
