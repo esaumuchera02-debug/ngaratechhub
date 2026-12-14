@@ -8,6 +8,7 @@ const reviewInput = z.object({
   phone: z.string().trim().max(20).optional().default(""),
   rating: z.number().int().min(1).max(5),
   reviewText: z.string().trim().min(10).max(1200),
+  ageGuardianConfirmed: z.literal(true),
 });
 
 export const submitProductReview = createServerFn({ method: "POST" })
@@ -23,6 +24,7 @@ export const submitProductReview = createServerFn({ method: "POST" })
     if (rateError || !allowed) throw new Error("Too many review submissions. Please try again later.");
     const { data: review, error } = await supabaseAdmin.from("product_reviews").insert({
       product_id: data.productId,
+      age_guardian_confirmed_at: new Date().toISOString(),
       customer_name: data.name,
       customer_email: email,
       customer_phone: data.phone.trim() || null,
