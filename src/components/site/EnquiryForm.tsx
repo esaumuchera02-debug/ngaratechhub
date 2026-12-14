@@ -37,6 +37,7 @@ export function EnquiryForm({
     e.preventDefault();
     if (submitting) return;
     const form = e.currentTarget;
+    if (!ageGuardianConfirmed) { setSubmitError("Please confirm the adult or parent/guardian declaration."); return; }
     const parsed = schema.safeParse(Object.fromEntries(new FormData(form)));
     if (!parsed.success) {
       const errs: Record<string, string> = {};
@@ -51,6 +52,7 @@ export function EnquiryForm({
       await submitEnquiry({ data: { ...parsed.data, kind } });
       setSubmitted(true);
       form.reset();
+      setAgeGuardianConfirmed(false);
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : "We couldn't submit your enquiry. Please try again.");
     } finally {
