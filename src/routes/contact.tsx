@@ -18,7 +18,8 @@ export const Route = createFileRoute("/contact")({
   component: Contact,
 });
 
-function Contact() {\n  const [mapLoaded, setMapLoaded] = useState(false);
+function Contact() {
+  const [mapLoaded, setMapLoaded] = useState(false);
   return (
     <section className="container-site pb-10 pt-16 md:pt-24">
       <p className="eyebrow">Contact</p>
