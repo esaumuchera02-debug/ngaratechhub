@@ -795,6 +795,10 @@ function CustomerAccountPage() {
                     <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Note from Ngara Tech Hub</p>
                     <p className="mt-1 whitespace-pre-wrap text-sm">{request.admin_notes}</p>
                   </div>}
+                  {request.status === "completed" && ["access", "portability"].includes(request.request_type) && !request.export_generated_at && <div role="status" className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3">
+                    <p className="text-sm font-bold">Your request is marked complete, but your download is not ready</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Ngara Tech Hub still needs to generate and attach your secure data package. Please contact us and quote this request reference: {request.id.slice(0, 8).toUpperCase()}.</p>
+                  </div>}
                   {request.status === "completed" && request.export_generated_at && ["access", "portability"].includes(request.request_type) && <div className="mt-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3">
                     <p className="text-sm font-bold">Your data report is ready</p>
                     <p className="mt-1 text-xs text-muted-foreground">Generated {new Date(request.export_generated_at).toLocaleDateString("en-KE")}. Your private download link expires after five minutes.</p>
