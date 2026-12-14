@@ -22,11 +22,11 @@ function PrivacyRequestsAdmin() {
   const qc = useQueryClient();
   const fetchRequests = useServerFn(getAdminPrivacyRequests);
   const saveRequest = useServerFn(updateAdminPrivacyRequest);
+  const authHeaders = async () => { const { data } = await supabase.auth.getSession(); const token = data.session?.access_token; if (!token) throw new Error("Please sign in again."); return { Authorization: `Bearer ${token}` }; };
   const requests = useQuery({ queryKey: ["admin-privacy-requests"], queryFn: async () => fetchRequests({ data: {}, headers: await authHeaders() }), refetchInterval: 30_000 });
   const [drafts, setDrafts] = useState<Record<string, { status: "received" | "identity_verification_required" | "in_progress" | "completed" | "declined"; notes: string }>>({});
   const [saving, setSaving] = useState<string | null>(null);
   const rows = requests.data ?? [];
-  const authHeaders = async () => { const { data } = await supabase.auth.getSession(); const token = data.session?.access_token; if (!token) throw new Error("Please sign in again."); return { Authorization: `Bearer ${token}` }; };
   return <main className="container-site min-h-screen py-10">
     <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="eyebrow">Restricted admin workspace</p><h1 className="display mt-2 text-3xl">Privacy requests</h1><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Only authorised admins can view these requests. Verify the requester before disclosing, correcting or deleting personal information. Record the action taken and any lawful retention reason.</p></div><Link to="/admin" className="rounded-lg border px-4 py-2 text-sm font-semibold hover:bg-muted">Back to admin</Link></div>
     <div className="mt-7 flex flex-wrap gap-2 text-xs"><span className="rounded-full bg-muted px-3 py-1.5">{rows.filter((r) => !["completed","declined"].includes(r.status)).length} open</span><span className="rounded-full bg-muted px-3 py-1.5">{rows.filter((r) => r.status === "completed").length} completed</span></div>
