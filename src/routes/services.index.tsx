@@ -172,7 +172,7 @@ function PrintHeroEstimator() {
         </div>
         {jobType === "bulk" && <p className="mt-1.5 text-xs text-muted-foreground">Minimum {BULK_MIN_PAGES} total pages · white 80gsm paper · no binding</p>}
         {jobType === "document" && <p className="mt-1.5 text-xs text-muted-foreground">Ask us to confirm same-visit availability for small jobs</p>}
-        {jobType === "cards" && <p className="mt-1.5 text-xs text-muted-foreground">Quality card stock · design and finishing confirmed separately</p>}
+        {jobType === "cards" && <p className="mt-1.5 text-xs text-muted-foreground">Card-stock options · design and finishing confirmed separately</p>}
         {!validQuantity && <p role="alert" className="mt-1 text-xs text-destructive">Enter at least {minimum} {unit}.</p>}
       </div>
       <div className="mt-4 rounded-xl border bg-background/70 p-3">
@@ -414,7 +414,7 @@ function PrintBundles() {
       tag: "For businesses",
       title: "Business launch stationery pack",
       image: PHOTOS.corporate,
-      alt: "Professional business stationery and branded corporate print materials",
+      alt: "Printed business stationery and branded corporate print materials",
       included: ["200 business cards · KES 2,000", "50 branded letterheads · KES 2,250", "50 branded envelopes · KES 1,250"],
       price: "Complete pack · KES 5,500",
       note: "Artwork and design requirements confirmed before production",
