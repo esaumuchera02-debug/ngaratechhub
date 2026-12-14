@@ -19,7 +19,7 @@ export const Route = createFileRoute("/about")({
 
 const VALUES = [
   { t: "Accessibility", d: "Technology and print should be within reach of everyone — students, families and growing businesses." },
-  { t: "Reliability", d: "We keep our word on quality, timelines and pricing so you can plan with confidence." },
+  { t: "Reliability", d: "We aim to confirm the job scope, timeline and price before production begins." },
   { t: "Craft", d: "Every print is checked, every accessory chosen with care. Details matter." },
   { t: "Community", d: "We're proudly part of Ngara, and we serve our neighbours like family." },
 ];
