@@ -525,7 +525,6 @@ function Admin() {
               ["walkin", "Walk-in checkout", "↗"],
               ["print", "Print orders", "▧"],
               ["enquiries", "Enquiries", "✉"],
-              ["privacy-requests", "Privacy requests", "⚿"],
             ] as const).map(([key, label, glyph]) => (
               <button key={key} type="button" onClick={() => setTab(key)} className={`flex items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition-colors ${tab === key ? "bg-[#38B6F8] text-white shadow-lg shadow-black/10" : "text-white/70 hover:bg-white/10 hover:text-white"}`}>
                 <span className="flex items-center gap-3"><span className="w-5 text-center text-base">{glyph}</span>{label}</span>
