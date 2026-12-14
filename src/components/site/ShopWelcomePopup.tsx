@@ -135,6 +135,7 @@ export function ShopWelcomePopup() {
             <button type="submit" disabled={submitting} className="flex h-12 w-full items-center justify-center rounded-xl px-4 text-sm font-extrabold text-black shadow-lg transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60" style={{ backgroundColor: BRAND_BLUE }}>{submitting ? "Saving your details…" : "Claim my 5% discount"}</button>
           </form>
           <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-[10px] text-black/55"><ShieldCheck className="h-3.5 w-3.5 shrink-0" /> One welcome offer per eligible first-time customer. Email verification is required at checkout.</p>
+          <p className="mt-2 text-center text-[10px] leading-4 text-black/55">Your details are used to manage the welcome offer and verify eligibility. WhatsApp marketing is optional. Read our <a href="/privacy" className="font-semibold underline">Privacy Policy</a>.</p>
           <button type="button" onClick={dismiss} className="mt-3 w-full text-center text-xs text-black/55 underline underline-offset-4">No thanks</button>
         </div>
       </section>
