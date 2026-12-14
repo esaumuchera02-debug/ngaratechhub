@@ -71,7 +71,7 @@ The repository records stock-photo identifiers and creator names in `src/lib/pho
 
 **Owner-supplied / local assets requiring provenance confirmation:** `bottle-label.png`, `branded-merch.png`, `business-cards.png`, `phone-accessories.jpg`, and `shopfront.jpg`. The repository contains asset pointers but no signed ownership/licence release. Confirm these are original business photos/artwork or retain permission from the rights holder.
 
-**Fonts:** Manrope is loaded from Google Fonts. The font is not self-hosted and no font licence copy is stored in this repository. Retain the Google Fonts licence reference or self-host the official font files with their licence notice.
+**Fonts:** Manrope is loaded from Google Fonts and is listed in the official Google Fonts catalogue under the SIL Open Font License 1.1 (Copyright 2018 The Manrope Project Authors). This permits embedding and use with software subject to the OFL conditions; the site does not bundle font files in this repository. If the font is self-hosted or redistributed later, include the full OFL notice with the font files. Official licence: https://github.com/google/fonts/blob/main/ofl/manrope/OFL.txt.
 
 ## Official reference links
 
