@@ -250,6 +250,11 @@ export const generatePrivacyDataExport = createServerFn({ method: "POST" })
       await supabaseAdmin.storage.from("privacy-data-exports").remove([storagePath]);
       throw new Error("The data package was generated but could not be attached to the request. Please retry.");
     }
+    await sendPrivacyAdminEmail({
+      customerEmail: request.email, reference: request.id.slice(0, 8).toUpperCase(),
+      requestType: request.request_type, status: "export_generated",
+      accountUrl: PRIVACY_ACCOUNT_URL,
+    }, `privacy-admin-export-generated:${request.id}:${generatedAt}`);
     return { generatedAt };
   });
 
