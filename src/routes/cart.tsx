@@ -39,7 +39,7 @@ function CartPage() {
     const target = checkoutRef.current;
     if (!target || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(([entry]) => {
-      setCheckoutVisible(entry.isIntersecting);
+      setCheckoutVisible(entry?.isIntersecting ?? false);
     }, { threshold: 0.12 });
     observer.observe(target);
     return () => observer.disconnect();

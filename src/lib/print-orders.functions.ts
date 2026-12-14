@@ -160,7 +160,7 @@ export const updatePrintOrder = createServerFn({ method: "POST" })
         deposit_kes: data.depositKes,
         email: data.email,
         print_updated_at: new Date().toISOString(),
-      })
+      } as never)
       .eq("id", data.id).eq("kind", "print_order")
       .select("id,name,phone,email,service,print_reference,print_status,quote_kes,deposit_kes")
       .single();

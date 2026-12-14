@@ -79,7 +79,7 @@ export const Route = createFileRoute("/api/cron/collection-reminders")({
               idempotencyKey: `collection-reminder:shop:48h:${order.id}:${order.ready_for_collection_at}`,
             });
             if (sent.sent) {
-              const { error } = await supabaseAdmin.from("orders").update({ collection_reminder_48h_sent_at: new Date().toISOString() })
+              const { error } = await supabaseAdmin.from("orders").update({ collection_reminder_48h_sent_at: new Date().toISOString() } as never)
                 .eq("id", order.id).eq("status", "ready_for_collection").is("collection_reminder_48h_sent_at", null);
               if (error) throw error;
               summary.shop48hSent++;

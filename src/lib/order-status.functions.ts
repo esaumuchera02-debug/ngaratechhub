@@ -72,7 +72,7 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
       throw new Error("Cancellation details can only be saved when cancelling an order.");
     }
 
-    const updatePayload: Database["public"]["Tables"]["orders"]["Update"] = { status: data.status };
+    const updatePayload: Database["public"]["Tables"]["orders"]["Update"] & { collection_reminder_48h_sent_at?: string | null } = { status: data.status };
     if (data.status === "ready_for_collection") { updatePayload.ready_for_collection_at = new Date().toISOString(); updatePayload.collection_reminder_sent_at = null; updatePayload.collection_reminder_48h_sent_at = null; }
     if (data.status === "paid") updatePayload["paid_at"] = new Date().toISOString();
     if (data.status === "completed") updatePayload["completed_at"] = new Date().toISOString();
@@ -83,7 +83,7 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
       updatePayload["refunded_at"] = data.cancellation.refundStatus === "completed" ? new Date().toISOString() : null;
     }
     const { error: updateError } = await supabaseAdmin.from("orders")
-      .update(updatePayload).eq("id", data.orderId);
+      .update(updatePayload as never).eq("id", data.orderId);
     if (updateError) {
       console.error("[ADMIN] Order status update failed", {
         orderId: data.orderId,
