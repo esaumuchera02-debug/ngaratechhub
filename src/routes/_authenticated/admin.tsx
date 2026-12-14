@@ -573,7 +573,7 @@ function Admin() {
         </div>
       </div>
       {tab === "walkin" ? (
-        <section className="mt-8 max-w-4xl space-y-5">
+        <section className="mt-8 max-w-none space-y-5">
           {walkInCounterOrderId ? (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3">
