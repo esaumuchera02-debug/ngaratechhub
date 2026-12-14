@@ -49,7 +49,7 @@ export function EnquiryForm({
     setSubmitError("");
     setSubmitting(true);
     try {
-      await submitEnquiry({ data: { ...parsed.data, kind } });
+      await submitEnquiry({ data: { ...parsed.data, kind, ageGuardianConfirmed: true } });
       setSubmitted(true);
       form.reset();
       setAgeGuardianConfirmed(false);
