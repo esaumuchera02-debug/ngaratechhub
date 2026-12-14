@@ -120,6 +120,7 @@ function CustomerAccountPage() {
   const [sending, setSending] = useState(false);
   const [authMode, setAuthMode] = useState<"password" | "signup" | "otp" | "magic" | "forgot">("password");
   const [fullName, setFullName] = useState("");
+  const [ageGuardianConfirmed, setAgeGuardianConfirmed] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState("");
   const [password, setPassword] = useState("");
   const [otp, setOtp] = useState("");
@@ -360,6 +361,7 @@ function CustomerAccountPage() {
         setAuthMode("password");
         return;
       } else if (authMode === "signup") {
+        if (!ageGuardianConfirmed) { toast.error("Confirm the adult or parent/guardian declaration to continue."); return; }
         const referralFromUrl = new URL(window.location.href).searchParams.get("ref");
         if (referralFromUrl && /^[A-Za-z0-9]{8}$/.test(referralFromUrl)) {
           window.localStorage.setItem("nth_referral_code", referralFromUrl);
@@ -375,7 +377,7 @@ function CustomerAccountPage() {
           password,
           options: {
             emailRedirectTo: emailRedirect.toString(),
-            data: { full_name: fullName.trim() },
+            data: { full_name: fullName.trim(), age_guardian_confirmation: true, age_guardian_confirmation_version: "2026-12-14", age_guardian_confirmed_at: new Date().toISOString() },
           },
         });
         if (authError) throw authError;
@@ -581,7 +583,7 @@ function CustomerAccountPage() {
                   {sending ? "Please wait…" : authMode === "signup" ? "Create Account" : authMode === "forgot" ? "Send Reset Link" : authMode === "otp" ? (otpSent ? "Verify Code & Sign In" : "Send One-Time Code") : authMode === "magic" ? "Email Me a Sign-in Link" : "Login"}
                   {!sending && <ShieldCheck size={17} />}
                 </button>
-                {authMode === "signup" && <p className="text-center text-xs leading-relaxed text-muted-foreground">We use your details to create your account and provide order and print-job services. By creating an account, you acknowledge our <a href="/privacy" className="font-semibold underline">Privacy Policy</a> and <a href="/terms" className="font-semibold underline">Terms of Service</a>.</p>}
+                {authMode === "signup" && <label className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><input type="checkbox" checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} required className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I confirm I am 18 or older, or I am the parent/guardian creating this account and consenting to the processing of the child’s information for the requested account and services. <a href="/privacy" className="font-semibold underline">Privacy Policy</a> · <a href="/terms" className="font-semibold underline">Terms</a>.</span></label>}
               </form>
               {authMode === "password" && (
                 <div className="order-1 mx-auto mt-0 w-full max-w-md">
