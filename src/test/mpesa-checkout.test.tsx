@@ -33,6 +33,7 @@ async function startPayment() {
   fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Test Customer" } });
   fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "test@example.com" } });
   fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
+  fireEvent.click(screen.getByRole("checkbox", { name: /I confirm I am 18 or older/ }));
   fireEvent.click(screen.getByRole("checkbox", { name: /Claim your optional 5% first-order discount/ }));
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Email me a verification code" })); await Promise.resolve(); });
   fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
@@ -49,6 +50,7 @@ async function startPayment() {
       data: expect.objectContaining({
         customerName: "Test Customer",
         customerEmail: "test@example.com",
+        ageGuardianConfirmed: true,
         requestFirstOrderDiscount: true,
         verificationToken: "verified-token-for-test",
         sessionId: "123e4567-e89b-42d3-a456-426614174002",
@@ -89,12 +91,14 @@ describe("M-PESA checkout status feedback", () => {
     fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Delivery Customer" } });
     fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "delivery@example.com" } });
     fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
+    fireEvent.click(screen.getByRole("checkbox", { name: /I confirm I am 18 or older/ }));
     fireEvent.click(screen.getByRole("checkbox", { name: /I understand the M-PESA amount above covers products only/ }));
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pay KES 600 via M-PESA STK" })); await Promise.resolve(); });
     expect(mocks.initiate).toHaveBeenCalledWith({
       data: {
         customerName: "Delivery Customer",
         customerEmail: "delivery@example.com",
+        ageGuardianConfirmed: true,
         requestFirstOrderDiscount: false,
         pointsToRedeem: 0,
         phone: "0712345678",
