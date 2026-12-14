@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { submitProductReview } from "@/lib/product-review.functions";
 import { useQuery } from "@tanstack/react-query";
 import { Star, ChevronDown, ChevronUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -18,6 +20,7 @@ export function ProductReviews({ productId }: { productId: string }) {
   const [saving, setSaving] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [filter, setFilter] = useState<number | null>(null);
+  const saveReview = useServerFn(submitProductReview);
   const reviews = useQuery({
     queryKey: ["product-reviews", productId],
     queryFn: async () => {
@@ -33,19 +36,14 @@ export function ProductReviews({ productId }: { productId: string }) {
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true);
-    const { error } = await supabase.from("product_reviews").insert({
-      product_id: productId,
-      customer_name: name.trim(),
-      customer_email: email.trim().toLowerCase(),
-      customer_phone: phone.trim() || null,
-      rating,
-      review_text: reviewText.trim(),
-      status: "pending",
-      verified_purchase: false,
-      order_id: null,
-    });
+    try {
+      await saveReview({ data: { productId, name: name.trim(), email: email.trim(), phone: phone.trim(), rating, reviewText: reviewText.trim() } });
+    } catch {
+      setSaving(false);
+      toast.error("We couldn't submit your review. Please try again.");
+      return;
+    }
     setSaving(false);
-    if (error) { toast.error("We couldn't submit your review. Please try again."); return; }
     setName(""); setEmail(""); setPhone(""); setReviewText(""); setRating(5); setFormOpen(false);
     toast.success("Thanks! Your review has been sent for approval.");
   }
