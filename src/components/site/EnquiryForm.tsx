@@ -29,6 +29,7 @@ export function EnquiryForm({
 }) {
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
+  const [ageGuardianConfirmed, setAgeGuardianConfirmed] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState("");
 
@@ -92,6 +93,7 @@ export function EnquiryForm({
         <Textarea id="message" name="message" rows={5} maxLength={2000} />
         {errors.message && <p className="text-xs text-destructive">{errors.message}</p>}
       </div>
+      <label className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><input type="checkbox" required checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I confirm I am 18 or older, or I am the parent/guardian submitting this enquiry and consenting to the processing needed to respond.</span></label>
       {submitError && <p role="alert" className="text-sm text-destructive">{submitError}</p>}
       <Button type="submit" size="lg" disabled={submitting} className="btn-lift w-full">
         {submitting ? "Submitting…" : kind === "quote" ? "Submit Quote Request" : "Submit Enquiry"}
