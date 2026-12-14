@@ -752,7 +752,7 @@ function CustomerAccountPage() {
                   if (!accessToken) throw new Error("Please sign in again.");
                   await submitPrivacyRequest({ data: { requestType: privacyRequestType, details: privacyRequestDetails }, headers: { Authorization: "Bearer " + accessToken } });
                   setPrivacyRequestDetails("");
-                  setPrivacyRequests(await getMyPrivacyRequests({ data: {}, headers: { Authorization: "Bearer " + accessToken } }));
+                  setPrivacyRequests(await getMyPrivacyRequests({ headers: { Authorization: "Bearer " + accessToken } }));
                   toast.success("Your privacy request has been submitted securely.");
                 } catch (cause) { toast.error(cause instanceof Error ? cause.message : "Could not submit your request."); }
                 finally { setPrivacyRequestSaving(false); }
