@@ -12,7 +12,6 @@ import { isOrderPage } from "./MobileActionBar";
 export function CookieConsent() {
   const [open, setOpen] = useState(false);
   const [customizing, setCustomizing] = useState(false);
-  const [analytics, setAnalytics] = useState(false);
   const [marketing, setMarketing] = useState(false);
   const path = useRouterState({ select: (s) => s.location.pathname });
 
@@ -22,12 +21,10 @@ export function CookieConsent() {
     const saved = readConsent();
     if (!saved) setOpen(true);
     else {
-      setAnalytics(saved.analytics);
       setMarketing(saved.marketing);
     }
     const reopen = () => {
       const current = readConsent();
-      setAnalytics(current?.analytics ?? false);
       setMarketing(current?.marketing ?? false);
       setCustomizing(true);
       setOpen(true);
@@ -38,7 +35,6 @@ export function CookieConsent() {
 
   const save = (preferences: Pick<CookiePreferences, "analytics" | "marketing">) => {
     writeConsent(preferences);
-    setAnalytics(preferences.analytics);
     setMarketing(preferences.marketing);
     setOpen(false);
     setCustomizing(false);
@@ -81,7 +77,8 @@ export function CookieConsent() {
       </button>
 
       {customizing && (
-        <div className="mt-3 space-y-3 border-t pt-3">\n          <p className="text-xs text-muted-foreground">No separate analytics service is currently enabled on this site. Analytics remains off.</p>
+        <div className="mt-3 space-y-3 border-t pt-3">
+          <p className="text-xs text-muted-foreground">No separate analytics service is currently enabled on this site. Analytics remains off.</p>
           <div className="flex items-start justify-between gap-4">
             <div><p className="text-xs font-semibold">Essential storage</p><p className="text-xs text-muted-foreground">Required for cart, security and core site functions.</p></div>
             <span className="text-xs font-semibold">Always on</span>
