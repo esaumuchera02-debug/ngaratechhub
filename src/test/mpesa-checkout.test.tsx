@@ -93,6 +93,7 @@ describe("M-PESA checkout status feedback", () => {
     fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
     fireEvent.click(screen.getByRole("checkbox", { name: /I confirm I am 18 or older/ }));
     fireEvent.click(screen.getByRole("checkbox", { name: /I understand the M-PESA amount above covers products only/ }));
+    expect(screen.getByText("Not included — KES 0 added to this prompt")).toBeInTheDocument();
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pay KES 600 via M-PESA STK" })); await Promise.resolve(); });
     expect(mocks.initiate).toHaveBeenCalledWith({
       data: {
@@ -108,7 +109,6 @@ describe("M-PESA checkout status feedback", () => {
         deliveryAddress: "Apt 4, Jade Residency, Parklands",
       },
     });
-    expect(screen.getByText("Not included — KES 0 added to this prompt")).toBeInTheDocument();
   });
 
   it("automatically checks the matching CheckoutRequestID and shows a verified payment", async () => {
