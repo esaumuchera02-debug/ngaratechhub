@@ -485,13 +485,13 @@ html.theme-transition *::after {
  .admin-sidebar nav.admin-nav button { padding:9px 12px !important; font-size:12px !important; }
  .admin-main { padding:18px 14px 30px !important; }
 }
-.dark .admin-shell { background:#090b0e !important; color:#f4f6f8; }
+.dark .admin-shell { background:#090b0e !important; color:#ffffff; }
 .dark .admin-sidebar { background:#101318 !important; border-color:#252b33 !important; color:#fff !important; }
 .dark .admin-sidebar > div:first-child p:first-child { color:#fff !important; }
 .dark .admin-sidebar nav.admin-nav button { color:#c5cbd3 !important; }
 .dark .admin-sidebar nav.admin-nav button:hover { background:#203142 !important; color:#fff !important; }
-.dark .admin-main > div:first-child, .dark .admin-main ul, .dark .admin-main li { background-color:#11161c !important; border-color:#252d36 !important; color:#f4f6f8; }
-.dark .admin-main h1, .dark .admin-main h2, .dark .admin-main p.font-semibold { color:#f4f6f8; }
+.dark .admin-main > div:first-child, .dark .admin-main ul, .dark .admin-main li { background-color:#11161c !important; border-color:#252d36 !important; color:#ffffff; }
+.dark .admin-main h1, .dark .admin-main h2, .dark .admin-main p.font-semibold { color:#ffffff; }
 
 
 /* Complete admin dark-mode surfaces and contrast. The site toggles .dark on <html>. */
@@ -785,21 +785,21 @@ html.dark .admin-main img,
 
 
 /* Ngara Tech Hub — redesigned admin workspace (desktop sidebar + mobile drawer rail). */
-.admin-shell { background:#f4f6f8 !important; color:#172536 !important; }
+.admin-shell { background:#ffffff !important; color:#000000 !important; }
 .admin-layout { display:grid !important; grid-template-columns:264px minmax(0,1fr) !important; max-width:none !important; width:100% !important; margin:0 !important; }
 .admin-sidebar {
   position:sticky !important; top:0 !important; z-index:45 !important;
   display:flex !important; flex-direction:column !important; align-items:stretch !important;
   gap:0 !important; width:264px !important; height:100dvh !important; min-height:100dvh !important;
   overflow-y:auto !important; padding:25px 17px 18px !important;
-  color:#f8fafc !important; background:#172536 !important;
-  border-right:1px solid #26384b !important; border-bottom:0 !important; box-shadow:8px 0 30px rgba(17,37,57,.06) !important;
+  color:#f8fafc !important; background:#000000 !important;
+  border-right:1px solid #222222 !important; border-bottom:0 !important; box-shadow:8px 0 30px rgba(17,37,57,.06) !important;
 }
 .admin-sidebar > div:first-child { flex:0 0 auto !important; padding:0 5px 23px !important; margin:0 0 22px !important; border-bottom:1px solid rgba(255,255,255,.12) !important; }
-.admin-sidebar > div:first-child > div:first-child { background:#ff6f61 !important; color:#172536 !important; border-radius:13px !important; }
+.admin-sidebar > div:first-child > div:first-child { background:#ffffff !important; color:#000000 !important; border-radius:10px !important; }
 .admin-sidebar > div:first-child p:first-child { color:#fff !important; letter-spacing:.07em !important; }
-.admin-sidebar > div:first-child p:last-child { color:#aab7c5 !important; }
-.admin-sidebar > p { display:block !important; margin:0 0 10px !important; padding:0 11px !important; color:#91a0b0 !important; }
+.admin-sidebar > div:first-child p:last-child { color:#c4cbd2 !important; }
+.admin-sidebar > p { display:block !important; margin:0 0 10px !important; padding:0 11px !important; color:#aeb8c2 !important; }
 .admin-sidebar nav.admin-nav { display:grid !important; grid-template-columns:minmax(0,1fr) !important; align-items:stretch !important; gap:5px !important; width:100% !important; margin:0 !important; padding:0 !important; overflow:visible !important; }
 .admin-sidebar nav.admin-nav button {
   display:flex !important; align-items:center !important; justify-content:space-between !important;
@@ -809,21 +809,21 @@ html.dark .admin-main img,
   white-space:normal !important; box-shadow:none !important;
 }
 .admin-sidebar nav.admin-nav button[aria-current="page"] {
-  color:#172536 !important; background:#ff6f61 !important; border-color:#ff8a7f !important;
-  box-shadow:0 7px 18px rgba(255,111,97,.18) !important;
+  color:#000000 !important; background:#4AB1EC !important; border-color:#4AB1EC !important;
+  box-shadow:0 7px 18px rgba(74,177,236,.20) !important;
 }
 .admin-sidebar nav.admin-nav button:hover:not([aria-current="page"]) { color:#fff !important; background:rgba(255,255,255,.09) !important; }
 .admin-sidebar nav.admin-nav button span:first-child span:first-child { color:inherit !important; }
 .admin-sidebar > div:last-child { display:block !important; margin-top:auto !important; padding:14px !important; border:1px solid rgba(255,255,255,.12) !important; background:rgba(255,255,255,.055) !important; }
 .admin-sidebar > div:last-child p:first-child { color:#fff !important; }
-.admin-sidebar > div:last-child p:nth-child(2) { color:#aab7c5 !important; }
-.admin-sidebar > div:last-child a { color:#ff8c80 !important; }
+.admin-sidebar > div:last-child p:nth-child(2) { color:#c4cbd2 !important; }
+.admin-sidebar > div:last-child a { color:#4AB1EC !important; }
 .admin-main { width:100% !important; max-width:1600px !important; margin:0 auto !important; padding:30px clamp(18px,3vw,44px) 48px !important; }
 .admin-main > div:first-child { border-radius:18px !important; border-color:#e4e9ef !important; background:#fff !important; box-shadow:0 8px 28px rgba(23,37,54,.045) !important; }
-.admin-main h1,.admin-main h2 { color:#172536 !important; letter-spacing:-.035em; }
+.admin-main h1,.admin-main h2 { color:#000000 !important; letter-spacing:-.035em; }
 .admin-main button.rounded-xl.border { transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease; }
-.admin-main button.rounded-xl.border:hover { border-color:#ff8b80 !important; box-shadow:0 10px 24px rgba(23,37,54,.08); }
-.admin-main input:focus,.admin-main select:focus,.admin-main textarea:focus { outline-color:#ff6f61 !important; border-color:#ff6f61 !important; }
+.admin-main button.rounded-xl.border:hover { border-color:#4AB1EC !important; box-shadow:0 10px 24px rgba(23,37,54,.08); }
+.admin-main input:focus,.admin-main select:focus,.admin-main textarea:focus { outline-color:#4AB1EC !important; border-color:#4AB1EC !important; }
 @media (max-width:900px) {
   .admin-layout { grid-template-columns:220px minmax(0,1fr) !important; }
   .admin-sidebar { width:220px !important; padding:20px 12px 15px !important; }
@@ -834,7 +834,7 @@ html.dark .admin-main img,
   .admin-sidebar {
     position:sticky !important; top:0 !important; width:100% !important; height:auto !important; min-height:0 !important;
     padding:10px 12px 9px !important; gap:8px !important; overflow:visible !important;
-    background:#172536 !important; border-right:0 !important; border-bottom:1px solid #2b4055 !important;
+    background:#000000 !important; border-right:0 !important; border-bottom:1px solid #2b4055 !important;
   }
   .admin-sidebar > div:first-child { display:flex !important; align-items:center !important; padding:0 2px 9px !important; margin:0 !important; border-bottom:1px solid rgba(255,255,255,.12) !important; }
   .admin-sidebar > div:first-child > div:first-child { width:36px !important; height:36px !important; }
@@ -846,7 +846,7 @@ html.dark .admin-main img,
   .admin-main > div:first-child { padding:16px !important; border-radius:15px !important; }
 }
 html.dark .admin-shell,.dark .admin-shell { background:#0d141c !important; color:#edf2f7 !important; }
-html.dark .admin-sidebar,.dark .admin-sidebar { background:#111d2a !important; border-color:#26384b !important; }
+html.dark .admin-sidebar,.dark .admin-sidebar { background:#111d2a !important; border-color:#222222 !important; }
 html.dark .admin-main > div:first-child,.dark .admin-main > div:first-child { background:#162331 !important; border-color:#293b4e !important; }
 html.dark .admin-main h1,html.dark .admin-main h2,.dark .admin-main h1,.dark .admin-main h2 { color:#f4f7fa !important; }
 @media (prefers-reduced-motion:reduce) { .admin-main button.rounded-xl.border { transition:none !important; } }
