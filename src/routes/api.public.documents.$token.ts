@@ -15,6 +15,18 @@ export const Route = createFileRoute("/api/public/documents/$token")({
           if (error || !order) return new Response("Document not found.", { status: 404 });
 
           let payment: { amount_kes: number; mpesa_receipt_number?: string | null; transaction_date?: string | null; payment_method?: string | null; payment_reference?: string | null } | undefined;
+          if (claims.type === "invoice" && (order.status === "paid" || Boolean(order.paid_at))) {
+            if (order.payment_method === "cash" || order.payment_method === "direct_till") {
+              payment = { amount_kes: Number(order.amount_kes), payment_method: order.payment_method, payment_reference: order.payment_reference, transaction_date: order.paid_at };
+            } else {
+              const { data: latestPayment, error: invoicePaymentError } = await supabaseAdmin.from("mpesa_payments")
+                .select("amount_kes,mpesa_receipt_number,transaction_date")
+                .eq("order_id", claims.orderId).eq("status", "success")
+                .order("transaction_date", { ascending: false }).limit(1).maybeSingle();
+              if (!invoicePaymentError && latestPayment) payment = { ...latestPayment, payment_method: "mpesa" };
+              else payment = { amount_kes: Number(order.amount_kes), payment_method: order.payment_method, payment_reference: order.payment_reference, transaction_date: order.paid_at };
+            }
+          }
           if (claims.type === "receipt") {
             if (claims.paymentId) {
               const { data, error: paymentError } = await supabaseAdmin.from("mpesa_payments")

@@ -41,7 +41,8 @@ type PdfOrder = {
   id: string; customer_name: string; customer_email?: string | null; customer_phone?: string | null;
   amount_kes: number; items?: Array<{ name: string; quantity: number; unit_price_kes: number; phone_model?: string; colour?: string; sale_type?: string }>;
   fulfilment_method?: string | null; delivery_address?: string | null; delivery_fee_kes?: number | null;
-  discount_kes?: number | null; created_at?: string | null; status?: string | null;
+  discount_kes?: number | null; created_at?: string | null; status?: string | null; paid_at?: string | null;
+  payment_method?: string | null; payment_reference?: string | null;
   company_name?: string | null; kra_pin?: string | null; billing_contact_person?: string | null;
   billing_email?: string | null; billing_address?: string | null;
 };
@@ -95,18 +96,19 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
   c += text(42, 750, 24, "Accessories & Prints", BLUE, true);
   c += text(42, 729, 9, "NGARA TECH HUB", "1 1 1", true);
   c += text(325, 729, 9, "+254 769 705 399  |  www.ngaratech.co.ke", "1 1 1");
-  const isPendingInvoice = kind === "invoice" && order.status === "pending_payment";
+  const isPaidInvoice = kind === "invoice" && (order.status === "paid" || Boolean(order.paid_at));
+  const isPendingInvoice = kind === "invoice" && !isPaidInvoice;
   c += text(42, 673, 10, kind === "receipt" ? "OFFICIAL COUNTER PAYMENT RECEIPT" : isPendingInvoice ? "PROFORMA INVOICE" : "OFFICIAL CUSTOMER INVOICE", BLUE, true);
   c += text(42, 642, 22, kind === "receipt" ? "PAYMENT RECEIVED" : isPendingInvoice ? "PAYMENT REQUEST" : "INVOICE", BLACK, true);
   const isWalkIn = (order.items ?? []).some((item) => item.sale_type?.startsWith("walk_in"));
   c += text(42, 620, 10, `Order reference: ${isWalkIn ? "NTH-WI-" : ""}${order.id.slice(0, 8).toUpperCase()}`, GREY);
   const dateValue = kind === "receipt" ? payment?.transaction_date || order.created_at || new Date().toISOString() : order.created_at || new Date().toISOString();
   c += text(42, 604, 10, `Date: ${formatDocumentDate(dateValue)}`, GREY);
+  const invoiceNumber = `NTH-INV-${new Intl.DateTimeFormat("en-KE", { timeZone: "Africa/Nairobi", year: "numeric" }).format(order.created_at ? new Date(order.created_at) : new Date())}-${order.id.slice(0, 8).toUpperCase()}`;
   if (kind === "invoice") {
     const created = order.created_at ? new Date(order.created_at) : new Date();
     const due = new Date(created.getTime() + 14 * 86400000);
-    const year = new Intl.DateTimeFormat("en-KE", { timeZone: "Africa/Nairobi", year: "numeric" }).format(created);
-    c += text(325, 620, 10, `Invoice No: NTH-INV-${year}-${order.id.slice(0, 8).toUpperCase()}`, GREY, true);
+    c += text(325, 620, 10, `Invoice No: ${invoiceNumber}`, GREY, true);
     c += text(325, 604, 9, `Due: ${formatDocumentDate(due.toISOString()).split(",")[0]} (14 days)`, GREY);
   }
   if (kind === "receipt" && payment) {
@@ -129,10 +131,37 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
     if (order.billing_address) wrap(`Billing address: ${order.billing_address}`, 42).slice(0, 2).forEach((l, i) => { c += text(42, startY - 116 - i * 11, 8, l, GREY); });
   }
   const shipY = startY - (kind === "invoice" ? 126 : 74);
-  c += text(325, startY, 10, order.fulfilment_method === "delivery" ? "SHIP TO" : "COLLECTION", BLUE, true);
-  c += text(325, startY - 18, 10, order.fulfilment_method === "delivery" ? order.customer_name : "Ngara Tech Hub - Shop pickup", BLACK, true);
-  const address = order.fulfilment_method === "delivery" ? order.delivery_address || "" : "Highlands Plaza, Ground Floor, opposite Qwetu Parklands, Ngara, Nairobi";
-  wrap(address, 42).slice(0, 3).forEach((l, i) => { c += text(325, shipY - i * 13, 9, l, GREY); });
+  if (kind === "invoice") {
+    const fulfilment = order.fulfilment_method === "delivery" ? order.delivery_address || "Delivery address not supplied" : "Ngara Tech Hub shop pickup, Highlands Plaza, Ngara";
+    c += text(42, 432, 8, order.fulfilment_method === "delivery" ? "DELIVERY TO" : "COLLECTION", BLUE, true);
+    wrap(fulfilment, 43).slice(0, 2).forEach((l, i) => { c += text(42, 419 - i * 10, 7, l, GREY); });
+    c += rect(315, 415, 255, 157, "0.95 0.96 0.97");
+    c += rect(315, 552, 255, 20, BLACK);
+    c += text(328, 559, 9, isPendingInvoice ? "HOW TO PAY  |  LIPA NA M-PESA" : "PAYMENT CONFIRMED", "1 1 1", true);
+    if (isPendingInvoice) {
+      c += text(328, 535, 8, "BUY GOODS AND SERVICES", GREY, true);
+      c += text(328, 508, 21, "TILL 3393370", BLUE, true);
+      c += text(328, 491, 8, "Store name: Ngara Tech Hub", BLACK, true);
+      c += text(328, 478, 8, `Amount due: ${money(order.amount_kes)}`, BLACK, true);
+      c += text(328, 462, 8, "1. Open M-PESA > Lipa na M-PESA", GREY);
+      c += text(328, 449, 8, "2. Choose Buy Goods and Services", GREY);
+      c += text(328, 436, 8, "3. Enter Till 3393370 and amount", GREY);
+      c += text(328, 423, 7, `Reference: ${invoiceNumber}  |  Help: +254 769 705 399`, GREY);
+    } else {
+      c += text(328, 530, 16, "PAID IN FULL", BLUE, true);
+      const method = order.payment_method === "cash" ? "Cash" : order.payment_method === "direct_till" ? "M-PESA Till 3393370" : payment?.mpesa_receipt_number ? "M-PESA STK Push" : "M-PESA / recorded payment";
+      c += text(328, 509, 8, `Method: ${method}`, BLACK, true);
+      const receiptRef = payment?.mpesa_receipt_number || order.payment_reference || "Verified";
+      c += text(328, 493, 8, `Receipt / reference: ${receiptRef}`.slice(0, 48), GREY);
+      c += text(328, 477, 8, `Paid: ${formatDocumentDate(payment?.transaction_date || order.paid_at || order.created_at)}`, GREY);
+      c += text(328, 454, 9, "BALANCE DUE: KES 0.00", BLUE, true);
+    }
+  } else {
+    c += text(325, startY, 10, order.fulfilment_method === "delivery" ? "SHIP TO" : "COLLECTION", BLUE, true);
+    c += text(325, startY - 18, 10, order.fulfilment_method === "delivery" ? order.customer_name : "Ngara Tech Hub - Shop pickup", BLACK, true);
+    const address = order.fulfilment_method === "delivery" ? order.delivery_address || "" : "Highlands Plaza, Ground Floor, opposite Qwetu Parklands, Ngara, Nairobi";
+    wrap(address, 42).slice(0, 3).forEach((l, i) => { c += text(325, shipY - i * 13, 9, l, GREY); });
+  }
   const tableY = startY - (kind === "invoice" ? 172 : 120);
   c += line(42, tableY, 570, tableY, BLUE);
   c += text(42, tableY - 17, 9, "ITEM", GREY, true);
@@ -167,10 +196,6 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
     c += text(54, rewardsY + 3, 8, `Earned: +${loyalty.pointsEarned} pts   Redeemed: ${loyalty.pointsRedeemed} pts`, GREY);
     c += text(335, rewardsY + 3, 8, `Balance: ${loyalty.newBalance} pts (KES ${(loyalty.newBalance / 10).toFixed(2)})`, BLACK, true);
     c += text(54, rewardsY - 3, 7, `Previous balance: ${loyalty.previousBalance} pts  |  10 points = KES 1`, GREY);
-  }
-  if (kind === "invoice") {
-    c += text(42, 94, 9, isPendingInvoice ? "PAYMENT STATUS: PAYMENT PENDING" : "PAYMENT STATUS: PAID", isPendingInvoice ? "0.75 0.35 0.05" : BLUE, true);
-    c += text(42, 80, 8, "Pay via M-PESA Till 3393370. Use the invoice number as your payment reference.", GREY);
   }
   c += text(42, 70, 9, "NGARA TECH HUB  |  Highlands Plaza, Ngara, Nairobi, Kenya", BLUE, true);
   c += text(42, 54, 9, "www.ngaratech.co.ke  |  Thank you for shopping with us!", GREY);
