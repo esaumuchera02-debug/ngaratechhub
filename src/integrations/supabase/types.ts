@@ -14,36 +14,6 @@ export type Database = {
   }
   public: {
     Tables: {
-      welcome_offer_signups: {
-        Row: {
-          created_at: string
-          email: string
-          first_name: string
-          id: string
-          phone: string | null
-          source: string
-          whatsapp_marketing_opt_in: boolean
-        }
-        Insert: {
-          created_at?: string
-          email: string
-          first_name: string
-          id?: string
-          phone?: string | null
-          source?: string
-          whatsapp_marketing_opt_in?: boolean
-        }
-        Update: {
-          created_at?: string
-          email?: string
-          first_name?: string
-          id?: string
-          phone?: string | null
-          source?: string
-          whatsapp_marketing_opt_in?: boolean
-        }
-        Relationships: []
-      }
       abandoned_carts: {
         Row: {
           cart_items: NonNullable<Json>
@@ -199,9 +169,7 @@ export type Database = {
           qualifying_order_id: string | null
           referral_code: string
           referred_email: string | null
-          referrer_email: string | null
-          referrer_phone: string | null
-          referred_phone: string | null
+          referrer_email: string
           rewarded_at: string | null
           status: string
         }
@@ -213,9 +181,7 @@ export type Database = {
           qualifying_order_id?: string | null
           referral_code: string
           referred_email?: string | null
-          referrer_email?: string | null
-          referrer_phone?: string | null
-          referred_phone?: string | null
+          referrer_email: string
           rewarded_at?: string | null
           status?: string
         }
@@ -226,9 +192,7 @@ export type Database = {
           qualifying_order_id?: string | null
           referral_code?: string
           referred_email?: string | null
-          referrer_email?: string | null
-          referrer_phone?: string | null
-          referred_phone?: string | null
+          referrer_email?: string
           rewarded_at?: string | null
           status?: string
         }
@@ -319,8 +283,6 @@ export type Database = {
       }
       enquiries: {
         Row: {
-          attachments: NonNullable<Json>
-          collection_reminder_48h_sent_at: string | null
           collection_reminder_sent_at: string | null
           created_at: string
           deposit_kes: number
@@ -341,8 +303,6 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          attachments?: NonNullable<Json>
-          collection_reminder_48h_sent_at?: string | null
           collection_reminder_sent_at?: string | null
           created_at?: string
           deposit_kes?: number
@@ -362,8 +322,6 @@ export type Database = {
           tracking_token_hash?: string | null
         }
         Update: {
-          attachments?: NonNullable<Json>
-          collection_reminder_48h_sent_at?: string | null
           collection_reminder_sent_at?: string | null
           created_at?: string
           deposit_kes?: number
@@ -387,7 +345,8 @@ export type Database = {
       loyalty_points_ledger: {
         Row: {
           created_at: string
-          customer_email: string
+          customer_email: string | null
+          customer_phone: string | null
           id: string
           order_id: string | null
           points: number
@@ -396,7 +355,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
-          customer_email: string
+          customer_email?: string | null
+          customer_phone?: string | null
           id?: string
           order_id?: string | null
           points: number
@@ -404,7 +364,8 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          customer_email?: string
+          customer_email?: string | null
+          customer_phone?: string | null
           id?: string
           order_id?: string | null
           points?: number
@@ -483,12 +444,10 @@ export type Database = {
       orders: {
         Row: {
           amount_kes: number
-          attachments: NonNullable<Json>
           billing_address: string | null
           billing_contact_person: string | null
           billing_email: string | null
           cancellation_reason: string | null
-          collection_reminder_48h_sent_at: string | null
           collection_reminder_sent_at: string | null
           company_name: string | null
           completed_at: string | null
@@ -499,11 +458,13 @@ export type Database = {
           delivery_address: string | null
           delivery_distance_km: number | null
           delivery_fee_kes: number
+          delivery_zone: string | null
           discount_kes: number
           fulfilment_method: string
           id: string
           items: NonNullable<Json>
           kra_pin: string | null
+          loyalty_discount_kes: number | null
           paid_at: string | null
           payment_method: string | null
           payment_reference: string | null
@@ -512,18 +473,15 @@ export type Database = {
           refund_status: string | null
           refunded_at: string | null
           status: string
-          welcome_discount_kes: number
-          loyalty_discount_kes: number
+          welcome_discount_kes: number | null
         }
         ComputedFields: never
         Insert: {
           amount_kes: number
-          attachments?: NonNullable<Json>
           billing_address?: string | null
           billing_contact_person?: string | null
           billing_email?: string | null
           cancellation_reason?: string | null
-          collection_reminder_48h_sent_at?: string | null
           collection_reminder_sent_at?: string | null
           company_name?: string | null
           completed_at?: string | null
@@ -534,11 +492,13 @@ export type Database = {
           delivery_address?: string | null
           delivery_distance_km?: number | null
           delivery_fee_kes?: number
+          delivery_zone?: string | null
           discount_kes?: number
           fulfilment_method?: string
           id?: string
           items: NonNullable<Json>
           kra_pin?: string | null
+          loyalty_discount_kes?: number | null
           paid_at?: string | null
           payment_method?: string | null
           payment_reference?: string | null
@@ -547,12 +507,10 @@ export type Database = {
           refund_status?: string | null
           refunded_at?: string | null
           status?: string
-          welcome_discount_kes?: number
-          loyalty_discount_kes?: number
+          welcome_discount_kes?: number | null
         }
         Update: {
           amount_kes?: number
-          attachments?: NonNullable<Json>
           billing_address?: string | null
           billing_contact_person?: string | null
           billing_email?: string | null
@@ -567,11 +525,13 @@ export type Database = {
           delivery_address?: string | null
           delivery_distance_km?: number | null
           delivery_fee_kes?: number
+          delivery_zone?: string | null
           discount_kes?: number
           fulfilment_method?: string
           id?: string
           items?: NonNullable<Json>
           kra_pin?: string | null
+          loyalty_discount_kes?: number | null
           paid_at?: string | null
           payment_method?: string | null
           payment_reference?: string | null
@@ -580,8 +540,7 @@ export type Database = {
           refund_status?: string | null
           refunded_at?: string | null
           status?: string
-          welcome_discount_kes?: number
-          loyalty_discount_kes?: number
+          welcome_discount_kes?: number | null
         }
         Relationships: []
       }
@@ -779,6 +738,37 @@ export type Database = {
         }
         Relationships: []
       }
+      welcome_offer_signups: {
+        Row: {
+          created_at: string
+          email: string
+          first_name: string
+          id: string
+          phone: string | null
+          source: string
+          whatsapp_marketing_opt_in: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          first_name: string
+          id?: string
+          phone?: string | null
+          source?: string
+          whatsapp_marketing_opt_in?: boolean
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          first_name?: string
+          id?: string
+          phone?: string | null
+          source?: string
+          whatsapp_marketing_opt_in?: boolean
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -808,6 +798,20 @@ export type Database = {
       }
       increment_checkout_email_attempt: {
         Args: { p_code_hash: string; p_email: string; p_session_hash: string }
+        Returns: number
+      }
+      normalize_kenyan_loyalty_phone: {
+        Args: { p_phone: string }
+        Returns: string
+      }
+      redeem_shop_loyalty_points: {
+        Args: {
+          p_customer_email: string
+          p_customer_phone?: string
+          p_max_discount_kes: number
+          p_order_id: string
+          p_requested_points: number
+        }
         Returns: number
       }
       reserve_checkout_email_verification: {
