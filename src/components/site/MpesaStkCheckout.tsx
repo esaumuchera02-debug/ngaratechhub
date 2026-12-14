@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Loader2, Smartphone, CircleCheck, CircleX, Store, Truck, MapPin } from "lucide-react";
+import { Loader2, Smartphone, CircleCheck, Store, Truck, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -200,8 +200,6 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     } finally { setBusy(false); }
   };
 
-  const resetPayment = () => { setOrder(null); setPaymentState("idle"); setMessage(""); };
-
   return (
     <section className="mt-4 rounded-none border-0 bg-transparent p-0 sm:rounded-xl sm:border sm:bg-card sm:p-4" aria-label="Online checkout with M-PESA">
       <div className="flex items-center gap-2">
@@ -239,7 +237,6 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           </>}
           {(paymentState === "failed" || paymentState === "cancelled") && <div className="space-y-3 rounded-xl border border-amber-500/40 bg-amber-500/5 p-4">
             <p className="text-sm font-semibold">{paymentState === "cancelled" ? "No funds were deducted." : "No payment has been confirmed."}</p>
-            {Number(message.includes("timed out") ? 1037 : 0) > 0 && <p className="text-sm text-muted-foreground">The prompt timed out before your PIN was entered. Make sure your phone screen is unlocked, then tap below to try again.</p>}
             <div className="space-y-1.5">
               <Label htmlFor="retry-mpesa-phone">M-PESA phone number</Label>
               <Input id="retry-mpesa-phone" type="tel" inputMode="tel" autoComplete="tel" value={retryPhone} onChange={(event) => setRetryPhone(event.target.value)} placeholder="07XX XXX XXX" />
