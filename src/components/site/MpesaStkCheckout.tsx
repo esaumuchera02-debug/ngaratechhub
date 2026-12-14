@@ -120,6 +120,16 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   }, [applyOrderStatus, order, paymentState]);
 
   const merchandiseSubtotal = items.reduce((sum, item) => sum + (item.price ?? 0) * item.qty, 0);
+  const estimatedFirstOrderDiscountKes =
+    requestFirstOrderDiscount && emailVerified && !firstOrderDiscountUnavailable
+      ? Math.round(Math.round(merchandiseSubtotal) * 0.05)
+      : 0;
+  const estimatedAmountAfterFirstOrderDiscount = Math.max(
+    0,
+    Math.round(merchandiseSubtotal) - estimatedFirstOrderDiscountKes,
+  );
+  const amountNeedsServerValidation =
+    redeemLoyalty || (requestFirstOrderDiscount && !emailVerified);
   const eligible = items.length > 0 && items.every((item) =>
     cartProductId(item) !== null && item.price != null && !item.pending?.length
   );
@@ -362,14 +372,24 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           </div>
           <section className="space-y-2 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <h4 className="text-sm font-semibold">3. Pay with M-PESA</h4>
-            <div className="space-y-1 text-sm"><div className="flex justify-between"><span>Products subtotal</span><strong>{formatKES(merchandiseSubtotal)}</strong></div>{fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery fee</span><strong>Not included — KES 0 added to this prompt</strong></div>}<div className="flex justify-between border-t pt-2 font-semibold"><span>Amount to pay now</span><strong>{formatKES(merchandiseSubtotal)}</strong></div></div>
+            <div className="space-y-1 text-sm">
+              <div className="flex justify-between"><span>Products subtotal</span><strong>{formatKES(merchandiseSubtotal)}</strong></div>
+              {estimatedFirstOrderDiscountKes > 0 && <div className="flex justify-between text-primary"><span>Estimated first-order discount (5%)</span><strong>−{formatKES(estimatedFirstOrderDiscountKes)}</strong></div>}
+              {requestFirstOrderDiscount && !emailVerified && <p className="text-xs text-muted-foreground">Your 5% offer will be calculated after email verification.</p>}
+              {redeemLoyalty && <p className="text-xs text-muted-foreground">Your rewards balance and final redemption will be checked securely before the M-PESA prompt.</p>}
+              {fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery fee</span><strong>Not included — KES 0 added to this prompt</strong></div>}
+              <div className="flex justify-between border-t pt-2 font-semibold">
+                <span>{amountNeedsServerValidation ? "Amount to pay" : estimatedFirstOrderDiscountKes > 0 ? "Estimated amount to pay" : "Amount to pay now"}</span>
+                <strong>{amountNeedsServerValidation ? "Confirmed before M-PESA prompt" : formatKES(estimatedAmountAfterFirstOrderDiscount)}</strong>
+              </div>
+            </div>
             {fulfilment === "delivery" && <label className="flex cursor-pointer items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-relaxed"><input type="checkbox" checked={deliveryFeeAcknowledged} onChange={(event) => setDeliveryFeeAcknowledged(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I understand the M-PESA amount above covers products only. The delivery fee is separate, will be confirmed with me before dispatch, and is paid to the rider only after I agree to the fee.</span></label>}
             <label className="flex cursor-pointer items-start gap-2 rounded-md border p-3 text-xs leading-relaxed"><input type="checkbox" required checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I confirm I am 18 or older, or I am a parent/guardian placing this order and consenting to the processing of the child’s information needed to fulfil it.</span></label>
           </section>
           {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
           <Button type="submit" disabled={busy || !ageGuardianConfirmed || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5 || !deliveryFeeAcknowledged))} className="w-full bg-green-600 text-white hover:bg-green-700">
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Smartphone className="mr-2 h-4 w-4" />}
-            {busy ? "Sending STK Push…" : "Pay " + formatKES(merchandiseSubtotal) + " via M-PESA STK"}
+            {busy ? "Sending STK Push…" : redeemLoyalty || (requestFirstOrderDiscount && !emailVerified) ? "Continue to M-PESA payment" : "Pay " + formatKES(estimatedAmountAfterFirstOrderDiscount) + " via M-PESA STK"}
           </Button>
           <p className="text-xs text-muted-foreground">The server rechecks product prices and stock before requesting payment. For delivery, the exact fee is agreed with you before dispatch and is not part of this M-PESA prompt. You may contact us to cancel before dispatch if you do not accept the quoted delivery fee. By placing the order, you acknowledge our <a href="/terms" className="font-semibold underline">Terms of Service</a> and <a href="/refunds" className="font-semibold underline">Returns &amp; Refunds Policy</a>. Your order is marked paid only after Safaricom verifies the transaction.</p>
           </div>}
