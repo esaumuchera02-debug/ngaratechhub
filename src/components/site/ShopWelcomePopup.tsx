@@ -34,6 +34,7 @@ export function ShopWelcomePopup() {
   const [ageGuardianConfirmed, setAgeGuardianConfirmed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
+  const popupPhoto = "https://github.com/user-attachments/assets/857af4da-3a79-45bf-ae8f-0f442c5eb9bf";
   const openedRef = useRef(false);
   const saveSignup = useServerFn(submitWelcomeOfferSignup);
 
@@ -117,14 +118,17 @@ export function ShopWelcomePopup() {
             NGARA TECH HUB
           </div>
           <div className="relative mt-6 min-h-[10rem] flex-1 overflow-hidden rounded-2xl bg-[#f5f5f5] sm:min-h-0">
-            <img src="/__l5e/assets-v1/e6f4ab34-d862-44fb-8dc6-20c1e2795f99/phone-accessories.jpg" alt="Phone accessories available at Ngara Tech Hub" onLoad={() => setImageLoaded(true)} className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700 ease-out ${imageLoaded ? "opacity-100" : "opacity-0"}`} />
+            <img src={popupPhoto} alt="Ngara Tech Hub customer smiling while using a smartphone" onLoad={() => setImageLoaded(true)} className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-700 ease-out ${imageLoaded ? "opacity-100" : "opacity-0"}`} />
           </div>
           <p className="relative mt-4 text-xs font-medium text-muted-foreground">Accessories &amp; Prints<span style={{ color: BRAND_BLUE }}>.</span></p>
         </div>
 
         <div className="bg-card p-5 sm:p-8">
+          <div className="relative -mx-5 -mt-5 mb-4 h-28 overflow-hidden bg-muted sm:-mx-8 sm:-mt-8 md:hidden">
+            <img src={popupPhoto} alt="Ngara Tech Hub customer smiling while using a smartphone" onLoad={() => setImageLoaded(true)} className="h-full w-full object-cover object-[center_32%]" />
+          </div>
           <p className="text-[11px] font-extrabold tracking-[0.2em]" style={{ color: "#168ACB" }}>WELCOME TO NGARA TECH HUB</p>
-          <h2 id="welcome-offer-title" className="mt-2 text-2xl font-extrabold leading-tight text-black sm:text-3xl">Get 5% off your first order</h2>
+          <h2 id="welcome-offer-title" className="mt-2 text-2xl font-extrabold leading-tight text-foreground sm:text-3xl">Get 5% off your first order</h2>
           <p className="mt-2 text-sm leading-6 text-muted-foreground">Sign up for your welcome offer on phone accessories and everyday tech.</p>
           <form onSubmit={submit} className="mt-5 space-y-3">
             <label className="block text-xs font-semibold text-foreground">First name <span style={{ color: "#168ACB" }}>*</span><input required maxLength={80} autoComplete="given-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} placeholder="e.g. Amina" className="mt-1.5 h-11 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-[#3AB7FF] focus:ring-2 focus:ring-[#3AB7FF]/20" /></label>
