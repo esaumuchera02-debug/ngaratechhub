@@ -240,17 +240,17 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           </div>
           <p className="text-sm" aria-live="polite">{message}</p>
           {paymentState === "pending" && <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200">
-            <div className="flex items-center gap-3"><span className="mpesa-radar"><Smartphone className="relative z-10 h-8 w-8" /></span><div><p className="font-semibold">Approve the M-PESA prompt</p><p className="text-xs text-green-800">Your payment status is checked automatically every 3 seconds.</p></div></div>
+            <div className="flex items-center gap-3"><span className="mpesa-radar"><Smartphone className="relative z-10 h-8 w-8" /></span><div><p className="font-semibold">Approve the M-PESA prompt</p><p className="text-xs text-green-800 dark:text-emerald-300">Your payment status is checked automatically every 3 seconds.</p></div></div>
             <ol aria-label="M-PESA payment progress" className="mt-5 space-y-0">
   <li className="relative flex gap-3 pb-5 text-emerald-800 dark:text-emerald-200">
     <span aria-hidden="true" className="absolute left-[11px] top-6 h-[calc(100%-0.5rem)] w-px bg-emerald-300" />
     <span className="relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-600 text-white shadow-sm"><CircleCheck className="h-4 w-4" /></span>
-    <span className="min-w-0 pt-0.5"><span className="block text-sm font-bold leading-5">Prompt sent</span><span className="mt-0.5 block text-xs leading-relaxed text-green-800">Check your phone for the M-PESA request.</span></span>
+    <span className="min-w-0 pt-0.5"><span className="block text-sm font-bold leading-5">Prompt sent</span><span className="mt-0.5 block text-xs leading-relaxed text-green-800 dark:text-emerald-300">Check your phone for the M-PESA request.</span></span>
   </li>
-  <li className="relative flex gap-3 pb-5 text-green-950">
+  <li className="relative flex gap-3 pb-5 text-green-950 dark:text-emerald-200">
     <span aria-hidden="true" className="absolute left-[11px] top-6 h-[calc(100%-0.5rem)] w-px bg-emerald-200" />
     <span className="relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 border-emerald-500 bg-emerald-50 text-emerald-700 shadow-[0_0_0_4px_rgba(16,185,129,0.10)]"><span className="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-500" /></span>
-    <span className="min-w-0 pt-0.5"><span className="flex flex-wrap items-center gap-2 text-sm font-bold leading-5">Approve on phone <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-800">Your action</span></span><span className="mt-0.5 block text-xs leading-relaxed text-green-800">Enter your M-PESA PIN to approve the payment.</span></span>
+    <span className="min-w-0 pt-0.5"><span className="flex flex-wrap items-center gap-2 text-sm font-bold leading-5">Approve on phone <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-800">Your action</span></span><span className="mt-0.5 block text-xs leading-relaxed text-green-800 dark:text-emerald-300">Enter your M-PESA PIN to approve the payment.</span></span>
   </li>
   <li className="relative flex gap-3 text-muted-foreground">
     <span className="relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full border border-border bg-background text-xs font-semibold">3</span>
@@ -340,7 +340,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           <legend className="px-1 text-sm font-semibold">2. Contact details</legend>
           <div className="space-y-1.5"><Label htmlFor="mpesa-customer-name">Your name</Label><Input id="mpesa-customer-name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required className="h-12 px-4" /></div>
           <div className="space-y-1.5"><Label htmlFor="mpesa-customer-email">Email address (for your order invoice and receipt)</Label><Input id="mpesa-customer-email" type="email" autoComplete="email" value={email} onChange={(event) => { setEmail(event.target.value); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setFirstOrderDiscountUnavailable(false); }} maxLength={255} required className="h-12 px-4" /></div>
-          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-phone">M-PESA phone number</Label><Input id="mpesa-customer-phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="07XX XXX XXX or +254 7XX XXX XXX" value={phone} onChange={(event) => { setPhone(event.target.value); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setEmailCode(""); setFirstOrderDiscountUnavailable(false); }} required className="h-12 px-4" />{(() => { try { normalizeKenyanPhone(phone); return <p className="flex items-center gap-1 text-xs font-semibold text-green-700"><CircleCheck className="h-3.5 w-3.5" /> Safaricom M-PESA number ready</p>; } catch { return phone.trim().length >= 10 ? <p className="text-xs text-destructive">Enter a valid Kenyan number starting 07, 01, 254 or +254.</p> : <p className="text-xs text-muted-foreground">Accepts 07XX, 01XX, 254 or +254 formats.</p>; } })()}</div>
+          <div className="space-y-1.5"><Label htmlFor="mpesa-customer-phone">M-PESA phone number</Label><Input id="mpesa-customer-phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="07XX XXX XXX or +254 7XX XXX XXX" value={phone} onChange={(event) => { setPhone(event.target.value); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setEmailCode(""); setFirstOrderDiscountUnavailable(false); }} required className="h-12 px-4" />{(() => { try { normalizeKenyanPhone(phone); return <p className="flex items-center gap-1 text-xs font-semibold text-green-700 dark:text-emerald-400"><CircleCheck className="h-3.5 w-3.5" /> Safaricom M-PESA number ready</p>; } catch { return phone.trim().length >= 10 ? <p className="text-xs text-destructive">Enter a valid Kenyan number starting 07, 01, 254 or +254.</p> : <p className="text-xs text-muted-foreground">Accepts 07XX, 01XX, 254 or +254 formats.</p>; } })()}</div>
           </fieldset>
           <div className="space-y-3 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <label className="flex cursor-pointer items-start gap-3">
@@ -365,7 +365,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             </label>
             {firstOrderDiscountUnavailable && <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">You’ve already enjoyed your 5% first-order discount. Thank you for shopping with Ngara Tech Hub — this offer can only be redeemed once per customer.</p>}
             {(requestFirstOrderDiscount || redeemLoyalty) && <div className="space-y-2 border-t pt-3">
-              <div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold">Verify your email for rewards</p>{emailVerified && <span className="text-xs font-semibold text-green-700">Verified</span>}</div>
+              <div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold">Verify your email for rewards</p>{emailVerified && <span className="text-xs font-semibold text-green-700 dark:text-emerald-400">Verified</span>}</div>
               {!emailVerified && <>
                 <Button type="button" variant="outline" onClick={() => void requestEmailCode()} disabled={verifyingEmail || !checkoutSessionId || !email.includes("@") || phone.trim().length < 10} className="w-full">
                   {verifyingEmail ? "Please wait…" : emailCodeSent ? "Resend verification code" : "Email me a verification code"}
