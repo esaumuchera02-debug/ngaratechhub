@@ -226,7 +226,7 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
           [1032, 1037, 2001].includes(resultCode)
         ) {
           // Only documented terminal outcomes fail immediately. Unknown non-zero results
-          // can be transient/inconclusive, so keep polling until the 60-second window ends.
+          // can be transient/inconclusive, so leave the order pending for another status check.
           const failureReason = resultCode === 1032
             ? "Cancelled by customer. The M-PESA request was cancelled on the phone."
             : "The M-PESA prompt timed out or the SIM was busy. Ask the customer to unlock their SIM and phone, then retry or pay via Till 3393370.";
