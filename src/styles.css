@@ -1080,3 +1080,157 @@ html.dark .account-portal .account-content .border-b,
 .dark .account-portal .account-content .border-b {
   border-color: #2B3A4B !important;
 }
+
+
+
+/* Ngara Tech Hub identity: black + cyan + white, taken from the supplied logo. */
+:root {
+  --nt-black: #050505;
+  --nt-cyan: #29AEEF;
+  --nt-white: #FFFFFF;
+}
+.account-portal {
+  --nt-black: #050505;
+  --nt-cyan: #29AEEF;
+  --nt-white: #FFFFFF;
+  color: var(--nt-black) !important;
+  background: var(--nt-white);
+}
+.account-portal .account-sidebar,
+.account-portal .account-content,
+.account-portal .account-content article,
+.account-portal .account-login-card,
+.account-portal .account-mobile-tabs {
+  background: #FFFFFF !important;
+  border-color: #E5E7EB !important;
+  color: #050505 !important;
+}
+.account-portal .account-sidebar > div:first-child { background: #F7FAFC !important; }
+.account-portal h1,
+.account-portal h2,
+.account-portal h3,
+.account-portal h4,
+.account-portal p,
+.account-portal label,
+.account-portal strong,
+.account-portal li { color: #050505; }
+.account-portal .text-muted-foreground { color: #59636D !important; }
+.account-portal .account-desktop-nav button[aria-current="page"],
+.account-portal .account-desktop-nav .account-desktop-nav-active,
+.account-portal .account-mobile-tab-active {
+  background: #29AEEF !important;
+  color: #050505 !important;
+  box-shadow: inset 3px 0 0 #050505;
+}
+.account-portal .account-desktop-nav button:hover,
+.account-portal .account-desktop-nav a:hover {
+  background: #EAF7FE !important;
+  color: #050505 !important;
+}
+.account-portal .account-login-card button[type="submit"] {
+  background: #29AEEF !important;
+  color: #050505 !important;
+}
+.account-portal input,
+.account-portal select,
+.account-portal textarea {
+  background: #FFFFFF !important;
+  border-color: #CBD5E1 !important;
+  color: #050505 !important;
+}
+.account-portal input::placeholder,
+.account-portal textarea::placeholder { color: #64748B !important; }
+
+/* Dark mode portal: retain the logo's black/cyan identity with readable surfaces. */
+html.dark .account-portal,
+.dark .account-portal { color: #FFFFFF !important; background: transparent; }
+html.dark .account-portal .account-sidebar,
+html.dark .account-portal .account-content,
+html.dark .account-portal .account-content article,
+html.dark .account-portal .account-login-card,
+html.dark .account-portal .account-mobile-tabs,
+.dark .account-portal .account-sidebar,
+.dark .account-portal .account-content,
+.dark .account-portal .account-content article,
+.dark .account-portal .account-login-card,
+.dark .account-portal .account-mobile-tabs {
+  background: #111820 !important;
+  border-color: #34414D !important;
+  color: #FFFFFF !important;
+}
+html.dark .account-portal .account-sidebar > div:first-child,
+.dark .account-portal .account-sidebar > div:first-child { background: #050505 !important; }
+html.dark .account-portal h1,
+html.dark .account-portal h2,
+html.dark .account-portal h3,
+html.dark .account-portal h4,
+html.dark .account-portal p,
+html.dark .account-portal label,
+html.dark .account-portal strong,
+html.dark .account-portal li,
+.dark .account-portal h1,
+.dark .account-portal h2,
+.dark .account-portal h3,
+.dark .account-portal h4,
+.dark .account-portal p,
+.dark .account-portal label,
+.dark .account-portal strong,
+.dark .account-portal li { color: #FFFFFF !important; }
+html.dark .account-portal .text-muted-foreground,
+.dark .account-portal .text-muted-foreground { color: #C2CBD3 !important; }
+html.dark .account-portal .account-desktop-nav button[aria-current="page"],
+html.dark .account-portal .account-desktop-nav .account-desktop-nav-active,
+html.dark .account-portal .account-mobile-tab-active,
+.dark .account-portal .account-desktop-nav button[aria-current="page"],
+.dark .account-portal .account-desktop-nav .account-desktop-nav-active,
+.dark .account-portal .account-mobile-tab-active {
+  background: #29AEEF !important;
+  color: #050505 !important;
+  box-shadow: inset 3px 0 0 #FFFFFF;
+}
+html.dark .account-portal .account-desktop-nav button:hover,
+html.dark .account-portal .account-desktop-nav a:hover,
+.dark .account-portal .account-desktop-nav button:hover,
+.dark .account-portal .account-desktop-nav a:hover {
+  background: #18384A !important;
+  color: #FFFFFF !important;
+}
+html.dark .account-portal input,
+html.dark .account-portal select,
+html.dark .account-portal textarea,
+.dark .account-portal input,
+.dark .account-portal select,
+.dark .account-portal textarea {
+  background: #080D12 !important;
+  border-color: #465563 !important;
+  color: #FFFFFF !important;
+}
+html.dark .account-portal input::placeholder,
+html.dark .account-portal textarea::placeholder,
+.dark .account-portal input::placeholder,
+.dark .account-portal textarea::placeholder { color: #AAB6C0 !important; }
+html.dark .account-portal .account-login-card button[type="submit"],
+.dark .account-portal .account-login-card button[type="submit"] {
+  background: #29AEEF !important;
+  color: #050505 !important;
+}
+
+/* Admin sign-in page (/auth): explicit contrast in both themes. */
+html.dark section.container-site form button[type="submit"],
+.dark section.container-site form button[type="submit"] {
+  background: #29AEEF !important;
+  color: #050505 !important;
+  border-color: #29AEEF !important;
+}
+html.dark section.container-site form input,
+.dark section.container-site form input {
+  background: #080D12 !important;
+  color: #FFFFFF !important;
+  border-color: #465563 !important;
+}
+html.dark section.container-site form input::placeholder,
+.dark section.container-site form input::placeholder { color: #AAB6C0 !important; }
+html.dark section.container-site h1,
+html.dark section.container-site form label,
+.dark section.container-site h1,
+.dark section.container-site form label { color: #FFFFFF !important; }
