@@ -118,7 +118,7 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
             currentOrder.status === "payment_failed" &&
             callbackOutcome(callback.ResultCode) === "success"
           ) {
-            const lateSuccess = validateSuccessfulCallback(callback, {
+            validateSuccessfulCallback(callback, {
               amountKes: payment.amount_kes,
               phone: payment.phone_number,
               merchantRequestId: payment.merchant_request_id,
