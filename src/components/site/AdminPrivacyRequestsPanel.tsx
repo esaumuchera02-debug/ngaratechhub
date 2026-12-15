@@ -60,6 +60,7 @@ export function AdminPrivacyRequestsPanel() {
       : rows.length === 0 ? <div className="rounded-2xl border border-dashed p-10 text-center"><p className="font-semibold">No privacy requests yet</p><p className="mt-1 text-sm text-muted-foreground">New customer data-rights requests will appear here.</p></div>
       : <div className="space-y-4">{rows.map((request) => {
         const draft = drafts[request.id] ?? { status: request.status as RequestStatus, notes: request.admin_notes ?? "" };
+        const deletionPreview = deletionPreviews[request.id];
         const accessRequest = ["access", "portability"].includes(request.request_type);
         const statusClass = request.status === "completed" ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700" : request.status === "declined" ? "border-destructive/30 bg-destructive/10 text-destructive" : "border-amber-500/30 bg-amber-500/10 text-amber-700";
         return <article key={request.id} className="overflow-hidden rounded-2xl border bg-card shadow-sm">
@@ -88,7 +89,7 @@ export function AdminPrivacyRequestsPanel() {
                   } catch (error) { toast.error(error instanceof Error ? error.message : "Could not preview deletion records."); }
                   finally { setPreviewing(null); }
                 }} className="mt-3 h-10 rounded-lg border bg-background px-4 text-sm font-bold hover:bg-muted disabled:opacity-50">{previewing === request.id ? "Checking records…" : "Preview affected records"}</button>
-                {deletionPreviews[request.id] && !anonymisationResults[request.id] && <div className="mt-4 space-y-3 rounded-xl border border-destructive/30 bg-destructive/5 p-3">
+                {deletionPreview && !anonymisationResults[request.id] && <div className="mt-4 space-y-3 rounded-xl border border-destructive/30 bg-destructive/5 p-3">
                   <p className="text-sm font-bold">Final anonymisation confirmation</p>
                   <p className="text-xs leading-relaxed text-muted-foreground">This removes marketing sign-up, abandoned-cart and customer-preference records; anonymises review identity/text, loyalty-ledger identifiers and referral attribution. It does not delete orders, M-PESA receipts, accounting evidence, print enquiries, artwork files or the customer login account.</p>
                   <label className="grid gap-1.5 text-xs font-semibold">Type ANONYMISE CUSTOMER DATA to confirm
@@ -112,11 +113,11 @@ export function AdminPrivacyRequestsPanel() {
                   <pre className="mt-2 overflow-x-auto rounded-lg bg-background p-2 text-[11px]">{JSON.stringify(anonymisationResults[request.id], null, 2)}</pre>
                 </div>}
                 {deletionPreviews[request.id] && <div className="mt-3 space-y-2">
-                  <p className="text-xs font-semibold text-muted-foreground">Previewed {new Date(deletionPreviews[request.id].generatedAt).toLocaleString("en-KE")} · verified account email: {request.email}</p>
+                  <p className="text-xs font-semibold text-muted-foreground">Previewed {new Date(deletionPreview.generatedAt).toLocaleString("en-KE")} · verified account email: {request.email}</p>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                    {Object.entries(deletionPreviews[request.id].counts).map(([label, count]) => <div key={label} className="rounded-lg border bg-background p-2"><p className="text-[11px] capitalize text-muted-foreground">{label}</p><p className="text-lg font-black tabular-nums">{count}</p></div>)}
+                    {Object.entries(deletionPreview.counts).map(([label, count]) => <div key={label} className="rounded-lg border bg-background p-2"><p className="text-[11px] capitalize text-muted-foreground">{label}</p><p className="text-lg font-black tabular-nums">{count}</p></div>)}
                   </div>
-                  <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-muted-foreground">{deletionPreviews[request.id].exclusions.map((item) => <li key={item}>{item}</li>)}</ul>
+                  <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-muted-foreground">{deletionPreview.exclusions.map((item) => <li key={item}>{item}</li>)}</ul>
                 </div>}
               </div>}
               {accessRequest && <div className="mt-4 rounded-xl border border-dashed p-3">
