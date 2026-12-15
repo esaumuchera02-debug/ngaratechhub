@@ -40,13 +40,13 @@ async function sendPrivacyCustomerEmail(to: string, templateData: Record<string,
     const result = await sendTemplateEmail("privacy_request_customer", to, { templateData, idempotencyKey });
     if (result.sent === false) {
       console.warn("[PRIVACY_EMAIL] Customer notification suppressed by email provider", {
-        recipient: to, reference: templateData.reference, status: templateData.status,
+        recipient: to, reference: templateData["reference"], status: templateData["status"],
       });
     }
   } catch (error) {
     console.error("[PRIVACY_EMAIL] Customer notification failed", {
-      reference: templateData.reference,
-      status: templateData.status,
+      reference: templateData["reference"],
+      status: templateData["status"],
       message: error instanceof Error ? error.message : "Unknown error",
     });
   }
@@ -59,8 +59,8 @@ async function sendPrivacyAdminEmail(templateData: Record<string, unknown>, idem
     await sendTemplateEmail("admin_privacy_request", recipient, { templateData, idempotencyKey });
   } catch (error) {
     console.error("[PRIVACY_EMAIL] Admin notification failed", {
-      reference: templateData.reference,
-      status: templateData.status,
+      reference: templateData["reference"],
+      status: templateData["status"],
       message: error instanceof Error ? error.message : "Unknown error",
     });
   }
@@ -90,7 +90,7 @@ export const submitPrivacyRequest = createServerFn({ method: "POST" })
     const { data: authResult } = await supabaseAdmin.auth.admin.getUserById(context.userId);
     const reference = request.id.slice(0, 8).toUpperCase();
     const templateData = {
-      name: typeof authResult?.user?.user_metadata?.full_name === "string" ? authResult.user.user_metadata.full_name : "Customer",
+      name: typeof authResult?.user?.user_metadata?.["full_name"] === "string" ? authResult.user.user_metadata.full_name : "Customer",
       reference, requestType: data.requestType, status: "received", adminNotes: null,
       accountUrl: PRIVACY_ACCOUNT_URL, responseWindow: "30 days",
     };
@@ -214,7 +214,7 @@ export const generatePrivacyDataExport = createServerFn({ method: "POST" })
     const payload = {
       report: { title: "Ngara Tech Hub — Personal Data Export", generatedAt: new Date().toISOString(), requestId: request.id, formatVersion: 1 },
       customer: {
-        name: typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name : typeof user.user_metadata?.name === "string" ? user.user_metadata.name : null,
+        name: typeof user.user_metadata?.["full_name"] === "string" ? user.user_metadata.full_name : typeof user.user_metadata?.["name"] === "string" ? user.user_metadata.name : null,
         registeredEmail: user.email ?? null,
         emailVerifiedAt: user.email_confirmed_at ?? null,
         verifiedPhone: user.phone_confirmed_at ? user.phone : null,
@@ -296,7 +296,7 @@ export const updateAdminPrivacyRequest = createServerFn({ method: "POST" })
       // the customer submitted it. Send to that stored address; do not silently
       // suppress lifecycle updates because auth-admin metadata is incomplete.
       await sendPrivacyCustomerEmail(previous.email.trim().toLowerCase(), {
-        name: typeof authResult?.user?.user_metadata?.full_name === "string" ? authResult.user.user_metadata.full_name : "Customer",
+        name: typeof authResult?.user?.user_metadata?.["full_name"] === "string" ? authResult.user.user_metadata.full_name : "Customer",
         reference: previous.id.slice(0, 8).toUpperCase(),
         requestType: previous.request_type,
         status: data.status,
