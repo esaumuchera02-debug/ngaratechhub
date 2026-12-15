@@ -1080,3 +1080,156 @@ html.dark .account-portal .account-content .border-b,
 .dark .account-portal .account-content .border-b {
   border-color: #2B3A4B !important;
 }
+
+
+/* Ngara Tech Hub brand correction for the complete customer portal.
+   Use the established navy/coral/soft-yellow/off-white palette in BOTH themes;
+   remove the previous blue/black/white refresh styling from the portal. */
+.account-portal {
+  --nt-navy: #2C3E50;
+  --nt-coral: #FF6F61;
+  --nt-yellow: #F9E79F;
+  --nt-offwhite: #FAFAFA;
+  color: var(--nt-navy) !important;
+}
+.account-portal .account-sidebar,
+.account-portal .account-content,
+.account-portal .account-content article,
+.account-portal .account-login-card,
+.account-portal .account-mobile-tabs {
+  background: var(--nt-offwhite) !important;
+  border-color: rgba(44,62,80,.16) !important;
+  color: var(--nt-navy) !important;
+}
+.account-portal .account-sidebar > div:first-child {
+  background: #F4F1E8 !important;
+  border-color: rgba(44,62,80,.16) !important;
+}
+.account-portal h1,
+.account-portal h2,
+.account-portal h3,
+.account-portal h4,
+.account-portal p,
+.account-portal label,
+.account-portal strong,
+.account-portal li {
+  color: var(--nt-navy);
+}
+.account-portal .text-muted-foreground { color: #64717D !important; }
+.account-portal .account-desktop-nav button[aria-current="page"],
+.account-portal .account-desktop-nav .account-desktop-nav-active,
+.account-portal .account-mobile-tab-active {
+  background: var(--nt-coral) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 3px 0 0 var(--nt-navy);
+}
+.account-portal .account-desktop-nav button:hover,
+.account-portal .account-desktop-nav a:hover {
+  background: rgba(249,231,159,.55) !important;
+  color: var(--nt-navy) !important;
+}
+.account-portal .account-login-card button[type="submit"] {
+  background: var(--nt-coral) !important;
+  color: #FFFFFF !important;
+}
+.account-portal .account-login-card button[type="submit"]:hover {
+  background: #F05F52 !important;
+}
+.account-portal input,
+.account-portal select,
+.account-portal textarea {
+  background: #FFFFFF !important;
+  border-color: rgba(44,62,80,.24) !important;
+  color: var(--nt-navy) !important;
+}
+.account-portal input::placeholder,
+.account-portal textarea::placeholder { color: #78838D !important; }
+.account-portal button:focus-visible,
+.account-portal a:focus-visible,
+.account-portal input:focus-visible,
+.account-portal select:focus-visible,
+.account-portal textarea:focus-visible {
+  outline: 3px solid rgba(255,111,97,.45) !important;
+  outline-offset: 2px;
+}
+
+/* Dark mode: deep navy surfaces, off-white text, coral actions, soft-yellow details. */
+html.dark .account-portal,
+.dark .account-portal {
+  background: transparent;
+  color: var(--nt-offwhite) !important;
+}
+html.dark .account-portal .account-sidebar,
+html.dark .account-portal .account-content,
+html.dark .account-portal .account-content article,
+html.dark .account-portal .account-login-card,
+html.dark .account-portal .account-mobile-tabs,
+.dark .account-portal .account-sidebar,
+.dark .account-portal .account-content,
+.dark .account-portal .account-content article,
+.dark .account-portal .account-login-card,
+.dark .account-portal .account-mobile-tabs {
+  background: #243746 !important;
+  border-color: rgba(250,250,250,.14) !important;
+  color: var(--nt-offwhite) !important;
+  box-shadow: 0 12px 34px rgba(0,0,0,.22);
+}
+html.dark .account-portal .account-sidebar > div:first-child,
+.dark .account-portal .account-sidebar > div:first-child {
+  background: var(--nt-navy) !important;
+  border-color: rgba(250,250,250,.14) !important;
+}
+html.dark .account-portal h1,
+html.dark .account-portal h2,
+html.dark .account-portal h3,
+html.dark .account-portal h4,
+html.dark .account-portal p,
+html.dark .account-portal label,
+html.dark .account-portal strong,
+html.dark .account-portal li,
+.dark .account-portal h1,
+.dark .account-portal h2,
+.dark .account-portal h3,
+.dark .account-portal h4,
+.dark .account-portal p,
+.dark .account-portal label,
+.dark .account-portal strong,
+.dark .account-portal li { color: var(--nt-offwhite) !important; }
+html.dark .account-portal .text-muted-foreground,
+.dark .account-portal .text-muted-foreground { color: #D0D7DD !important; }
+html.dark .account-portal .account-desktop-nav button[aria-current="page"],
+html.dark .account-portal .account-desktop-nav .account-desktop-nav-active,
+html.dark .account-portal .account-mobile-tab-active,
+.dark .account-portal .account-desktop-nav button[aria-current="page"],
+.dark .account-portal .account-desktop-nav .account-desktop-nav-active,
+.dark .account-portal .account-mobile-tab-active {
+  background: var(--nt-coral) !important;
+  color: #FFFFFF !important;
+  box-shadow: inset 3px 0 0 var(--nt-yellow);
+}
+html.dark .account-portal .account-desktop-nav button:hover,
+html.dark .account-portal .account-desktop-nav a:hover,
+.dark .account-portal .account-desktop-nav button:hover,
+.dark .account-portal .account-desktop-nav a:hover {
+  background: rgba(249,231,159,.18) !important;
+  color: var(--nt-yellow) !important;
+}
+html.dark .account-portal input,
+html.dark .account-portal select,
+html.dark .account-portal textarea,
+.dark .account-portal input,
+.dark .account-portal select,
+.dark .account-portal textarea {
+  background: #192A38 !important;
+  border-color: rgba(250,250,250,.22) !important;
+  color: var(--nt-offwhite) !important;
+}
+html.dark .account-portal input::placeholder,
+html.dark .account-portal textarea::placeholder,
+.dark .account-portal input::placeholder,
+.dark .account-portal textarea::placeholder { color: #C0CBD3 !important; }
+html.dark .account-portal .account-login-card button[type="submit"],
+.dark .account-portal .account-login-card button[type="submit"] {
+  background: var(--nt-coral) !important;
+  color: #FFFFFF !important;
+}
