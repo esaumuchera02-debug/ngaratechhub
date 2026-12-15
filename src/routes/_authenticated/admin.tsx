@@ -122,7 +122,15 @@ function Admin() {
   const counterStatus = useQuery({
     queryKey: ["walk-in-counter-status", walkInCounterOrderId],
     enabled: role.data === true && Boolean(walkInCounterOrderId),
-    refetchInterval: (query) => query.state.data && query.state.data.status !== "pending_payment" ? false : 2500,
+    refetchInterval: (query) => {
+      const data = query.state.data;
+      if (!data) return 2500;
+      if (data.status === "pending_payment") return 2500;
+      // Keep the counter view fresh briefly after the 60-second timeout so a late,
+      // verified Safaricom callback can update the sale without a manual page refresh.
+      if (data.payment?.result_code === 4999 && Date.now() - new Date(data.created_at).getTime() < 5 * 60_000) return 10_000;
+      return false;
+    },
     queryFn: () => fetchWalkInCounterStatus({ data: { orderId: walkInCounterOrderId! } }),
   });
   useEffect(() => {
