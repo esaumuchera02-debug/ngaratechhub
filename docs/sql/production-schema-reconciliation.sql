@@ -21,8 +21,8 @@ begin
       add constraint orders_attachments_array_check
       check (jsonb_typeof(attachments) = 'array');
   end if;
-end
-$$;
+end;
+$;
 
 alter table public.privacy_requests
   add column if not exists export_storage_path text,
