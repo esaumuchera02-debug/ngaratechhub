@@ -19,7 +19,7 @@ export const Route = createFileRoute("/cart")({
 
 /** Back to where the customer was shopping: the shop for accessories, otherwise printing services. */
 function ContinueShopping({ toShop = false }: { toShop?: boolean }) {
-  const cls = "btn-lift inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md border border-foreground/20 bg-card px-3 py-3 text-sm font-semibold text-foreground hover:border-foreground/40";
+  const cls = "btn-lift inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md border border-[#29AEEF] bg-white px-3 py-3 text-sm font-semibold text-[#050505] hover:bg-[#EAF7FE]";
   const body = <><ArrowLeft className="h-4 w-4" /> Continue Shopping</>;
   return toShop ? <Link to="/shop" className={cls}>{body}</Link> : <Link to="/services" hash="printing" className={cls}>{body}</Link>;
 }
@@ -67,7 +67,7 @@ function CartPage() {
           <p className="mt-1 text-sm text-muted-foreground">Pick a printing service or a phone accessory to get started.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <ContinueShopping />
-            <Link to="/shop" className="btn-lift inline-flex items-center justify-center rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground">Browse accessories</Link>
+            <Link to="/shop" className="btn-lift inline-flex items-center justify-center rounded-md bg-[#29AEEF] px-4 py-3 text-sm font-extrabold text-[#050505] hover:bg-[#1D9BD8]">Browse accessories</Link>
           </div>
         </div>
       ) : (
@@ -113,7 +113,7 @@ function CartPage() {
                 <p className="truncate text-lg font-extrabold tabular-nums">{formatKES(total)}</p>
                 <p className="text-[10px] text-muted-foreground">{pending ? "Estimated · confirm price" : "Delivery added if selected"}</p>
               </div>
-              <a href="#online-checkout" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground shadow-sm"><ArrowRight className="h-4 w-4" /> Proceed to Checkout</a>
+              <a href="#online-checkout" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#29AEEF] px-4 text-sm font-extrabold text-[#050505] shadow-sm hover:bg-[#1D9BD8]"><ArrowRight className="h-4 w-4" /> Proceed to Checkout</a>
             </div>
           </div>}
         </div>
