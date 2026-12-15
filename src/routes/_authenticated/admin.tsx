@@ -518,13 +518,14 @@ function Admin() {
     <section className="admin-shell min-h-screen bg-background text-foreground">
       <div className="admin-layout mx-auto min-h-screen max-w-[1600px]">
         <aside className="admin-sidebar flex flex-col bg-[#000000] px-5 py-7 text-white">
-          <div className="flex items-center gap-3 border-b border-white/10 pb-7">
-            <div className="flex h-[58px] w-[174px] shrink-0 flex-col justify-center rounded-lg bg-card px-3 leading-none">
-              <span className="text-[19px] font-extrabold tracking-[-0.06em] text-black">Ngara</span>
-              <span className="mt-0.5 text-[19px] font-extrabold tracking-[-0.06em] text-black">Tech HuB<span className="text-[#4AB1EC]">.</span></span>
-              <span className="mt-1 text-[9px] tracking-wide text-[#4AB1EC]">Accessories &amp; Prints</span>
+          <div className="admin-brand-header flex flex-col items-start gap-3 border-b border-white/10 pb-6">
+            <a href="https://www.ngaratech.co.ke/" aria-label="Ngara Tech Hub home" className="inline-flex max-w-full items-baseline whitespace-nowrap text-[21px] font-extrabold leading-tight tracking-[-0.055em] text-white no-underline">
+              Ngara Tech Hub<span className="text-[#4AB1EC]">.</span>
+            </a>
+            <div className="flex max-w-full flex-wrap items-center gap-2">
+              <span className="inline-flex items-center rounded-full border border-[#4AB1EC]/35 bg-[#4AB1EC]/10 px-2.5 py-1 text-[9px] font-extrabold tracking-[0.12em] text-[#75C9F7]">ADMIN WORKSPACE</span>
+              <span className="text-[10px] font-medium text-white/55">Store management</span>
             </div>
-            <div><p className="text-sm font-extrabold tracking-wide">ADMIN WORKSPACE</p><p className="mt-0.5 text-[10px] uppercase tracking-[0.2em] text-white/55">Store management</p></div>
           </div>
           <p className="mb-3 mt-8 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">Workspace</p>
           <nav className="admin-nav flex gap-1.5 overflow-x-auto pb-2 md:grid md:overflow-visible md:pb-0" aria-label="Admin navigation">
