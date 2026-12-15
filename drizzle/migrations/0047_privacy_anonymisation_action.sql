@@ -65,7 +65,15 @@ begin
   end if;
 
   -- Remove marketing-only and abandoned-cart data.
-  delete from public.customer_whatsapp_consents where user_id = v_request.user_id;
+  -- Keep a minimal opt-out suppression record so the customer is not re-added
+  -- to WhatsApp marketing after their personal contact details are removed.
+  update public.customer_whatsapp_consents
+  set email = 'privacy-removed+' || user_id::text || '@invalid.example',
+      phone = null,
+      opted_in = false,
+      revoked_at = coalesce(revoked_at, now()),
+      updated_at = now()
+  where user_id = v_request.user_id;
   get diagnostics v_consents = row_count;
   delete from public.welcome_offer_signups where lower(trim(email)) = v_email;
   get diagnostics v_signups = row_count;
