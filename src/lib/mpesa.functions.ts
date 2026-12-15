@@ -523,7 +523,7 @@ export const retryMpesaOrderPayment = createServerFn({ method: "POST" })
       import("./mpesa.server"),
     ]);
     const { data: order, error: orderError } = await supabaseAdmin.from("orders")
-      .select("id,customer_phone,amount_kes,status").eq("id", data.orderId).maybeSingle();
+      .select("id,customer_phone,amount_kes,status,discount_kes,loyalty_discount_kes").eq("id", data.orderId).maybeSingle();
     if (orderError || !order || order.status !== "payment_failed" ||
         typeof order.customer_phone !== "string" || !order.customer_phone ||
         normalizeKenyanPhone(order.customer_phone) !== originalPhone) {
@@ -534,14 +534,40 @@ export const retryMpesaOrderPayment = createServerFn({ method: "POST" })
     if (paymentsError || !payments?.length || payments.some((payment) => ["initiated", "pending", "success"].includes(payment.status))) {
       throw new Error("A payment request is still active or already confirmed. Check its status before retrying.");
     }
+    // The failure trigger refunds reserved rewards. If that refund exists, remove the
+    // loyalty discount from the retry total; otherwise the customer would keep both
+    // the refunded points and the discounted STK amount.
+    const { data: loyaltyRefunds, error: loyaltyRefundError } = await supabaseAdmin.from("loyalty_points_ledger")
+      .select("id").eq("order_id", order.id).eq("reason", "checkout_redeem_refund").limit(1);
+    if (loyaltyRefundError) throw new Error("Could not verify the Ngara Rewards refund before retrying.");
+    const refundedLoyaltyDiscountKes = loyaltyRefunds?.length
+      ? Math.max(0, Number(order.loyalty_discount_kes ?? 0))
+      : 0;
     // Claim the failed order before creating a fresh provider request. This prevents
     // two rapid retry clicks from creating parallel STK prompts for the same order.
     const { data: claimed, error: claimError } = await supabaseAdmin.from("orders")
       .update({ status: "pending_payment", customer_phone: phone })
       .eq("id", order.id).eq("status", "payment_failed").select("id").maybeSingle();
     if (claimError || !claimed) throw new Error("This order is already being retried. Please wait a moment.");
+    let retryAmountKes = Number(order.amount_kes);
+    if (refundedLoyaltyDiscountKes > 0) {
+      const { data: repricedOrder, error: repriceError } = await supabaseAdmin.from("orders")
+        .update({
+          amount_kes: retryAmountKes + refundedLoyaltyDiscountKes,
+          discount_kes: Math.max(0, Number(order.discount_kes ?? 0) - refundedLoyaltyDiscountKes),
+          loyalty_discount_kes: 0,
+        })
+        .eq("id", order.id).eq("status", "pending_payment")
+        .select("amount_kes").maybeSingle();
+      if (repriceError || !repricedOrder) {
+        await supabaseAdmin.from("orders").update({ status: "payment_failed", customer_phone: originalPhone })
+          .eq("id", order.id).eq("status", "pending_payment");
+        throw new Error("We couldn't safely restore the refunded Ngara Rewards discount. Please contact the shop before retrying.");
+      }
+      retryAmountKes = Number(repricedOrder.amount_kes);
+    }
     const { data: payment, error: paymentError } = await supabaseAdmin.from("mpesa_payments")
-      .insert({ order_id: order.id, phone_number: phone, amount_kes: order.amount_kes, status: "initiated" })
+      .insert({ order_id: order.id, phone_number: phone, amount_kes: retryAmountKes, status: "initiated" })
       .select("id").single();
     if (paymentError || !payment) {
       await supabaseAdmin.from("orders").update({ status: "payment_failed", customer_phone: originalPhone }).eq("id", order.id).eq("status", "pending_payment");
@@ -557,7 +583,7 @@ export const retryMpesaOrderPayment = createServerFn({ method: "POST" })
         ResponseDescription?: string; errorCode?: string; errorMessage?: string;
       }>(config, token, "/mpesa/stkpush/v1/processrequest", {
         BusinessShortCode: config.shortcode, Password: password, Timestamp: timestamp,
-        TransactionType: config.transactionType, Amount: Math.round(Number(order.amount_kes)),
+        TransactionType: config.transactionType, Amount: Math.round(retryAmountKes),
         PartyA: phone, PartyB: config.partyB, PhoneNumber: phone,
         CallBackURL: config.callbackUrl, AccountReference: `NTH-${order.id.slice(0, 8)}`,
         TransactionDesc: "Ngara Tech Hub shop order",
@@ -572,7 +598,7 @@ export const retryMpesaOrderPayment = createServerFn({ method: "POST" })
         status: "pending", updated_at: new Date().toISOString(),
       }).eq("id", payment.id);
       if (trackingError) throw new Error("The new M-PESA prompt could not be tracked.");
-      return { orderId: order.id, checkoutRequestId: result.CheckoutRequestID, amountKes: Number(order.amount_kes) };
+      return { orderId: order.id, checkoutRequestId: result.CheckoutRequestID, amountKes: retryAmountKes };
     } catch (error) {
       if (!accepted) {
         await supabaseAdmin.from("mpesa_payments").update({
