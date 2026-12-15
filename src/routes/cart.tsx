@@ -19,7 +19,7 @@ export const Route = createFileRoute("/cart")({
 
 /** Back to where the customer was shopping: the shop for accessories, otherwise printing services. */
 function ContinueShopping({ toShop = false }: { toShop?: boolean }) {
-  const cls = "btn-lift inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md border border-foreground/20 bg-card px-3 py-3 text-sm font-semibold text-foreground hover:border-foreground/40";
+  const cls = "btn-lift inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md border border-[#29AEEF] bg-white px-3 py-3 text-sm font-semibold text-[#050505] hover:bg-[#EAF7FE]";
   const body = <><ArrowLeft className="h-4 w-4" /> Continue Shopping</>;
   return toShop ? <Link to="/shop" className={cls}>{body}</Link> : <Link to="/services" hash="printing" className={cls}>{body}</Link>;
 }
@@ -67,7 +67,7 @@ function CartPage() {
           <p className="mt-1 text-sm text-muted-foreground">Pick a printing service or a phone accessory to get started.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <ContinueShopping />
-            <Link to="/shop" className="btn-lift inline-flex items-center justify-center rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground">Browse accessories</Link>
+            <Link to="/shop" className="btn-lift inline-flex items-center justify-center rounded-md bg-[#29AEEF] px-4 py-3 text-sm font-extrabold text-[#050505] hover:bg-[#1D9BD8]">Browse accessories</Link>
           </div>
         </div>
       ) : (
@@ -84,7 +84,7 @@ function CartPage() {
           </div>
 
           <aside className="rounded-2xl border bg-card p-5 shadow-sm sm:p-6 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto" aria-label="Cart summary">
-            <div className="space-y-4 rounded-xl border bg-card p-4 sm:p-5"><div className="rounded-lg bg-[#FF6F61]/5 p-3"><p className="text-xs font-extrabold uppercase tracking-wider text-[#D9574B]">FIRST-ORDER OFFER</p><p className="mt-1 text-2xl font-black text-[#2C3E50]">GET 5% OFF</p><p className="mt-1 text-xs text-muted-foreground">Optional: verify your email at checkout to claim 5% off your first eligible shop order.</p></div>{eligibleProductSubtotal > 0 && <div className="rounded-lg bg-[#2C3E50]/[0.03] p-3"><div className="flex items-center justify-between gap-3"><p className="text-sm font-bold text-[#2C3E50]">Ngara Rewards</p><span className="rounded-full bg-[#F9E79F] px-2.5 py-1 text-[11px] font-extrabold text-[#2C3E50]">{rewardPointsOnPayment} pts on payment</span></div><p className="mt-1 text-xs text-muted-foreground">Earn 1 point for every KES 100 spent on eligible phone accessories.</p><div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-[#FF6F61] transition-all" style={{ width: `${Math.min(100, (eligibleProductSubtotal % 100))}%` }} /></div><p className="mt-2 text-xs font-medium text-[#2C3E50]">{eligibleProductSubtotal % 100 === 0 ? `Add KES 100 to earn your next point.` : `Add ${formatKES(nextRewardMilestone - eligibleProductSubtotal)} to earn another point.`} <span className="text-muted-foreground">Use the same M-PESA number to collect your points.</span></p></div>}
+            <div className="space-y-4 rounded-xl border border-[#29AEEF]/40 bg-white p-4 sm:p-5"><div className="rounded-lg border border-[#29AEEF]/35 bg-[#29AEEF]/10 p-3"><p className="text-xs font-extrabold uppercase tracking-wider text-[#087FB8]">FIRST-ORDER OFFER</p><p className="mt-1 text-2xl font-black text-[#050505]">GET 5% OFF</p><p className="mt-1 text-xs text-[#303B45]">Optional: verify your email at checkout to claim 5% off your first eligible shop order.</p></div>{eligibleProductSubtotal > 0 && <div className="rounded-lg border border-[#29AEEF]/25 bg-[#F5FBFE] p-3"><div className="flex items-center justify-between gap-3"><p className="text-sm font-extrabold text-[#050505]">Ngara Rewards</p><span className="rounded-full bg-[#29AEEF] px-2.5 py-1 text-[11px] font-extrabold text-[#050505]">{rewardPointsOnPayment} pts on payment</span></div><p className="mt-1 text-xs text-[#46515B]">Earn 1 point for every KES 100 spent on eligible phone accessories.</p><div className="mt-3 h-2 overflow-hidden rounded-full bg-[#DDEAF0]"><div className="h-full rounded-full bg-[#29AEEF] transition-all" style={{ width: `${Math.min(100, (eligibleProductSubtotal % 100))}%` }} /></div><p className="mt-2 text-xs font-semibold text-[#050505]">{eligibleProductSubtotal % 100 === 0 ? `Add KES 100 to earn your next point.` : `Add ${formatKES(nextRewardMilestone - eligibleProductSubtotal)} to earn another point.`} <span className="font-normal text-[#46515B]">Use the same M-PESA number to collect your points.</span></p></div>}
             <h2 className="text-lg font-bold tracking-tight">Order summary</h2>
             <dl className="mt-3 space-y-2 text-sm">
               <div className="flex justify-between gap-3">
@@ -113,7 +113,7 @@ function CartPage() {
                 <p className="truncate text-lg font-extrabold tabular-nums">{formatKES(total)}</p>
                 <p className="text-[10px] text-muted-foreground">{pending ? "Estimated · confirm price" : "Delivery added if selected"}</p>
               </div>
-              <a href="#online-checkout" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground shadow-sm"><ArrowRight className="h-4 w-4" /> Proceed to Checkout</a>
+              <a href="#online-checkout" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#29AEEF] px-4 text-sm font-extrabold text-[#050505] shadow-sm hover:bg-[#1D9BD8]"><ArrowRight className="h-4 w-4" /> Proceed to Checkout</a>
             </div>
           </div>}
         </div>
