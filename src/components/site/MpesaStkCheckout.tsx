@@ -239,10 +239,10 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             <div className="mt-2 flex justify-between border-t pt-2"><span className="font-semibold">Total charged</span><strong>{formatKES(order.amountKes)}</strong></div>
           </div>
           <p className="text-sm" aria-live="polite">{message}</p>
-          {paymentState === "pending" && <div className="rounded-xl border border-green-200 bg-green-50 p-4 text-green-950">
+          {paymentState === "pending" && <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200">
             <div className="flex items-center gap-3"><span className="mpesa-radar"><Smartphone className="relative z-10 h-8 w-8" /></span><div><p className="font-semibold">Approve the M-PESA prompt</p><p className="text-xs text-green-800">Your payment status is checked automatically every 3 seconds.</p></div></div>
             <ol aria-label="M-PESA payment progress" className="mt-5 space-y-0">
-  <li className="relative flex gap-3 pb-5 text-green-950">
+  <li className="relative flex gap-3 pb-5 text-emerald-800 dark:text-emerald-200">
     <span aria-hidden="true" className="absolute left-[11px] top-6 h-[calc(100%-0.5rem)] w-px bg-emerald-300" />
     <span className="relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-600 text-white shadow-sm"><CircleCheck className="h-4 w-4" /></span>
     <span className="min-w-0 pt-0.5"><span className="block text-sm font-bold leading-5">Prompt sent</span><span className="mt-0.5 block text-xs leading-relaxed text-green-800">Check your phone for the M-PESA request.</span></span>
