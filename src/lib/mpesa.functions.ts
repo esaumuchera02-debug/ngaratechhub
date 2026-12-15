@@ -210,6 +210,40 @@ async function enforcePublicRateLimit(scope: string, limit: number, windowSecond
   await enforcePublicRateLimitForKey(scope, forwarded, limit, windowSeconds);
 }
 
+/**
+ * Abuse controls shared by public checkout and customer payment retries.
+ * The phone cooldown prevents repeated STK prompts, while the hourly phone
+ * cap and source-IP cap constrain scripted order/payment creation.
+ */
+async function enforceMpesaCheckoutAbuseControls(phone: string) {
+  await enforcePublicRateLimitForKey("mpesa_stk_phone_cooldown", phone, 1, 120);
+  await enforcePublicRateLimitForKey("mpesa_stk_phone_hourly", phone, 5, 3600);
+  await enforcePublicRateLimit("mpesa_stk_ip", 15, 900);
+}
+
+/**
+ * A rate limit alone does not stop a second browser tab or a parallel request
+ * from sending another prompt. Refuse a new prompt while this phone already
+ * has a recent initiated/pending request. Failed/cancelled requests are not
+ * included, so customers can retry after a genuine failure (subject to cooldown).
+ */
+async function assertNoRecentActiveStkPrompt(supabaseAdmin: any, phone: string) {
+  const cutoff = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+  const { data, error } = await supabaseAdmin.from("mpesa_payments")
+    .select("id")
+    .eq("phone_number", phone)
+    .in("status", ["initiated", "pending"])
+    .gte("created_at", cutoff)
+    .limit(1);
+  if (error) {
+    console.error("[M-PESA SECURITY] Could not check active phone prompts", { code: error.code ?? "unknown" });
+    throw new Error("We couldn't verify whether an M-PESA prompt is already active. Please try again shortly.");
+  }
+  if (data?.length) {
+    throw new Error("An M-PESA prompt is already active for this number. Complete or cancel it before requesting another.");
+  }
+}
+
 export const initiateMpesaCheckout = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => checkoutInput.parse(input))
   .handler(async ({ data }) => {
@@ -225,15 +259,14 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         throw new Error("Verify your email to claim the optional first-order discount, or continue without the discount.");
       }
     }
-    // Keep a strict per-phone cap, but allow more requests per source IP because
-    // mobile carriers and shared networks commonly place many customers behind one public IP.
-    await enforcePublicRateLimitForKey("mpesa_stk_phone", phone, 3, 900);
-    await enforcePublicRateLimit("mpesa_stk_ip", 15, 900);
+    // Apply abuse controls before any order/payment rows are created.
+    await enforceMpesaCheckoutAbuseControls(phone);
     const [{ supabaseAdmin }, { createDarajaPassword, getDarajaAccessToken, getDarajaConfig, postDarajaJson }, { createDocumentUrl }] = await Promise.all([
       import("@/integrations/supabase/client.server"),
       import("./mpesa.server"),
       import("./documents/order-pdf.server"),
     ]);
+    await assertNoRecentActiveStkPrompt(supabaseAdmin, phone);
 
     const config = getDarajaConfig();
     let token: string;
@@ -516,12 +549,12 @@ export const retryMpesaOrderPayment = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const originalPhone = normalizeKenyanPhone(data.originalPhone);
     const phone = normalizeKenyanPhone(data.phone);
-    await enforcePublicRateLimitForKey("mpesa_stk_phone", phone, 3, 900);
-    await enforcePublicRateLimit("mpesa_stk_ip", 15, 900);
+    await enforceMpesaCheckoutAbuseControls(phone);
     const [{ supabaseAdmin }, { createDarajaPassword, getDarajaAccessToken, getDarajaConfig, postDarajaJson }] = await Promise.all([
       import("@/integrations/supabase/client.server"),
       import("./mpesa.server"),
     ]);
+    await assertNoRecentActiveStkPrompt(supabaseAdmin, phone);
     const { data: order, error: orderError } = await supabaseAdmin.from("orders")
       .select("id,customer_phone,amount_kes,status,discount_kes,loyalty_discount_kes").eq("id", data.orderId).maybeSingle();
     if (orderError || !order || order.status !== "payment_failed" ||
