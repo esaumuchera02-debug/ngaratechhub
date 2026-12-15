@@ -66,6 +66,10 @@ function Admin() {
   const [invoicePaymentReference, setInvoicePaymentReference] = useState("");
   const [invoicePaymentMethod, setInvoicePaymentMethod] = useState<"cash" | "direct_till">("direct_till");
   const [recordingInvoicePayment, setRecordingInvoicePayment] = useState(false);
+  const [ordersInvoiceTarget, setOrdersInvoiceTarget] = useState<string | null>(null);
+  const [ordersInvoiceMethod, setOrdersInvoiceMethod] = useState<"cash" | "direct_till">("direct_till");
+  const [ordersInvoiceReference, setOrdersInvoiceReference] = useState("");
+  const [ordersInvoiceSaving, setOrdersInvoiceSaving] = useState(false);
   const [walkInPaymentMethod, setWalkInPaymentMethod] = useState<"mpesa" | "cash" | "direct_till">("mpesa");
   const [walkInDiscount, setWalkInDiscount] = useState("0");
   const [walkInTillReference, setWalkInTillReference] = useState("");
@@ -384,6 +388,32 @@ function Admin() {
     } catch (error) { toast.error(error instanceof Error ? error.message : "Could not record invoice payment."); }
     finally { setRecordingInvoicePayment(false); }
   }
+  async function recordPendingWalkInInvoice(orderId: string) {
+    if (ordersInvoiceMethod === "direct_till" && ordersInvoiceReference.trim().length < 4) {
+      toast.error("Enter the M-PESA Till transaction code.");
+      return;
+    }
+    setOrdersInvoiceSaving(true);
+    try {
+      await recordInvoicePayment({ data: {
+        orderId,
+        paymentMethod: ordersInvoiceMethod,
+        ...(ordersInvoiceMethod === "direct_till" ? { tillReference: ordersInvoiceReference.trim() } : {}),
+      } });
+      toast.success("Invoice payment recorded. Opening the counter receipt.");
+      setOrdersInvoiceTarget(null);
+      setOrdersInvoiceReference("");
+      await qc.invalidateQueries({ queryKey: ["admin-orders"] });
+      setWalkInCounterOrderId(orderId);
+      setTab("walkin");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not record invoice payment.");
+      await qc.invalidateQueries({ queryKey: ["admin-orders"] });
+    } finally {
+      setOrdersInvoiceSaving(false);
+    }
+  }
+
   function resetWalkInCounter() {
     setWalkInCounterOrderId(null);
     setWalkInName(""); setWalkInPhone(""); setWalkInItems({}); setWalkInCustomItems([{ description: "", quantity: "1", unitPrice: "" }]);
@@ -764,6 +794,34 @@ function Admin() {
                     <select value={o.status} onChange={(e) => { const nextStatus = e.target.value; if (nextStatus === "cancelled") { setCancellationTarget(o); setRefundChoice(paid ? "pending" : "not_required"); } else { void applyOrderStatus(o.id, nextStatus); } }} className="h-9 rounded-md border bg-background px-3 text-sm">
                       {(o.fulfilment_method === "delivery" ? ["paid", "processing", "ready_for_dispatch", "shipped", "delivered", ...(o.status === "delivered" ? ["completed"] : []), "cancelled"] : ["paid", "processing", "ready_for_collection", "delivered", ...(o.status === "delivered" ? ["completed"] : []), "cancelled"]).map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}
                     </select></>) : <p className="text-xs text-muted-foreground">Payment is not confirmed. Fulfilment status updates are available after payment confirmation.</p>}
+                  {!paid && o.status === "pending_payment" && items.some((item: any) => String(item?.sale_type ?? "").startsWith("walk_in")) && (
+                    <div className="mt-3 w-full rounded-lg border border-amber-500/30 bg-amber-500/5 p-3">
+                      {ordersInvoiceTarget === o.id ? (
+                        <div className="grid gap-3 sm:grid-cols-[minmax(150px,0.8fr)_minmax(180px,1fr)_auto] sm:items-end">
+                          <div className="grid gap-1">
+                            <Label htmlFor={`orders-invoice-method-${o.id}`}>Payment received by</Label>
+                            <select id={`orders-invoice-method-${o.id}`} value={ordersInvoiceMethod} onChange={(event) => setOrdersInvoiceMethod(event.target.value as "cash" | "direct_till")} className="h-9 rounded-md border bg-background px-3 text-sm">
+                              <option value="direct_till">M-PESA Till 3393370</option>
+                              <option value="cash">Cash</option>
+                            </select>
+                          </div>
+                          {ordersInvoiceMethod === "direct_till" && <div className="grid gap-1">
+                            <Label htmlFor={`orders-invoice-reference-${o.id}`}>M-PESA transaction code</Label>
+                            <Input id={`orders-invoice-reference-${o.id}`} value={ordersInvoiceReference} onChange={(event) => setOrdersInvoiceReference(event.target.value.toUpperCase())} placeholder="e.g. QGH7..." maxLength={40} />
+                          </div>}
+                          <div className="flex flex-wrap gap-2">
+                            <Button size="sm" disabled={ordersInvoiceSaving} onClick={() => void recordPendingWalkInInvoice(o.id)}>{ordersInvoiceSaving ? "Recording…" : "Confirm payment"}</Button>
+                            <Button size="sm" variant="outline" disabled={ordersInvoiceSaving} onClick={() => { setOrdersInvoiceTarget(null); setOrdersInvoiceReference(""); }}>Cancel</Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <p className="text-xs text-muted-foreground">Walk-in proforma invoice · payment pending</p>
+                          <Button size="sm" onClick={() => { setOrdersInvoiceTarget(o.id); setOrdersInvoiceMethod("direct_till"); setOrdersInvoiceReference(""); }}>Record Invoice Payment</Button>
+                        </div>
+                      )}
+                    </div>
+                  )}
                   {paid && o.status !== "completed" && o.status !== "cancelled" && <div className="flex flex-wrap gap-2">
                     {o.fulfilment_method === "delivery" && ["paid", "processing"].includes(o.status) && <Button size="sm" onClick={() => void applyOrderStatus(o.id, "ready_for_dispatch")}>Ready for Dispatch</Button>}
                     {o.fulfilment_method !== "delivery" && ["paid", "processing"].includes(o.status) && <Button size="sm" onClick={() => void applyOrderStatus(o.id, "ready_for_collection")}>Ready for Collection</Button>}
