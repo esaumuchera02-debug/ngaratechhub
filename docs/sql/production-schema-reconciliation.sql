@@ -22,7 +22,7 @@ begin
       check (jsonb_typeof(attachments) = 'array');
   end if;
 end;
-$;
+$$;
 
 alter table public.privacy_requests
   add column if not exists export_storage_path text,
