@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { generatePrivacyDataExport, getAdminPrivacyRequests, previewPrivacyDeletion, updateAdminPrivacyRequest } from "@/lib/privacy-requests.functions";
+import { executePrivacyRequestAnonymisation, generatePrivacyDataExport, getAdminPrivacyRequests, previewPrivacyDeletion, updateAdminPrivacyRequest } from "@/lib/privacy-requests.functions";
 
 type RequestStatus = "received" | "identity_verification_required" | "in_progress" | "completed" | "declined";
 
@@ -13,6 +13,7 @@ export function AdminPrivacyRequestsPanel() {
   const saveRequest = useServerFn(updateAdminPrivacyRequest);
   const generateExport = useServerFn(generatePrivacyDataExport);
   const previewDeletion = useServerFn(previewPrivacyDeletion);
+  const executeAnonymisation = useServerFn(executePrivacyRequestAnonymisation);
   const authHeaders = async () => {
     const { data } = await supabase.auth.getSession();
     const token = data.session?.access_token;
@@ -29,6 +30,9 @@ export function AdminPrivacyRequestsPanel() {
   const [generating, setGenerating] = useState<string | null>(null);
   const [previewing, setPreviewing] = useState<string | null>(null);
   const [deletionPreviews, setDeletionPreviews] = useState<Record<string, { generatedAt: string; counts: Record<string, number>; exclusions: string[] }>>({});
+  const [confirmations, setConfirmations] = useState<Record<string, string>>({});
+  const [anonymising, setAnonymising] = useState<string | null>(null);
+  const [anonymisationResults, setAnonymisationResults] = useState<Record<string, Record<string, unknown>>>({});
   const rows = requests.data ?? [];
   const openCount = rows.filter((r) => !["completed", "declined"].includes(r.status)).length;
   const completedCount = rows.filter((r) => r.status === "completed").length;
@@ -84,6 +88,29 @@ export function AdminPrivacyRequestsPanel() {
                   } catch (error) { toast.error(error instanceof Error ? error.message : "Could not preview deletion records."); }
                   finally { setPreviewing(null); }
                 }} className="mt-3 h-10 rounded-lg border bg-background px-4 text-sm font-bold hover:bg-muted disabled:opacity-50">{previewing === request.id ? "Checking records…" : "Preview affected records"}</button>
+                {deletionPreviews[request.id] && !anonymisationResults[request.id] && <div className="mt-4 space-y-3 rounded-xl border border-destructive/30 bg-destructive/5 p-3">
+                  <p className="text-sm font-bold">Final anonymisation confirmation</p>
+                  <p className="text-xs leading-relaxed text-muted-foreground">This removes marketing sign-up, abandoned-cart and customer-preference records; anonymises review identity/text, loyalty-ledger identifiers and referral attribution. It does not delete orders, M-PESA receipts, accounting evidence, print enquiries, artwork files or the customer login account.</p>
+                  <label className="grid gap-1.5 text-xs font-semibold">Type ANONYMISE CUSTOMER DATA to confirm
+                    <input value={confirmations[request.id] ?? ""} onChange={(event) => setConfirmations((current) => ({ ...current, [request.id]: event.target.value }))} autoComplete="off" className="h-10 rounded-lg border bg-background px-3 text-sm font-normal" placeholder="ANONYMISE CUSTOMER DATA" />
+                  </label>
+                  <button type="button" disabled={anonymising === request.id || confirmations[request.id] !== "ANONYMISE CUSTOMER DATA" || draft.status !== "in_progress"} onClick={async () => {
+                    if (!window.confirm("This will irreversibly anonymise the eligible customer records listed above. Financial order/payment records and print records will remain. Continue?")) return;
+                    setAnonymising(request.id);
+                    try {
+                      const result = await executeAnonymisation({ data: { requestId: request.id, confirmation: "ANONYMISE CUSTOMER DATA" }, headers: await authHeaders() });
+                      setAnonymisationResults((current) => ({ ...current, [request.id]: result.counts as Record<string, unknown> }));
+                      await qc.invalidateQueries({ queryKey: ["admin-privacy-requests"] });
+                      toast.success("Anonymisation completed and audit record saved.");
+                    } catch (error) { toast.error(error instanceof Error ? error.message : "Anonymisation could not be completed."); }
+                    finally { setAnonymising(null); }
+                  }} className="h-10 w-full rounded-lg bg-destructive px-4 text-sm font-bold text-destructive-foreground disabled:opacity-50">{anonymising === request.id ? "Anonymising…" : "Confirm and anonymise eligible data"}</button>
+                </div>}
+                {anonymisationResults[request.id] && <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3">
+                  <p className="text-sm font-bold">Anonymisation action completed</p>
+                  <p className="mt-1 text-xs text-muted-foreground">The server recorded an audit entry. Financial and print records were retained.</p>
+                  <pre className="mt-2 overflow-x-auto rounded-lg bg-background p-2 text-[11px]">{JSON.stringify(anonymisationResults[request.id], null, 2)}</pre>
+                </div>}
                 {deletionPreviews[request.id] && <div className="mt-3 space-y-2">
                   <p className="text-xs font-semibold text-muted-foreground">Previewed {new Date(deletionPreviews[request.id].generatedAt).toLocaleString("en-KE")} · verified account email: {request.email}</p>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
