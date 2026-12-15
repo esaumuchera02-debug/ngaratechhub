@@ -232,13 +232,6 @@
       "when": 1797160000000,
       "tag": "0036_manual_delivery_fee_checkout",
       "breakpoints": true
-    },
-    {
-      "idx": 33,
-      "version": "7",
-      "when": 1797362400000,
-      "tag": "0048_risk_based_stk_checkout_protection",
-      "breakpoints": true
     }
   ]
 }
