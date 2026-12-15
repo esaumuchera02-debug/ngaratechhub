@@ -1234,3 +1234,47 @@ html.dark section.container-site h1,
 html.dark section.container-site form label,
 .dark section.container-site h1,
 .dark section.container-site form label { color: #FFFFFF !important; }
+
+
+/* Final portal button contrast guard: a white/light button must never inherit
+   white text from the dark-mode portal container. Keep cyan primary actions
+   black-on-cyan, and white/card actions black-on-white in either theme. */
+.account-portal button.bg-white,
+.account-portal a.bg-white,
+.account-portal button[class~="bg-white"],
+.account-portal a[class~="bg-white"],
+.account-portal button[class~="bg-card"],
+.account-portal a[class~="bg-card"] {
+  background-color: #FFFFFF !important;
+  color: #050505 !important;
+  border-color: #D7E1E8;
+}
+.account-portal button.bg-primary,
+.account-portal a.bg-primary,
+.account-portal button[class~="bg-primary"],
+.account-portal a[class~="bg-primary"] {
+  background-color: #29AEEF !important;
+  color: #050505 !important;
+  border-color: #29AEEF !important;
+}
+.account-portal svg.animate-spin {
+  color: #29AEEF !important;
+}
+html.dark .account-portal button.bg-white,
+html.dark .account-portal a.bg-white,
+html.dark .account-portal button[class~="bg-white"],
+html.dark .account-portal a[class~="bg-white"],
+.dark .account-portal button.bg-white,
+.dark .account-portal a.bg-white,
+.dark .account-portal button[class~="bg-white"],
+.dark .account-portal a[class~="bg-white"] {
+  background-color: #FFFFFF !important;
+  color: #050505 !important;
+}
+html.dark .account-portal button.bg-primary,
+html.dark .account-portal a.bg-primary,
+.dark .account-portal button.bg-primary,
+.dark .account-portal a.bg-primary {
+  background-color: #29AEEF !important;
+  color: #050505 !important;
+}
