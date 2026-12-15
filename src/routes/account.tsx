@@ -638,7 +638,7 @@ function CustomerAccountPage() {
         </div>
       )}
 
-      {loading && <div role="status" aria-live="polite" className="mt-6 flex min-h-36 flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card/90 px-5 py-8 text-center text-sm text-muted-foreground shadow-sm sm:mt-8"><RefreshCw className="h-6 w-6 animate-spin text-[#FF6F61]" /><span className="font-medium text-foreground">Loading your account…</span><span className="text-xs">Your orders, print jobs and rewards will appear here.</span></div>}
+      {loading && <div role="status" aria-live="polite" className="mt-6 flex min-h-36 flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card/90 px-5 py-8 text-center text-sm text-muted-foreground shadow-sm sm:mt-8"><RefreshCw className="h-6 w-6 animate-spin text-[#29AEEF]" /><span className="font-medium text-foreground">Loading your account…</span><span className="text-xs">Your orders, print jobs and rewards will appear here.</span></div>}
       {error && <div role="alert" className="mt-6 rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-foreground"><p>{error}</p><button type="button" onClick={() => void supabase.auth.getSession().then(({data}) => data.session && loadPortal(data.session.access_token))} className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 font-bold text-foreground underline-offset-4 hover:bg-muted">Try again</button></div>}
 
       {recoveryMode && (
