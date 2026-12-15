@@ -69,16 +69,18 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
             import("@/integrations/supabase/client.server"),
             import("@/lib/mpesa.server"),
           ]);
-          const { data: payment, error } = await supabaseAdmin.from("mpesa_payments")
+          const { data: paymentData, error } = await supabaseAdmin.from("mpesa_payments")
             .select("id,order_id,amount_kes,phone_number,status,merchant_request_id,mpesa_receipt_number,transaction_date")
             .eq("checkout_request_id", callback.CheckoutRequestID).maybeSingle();
           if (error) throw new Error("Could not read the M-PESA payment record.");
+          let payment = paymentData;
           // Unknown callbacks are acknowledged so Safaricom does not retry them forever.
           if (!payment) return callbackResponse(0, "Accepted");
 
-          const { data: currentOrder, error: currentOrderError } = await supabaseAdmin.from("orders")
+          const { data: currentOrderData, error: currentOrderError } = await supabaseAdmin.from("orders")
             .select("status").eq("id", payment.order_id).maybeSingle();
-          if (currentOrderError || !currentOrder) throw new Error("Could not read the order state.");
+          if (currentOrderError || !currentOrderData) throw new Error("Could not read the order state.");
+          let currentOrder = currentOrderData;
 
           // Safaricom's cancellation callback (1032) is itself the terminal negative outcome.
           // Do not block recording it on an STK query that may continue reporting "processing".
@@ -109,6 +111,42 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
           // Even an already-successful payment must be confirmed with Daraja before this
           // public request can trigger a customer receipt email.
           await verifyStkCallback(callback.CheckoutRequestID, callback.ResultCode);
+
+          // A late, independently Daraja-verified success may recover a counter payment
+          // that the 60-second query timeout previously marked failed. Match the original
+          // checkout request, amount, phone and merchant request before reopening it.
+          if (
+            payment.status === "failed" &&
+            currentOrder.status === "payment_failed" &&
+            callbackOutcome(callback.ResultCode) === "success"
+          ) {
+            validateSuccessfulCallback(callback, {
+              amountKes: payment.amount_kes,
+              phone: payment.phone_number,
+              merchantRequestId: payment.merchant_request_id,
+            });
+            const { data: reopenedPayment, error: reopenPaymentError } = await supabaseAdmin.from("mpesa_payments")
+              .update({
+                status: "pending",
+                result_code: null,
+                result_description: "Late Safaricom success callback verified; reconciling payment.",
+                updated_at: now,
+              })
+              .eq("id", payment.id).eq("status", "failed")
+              .select("id").maybeSingle();
+            if (reopenPaymentError) throw new Error("Could not reopen the late-confirmed payment.");
+            if (reopenedPayment) {
+              const { data: reopenedOrder, error: reopenOrderError } = await supabaseAdmin.from("orders")
+                .update({ status: "pending_payment" })
+                .eq("id", payment.order_id).eq("status", "payment_failed")
+                .select("id,status").maybeSingle();
+              if (reopenOrderError || !reopenedOrder) throw new Error("Could not reopen the late-confirmed order.");
+              payment = { ...payment, status: "pending" };
+              currentOrder = { ...currentOrder, status: "pending_payment" };
+            }
+            // If another callback already won the race, the ordinary idempotent branch below
+            // will acknowledge it after re-reading the authoritative payment/order state.
+          }
 
           // A verified success callback may only complete an order that is still awaiting payment.
           // Duplicate callbacks must never resurrect cancelled, refunded or otherwise closed orders.
