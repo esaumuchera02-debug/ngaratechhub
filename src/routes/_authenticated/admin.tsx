@@ -519,7 +519,7 @@ function Admin() {
       <div className="admin-layout mx-auto min-h-screen max-w-[1600px]">
         <aside className="admin-sidebar flex flex-col bg-[#000000] px-5 py-7 text-white">
           <div className="flex items-center gap-3 border-b border-white/10 pb-7">
-            <div className="flex h-[58px] w-[174px] shrink-0 flex-col justify-center rounded-lg bg-white px-3 leading-none">
+            <div className="flex h-[58px] w-[174px] shrink-0 flex-col justify-center rounded-lg bg-card px-3 leading-none">
               <span className="text-[19px] font-extrabold tracking-[-0.06em] text-black">Ngara</span>
               <span className="mt-0.5 text-[19px] font-extrabold tracking-[-0.06em] text-black">Tech HuB<span className="text-[#4AB1EC]">.</span></span>
               <span className="mt-1 text-[9px] tracking-wide text-[#4AB1EC]">Accessories &amp; Prints</span>
@@ -540,16 +540,16 @@ function Admin() {
               ["enquiries", "Enquiries", "✉"],
               ["privacy", "Privacy requests", "⚿"],
             ] as const).map(([key, label, glyph]) => (
-              <button key={key} type="button" aria-current={tab === key ? "page" : undefined} onClick={() => setTab(key)} className={`flex items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition-colors ${tab === key ? "bg-[#4AB1EC] text-[#000000] shadow-lg shadow-black/10" : "text-white/70 hover:bg-white/10 hover:text-white"}`}>
+              <button key={key} type="button" aria-current={tab === key ? "page" : undefined} onClick={() => setTab(key)} className={`flex items-center justify-between rounded-xl px-3.5 py-3 text-left text-sm font-semibold transition-colors ${tab === key ? "bg-[#4AB1EC] text-[#000000] shadow-lg shadow-black/10" : "text-white/70 hover:bg-card/10 hover:text-white"}`}>
                 <span className="flex items-center gap-3"><span className="w-5 text-center text-base">{glyph}</span>{label}</span>
-                {key === "orders" && newOrderCount > 0 && <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#000000]">{newOrderCount}</span>}
-                {key === "print" && newPrintOrderCount > 0 && <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#000000]">{newPrintOrderCount}</span>}
-                {key === "reviews" && pendingReviewCount > 0 && <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-[#000000]">{pendingReviewCount}</span>}
+                {key === "orders" && newOrderCount > 0 && <span className="rounded-full bg-card px-2 py-0.5 text-[10px] font-bold text-[#000000]">{newOrderCount}</span>}
+                {key === "print" && newPrintOrderCount > 0 && <span className="rounded-full bg-card px-2 py-0.5 text-[10px] font-bold text-[#000000]">{newPrintOrderCount}</span>}
+                {key === "reviews" && pendingReviewCount > 0 && <span className="rounded-full bg-card px-2 py-0.5 text-[10px] font-bold text-[#000000]">{pendingReviewCount}</span>}
                 {key === "enquiries" && newEnquiryCount > 0 && <span className="rounded-full bg-[#DDF3FF] px-2 py-0.5 text-[10px] font-bold text-[#000000]">{newEnquiryCount}</span>}
               </button>
             ))}
           </nav>
-          <div className="mt-auto hidden rounded-2xl border border-white/10 bg-white/[0.06] p-4 lg:block">
+          <div className="mt-auto hidden rounded-2xl border border-white/10 bg-card/[0.06] p-4 lg:block">
             <p className="text-xs font-bold text-white">Ngara Tech Hub</p>
             <p className="mt-1 text-[11px] leading-relaxed text-white/55">Phone accessories & print services in Nairobi.</p>
             <a href="https://www.ngaratech.co.ke/shop" target="_blank" rel="noreferrer" className="mt-3 inline-flex text-xs font-semibold text-[#4AB1EC] hover:text-white">View online shop ↗</a>
@@ -559,7 +559,7 @@ function Admin() {
       <div className="mb-7 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card px-5 py-5 shadow-sm sm:px-7">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#4AB1EC]">Ngara Tech Hub</p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">Admin dashboard</h1>
+          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">Admin dashboard</h1>
           <p className="mt-1 text-sm text-muted-foreground">Your shop activity and customer requests at a glance.</p>
         </div>
         <div className="flex items-center gap-2">
@@ -804,14 +804,14 @@ function Admin() {
             const edit = printEdits[order.id] ?? { quote: order.quote_kes == null ? "" : String(order.quote_kes), deposit: String(order.deposit_kes ?? 0), email: String(order.email ?? "") };
             const statuses = ["received","reviewing","quoted","awaiting_deposit","approved","in_production","tape_binding","ready_for_collection","completed","cancelled"];
             const phone = String(order.phone ?? "").replace(/\D/g, "").replace(/^0/, "254");
-            return <article key={order.id} className={"rounded-xl border bg-white p-5 shadow-sm " + (order.print_status === "received" ? "border-l-4 border-l-[#FF6F61]" : "")}>
+            return <article key={order.id} className={"rounded-xl border bg-card p-5 shadow-sm " + (order.print_status === "received" ? "border-l-4 border-l-[#FF6F61]" : "")}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div><p className="font-semibold">{order.name} <span className="ml-2 text-xs font-normal text-muted-foreground">· {order.print_reference}</span></p><p className="mt-1 text-xs text-muted-foreground">{order.phone} · {order.email} · {new Date(order.created_at).toLocaleString("en-KE")}</p><p className="mt-1 text-sm font-medium">{order.service}</p></div>
                 <span className="rounded-full bg-[#eef6fb] px-3 py-1 text-xs font-semibold capitalize">{String(order.print_status ?? "received").replaceAll("_", " ")}</span>
               </div>
-              <p className="mt-4 whitespace-pre-wrap rounded-lg bg-[#f7f9fc] p-3 text-sm">{order.message}</p>
+              <p className="mt-4 whitespace-pre-wrap rounded-lg bg-muted/40 p-3 text-sm">{order.message}</p>
               {Array.isArray(order.attachments) && order.attachments.length > 0 && <div className="mt-3 flex flex-wrap gap-2"><p className="w-full text-xs font-semibold text-muted-foreground">Uploaded artwork & documents</p>{order.attachments.map((file: any, index: number) => <Button key={file.path ?? index} size="sm" variant="outline" onClick={async () => { const preview = window.open("about:blank", "_blank"); if (!preview) { toast.error("Allow pop-ups to open this attachment"); return; } try { const { data: sessionData } = await supabase.auth.getSession(); const accessToken = sessionData.session?.access_token; if (!accessToken) throw new Error("Your admin session has expired"); const response = await fetch("/api/admin/print-files?path=" + encodeURIComponent(file.path), { headers: { Authorization: "Bearer " + accessToken } }); if (!response.ok) throw new Error("Attachment access was denied"); const blob = await response.blob(); const objectUrl = URL.createObjectURL(blob); preview.location.href = objectUrl; window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60000); } catch (cause) { preview.close(); toast.error(cause instanceof Error ? cause.message : "Could not open attachment"); } }}>{file.name || "Print attachment"}</Button>)}</div>}
-              <div className="mt-5 grid gap-3 rounded-lg border bg-[#fbfcfe] p-4 md:grid-cols-3">
+              <div className="mt-5 grid gap-3 rounded-lg border bg-muted/40 p-4 md:grid-cols-3">
                 <div className="grid gap-1.5"><Label htmlFor={"print-status-" + order.id}>Production status</Label><select id={"print-status-" + order.id} defaultValue={order.print_status ?? "received"} className="h-10 rounded-md border bg-background px-3 text-sm">{statuses.map((status) => <option key={status} value={status}>{status.replaceAll("_", " ")}</option>)}</select></div>
                 <div className="grid gap-1.5"><Label htmlFor={"print-email-" + order.id}>Customer email for updates</Label><Input id={"print-email-" + order.id} type="email" maxLength={255} autoComplete="email" value={edit.email} onChange={(e) => setPrintEdits((old) => ({ ...old, [order.id]: { ...edit, email: e.target.value } }))} placeholder="client@example.com" /></div>
                 <div className="grid gap-1.5"><Label htmlFor={"print-quote-" + order.id}>Quotation (KES)</Label><Input id={"print-quote-" + order.id} type="number" min="0" step="1" value={edit.quote} onChange={(e) => setPrintEdits((old) => ({ ...old, [order.id]: { ...edit, quote: e.target.value } }))} placeholder="Not quoted yet" /></div>
@@ -825,9 +825,9 @@ function Admin() {
               {phone && <div className="mt-3 flex flex-wrap gap-2"><a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + order.name + ", this is Ngara Tech Hub regarding print order " + order.print_reference + ".")} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-whatsapp px-3 py-2 text-xs font-semibold text-whatsapp-foreground">Contact on WhatsApp</a>{order.print_status === "ready_for_collection" && <a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + order.name + ", your print job is ready for collection!\n\nReference: " + order.print_reference + "\nService: " + order.service + "\n" + (order.quote_kes != null ? "Quoted total: " + formatKES(Number(order.quote_kes)) + "\nDeposit recorded: " + formatKES(Number(order.deposit_kes ?? 0)) + "\nBalance: " + formatKES(Math.max(0, Number(order.quote_kes) - Number(order.deposit_kes ?? 0))) + "\n" : "") + "\nPlease collect it from Ngara Tech Hub, Highlands Plaza, Ngara (opposite Qwetu Parklands). Kindly share your reference when you arrive. Thank you!")} target="_blank" rel="noreferrer" className="inline-flex rounded-md bg-whatsapp px-3 py-2 text-xs font-bold text-whatsapp-foreground">Notify Ready for Collection</a>}{edit.quote.trim() !== "" && Number.isSafeInteger(Number(edit.quote)) && Number(edit.quote) >= 0 && <a href={"https://wa.me/" + phone + "?text=" + encodeURIComponent("Hello " + order.name + ", thank you for choosing Ngara Tech Hub.\n\nQuotation for " + order.service + " (Ref: " + order.print_reference + ")\nTotal: " + formatKES(Number(edit.quote)) + "\nDeposit: " + formatKES(Number(edit.deposit || 0)) + "\nBalance: " + formatKES(Math.max(0, Number(edit.quote) - Number(edit.deposit || 0))) + "\nTurnaround: to be confirmed after final artwork and production review.\n\nPlease confirm if you would like us to proceed.")} target="_blank" rel="noreferrer" className="inline-flex rounded-md border border-primary px-3 py-2 text-xs font-semibold text-primary">Send WhatsApp Quotation</a>}</div>}
             </article>;
           })}
-          {printOrders.isLoading && <p className="rounded-xl border bg-white p-6 text-sm text-muted-foreground">Loading print orders…</p>}
-          {printOrders.isError && <p className="rounded-xl border bg-white p-6 text-sm text-destructive">Could not load print orders. Please refresh.</p>}
-          {printOrders.data?.length === 0 && !printOrders.isError && <p className="rounded-xl border bg-white p-6 text-sm text-muted-foreground">No online print orders yet.</p>}
+          {printOrders.isLoading && <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">Loading print orders…</p>}
+          {printOrders.isError && <p className="rounded-xl border bg-card p-6 text-sm text-destructive">Could not load print orders. Please refresh.</p>}
+          {printOrders.data?.length === 0 && !printOrders.isError && <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">No online print orders yet.</p>}
         </section>
       ) : tab === "privacy" ? (
         <AdminPrivacyRequestsPanel />
@@ -857,23 +857,23 @@ function Admin() {
           <section className="space-y-5">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div><h2 className="text-xl font-bold">Sales analytics</h2><p className="mt-1 text-sm text-muted-foreground">Shop orders plus admin-recorded print deposits. Only paid shop orders and recorded deposits are counted.</p></div>
-              <div className="flex rounded-lg border bg-white p-1" aria-label="Sales chart date range">
+              <div className="flex rounded-lg border bg-card p-1" aria-label="Sales chart date range">
                 {([{ value: "7d", label: "7 days" }, { value: "30d", label: "30 days" }, { value: "month", label: "This month" }] as const).map((option) => <button key={option.value} onClick={() => setSalesRange(option.value)} className={"rounded-md px-3 py-2 text-xs font-semibold transition-colors " + (salesRange === option.value ? "bg-[#4AB1EC] text-[#000000]" : "text-muted-foreground hover:bg-muted")}>{option.label}</button>)}
               </div>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
-              <article className="rounded-xl border bg-white p-4"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Total recorded sales</p><p className="mt-2 text-2xl font-black">{formatKES(allRecordedRevenue)}</p></article>
-              <article className="rounded-xl border bg-white p-4"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Accessories paid</p><p className="mt-2 text-2xl font-black">{formatKES(shopRevenue)}</p></article>
-              <article className="rounded-xl border bg-white p-4"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Printing deposits recorded</p><p className="mt-2 text-2xl font-black">{formatKES(printDepositRevenue)}</p></article>
+              <article className="rounded-xl border bg-card p-4"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Total recorded sales</p><p className="mt-2 text-2xl font-black">{formatKES(allRecordedRevenue)}</p></article>
+              <article className="rounded-xl border bg-card p-4"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Accessories paid</p><p className="mt-2 text-2xl font-black">{formatKES(shopRevenue)}</p></article>
+              <article className="rounded-xl border bg-card p-4"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Printing deposits recorded</p><p className="mt-2 text-2xl font-black">{formatKES(printDepositRevenue)}</p></article>
             </div>
             <div className="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
-              <article className="min-w-0 rounded-xl border bg-white p-4 sm:p-5">
+              <article className="min-w-0 rounded-xl border bg-card p-4 sm:p-5">
                 <h3 className="font-bold">Revenue and paid orders</h3><p className="mt-1 text-xs text-muted-foreground">Daily totals for the selected period.</p>
                 <div className="mt-4 h-[260px] w-full">
                   <ResponsiveContainer width="100%" height="100%"><LineChart data={chartDays} margin={{ top: 8, right: 8, left: 0, bottom: 4 }}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="label" tick={{ fontSize: 11 }} interval="preserveStartEnd" /><YAxis yAxisId="left" tick={{ fontSize: 11 }} width={54} tickFormatter={(value) => "KSh " + Number(value).toLocaleString("en-KE")} /><YAxis yAxisId="right" orientation="right" tick={{ fontSize: 11 }} allowDecimals={false} /><Tooltip formatter={(value: number, name: string) => [name === "orders" ? value : formatKES(Number(value)), name === "orders" ? "Paid orders" : "Recorded revenue"]} /><Line yAxisId="left" type="monotone" dataKey="revenue" name="revenue" stroke="#4AB1EC" strokeWidth={3} dot={false} activeDot={{ r: 5 }} /><Line yAxisId="right" type="monotone" dataKey="orders" name="orders" stroke="#FF6F61" strokeWidth={2} dot={false} activeDot={{ r: 4 }} /></LineChart></ResponsiveContainer>
                 </div>
               </article>
-              <article className="min-w-0 rounded-xl border bg-white p-4 sm:p-5">
+              <article className="min-w-0 rounded-xl border bg-card p-4 sm:p-5">
                 <h3 className="font-bold">Sales by category</h3><p className="mt-1 text-xs text-muted-foreground">Collected shop value versus recorded print deposits.</p>
                 <div className="mt-4 h-[260px] w-full">
                   {allRecordedRevenue > 0 ? <ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={salesCategoryData} dataKey="value" nameKey="name" innerRadius={58} outerRadius={92} paddingAngle={3}>{salesCategoryData.map((entry, index) => <Cell key={entry.name} fill={index === 0 ? "#4AB1EC" : "#FF6F61"} />)}</Pie><Tooltip formatter={(value: number) => formatKES(Number(value))} /></PieChart></ResponsiveContainer> : <div className="grid h-full place-items-center text-sm text-muted-foreground">Sales will appear when payments are recorded.</div>}
@@ -882,8 +882,8 @@ function Admin() {
               </article>
             </div>
             <div className="grid gap-5 lg:grid-cols-2">
-              <article className="min-w-0 rounded-xl border bg-white p-4 sm:p-5"><h3 className="font-bold">Peak sales days</h3><p className="mt-1 text-xs text-muted-foreground">Recorded revenue by weekday.</p><div className="mt-4 h-[230px]"><ResponsiveContainer width="100%" height="100%"><BarChart data={weekdayTotals}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="name" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} width={54} tickFormatter={(value) => "KSh " + Number(value).toLocaleString("en-KE")} /><Tooltip formatter={(value: number) => formatKES(Number(value))} /><Bar dataKey="revenue" name="Revenue" fill="#4AB1EC" radius={[5, 5, 0, 0]} /></BarChart></ResponsiveContainer></div></article>
-              <article className="min-w-0 rounded-xl border bg-white p-4 sm:p-5"><h3 className="font-bold">Peak sales hours</h3><p className="mt-1 text-xs text-muted-foreground">Recorded revenue by hour of day.</p><div className="mt-4 h-[230px]"><ResponsiveContainer width="100%" height="100%"><BarChart data={peakHours}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="hour" tick={{ fontSize: 10 }} interval={2} /><YAxis tick={{ fontSize: 11 }} width={54} tickFormatter={(value) => "KSh " + Number(value).toLocaleString("en-KE")} /><Tooltip formatter={(value: number) => formatKES(Number(value))} /><Bar dataKey="revenue" name="Revenue" fill="#FF6F61" radius={[5, 5, 0, 0]} /></BarChart></ResponsiveContainer></div>{!peakHours.length && <p className="text-xs text-muted-foreground">No confirmed sales yet.</p>}</article>
+              <article className="min-w-0 rounded-xl border bg-card p-4 sm:p-5"><h3 className="font-bold">Peak sales days</h3><p className="mt-1 text-xs text-muted-foreground">Recorded revenue by weekday.</p><div className="mt-4 h-[230px]"><ResponsiveContainer width="100%" height="100%"><BarChart data={weekdayTotals}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="name" tick={{ fontSize: 11 }} /><YAxis tick={{ fontSize: 11 }} width={54} tickFormatter={(value) => "KSh " + Number(value).toLocaleString("en-KE")} /><Tooltip formatter={(value: number) => formatKES(Number(value))} /><Bar dataKey="revenue" name="Revenue" fill="#4AB1EC" radius={[5, 5, 0, 0]} /></BarChart></ResponsiveContainer></div></article>
+              <article className="min-w-0 rounded-xl border bg-card p-4 sm:p-5"><h3 className="font-bold">Peak sales hours</h3><p className="mt-1 text-xs text-muted-foreground">Recorded revenue by hour of day.</p><div className="mt-4 h-[230px]"><ResponsiveContainer width="100%" height="100%"><BarChart data={peakHours}><CartesianGrid strokeDasharray="3 3" vertical={false} /><XAxis dataKey="hour" tick={{ fontSize: 10 }} interval={2} /><YAxis tick={{ fontSize: 11 }} width={54} tickFormatter={(value) => "KSh " + Number(value).toLocaleString("en-KE")} /><Tooltip formatter={(value: number) => formatKES(Number(value))} /><Bar dataKey="revenue" name="Revenue" fill="#FF6F61" radius={[5, 5, 0, 0]} /></BarChart></ResponsiveContainer></div>{!peakHours.length && <p className="text-xs text-muted-foreground">No confirmed sales yet.</p>}</article>
             </div>
             <p className="text-xs leading-relaxed text-muted-foreground">Note: Printing revenue includes only deposits manually recorded by an admin, not the full quotation. Printing activity is dated using the order's last update timestamp because the current print-order records do not store a separate deposit-paid timestamp. Shop revenue uses orders in paid or subsequent fulfilment states. Charts refresh with the dashboard data every 30 seconds.</p>
           </section>
@@ -898,7 +898,7 @@ function Admin() {
               ["Average order value", formatKES(averageOrderValue), "Revenue divided by paid orders"],
               ["Repeat customers", String(repeatCustomerCount), "Customers with 2+ paid orders"],
             ].map(([label, value, hint]) => (
-              <article key={label} className="rounded-xl border border-[#e8edf3] bg-white p-5 shadow-sm">
+              <article key={label} className="rounded-xl border border-border bg-card p-5 shadow-sm">
                 <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</p>
                 <p className="mt-3 text-2xl font-black tracking-tight">{value}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{hint}</p>
@@ -906,7 +906,7 @@ function Admin() {
             ))}
           </div>
           <div className="grid gap-5 lg:grid-cols-2">
-            <article className="rounded-xl border border-[#e8edf3] bg-white p-5">
+            <article className="rounded-xl border border-border bg-card p-5">
               <h3 className="font-bold">Best-selling products</h3>
               <p className="mt-1 text-xs text-muted-foreground">Ranked by units in paid orders.</p>
               {topProducts.length ? <ol className="mt-4 space-y-4">
@@ -918,14 +918,14 @@ function Admin() {
                     <p className="mt-1 text-xs text-muted-foreground">{formatKES(stats.revenue)} item revenue</p>
                   </li>;
                 })}
-              </ol> : <p className="mt-4 rounded-lg bg-[#f7f9fc] p-4 text-sm text-muted-foreground">Product sales will appear here after paid orders are recorded.</p>}
+              </ol> : <p className="mt-4 rounded-lg bg-muted/40 p-4 text-sm text-muted-foreground">Product sales will appear here after paid orders are recorded.</p>}
             </article>
-            <article className="rounded-xl border border-[#e8edf3] bg-white p-5">
+            <article className="rounded-xl border border-border bg-card p-5">
               <h3 className="font-bold">Customer retention</h3>
               <p className="mt-1 text-xs text-muted-foreground">Based on email or phone details recorded on successful orders.</p>
               <div className="mt-5 grid grid-cols-2 gap-3">
-                <div className="rounded-lg bg-[#f7f9fc] p-4"><p className="text-xs text-muted-foreground">Identified customers</p><p className="mt-2 text-2xl font-black">{customerOrderCounts.size}</p></div>
-                <div className="rounded-lg bg-[#f7f9fc] p-4"><p className="text-xs text-muted-foreground">Repeat customers</p><p className="mt-2 text-2xl font-black">{repeatCustomerCount}</p></div>
+                <div className="rounded-lg bg-muted/40 p-4"><p className="text-xs text-muted-foreground">Identified customers</p><p className="mt-2 text-2xl font-black">{customerOrderCounts.size}</p></div>
+                <div className="rounded-lg bg-muted/40 p-4"><p className="text-xs text-muted-foreground">Repeat customers</p><p className="mt-2 text-2xl font-black">{repeatCustomerCount}</p></div>
               </div>
               <p className="mt-4 text-xs leading-relaxed text-muted-foreground">These figures are based on paid orders currently loaded in the admin dashboard. They do not include WhatsApp orders that were never entered into online checkout.</p>
             </article>
@@ -975,7 +975,7 @@ function Admin() {
             });
             const productName = review.products?.name ?? "Product";
             const productHref = "/shop/" + productName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + String(review.product_id).slice(0, 8).toLowerCase();
-            return <article key={review.id} className={"rounded-xl border bg-white p-5 " + (review.status === "pending" ? "border-l-4 border-l-[#FF6F61]" : "")}>
+            return <article key={review.id} className={"rounded-xl border bg-card p-5 " + (review.status === "pending" ? "border-l-4 border-l-[#FF6F61]" : "")}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div><p className="font-semibold">{review.customer_name} <span className="ml-2 text-xs font-normal text-muted-foreground">· <a href={productHref} target="_blank" rel="noreferrer" className="text-primary underline underline-offset-2">{productName}</a></span></p><p className="mt-1 text-xs text-muted-foreground">{review.customer_email}{review.customer_phone ? " · " + review.customer_phone : ""} · {new Date(review.created_at).toLocaleString("en-KE")}</p>{matchedPaidOrder && <span className="mt-1 inline-flex rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">✓ Verified buyer · paid order matched</span>}<p className="mt-2 text-sm text-amber-600">{"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)} <span className="ml-1 text-xs text-muted-foreground">{review.rating}/5</span></p></div>
                 <span className="rounded-full bg-[#f1f5f9] px-2.5 py-1 text-xs font-semibold capitalize">{review.status}</span>
@@ -983,7 +983,7 @@ function Admin() {
               <p className="mt-3 whitespace-pre-wrap text-sm">{review.review_text}</p>
               {review.status === "pending" && <div className="mt-4 flex gap-2"><Button size="sm" onClick={() => void moderateReview(review.id, "approved")}>Approve & publish</Button><Button size="sm" variant="outline" onClick={() => void moderateReview(review.id, "rejected")}>Reject</Button></div>}
             </article>;
-          }) : <p className="rounded-xl border bg-white p-6 text-sm text-muted-foreground">No {reviewFilter} reviews.</p>}
+          }) : <p className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">No {reviewFilter} reviews.</p>}
         </section>
       ) : tab === "products" ? (
         <div className="mt-8">
@@ -1055,13 +1055,13 @@ function Admin() {
           ) : (
             <Button onClick={() => { setVariantImageFiles({}); setEditing({}); }}>Add product</Button>
           )}
-          <div className="mt-8 flex flex-col gap-3 rounded-xl bg-[#f7f9fc] p-4 sm:flex-row">
+          <div className="mt-8 flex flex-col gap-3 rounded-xl bg-muted/40 p-4 sm:flex-row">
             <Input value={pq} onChange={(e) => setPq(e.target.value)} placeholder="Search products" aria-label="Search products" className="sm:max-w-xs" />
             <select value={pFilter} onChange={(e) => setPFilter(e.target.value as typeof pFilter)} aria-label="Filter products" className="h-10 rounded-md border bg-background px-3 text-sm">
               <option value="all">All products</option><option value="out">Out of stock ({(products.data ?? []).filter((p) => !p.in_stock).length})</option><option value="hidden">Hidden from shop</option>
             </select>
           </div>
-          <ul className="mt-4 divide-y rounded-xl border border-[#e8edf3] bg-white">
+          <ul className="mt-4 divide-y rounded-xl border border-border bg-card">
             {(products.data ?? []).filter((p) => (pFilter === "all" || (pFilter === "out" ? !p.in_stock : !p.active)) && `${p.name} ${p.category} ${p.description ?? ""}`.toLowerCase().includes(pq.trim().toLowerCase())).map((p) => (
               <li key={p.id} className="flex items-center gap-4 p-4">
                 <div className="h-12 w-12 shrink-0 overflow-hidden rounded bg-surface">{p.image_url && adminImageUrls[p.image_url] && <img src={adminImageUrls[p.image_url]} alt="" className="h-full w-full object-cover" />}</div>
@@ -1082,13 +1082,13 @@ function Admin() {
         </div>
       ) : (
         <>
-        <div className="mt-8 flex flex-col gap-3 rounded-xl bg-[#f7f9fc] p-4 sm:flex-row">
+        <div className="mt-8 flex flex-col gap-3 rounded-xl bg-muted/40 p-4 sm:flex-row">
           <Input value={eq} onChange={(e) => setEq(e.target.value)} placeholder="Search name, phone or message" aria-label="Search enquiries" className="sm:max-w-xs" />
           <select value={eFilter} onChange={(e) => setEFilter(e.target.value as typeof eFilter)} aria-label="Filter enquiries" className="h-10 rounded-md border bg-background px-3 text-sm">
             <option value="all">All enquiries</option><option value="new">New</option><option value="contacted">Contacted</option><option value="done">Done</option>
           </select>
         </div>
-        <ul className="mt-4 divide-y rounded-xl border border-[#e8edf3] bg-white">
+        <ul className="mt-4 divide-y rounded-xl border border-border bg-card">
           {(enquiries.data ?? []).filter((q) => q.kind !== "print_order" && (eFilter === "all" || q.status === eFilter) && `${q.name} ${q.phone} ${q.email ?? ""} ${q.message} ${q.service ?? ""}`.toLowerCase().includes(eq.trim().toLowerCase())).map((q) => (
             <li key={q.id} className={`p-5 transition-colors ${q.status === "new" ? "border-l-4 border-l-primary bg-primary/[0.035]" : ""}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
