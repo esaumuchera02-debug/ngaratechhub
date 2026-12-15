@@ -276,6 +276,13 @@ export const updateAdminPrivacyRequest = createServerFn({ method: "POST" })
       if (["access", "portability"].includes(existing.request_type) && !existing.export_storage_path) {
         throw new Error("Generate and attach the customer's data package before marking this access request completed.");
       }
+      if (existing.request_type === "deletion") {
+        const { data: action, error: actionError } = await (supabaseAdmin as any).from("privacy_request_actions")
+          .select("id").eq("request_id", data.requestId).eq("action_type", "anonymisation_completed").maybeSingle();
+        if (actionError || !action) {
+          throw new Error("Complete the verified anonymisation action and save its audit record before marking this deletion request completed.");
+        }
+      }
     }
     const { data: previous, error: previousError } = await (supabaseAdmin as any).from("privacy_requests")
       .select("id,user_id,email,request_type,details,status")
