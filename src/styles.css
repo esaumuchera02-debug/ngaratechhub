@@ -837,7 +837,6 @@ html.dark .admin-main img,
     background:#000000 !important; border-right:0 !important; border-bottom:1px solid #2b4055 !important;
   }
   .admin-sidebar > div:first-child { display:flex !important; align-items:center !important; padding:0 2px 9px !important; margin:0 !important; border-bottom:1px solid rgba(255,255,255,.12) !important; }
-  .admin-sidebar > div:first-child > div:first-child { width:36px !important; height:36px !important; }
   .admin-sidebar > p { display:none !important; }
   .admin-sidebar nav.admin-nav { display:flex !important; flex-direction:row !important; gap:6px !important; width:100% !important; overflow-x:auto !important; padding:0 0 2px !important; scrollbar-width:thin; }
   .admin-sidebar nav.admin-nav button { flex:0 0 auto !important; width:auto !important; min-height:37px !important; padding:8px 11px !important; border-radius:9px !important; font-size:12px !important; white-space:nowrap !important; }
@@ -1277,4 +1276,52 @@ html.dark .account-portal a.bg-primary,
 .dark .account-portal a.bg-primary {
   background-color: #29AEEF !important;
   color: #050505 !important;
+}
+
+
+/* Admin sidebar brand lockup: stacked wordmark and workspace status. */
+.admin-sidebar .admin-brand-header {
+  display:flex !important;
+  flex-direction:column !important;
+  align-items:flex-start !important;
+  justify-content:flex-start !important;
+  gap:12px !important;
+  width:100% !important;
+  min-width:0 !important;
+  padding:0 0 22px !important;
+  margin:0 !important;
+  border-bottom:1px solid rgba(255,255,255,.12) !important;
+}
+.admin-sidebar .admin-brand-header > a {
+  display:inline-flex !important;
+  max-width:100% !important;
+  width:auto !important;
+  height:auto !important;
+  flex:0 1 auto !important;
+  white-space:nowrap !important;
+  overflow:visible !important;
+  background:transparent !important;
+  padding:0 !important;
+  border-radius:0 !important;
+  color:#fff !important;
+  font-size:21px !important;
+  line-height:1.2 !important;
+}
+.admin-sidebar .admin-brand-header > div {
+  display:flex !important;
+  flex-wrap:wrap !important;
+  align-items:center !important;
+  gap:8px !important;
+  width:100% !important;
+  min-width:0 !important;
+}
+@media (max-width:680px) {
+  .admin-sidebar .admin-brand-header {
+    align-items:flex-start !important;
+    gap:8px !important;
+    padding:0 2px 10px !important;
+  }
+  .admin-sidebar .admin-brand-header > a {
+    font-size:20px !important;
+  }
 }
