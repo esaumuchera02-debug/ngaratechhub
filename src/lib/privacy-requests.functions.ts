@@ -306,3 +306,82 @@ export const updateAdminPrivacyRequest = createServerFn({ method: "POST" })
     }
     return updated;
   });
+
+/**
+ * Non-destructive deletion preview. This deliberately returns counts only:
+ * no customer rows or file names are exposed to the browser.
+ */
+export const previewPrivacyDeletion = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => exportInput.parse(input))
+  .handler(async ({ context, data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await assertAdmin(context.userId, supabaseAdmin);
+    const db = supabaseAdmin as any;
+    const { data: request, error } = await db.from("privacy_requests")
+      .select("id,user_id,email,request_type,status")
+      .eq("id", data.requestId).maybeSingle();
+    if (error || !request) throw new Error("We couldn't find this privacy request.");
+    if (request.request_type !== "deletion") throw new Error("A deletion preview is only available for deletion requests.");
+    if (request.status !== "in_progress") throw new Error("Verify the customer's identity and move the deletion request to In progress before previewing records.");
+    if (!request.user_id) throw new Error("This request is not linked to a customer account and needs manual identity review.");
+
+    const { data: authResult, error: authError } = await supabaseAdmin.auth.admin.getUserById(request.user_id);
+    const user = authResult?.user;
+    const email = user?.email && user.email_confirmed_at ? user.email.trim().toLowerCase() : null;
+    if (authError || !user || !email || email !== request.email.trim().toLowerCase()) {
+      throw new Error("The customer's verified account email does not match this request. Resolve identity verification before previewing records.");
+    }
+    let phone: string | null = null;
+    if (user.phone && user.phone_confirmed_at) {
+      try { phone = normalizeKenyanPhone(user.phone); } catch { phone = null; }
+    }
+
+    const count = async (table: string, field: string, value: string | null) => {
+      if (!value) return 0;
+      const result = await db.from(table).select("id", { count: "exact", head: true }).eq(field, value);
+      if (result.error) throw new Error(`The ${table} records could not be checked. No deletion preview was produced.`);
+      return result.count ?? 0;
+    };
+    const [ordersByEmail, ordersByPhoneOnly, enquiries, reviews, ledgerByEmail, ledgerByPhoneOnly,
+      referralsAsReferrer, referralsAsReferred, consent, welcomeSignups, cartsByEmail, cartsByPhoneOnly,
+      preferencesByEmail, preferencesByPhone] = await Promise.all([
+      count("orders", "customer_email", email),
+      phone ? (async () => { const r = await db.from("orders").select("id", { count: "exact", head: true }).eq("customer_phone", phone).is("customer_email", null); if (r.error) throw new Error("Order records could not be checked."); return r.count ?? 0; })() : 0,
+      count("enquiries", "email", email),
+      count("product_reviews", "customer_email", email),
+      count("loyalty_points_ledger", "customer_email", email),
+      phone ? (async () => { const r = await db.from("loyalty_points_ledger").select("id", { count: "exact", head: true }).eq("customer_phone", phone).is("customer_email", null); if (r.error) throw new Error("Loyalty records could not be checked."); return r.count ?? 0; })() : 0,
+      count("customer_referrals", "referrer_email", email),
+      count("customer_referrals", "referred_email", email),
+      (async () => { const r = await db.from("customer_whatsapp_consents").select("user_id", { count: "exact", head: true }).eq("user_id", request.user_id); if (r.error) throw new Error("Marketing consent records could not be checked."); return r.count ?? 0; })(),
+      count("welcome_offer_signups", "email", email),
+      count("abandoned_carts", "customer_email", email),
+      phone ? (async () => { const r = await db.from("abandoned_carts").select("id", { count: "exact", head: true }).eq("customer_phone", phone).is("customer_email", null); if (r.error) throw new Error("Cart records could not be checked."); return r.count ?? 0; })() : 0,
+      count("customer_preferences", "email", email),
+      phone ? count("customer_preferences", "phone", phone) : 0,
+    ]);
+
+    return {
+      requestId: request.id,
+      generatedAt: new Date().toISOString(),
+      verifiedEmail: email,
+      verifiedPhoneAvailable: Boolean(phone),
+      counts: {
+        orders: ordersByEmail + ordersByPhoneOnly,
+        printEnquiries: enquiries,
+        productReviews: reviews,
+        loyaltyLedger: ledgerByEmail + ledgerByPhoneOnly,
+        referralRecords: referralsAsReferrer + referralsAsReferred,
+        whatsappConsent: consent,
+        welcomeOfferSignups: welcomeSignups,
+        abandonedCarts: cartsByEmail + cartsByPhoneOnly,
+        customerPreferences: preferencesByEmail + preferencesByPhone,
+      },
+      exclusions: [
+        "Paid orders, invoices, receipts, M-PESA transaction references and tax evidence must be reviewed for statutory retention; this preview does not authorise deleting them.",
+        "Print artwork files and third-party processor copies require a separate storage/provider review.",
+        "Counts are record matches, not a deletion action. No data has been changed.",
+      ],
+    };
+  });

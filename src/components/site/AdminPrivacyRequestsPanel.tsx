@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { generatePrivacyDataExport, getAdminPrivacyRequests, updateAdminPrivacyRequest } from "@/lib/privacy-requests.functions";
+import { generatePrivacyDataExport, getAdminPrivacyRequests, previewPrivacyDeletion, updateAdminPrivacyRequest } from "@/lib/privacy-requests.functions";
 
 type RequestStatus = "received" | "identity_verification_required" | "in_progress" | "completed" | "declined";
 
@@ -12,6 +12,7 @@ export function AdminPrivacyRequestsPanel() {
   const fetchRequests = useServerFn(getAdminPrivacyRequests);
   const saveRequest = useServerFn(updateAdminPrivacyRequest);
   const generateExport = useServerFn(generatePrivacyDataExport);
+  const previewDeletion = useServerFn(previewPrivacyDeletion);
   const authHeaders = async () => {
     const { data } = await supabase.auth.getSession();
     const token = data.session?.access_token;
@@ -26,6 +27,8 @@ export function AdminPrivacyRequestsPanel() {
   const [drafts, setDrafts] = useState<Record<string, { status: RequestStatus; notes: string }>>({});
   const [saving, setSaving] = useState<string | null>(null);
   const [generating, setGenerating] = useState<string | null>(null);
+  const [previewing, setPreviewing] = useState<string | null>(null);
+  const [deletionPreviews, setDeletionPreviews] = useState<Record<string, { generatedAt: string; counts: Record<string, number>; exclusions: string[] }>>({});
   const rows = requests.data ?? [];
   const openCount = rows.filter((r) => !["completed", "declined"].includes(r.status)).length;
   const completedCount = rows.filter((r) => r.status === "completed").length;
@@ -69,6 +72,26 @@ export function AdminPrivacyRequestsPanel() {
               <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Customer's request</p>
               <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">{request.details}</p>
               {request.admin_notes && <div className="mt-4 rounded-xl bg-muted/40 p-3"><p className="text-xs font-bold text-muted-foreground">Previous admin notes</p><p className="mt-1 whitespace-pre-wrap text-sm">{request.admin_notes}</p></div>}
+              {request.request_type === "deletion" && <div className="mt-4 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3">
+                <p className="text-sm font-bold">Deletion impact preview</p>
+                <p className="mt-1 text-xs text-muted-foreground">After identity verification and moving this request to In progress, preview matching records. This does not delete or change anything.</p>
+                <button type="button" disabled={previewing === request.id || draft.status !== "in_progress"} onClick={async () => {
+                  setPreviewing(request.id);
+                  try {
+                    const result = await previewDeletion({ data: { requestId: request.id }, headers: await authHeaders() });
+                    setDeletionPreviews((current) => ({ ...current, [request.id]: result }));
+                    toast.success("Deletion preview generated. No customer data was changed.");
+                  } catch (error) { toast.error(error instanceof Error ? error.message : "Could not preview deletion records."); }
+                  finally { setPreviewing(null); }
+                }} className="mt-3 h-10 rounded-lg border bg-background px-4 text-sm font-bold hover:bg-muted disabled:opacity-50">{previewing === request.id ? "Checking records…" : "Preview affected records"}</button>
+                {deletionPreviews[request.id] && <div className="mt-3 space-y-2">
+                  <p className="text-xs font-semibold text-muted-foreground">Previewed {new Date(deletionPreviews[request.id].generatedAt).toLocaleString("en-KE")} · verified account email: {request.email}</p>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {Object.entries(deletionPreviews[request.id].counts).map(([label, count]) => <div key={label} className="rounded-lg border bg-background p-2"><p className="text-[11px] capitalize text-muted-foreground">{label}</p><p className="text-lg font-black tabular-nums">{count}</p></div>)}
+                  </div>
+                  <ul className="list-disc space-y-1 pl-4 text-xs leading-relaxed text-muted-foreground">{deletionPreviews[request.id].exclusions.map((item) => <li key={item}>{item}</li>)}</ul>
+                </div>}
+              </div>}
               {accessRequest && <div className="mt-4 rounded-xl border border-dashed p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-sm font-bold">Secure data package</p><p className="mt-1 text-xs text-muted-foreground">{request.export_generated_at ? `Generated ${new Date(request.export_generated_at).toLocaleString("en-KE")}` : "Not generated yet"}</p></div><span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${request.export_generated_at ? "bg-emerald-500/10 text-emerald-700" : "bg-muted text-muted-foreground"}`}>{request.export_generated_at ? "Package ready" : "Awaiting generation"}</span></div>
                 <p className="mt-2 text-xs text-muted-foreground">The customer can download the package from their account after the request is completed.</p>
