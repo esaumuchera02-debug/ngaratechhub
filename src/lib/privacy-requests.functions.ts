@@ -276,6 +276,13 @@ export const updateAdminPrivacyRequest = createServerFn({ method: "POST" })
       if (["access", "portability"].includes(existing.request_type) && !existing.export_storage_path) {
         throw new Error("Generate and attach the customer's data package before marking this access request completed.");
       }
+      if (existing.request_type === "deletion") {
+        const { data: action, error: actionError } = await (supabaseAdmin as any).from("privacy_request_actions")
+          .select("id").eq("request_id", data.requestId).eq("action_type", "anonymisation_completed").maybeSingle();
+        if (actionError || !action) {
+          throw new Error("Complete the verified anonymisation action and save its audit record before marking this deletion request completed.");
+        }
+      }
     }
     const { data: previous, error: previousError } = await (supabaseAdmin as any).from("privacy_requests")
       .select("id,user_id,email,request_type,details,status")
@@ -384,4 +391,61 @@ export const previewPrivacyDeletion = createServerFn({ method: "POST" })
         "Counts are record matches, not a deletion action. No data has been changed.",
       ],
     };
+  });
+
+const anonymiseInput = z.object({
+  requestId: z.string().uuid(),
+  confirmation: z.literal("ANONYMISE CUSTOMER DATA"),
+});
+
+/**
+ * Executes the limited, audited anonymisation scope defined in migration 0047.
+ * Orders/payment evidence, print jobs/files, and auth account closure are deliberately excluded.
+ */
+export const executePrivacyRequestAnonymisation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => anonymiseInput.parse(input))
+  .handler(async ({ context, data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await assertAdmin(context.userId, supabaseAdmin);
+    const db = supabaseAdmin as any;
+    const { data: request, error } = await db.from("privacy_requests")
+      .select("id,user_id,email,request_type,status")
+      .eq("id", data.requestId).maybeSingle();
+    if (error || !request) throw new Error("We couldn't find this privacy request.");
+    if (request.request_type !== "deletion" || request.status !== "in_progress" || !request.user_id) {
+      throw new Error("Only an identity-verified, in-progress deletion request linked to an account can be processed.");
+    }
+    const { data: authResult, error: authError } = await supabaseAdmin.auth.admin.getUserById(request.user_id);
+    const user = authResult?.user;
+    const verifiedEmail = user?.email && user.email_confirmed_at ? user.email.trim().toLowerCase() : "";
+    if (authError || !user || !verifiedEmail || verifiedEmail !== request.email.trim().toLowerCase()) {
+      throw new Error("The customer's verified account email does not match this request. No data was changed.");
+    }
+    const { data: counts, error: actionError } = await db.rpc("execute_privacy_request_anonymisation", {
+      p_request_id: request.id,
+      p_actor_user_id: context.userId,
+      p_verified_email: verifiedEmail,
+      p_confirmation: data.confirmation,
+    });
+    if (actionError || !counts) {
+      console.error("[PRIVACY_ANONYMISATION] Action failed", { requestId: request.id, message: actionError?.message });
+      throw new Error(actionError?.message || "Anonymisation failed. No completion notification was sent.");
+    }
+    await sendPrivacyCustomerEmail(verifiedEmail, {
+      name: "Customer",
+      reference: request.id.slice(0, 8).toUpperCase(),
+      requestType: "deletion",
+      status: "completed",
+      adminNotes: "Eligible marketing and profile-linked records were anonymised. Payment/accounting records and print job records were retained for separate legal and operational review.",
+      accountUrl: PRIVACY_ACCOUNT_URL,
+    }, `privacy-customer-anonymisation-completed:${request.id}`);
+    await sendPrivacyAdminEmail({
+      customerEmail: verifiedEmail,
+      reference: request.id.slice(0, 8).toUpperCase(),
+      requestType: "deletion",
+      status: "anonymisation_completed",
+      accountUrl: PRIVACY_ACCOUNT_URL,
+    }, `privacy-admin-anonymisation-completed:${request.id}`);
+    return { counts };
   });
