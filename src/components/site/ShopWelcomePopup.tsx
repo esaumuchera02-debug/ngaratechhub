@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { X, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { useServerFn } from "@tanstack/react-start";
+import { submitWelcomeOfferSignup } from "@/lib/welcome-offer.functions";
 
 const STORAGE_KEY = "ngara_welcome_popup_state_v1";
 const CONTACT_KEY = "ngara_welcome_contact_v1";
@@ -35,6 +35,7 @@ export function ShopWelcomePopup() {
   const [submitting, setSubmitting] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
   const openedRef = useRef(false);
+  const saveSignup = useServerFn(submitWelcomeOfferSignup);
 
   useEffect(() => {
     const current = readPopupState();
@@ -80,18 +81,13 @@ export function ShopWelcomePopup() {
     }
     setSubmitting(true);
     try {
-      const client = supabase as unknown as SupabaseClient;
-      const { error } = await client.from("welcome_offer_signups").insert({
-        first_name: firstName.trim().slice(0, 80),
+      await saveSignup({ data: {
+        firstName: firstName.trim().slice(0, 80),
         email: normalizedEmail,
-        phone: normalizedPhone || null,
-        whatsapp_marketing_opt_in: marketingOptIn,
-        age_guardian_confirmed_at: new Date().toISOString(),
-        source: "shop_welcome_popup",
-      });
-      // A previously registered email is already captured. Treat the unique-key
-      // conflict as a successful signup without requiring UPDATE permission.
-      if (error && error.code !== "23505") throw error;
+        phone: normalizedPhone,
+        marketingOptIn,
+        ageGuardianConfirmed: true,
+      } });
       const contact: SavedContact = { firstName: firstName.trim(), email: normalizedEmail, phone: normalizedPhone, marketingOptIn };
       try { window.localStorage.setItem(CONTACT_KEY, JSON.stringify(contact)); } catch { /* Contact capture is already saved server-side. */ }
       savePopupState({ dismissedUntil: 0, claimed: true });
@@ -115,7 +111,7 @@ export function ShopWelcomePopup() {
       <section role="dialog" aria-modal="true" aria-labelledby="welcome-offer-title" className="relative grid max-h-[94dvh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-border bg-card text-card-foreground shadow-2xl md:grid-cols-[0.9fr_1.1fr]">
         <button type="button" onClick={dismiss} aria-label="Close welcome offer" className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full border border-border bg-secondary text-secondary-foreground shadow-sm transition hover:bg-secondary/80"><X className="h-4 w-4" /></button>
 
-        <div className="relative flex min-h-44 flex-col justify-between overflow-hidden bg-card p-6 sm:min-h-[30rem] sm:p-8">
+        <div className="relative hidden min-h-44 flex-col justify-between overflow-hidden bg-card p-6 sm:min-h-[30rem] sm:p-8 md:flex">
           <div className="relative flex items-center gap-2 text-xs font-black tracking-[0.16em]">
             <span className="grid h-8 w-8 place-items-center rounded-lg text-black" style={{ backgroundColor: BRAND_BLUE }}>N</span>
             NGARA TECH HUB
@@ -133,7 +129,7 @@ export function ShopWelcomePopup() {
           <form onSubmit={submit} className="mt-5 space-y-3">
             <label className="block text-xs font-semibold text-foreground">First name <span style={{ color: "#168ACB" }}>*</span><input required maxLength={80} autoComplete="given-name" value={firstName} onChange={(event) => setFirstName(event.target.value)} placeholder="e.g. Amina" className="mt-1.5 h-11 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-[#3AB7FF] focus:ring-2 focus:ring-[#3AB7FF]/20" /></label>
             <label className="block text-xs font-semibold text-foreground">Email address <span style={{ color: "#168ACB" }}>*</span><input required type="email" maxLength={254} autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className="mt-1.5 h-11 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-[#3AB7FF] focus:ring-2 focus:ring-[#3AB7FF]/20" /></label>
-            <label className="block text-xs font-semibold text-black">WhatsApp number <span className="font-normal text-muted-foreground">(optional)</span><input type="tel" maxLength={20} autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="07XX XXX XXX" className="mt-1.5 h-11 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-[#3AB7FF] focus:ring-2 focus:ring-[#3AB7FF]/20" /></label>
+            <label className="block text-xs font-semibold text-foreground">WhatsApp number <span className="font-normal text-muted-foreground">(optional)</span><input type="tel" maxLength={20} autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="07XX XXX XXX" className="mt-1.5 h-11 w-full rounded-xl border border-input bg-background px-3 text-sm text-foreground outline-none transition placeholder:text-muted-foreground focus:border-[#3AB7FF] focus:ring-2 focus:ring-[#3AB7FF]/20" /></label>
             <label className="flex items-start gap-2 text-[11px] leading-4 text-muted-foreground"><input type="checkbox" checked={marketingOptIn} onChange={(event) => setMarketingOptIn(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0" style={{ accentColor: BRAND_BLUE }} /><span>I'd like to receive occasional offers and updates on WhatsApp. Optional; I can opt out any time.</span></label>
             <label className="flex items-start gap-2 text-[11px] leading-4 text-muted-foreground"><input type="checkbox" required checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0" style={{ accentColor: BRAND_BLUE }} /><span>I confirm I am 18 or older, or I am the parent/guardian submitting this welcome-offer request and consenting to the processing needed to manage it.</span></label>
             <button type="submit" disabled={submitting} className="flex h-12 w-full items-center justify-center rounded-xl px-4 text-sm font-extrabold text-black shadow-lg transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60" style={{ backgroundColor: BRAND_BLUE }}>{submitting ? "Saving your details…" : "Claim my 5% discount"}</button>
