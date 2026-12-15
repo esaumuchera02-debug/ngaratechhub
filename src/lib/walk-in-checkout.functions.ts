@@ -195,11 +195,13 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
         const result = await queryDarajaStkPayment(payment.checkout_request_id);
         // Daraja uses this HTTP error while the customer is still entering their PIN.
         // It is explicitly non-terminal: keep the payment/order pending and let the counter poll.
-        const elapsedMs = Date.now() - new Date(order.created_at).getTime();
         const resultCode = Number(result.ResultCode);
         const matchesRequest = result.CheckoutRequestID === payment.checkout_request_id;
-        if (result.pending === true && elapsedMs < 60_000) {
-          // Safaricom has not produced a final result yet.
+        if (result.pending === true) {
+          // Daraja's 500.001.1001 means the subscriber transaction is still in progress.
+          // Never turn this into a failed order based on elapsed time: the customer may
+          // still be entering their PIN, and a later callback/query can confirm payment.
+          // Keep the order and payment pending so the counter continues polling safely.
         } else if (result.ResponseCode === "0" && matchesRequest && Number.isFinite(resultCode) && resultCode === 0) {
           const { data: confirmed, error: confirmationError } = await (supabaseAdmin as any).rpc("confirm_mpesa_order_payment", {
             p_order_id: order.id,
@@ -224,7 +226,7 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
           [1032, 1037, 2001].includes(resultCode)
         ) {
           // Only documented terminal outcomes fail immediately. Unknown non-zero results
-          // can be transient/inconclusive, so keep polling until the 60-second window ends.
+          // can be transient/inconclusive, so leave the order pending for another status check.
           const failureReason = resultCode === 1032
             ? "Cancelled by customer. The M-PESA request was cancelled on the phone."
             : "The M-PESA prompt timed out or the SIM was busy. Ask the customer to unlock their SIM and phone, then retry or pay via Till 3393370.";
@@ -241,28 +243,6 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
             .select("id,customer_name,customer_email,customer_phone,items,amount_kes,discount_kes,status,created_at,paid_at,payment_method,payment_reference,company_name,kra_pin,billing_contact_person,billing_email,billing_address")
             .eq("id", order.id).maybeSingle();
           if (refreshed.error || !refreshed.data) throw new Error("Could not reload the failed counter sale.");
-          orderForResponse = refreshed.data;
-          const refreshedPayments = await supabaseAdmin.from("mpesa_payments")
-            .select("id,status,mpesa_receipt_number,transaction_date,amount_kes,checkout_request_id,result_code,result_description")
-            .eq("order_id", order.id).order("created_at", { ascending: false }).limit(1);
-          payment = refreshedPayments.data?.[0] ?? payment;
-        } else if (elapsedMs >= 60_000) {
-          // Stop active polling after 60 seconds, but retain a recoverable failed state:
-          // a later verified Safaricom success callback can safely restore this order.
-          const timeoutReason = "No final Safaricom response was received within 60 seconds. Waiting for any late verified callback; do not send another prompt yet.";
-          const { data: timedOutPayment, error: timeoutError } = await supabaseAdmin.from("mpesa_payments")
-            .update({ status: "failed", result_code: 4999, result_description: timeoutReason, updated_at: new Date().toISOString() })
-            .eq("id", payment.id).in("status", ["initiated", "pending"])
-            .select("id").maybeSingle();
-          if (timeoutError) throw new Error("Could not save the M-PESA status timeout.");
-          if (timedOutPayment) {
-            await supabaseAdmin.from("orders").update({ status: "payment_failed" })
-              .eq("id", order.id).eq("status", "pending_payment");
-          }
-          const refreshed = await supabaseAdmin.from("orders")
-            .select("id,customer_name,customer_email,customer_phone,items,amount_kes,discount_kes,status,created_at,paid_at,payment_method,payment_reference,company_name,kra_pin,billing_contact_person,billing_email,billing_address")
-            .eq("id", order.id).maybeSingle();
-          if (refreshed.error || !refreshed.data) throw new Error("Could not reload the timed-out counter sale.");
           orderForResponse = refreshed.data;
           const refreshedPayments = await supabaseAdmin.from("mpesa_payments")
             .select("id,status,mpesa_receipt_number,transaction_date,amount_kes,checkout_request_id,result_code,result_description")
