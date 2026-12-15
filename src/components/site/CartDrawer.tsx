@@ -30,7 +30,7 @@ export function CartDrawer() {
               </div>
               <div className="grid gap-2">
                 {toShop ? (
-                  <Link to="/shop" onClick={() => setOpen(false)} className="btn-lift inline-flex items-center justify-center gap-1.5 rounded-md border border-[#29AEEF] bg-white py-3 text-sm font-semibold text-[#050505] hover:bg-[#EAF7FE]">
+                  <Link to="/shop" onClick={() => setOpen(false)} className="btn-lift inline-flex items-center justify-center gap-1.5 rounded-md border-border bg-secondary py-3 text-sm font-semibold text-secondary-foreground hover:bg-secondary/80">
                     <ArrowLeft className="h-4 w-4" /> Continue Shopping
                   </Link>
                 ) : (
@@ -38,7 +38,7 @@ export function CartDrawer() {
                     <ArrowLeft className="h-4 w-4" /> Continue Shopping
                   </Link>
                 )}
-                <Link to="/cart" onClick={() => setOpen(false)} className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-[#29AEEF] py-3 text-sm font-extrabold text-[#050505] hover:bg-[#1D9BD8]"><ShoppingBag className="h-4 w-4" /> Order Online</Link>
+                <Link to="/cart" onClick={() => setOpen(false)} className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-primary py-3 text-sm font-extrabold text-primary-foreground hover:bg-primary/90"><ShoppingBag className="h-4 w-4" /> Order Online</Link>
               </div>
               <TrustBadges compact />
               <button onClick={clear} className="w-full text-xs text-muted-foreground hover:text-foreground">Clear cart</button>
