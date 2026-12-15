@@ -198,7 +198,7 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
         const elapsedMs = Date.now() - new Date(order.created_at).getTime();
         const resultCode = Number(result.ResultCode);
         const matchesRequest = result.CheckoutRequestID === payment.checkout_request_id;
-        if (result.pending === true) {
+        if (result.pending === true && elapsedMs < 60_000) {
           // Safaricom has not produced a final result yet.
         } else if (result.ResponseCode === "0" && matchesRequest && Number.isFinite(resultCode) && resultCode === 0) {
           const { data: confirmed, error: confirmationError } = await (supabaseAdmin as any).rpc("confirm_mpesa_order_payment", {
