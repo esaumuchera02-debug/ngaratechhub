@@ -69,16 +69,18 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
             import("@/integrations/supabase/client.server"),
             import("@/lib/mpesa.server"),
           ]);
-          let { data: payment, error } = await supabaseAdmin.from("mpesa_payments")
+          const { data: paymentData, error } = await supabaseAdmin.from("mpesa_payments")
             .select("id,order_id,amount_kes,phone_number,status,merchant_request_id,mpesa_receipt_number,transaction_date")
             .eq("checkout_request_id", callback.CheckoutRequestID).maybeSingle();
           if (error) throw new Error("Could not read the M-PESA payment record.");
+          let payment = paymentData;
           // Unknown callbacks are acknowledged so Safaricom does not retry them forever.
           if (!payment) return callbackResponse(0, "Accepted");
 
-          let { data: currentOrder, error: currentOrderError } = await supabaseAdmin.from("orders")
+          const { data: currentOrderData, error: currentOrderError } = await supabaseAdmin.from("orders")
             .select("status").eq("id", payment.order_id).maybeSingle();
-          if (currentOrderError || !currentOrder) throw new Error("Could not read the order state.");
+          if (currentOrderError || !currentOrderData) throw new Error("Could not read the order state.");
+          let currentOrder = currentOrderData;
 
           // Safaricom's cancellation callback (1032) is itself the terminal negative outcome.
           // Do not block recording it on an STK query that may continue reporting "processing".
