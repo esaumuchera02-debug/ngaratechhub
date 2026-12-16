@@ -73,12 +73,12 @@
   --ring: #2C3E50;
   --sidebar: oklch(0.98 0 0);
   --sidebar-foreground: oklch(0.16 0.01 250);
-  --sidebar-primary: oklch(0.16 0.01 250);
+  --sidebar-primary: #2C3E50;
   --sidebar-primary-foreground: #FFFFFF;
   --sidebar-accent: oklch(0.965 0.004 240);
   --sidebar-accent-foreground: oklch(0.16 0.01 250);
   --sidebar-border: oklch(0.91 0.006 240);
-  --sidebar-ring: #0B5E86;
+  --sidebar-ring: #2C3E50;
 }
 
 .dark {
@@ -90,15 +90,15 @@
   --popover: oklch(0.2 0.014 250);
   --popover-foreground: oklch(0.95 0.005 240);
   --primary: #FF6F61;
-  --primary-foreground: #2C3E50;
+  --primary-foreground: #111827;
   --secondary: oklch(0.24 0.014 250);
   --secondary-foreground: oklch(0.95 0.005 240);
   --muted: oklch(0.24 0.014 250);
   --muted-foreground: oklch(0.72 0.015 245);
   --accent: color-mix(in srgb, #FF6F61 18%, #2C3E50);
   --accent-foreground: #FAFAFA;
-  --brand: #4AB1EC;
-  --brand-foreground: #000000;
+  --brand: #FF6F61;
+  --brand-foreground: #111827;
   --whatsapp: oklch(0.62 0.16 150);
   --whatsapp-foreground: #071B2A;
   --surface: oklch(0.19 0.013 250);
@@ -110,12 +110,11 @@
   --sidebar: oklch(0.19 0.013 250);
   --sidebar-foreground: oklch(0.95 0.005 240);
   --sidebar-primary: #FF6F61;
-  --sidebar-primary-foreground: #2C3E50;
+  --sidebar-primary-foreground: #111827;
   --sidebar-accent: oklch(0.24 0.014 250);
   --sidebar-accent-foreground: oklch(0.95 0.005 240);
   --sidebar-ring: #FF6F61;
   --sidebar-border: oklch(0.3 0.014 250);
-  --sidebar-ring: #FF6F61;
 }
 
 html.theme-transition,
