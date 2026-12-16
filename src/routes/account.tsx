@@ -48,7 +48,8 @@ function MilestoneStepper({ steps, currentIndex, selectedStep, onSelect, label }
   const detailIndex = selectedStep ?? Math.max(0, currentIndex);
   const progress = steps.length > 1 ? Math.max(0, currentIndex) / (steps.length - 1) * 100 : 0;
   return <div className="mt-5">
-    <div className="relative px-1 sm:px-2 account-milestone-track">
+    <div className="account-milestone-scroll -mx-1 overflow-x-auto px-1 pb-2" role="region" aria-label="Order progress milestones" tabIndex={0}>
+      <div className="relative min-w-[34rem] px-1 sm:min-w-0 sm:px-2 account-milestone-track">
       <div className="absolute left-5 right-5 top-4 h-1 rounded-full bg-muted" />
       <div className="absolute left-5 right-5 top-4 h-1 rounded-full bg-emerald-500 transition-all duration-500" style={{ transform: `scaleX(${progress / 100})`, transformOrigin: "left center" }} />
       <ol aria-label={label} className="account-milestone-list relative grid gap-2 sm:gap-1" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
@@ -65,8 +66,9 @@ function MilestoneStepper({ steps, currentIndex, selectedStep, onSelect, label }
           </li>;
         })}
       </ol>
+      </div>
     </div>
-    <div className="mt-4 rounded-xl border border-emerald-500/15 bg-emerald-500/5 px-3.5 py-3" aria-live="polite">
+    <div className="mt-3 rounded-xl border border-emerald-500/15 bg-emerald-500/5 px-3.5 py-3" aria-live="polite">
       <p className="text-xs font-bold text-emerald-800 dark:text-emerald-300">{steps[detailIndex]?.label}{detailIndex === currentIndex ? " · Current milestone" : detailIndex < currentIndex ? " · Completed" : " · Next step"}</p>
       <p className="mt-1 text-xs leading-5 text-muted-foreground">{steps[detailIndex]?.detail}</p>
     </div>
