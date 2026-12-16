@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   verify:
-    name: Lint, test and build
+    name: Lint, typecheck, test, build and smoke test
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -25,7 +25,14 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Lint
         run: bun run lint
+      - name: Typecheck
+        run: bunx tsc --noEmit
       - name: Tests
         run: bun run test
       - name: Production build
         run: bun run build
+      - name: Smoke test the built worker
+        # Calls the built Cloudflare worker directly and fails if any page returns
+        # the "This page didn't load" crash page. Catches runtime-only breakage that
+        # lint, unit tests and the build cannot see.
+        run: node scripts/smoke-worker.mjs

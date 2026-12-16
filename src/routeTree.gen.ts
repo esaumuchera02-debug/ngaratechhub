@@ -31,6 +31,8 @@ import { Route as ServicesBulkPrintingNgaraRouteImport } from './routes/services
 import { Route as ServicesPhotocopyingNgaraRouteImport } from './routes/services.photocopying-ngara'
 import { Route as ShopProductIdRouteImport } from './routes/shop_.$productId'
 import { Route as AuthenticatedAdminPrivacyRequestsRouteImport } from './routes/_authenticated/admin_.privacy-requests'
+import { Route as ApiAccountPrintFilesRouteImport } from './routes/api.account.print-files'
+import { Route as ApiAccountPrivacyExportRouteImport } from './routes/api.account.privacy-export'
 import { Route as ApiAdminEnquiryFilesRouteImport } from './routes/api.admin.enquiry-files'
 import { Route as ApiAdminPrintFilesRouteImport } from './routes/api.admin.print-files'
 import { Route as ApiCronCollectionRemindersRouteImport } from './routes/api.cron.collection-reminders'
@@ -156,6 +158,16 @@ const AuthenticatedAdminPrivacyRequestsRoute =
     path: '/admin/privacy-requests',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiAccountPrintFilesRoute = ApiAccountPrintFilesRouteImport.update({
+  id: '/api/account/print-files',
+  path: '/api/account/print-files',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAccountPrivacyExportRoute = ApiAccountPrivacyExportRouteImport.update({
+  id: '/api/account/privacy-export',
+  path: '/api/account/privacy-export',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminEnquiryFilesRoute = ApiAdminEnquiryFilesRouteImport.update({
   id: '/api/admin/enquiry-files',
   path: '/api/admin/enquiry-files',
@@ -236,6 +248,8 @@ export interface FileRoutesByFullPath {
   '/shop/$productId': typeof ShopProductIdRoute
   '/services/': typeof ServicesIndexRoute
   '/admin/privacy-requests': typeof AuthenticatedAdminPrivacyRequestsRoute
+  '/api/account/print-files': typeof ApiAccountPrintFilesRoute
+  '/api/account/privacy-export': typeof ApiAccountPrivacyExportRoute
   '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
   '/api/admin/print-files': typeof ApiAdminPrintFilesRoute
   '/api/cron/collection-reminders': typeof ApiCronCollectionRemindersRoute
@@ -269,6 +283,8 @@ export interface FileRoutesByTo {
   '/shop/$productId': typeof ShopProductIdRoute
   '/services': typeof ServicesIndexRoute
   '/admin/privacy-requests': typeof AuthenticatedAdminPrivacyRequestsRoute
+  '/api/account/print-files': typeof ApiAccountPrintFilesRoute
+  '/api/account/privacy-export': typeof ApiAccountPrivacyExportRoute
   '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
   '/api/admin/print-files': typeof ApiAdminPrintFilesRoute
   '/api/cron/collection-reminders': typeof ApiCronCollectionRemindersRoute
@@ -305,6 +321,8 @@ export interface FileRoutesById {
   '/shop_/$productId': typeof ShopProductIdRoute
   '/services/': typeof ServicesIndexRoute
   '/_authenticated/admin_/privacy-requests': typeof AuthenticatedAdminPrivacyRequestsRoute
+  '/api/account/print-files': typeof ApiAccountPrintFilesRoute
+  '/api/account/privacy-export': typeof ApiAccountPrivacyExportRoute
   '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
   '/api/admin/print-files': typeof ApiAdminPrintFilesRoute
   '/api/cron/collection-reminders': typeof ApiCronCollectionRemindersRoute
@@ -341,6 +359,8 @@ export interface FileRouteTypes {
     | '/shop/$productId'
     | '/services/'
     | '/admin/privacy-requests'
+    | '/api/account/print-files'
+    | '/api/account/privacy-export'
     | '/api/admin/enquiry-files'
     | '/api/admin/print-files'
     | '/api/cron/collection-reminders'
@@ -374,6 +394,8 @@ export interface FileRouteTypes {
     | '/shop/$productId'
     | '/services'
     | '/admin/privacy-requests'
+    | '/api/account/print-files'
+    | '/api/account/privacy-export'
     | '/api/admin/enquiry-files'
     | '/api/admin/print-files'
     | '/api/cron/collection-reminders'
@@ -409,6 +431,8 @@ export interface FileRouteTypes {
     | '/shop_/$productId'
     | '/services/'
     | '/_authenticated/admin_/privacy-requests'
+    | '/api/account/print-files'
+    | '/api/account/privacy-export'
     | '/api/admin/enquiry-files'
     | '/api/admin/print-files'
     | '/api/cron/collection-reminders'
@@ -440,6 +464,8 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   ShopProductIdRoute: typeof ShopProductIdRoute
+  ApiAccountPrintFilesRoute: typeof ApiAccountPrintFilesRoute
+  ApiAccountPrivacyExportRoute: typeof ApiAccountPrivacyExportRoute
   ApiAdminEnquiryFilesRoute: typeof ApiAdminEnquiryFilesRoute
   ApiAdminPrintFilesRoute: typeof ApiAdminPrintFilesRoute
   ApiCronCollectionRemindersRoute: typeof ApiCronCollectionRemindersRoute
@@ -608,6 +634,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPrivacyRequestsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/account/print-files': {
+      id: '/api/account/print-files'
+      path: '/api/account/print-files'
+      fullPath: '/api/account/print-files'
+      preLoaderRoute: typeof ApiAccountPrintFilesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/account/privacy-export': {
+      id: '/api/account/privacy-export'
+      path: '/api/account/privacy-export'
+      fullPath: '/api/account/privacy-export'
+      preLoaderRoute: typeof ApiAccountPrivacyExportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/enquiry-files': {
       id: '/api/admin/enquiry-files'
       path: '/api/admin/enquiry-files'
@@ -738,6 +778,8 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   ShopProductIdRoute: ShopProductIdRoute,
+  ApiAccountPrintFilesRoute: ApiAccountPrintFilesRoute,
+  ApiAccountPrivacyExportRoute: ApiAccountPrivacyExportRoute,
   ApiAdminEnquiryFilesRoute: ApiAdminEnquiryFilesRoute,
   ApiAdminPrintFilesRoute: ApiAdminPrintFilesRoute,
   ApiCronCollectionRemindersRoute: ApiCronCollectionRemindersRoute,
