@@ -169,7 +169,9 @@ export type Database = {
           qualifying_order_id: string | null
           referral_code: string
           referred_email: string | null
-          referrer_email: string
+          referred_phone: string | null
+          referrer_email: string | null
+          referrer_phone: string | null
           rewarded_at: string | null
           status: string
         }
@@ -181,7 +183,9 @@ export type Database = {
           qualifying_order_id?: string | null
           referral_code: string
           referred_email?: string | null
-          referrer_email: string
+          referred_phone?: string | null
+          referrer_email?: string | null
+          referrer_phone?: string | null
           rewarded_at?: string | null
           status?: string
         }
@@ -192,7 +196,9 @@ export type Database = {
           qualifying_order_id?: string | null
           referral_code?: string
           referred_email?: string | null
-          referrer_email?: string
+          referred_phone?: string | null
+          referrer_email?: string | null
+          referrer_phone?: string | null
           rewarded_at?: string | null
           status?: string
         }
@@ -283,6 +289,8 @@ export type Database = {
       }
       enquiries: {
         Row: {
+          age_guardian_confirmed_at: string | null
+          attachments: NonNullable<Json>
           collection_reminder_48h_sent_at: string | null
           collection_reminder_sent_at: string | null
           created_at: string
@@ -304,6 +312,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          age_guardian_confirmed_at?: string | null
+          attachments?: NonNullable<Json>
           collection_reminder_48h_sent_at?: string | null
           collection_reminder_sent_at?: string | null
           created_at?: string
@@ -324,6 +334,8 @@ export type Database = {
           tracking_token_hash?: string | null
         }
         Update: {
+          age_guardian_confirmed_at?: string | null
+          attachments?: NonNullable<Json>
           collection_reminder_48h_sent_at?: string | null
           collection_reminder_sent_at?: string | null
           created_at?: string
@@ -446,7 +458,9 @@ export type Database = {
       }
       orders: {
         Row: {
+          age_guardian_confirmed_at: string | null
           amount_kes: number
+          attachments: NonNullable<Json>
           billing_address: string | null
           billing_contact_person: string | null
           billing_email: string | null
@@ -481,7 +495,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          age_guardian_confirmed_at?: string | null
           amount_kes: number
+          attachments?: NonNullable<Json>
           billing_address?: string | null
           billing_contact_person?: string | null
           billing_email?: string | null
@@ -515,7 +531,9 @@ export type Database = {
           welcome_discount_kes?: number | null
         }
         Update: {
+          age_guardian_confirmed_at?: string | null
           amount_kes?: number
+          attachments?: NonNullable<Json>
           billing_address?: string | null
           billing_contact_person?: string | null
           billing_email?: string | null
@@ -547,6 +565,88 @@ export type Database = {
           refunded_at?: string | null
           status?: string
           welcome_discount_kes?: number | null
+        }
+        Relationships: []
+      }
+      privacy_request_actions: {
+        Row: {
+          action_type: string
+          actor_user_id: string
+          affected_counts: NonNullable<Json>
+          created_at: string
+          id: string
+          request_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action_type: string
+          actor_user_id: string
+          affected_counts?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          request_id: string
+        }
+        Update: {
+          action_type?: string
+          actor_user_id?: string
+          affected_counts?: NonNullable<Json>
+          created_at?: string
+          id?: string
+          request_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "privacy_request_actions_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "privacy_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      privacy_requests: {
+        Row: {
+          admin_notes: string | null
+          completed_at: string | null
+          created_at: string
+          details: string
+          email: string
+          export_generated_at: string | null
+          export_storage_path: string | null
+          id: string
+          request_type: string
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          admin_notes?: string | null
+          completed_at?: string | null
+          created_at?: string
+          details: string
+          email: string
+          export_generated_at?: string | null
+          export_storage_path?: string | null
+          id?: string
+          request_type: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          admin_notes?: string | null
+          completed_at?: string | null
+          created_at?: string
+          details?: string
+          email?: string
+          export_generated_at?: string | null
+          export_storage_path?: string | null
+          id?: string
+          request_type?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -592,6 +692,7 @@ export type Database = {
       }
       product_reviews: {
         Row: {
+          age_guardian_confirmed_at: string | null
           created_at: string
           customer_email: string
           customer_name: string
@@ -606,6 +707,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          age_guardian_confirmed_at?: string | null
           created_at?: string
           customer_email: string
           customer_name: string
@@ -619,6 +721,7 @@ export type Database = {
           verified_purchase?: boolean
         }
         Update: {
+          age_guardian_confirmed_at?: string | null
           created_at?: string
           customer_email?: string
           customer_name?: string
@@ -746,6 +849,7 @@ export type Database = {
       }
       welcome_offer_signups: {
         Row: {
+          age_guardian_confirmed_at: string | null
           created_at: string
           email: string
           first_name: string
@@ -756,6 +860,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          age_guardian_confirmed_at?: string | null
           created_at?: string
           email: string
           first_name: string
@@ -765,6 +870,7 @@ export type Database = {
           whatsapp_marketing_opt_in?: boolean
         }
         Update: {
+          age_guardian_confirmed_at?: string | null
           created_at?: string
           email?: string
           first_name?: string
@@ -799,6 +905,15 @@ export type Database = {
           p_window_seconds: number
         }
         Returns: boolean
+      }
+      execute_privacy_request_anonymisation: {
+        Args: {
+          p_actor_user_id: string
+          p_confirmation: string
+          p_request_id: string
+          p_verified_email: string
+        }
+        Returns: Json
       }
       get_frequently_bought_together: {
         Args: { p_limit?: number; p_product_id: string }
