@@ -41,6 +41,7 @@ export function PrintOrderForm({ service }: { service: string }) {
     setError("");
     if (!ageGuardianConfirmed) { setError("Please confirm the adult or parent/guardian declaration."); setBusy(false); return; }
     const formElement = event.currentTarget;
+    if (!formElement.reportValidity()) { setBusy(false); return; }
     const form = new FormData(formElement);
     const name = String(form.get("name") ?? "").trim();
     const phone = String(form.get("phone") ?? "").trim();
@@ -88,7 +89,7 @@ export function PrintOrderForm({ service }: { service: string }) {
         <p className="eyebrow mt-4">Request submitted</p>
         <h2 className="display mt-2 text-2xl md:text-3xl">We've received your print order.</h2>
         <p className="mt-3 text-sm text-muted-foreground">Your reference is <strong className="text-foreground">{result.reference}</strong>. Save this private tracking link so you can check progress later.</p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2"><Button asChild><a href={result.trackingUrl}>Track this print order</a></Button><Button type="button" variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(result.trackingUrl); setCopied(true); } catch { setCopied(false); } }}><Copy className="h-4 w-4" />{copied ? "Tracking link copied" : "Copy tracking link"}</Button></div>
+        <div className="mt-6 flex flex-wrap justify-center gap-2"><Button asChild className="w-full sm:w-auto"><a href={result.trackingUrl}>Track this print order</a></Button><Button type="button" variant="outline" className="w-full sm:w-auto" onClick={async () => { try { await navigator.clipboard.writeText(result.trackingUrl); setCopied(true); } catch { setCopied(false); } }}><Copy className="h-4 w-4" />{copied ? "Tracking link copied" : "Copy tracking link"}</Button></div>
       </div>
     </section>
   );
@@ -110,13 +111,13 @@ export function PrintOrderForm({ service }: { service: string }) {
         <div className="grid gap-2">
           <Label htmlFor="print-files">Upload documents or artwork (optional)</Label>
           <input ref={inputRef} id="print-files" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xlsx" onChange={(e) => addFiles(e.target.files)} className="sr-only" />
-          <button type="button" onClick={() => inputRef.current?.click()} className="flex min-h-24 flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-background px-4 py-5 text-sm transition-colors hover:border-brand hover:bg-brand/5">
-            <FileUp className="h-6 w-6 text-brand" /><span className="font-semibold">Choose files</span><span className="text-xs text-muted-foreground">PDF, JPG, PNG, DOC, DOCX or XLSX · up to 5 files · 50MB each</span>
+          <button type="button" onClick={() => { setError(""); inputRef.current?.click(); }} aria-describedby="print-files-help" className="flex min-h-24 w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-background px-4 py-5 text-sm transition-colors hover:border-brand hover:bg-brand/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            <FileUp className="h-6 w-6 text-brand" /><span className="font-semibold">Choose files</span><span id="print-files-help" className="text-xs text-muted-foreground">PDF, JPG, PNG, DOC, DOCX or XLSX · up to 5 files · 50MB each</span>
           </button>
-          {files.length > 0 && <ul className="grid gap-2">{files.map((file, index) => <li key={file.name + file.size + file.lastModified} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm"><span className="min-w-0 truncate">{file.name} <span className="text-xs text-muted-foreground">({(file.size / 1024 / 1024).toFixed(1)} MB)</span></span><Button type="button" variant="ghost" size="icon" aria-label={`Remove ${file.name}`} onClick={() => setFiles((old) => old.filter((_, i) => i !== index))}><Trash2 className="h-4 w-4" /></Button></li>)}</ul>}
+          {files.length > 0 && <ul aria-label="Selected files" aria-live="polite" className="grid gap-2">{files.map((file, index) => <li key={file.name + file.size + file.lastModified} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm"><span className="min-w-0 truncate">{file.name} <span className="text-xs text-muted-foreground">({(file.size / 1024 / 1024).toFixed(1)} MB)</span></span><Button type="button" variant="ghost" size="icon" aria-label={`Remove ${file.name}`} onClick={() => setFiles((old) => old.filter((_, i) => i !== index))}><Trash2 className="h-4 w-4" /></Button></li>)}</ul>}
         </div>
         <label className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><input type="checkbox" required checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I confirm I am 18 or older, or I am the parent/guardian submitting this print request and consenting to the processing of the information and files needed for this job.</span></label>
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        {error && <p role="alert" aria-live="assertive" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
         <Button type="submit" size="lg" disabled={busy} className="w-full sm:w-auto">{busy ? <><Loader2 className="h-4 w-4 animate-spin" />Uploading & submitting…</> : "Submit print order request"}</Button>
         <p className="text-xs text-muted-foreground">Your uploaded files are stored privately. Only authorised Ngara Tech Hub administrators can access them.</p>
       </form>
