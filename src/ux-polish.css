@@ -55,3 +55,36 @@ main :where(button, a) { text-underline-offset: .2em; }
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Phase 2: make dense customer journeys usable on narrow screens. */
+@media (max-width: 767px) {
+  .account-milestone-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--brand) 55%, transparent) transparent;
+    overscroll-behavior-x: contain;
+  }
+  .account-milestone-scroll:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+    border-radius: .75rem;
+  }
+  .account-milestone-track { min-height: 5.25rem; }
+  .account-milestone-list button { min-height: 4.75rem; }
+  .account-milestone-list button:focus-visible { outline-offset: 2px; border-radius: .75rem; }
+  /* Keep catalogue controls and product cards from becoming cramped. */
+  #catalogue input[type="search"] { min-width: 0; }
+  #catalogue .sticky { scroll-margin-top: 4.25rem; }
+  [role="dialog"][aria-modal="true"] {
+    overscroll-behavior: contain;
+    max-height: 100dvh;
+  }
+  /* Long order and payment details should wrap rather than widen the viewport. */
+  main :where(dd, dt, label, p, li) { overflow-wrap: anywhere; }
+  main :where(button, a) { min-width: 0; }
+}
+@media (max-width: 380px) {
+  .glass-tabbar a { padding-inline: .15rem; font-size: 8px; }
+  .glass-tabbar a svg { width: 1.1rem; height: 1.1rem; }
+  .container-site { padding-inline: .875rem; }
+}
