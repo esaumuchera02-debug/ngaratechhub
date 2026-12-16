@@ -119,7 +119,7 @@ describe("M-PESA checkout status feedback", () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
 
     expect(mocks.status).toHaveBeenCalledWith({
-      data: { orderId: checkoutResult.orderId, checkoutRequestId: checkoutResult.checkoutRequestId },
+      data: { orderId: checkoutResult.orderId, checkoutRequestId: checkoutResult.checkoutRequestId, retryToken: checkoutResult.retryToken },
     });
     expect(screen.getByText("Payment confirmed by Safaricom. Thank you — your order is paid.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Clear paid cart" })).toBeInTheDocument();
