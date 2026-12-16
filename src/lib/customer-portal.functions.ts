@@ -168,12 +168,10 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
     const jobs = await Promise.all((printOrders ?? []).map(async (job) => {
       const storedAttachments = job.attachments;
       const rawAttachments = Array.isArray(storedAttachments) ? storedAttachments as Array<{path?: string;name?: string;size?: number;type?: string}> : [];
-      const attachments = await Promise.all(rawAttachments.slice(0, 5).map(async (file) => {
-        if (!file.path || !file.path.startsWith("incoming/") || file.path.split("/").length !== 3) return null;
-        const { data } = await supabaseAdmin.storage.from("print-order-files").createSignedUrl(file.path, 20);
-        if (!data?.signedUrl) return null;
-        return { name: file.name || "Artwork file", size: file.size ?? null, url: data.signedUrl };
-      }));
+      const attachments = rawAttachments.slice(0, 5).flatMap((file) => {
+        if (!file.path || !/^incoming\/[0-9a-f-]{36}\/[a-zA-Z0-9._-]{1,140}$/i.test(file.path)) return [];
+        return [{ name: file.name || "Artwork file", size: file.size ?? null, path: file.path }];
+      });
       return {
         id: job.id,
         reference: job.print_reference,

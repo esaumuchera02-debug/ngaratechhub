@@ -801,7 +801,7 @@ function CustomerAccountPage() {
                   </div>}
                   {request.status === "completed" && request.export_generated_at && ["access", "portability"].includes(request.request_type) && <div className="mt-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3">
                     <p className="text-sm font-bold">Your data report is ready</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Generated {new Date(request.export_generated_at).toLocaleDateString("en-KE")}. Your private download link expires after five minutes.</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Generated {new Date(request.export_generated_at).toLocaleDateString("en-KE")}. Your private download link expires after 30 seconds.</p>
                     <button type="button" onClick={async () => { try { const session = await supabase.auth.getSession(); const accessToken = session.data.session?.access_token; if (!accessToken) throw new Error("Please sign in again."); const result = await getMyPrivacyDataExportUrl({ data: { requestId: request.id }, headers: { Authorization: "Bearer " + accessToken } }); window.location.assign(result.url); } catch (cause) { toast.error(cause instanceof Error ? cause.message : "Your data report could not be downloaded."); } }} className="mt-3 inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground"><ArrowDownToLine className="h-4 w-4" /> Download my data report</button>
                   </div>}
                 </article>) : <p className="text-xs text-muted-foreground">No privacy requests submitted.</p>}
@@ -840,13 +840,36 @@ function ShopOrderCard({ order }: { order: PortalOrder }) {
 }
 
 function PrintJobCard({ job }: { job: PrintJob }) {
+  const downloadArtwork = async (file: PrintJob["attachments"][number]) => {
+    try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const accessToken = sessionData.session?.access_token;
+      if (!accessToken) throw new Error("Please sign in again to download your artwork.");
+      const query = new URLSearchParams({ orderId: job.id, path: file.path });
+      const response = await fetch(`/api/account/print-files?${query.toString()}`, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+      });
+      if (!response.ok) throw new Error(response.status === 403 ? "This artwork does not belong to your signed-in account." : "The artwork could not be downloaded. Please try again.");
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = objectUrl;
+      anchor.download = file.name || "print-artwork";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      URL.revokeObjectURL(objectUrl);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "The artwork could not be downloaded.");
+    }
+  };
   return <article className="rounded-xl border bg-card p-4">
     <div className="flex flex-wrap items-start justify-between gap-2"><div><p className="text-xs text-muted-foreground">Print reference {job.reference}</p><p className="mt-1 font-bold">{job.service}</p></div><span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">{printStatusLabel[job.status] || job.status}</span></div>
     <p className="mt-2 text-xs text-muted-foreground">Submitted {date(job.createdAt)} · Updated {date(job.updatedAt || job.createdAt)}</p>
     <PrintJobProgress status={job.status} />
     {job.details && <p className="mt-3 whitespace-pre-wrap text-sm text-muted-foreground">{job.details}</p>}
     {job.quoteKes !== null && job.quoteKes !== undefined && <div className="mt-3 rounded-lg bg-muted/50 p-3 text-sm"><div className="flex justify-between"><span className="text-muted-foreground">Quote</span><strong>{money(job.quoteKes)}</strong></div><div className="mt-1 flex justify-between"><span className="text-muted-foreground">Deposit recorded</span><strong>{money(job.depositKes)}</strong></div><div className="mt-1 flex justify-between"><span className="text-muted-foreground">Balance</span><strong>{money(Math.max(0, job.quoteKes - (job.depositKes || 0)))}</strong></div></div>}
-    {job.attachments.length > 0 && <div className="mt-3 border-t pt-3"><p className="mb-2 text-xs font-bold">Your artwork</p><div className="space-y-2">{job.attachments.map((file, index) => <a key={index} href={file.url} target="_blank" rel="noreferrer" className="flex items-center justify-between gap-2 text-xs font-medium text-primary hover:underline"><span className="truncate">{file.name}</span><ArrowDownToLine className="h-4 w-4 shrink-0" /></a>)}</div><p className="mt-2 text-[11px] text-muted-foreground">Private download links expire after five minutes.</p></div>}
+    {job.attachments.length > 0 && <div className="mt-3 border-t pt-3"><p className="mb-2 text-xs font-bold">Your artwork</p><div className="space-y-2">{job.attachments.map((file, index) => <button key={index} type="button" onClick={() => void downloadArtwork(file)} className="flex w-full items-center justify-between gap-2 text-left text-xs font-medium text-primary hover:underline"><span className="truncate">{file.name}</span><ArrowDownToLine className="h-4 w-4 shrink-0" /></button>)}</div><p className="mt-2 text-[11px] text-muted-foreground">Downloads are streamed only after checking your signed-in account and print-order ownership.</p></div>}
     <div className="mt-4 flex flex-col gap-2 border-t pt-3 sm:flex-row sm:flex-wrap"><a href={waLink(`Hello Ngara Tech Hub, I have a question about print job ${job.reference} (${job.service}). Please assist.`)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted">Ask about this job</a><a href={waLink(`Hello Ngara Tech Hub, I would like to repeat print job ${job.reference} (${job.service}). Please confirm the current price and timeline. I can re-send the artwork if needed.`)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground hover:opacity-90">Repeat this print job</a></div>
   </article>;
 }

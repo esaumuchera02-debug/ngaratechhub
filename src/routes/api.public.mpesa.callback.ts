@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { timingSafeEqual } from "node:crypto";
 import type { Json } from "@/integrations/supabase/types";
 import { callbackOutcome, mpesaCallbackSchema, validateSuccessfulCallback } from "@/lib/mpesa";
 
@@ -50,6 +51,14 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const expectedToken = process.env["MPESA_CALLBACK_SECRET"] ?? "";
+        const suppliedToken = new URL(request.url).searchParams.get("token") ?? "";
+        const expectedBytes = Buffer.from(expectedToken);
+        const suppliedBytes = Buffer.from(suppliedToken);
+        if (!expectedToken || !suppliedToken || expectedBytes.length !== suppliedBytes.length || !timingSafeEqual(expectedBytes, suppliedBytes)) {
+          return callbackResponse(1, "Unauthorized callback", 401);
+        }
+
         let input: unknown;
         try {
           input = await request.json();

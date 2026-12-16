@@ -34,13 +34,19 @@ const exportInput = z.object({ requestId: z.string().uuid() });
 const PRIVACY_ACCOUNT_URL = "https://www.ngaratech.co.ke/account";
 const PRIVACY_ADMIN_EMAIL = "NGARATECHHUB18@GMAIL.COM";
 
+function maskEmailAddress(value: string) {
+  const [local, domain] = value.trim().split("@");
+  if (!local || !domain) return "[redacted]";
+  return `${local.slice(0, 1)}***@${domain}`;
+}
+
 async function sendPrivacyCustomerEmail(to: string, templateData: Record<string, unknown>, idempotencyKey: string) {
   try {
     const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
     const result = await sendTemplateEmail("privacy_request_customer", to, { templateData, idempotencyKey });
     if (result.sent === false) {
       console.warn("[PRIVACY_EMAIL] Customer notification suppressed by email provider", {
-        recipient: to, reference: templateData["reference"], status: templateData["status"],
+        recipient: maskEmailAddress(to), reference: templateData["reference"], status: templateData["status"],
       });
     }
   } catch (error) {
@@ -129,7 +135,7 @@ export const getMyPrivacyDataExportUrl = createServerFn({ method: "POST" })
       throw new Error("Your data report is not ready to download yet.");
     }
     const { data: signed, error: signError } = await supabaseAdmin.storage
-      .from("privacy-data-exports").createSignedUrl(request.export_storage_path, 300, { download: "ngara-tech-hub-my-data.json" });
+      .from("privacy-data-exports").createSignedUrl(request.export_storage_path, 30, { download: "ngara-tech-hub-my-data.json" });
     if (signError || !signed?.signedUrl) throw new Error("Your download link could not be created. Please contact Ngara Tech Hub.");
     return { url: signed.signedUrl };
   });

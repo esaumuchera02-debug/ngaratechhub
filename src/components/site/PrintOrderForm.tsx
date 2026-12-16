@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
-import { submitPrintOrder } from "@/lib/print-orders.functions";
+import { createPrintUploadSession, submitPrintOrder } from "@/lib/print-orders.functions";
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = new Set(["pdf", "jpg", "jpeg", "png", "doc", "docx", "xlsx"]);
@@ -51,9 +51,10 @@ export function PrintOrderForm({ service }: { service: string }) {
       setBusy(false);
       return;
     }
-    const folder = crypto.randomUUID();
     const uploadedPaths: string[] = [];
     try {
+      const uploadSession = await createPrintUploadSession({ data: {} });
+      const folder = uploadSession.uploadFolder;
       const attachments = [];
       for (const file of files) {
         const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g, "-").slice(-100) || "artwork";
@@ -66,7 +67,7 @@ export function PrintOrderForm({ service }: { service: string }) {
         attachments.push({ path, name: file.name, size: file.size, type: file.type || mimeByExtension[file.name.split(".").pop()?.toLowerCase() ?? ""] || "application/octet-stream" });
       }
       const response = await submitPrintOrder({ data: {
-        name, phone, email, service, details, attachments, uploadFolder: folder, ageGuardianConfirmed: true,
+        name, phone, email, service, details, attachments, uploadFolder: folder, uploadToken: uploadSession.uploadToken, ageGuardianConfirmed: true,
       } });
       setResult({ reference: response.reference, trackingUrl: response.trackingUrl });
       setFiles([]);
