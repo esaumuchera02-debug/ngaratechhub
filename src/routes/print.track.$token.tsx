@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CheckCircle2, Circle, Clock3, Printer } from "lucide-react";
+import { CheckCircle2, Circle, Clock3, Printer, RefreshCw, AlertCircle } from "lucide-react";
 import { getPrintOrderStatus } from "@/lib/print-orders.functions";
 
 export const Route = createFileRoute("/print/track/$token")({
@@ -28,7 +28,7 @@ function money(value: number) {
 function PrintTrackingPage() {
   const initialOrder = Route.useLoaderData();
   const { token } = Route.useParams();
-  const { data: order } = useQuery({
+  const { data: order, isFetching, isError, refetch } = useQuery({
     queryKey: ["print-order-tracking", token],
     queryFn: () => getPrintOrderStatus({ data: { token } }),
     initialData: initialOrder,
@@ -46,10 +46,9 @@ function PrintTrackingPage() {
   return (
     <section className="container-site max-w-3xl py-12 md:py-20">
       <div className="rounded-2xl border bg-card p-5 shadow-sm md:p-8">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex min-w-0 items-center gap-3">
           <div className="grid h-12 w-12 place-items-center rounded-xl bg-primary/10 text-primary"><Printer className="h-6 w-6" /></div>
-          <div><p className="eyebrow">Ngara Tech Hub · Print tracking</p><h1 className="display mt-1 text-2xl md:text-3xl">Your print order</h1></div>
-        </div>
+          <div className="min-w-0"><p className="eyebrow">Ngara Tech Hub · Print tracking</p><h1 className="display mt-1 text-2xl md:text-3xl">Your print order</h1></div></div><button type="button" onClick={() => void refetch()} disabled={isFetching} aria-label="Refresh order status" className="inline-flex min-h-10 items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold hover:bg-muted disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"><RefreshCw className={isFetching ? "h-4 w-4 animate-spin" : "h-4 w-4"} />{isFetching ? "Refreshing..." : "Refresh status"}</button></div>{isError && <p role="status" className="mt-4 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-xs">We could not retrieve the latest update. The details below show the last status received; try refreshing shortly.</p>}
         <div className="mt-7 grid gap-4 rounded-xl bg-muted/50 p-4 sm:grid-cols-2">
           <div><p className="text-xs text-muted-foreground">Order reference</p><p className="mt-1 font-bold">{order.print_reference}</p></div>
           <div><p className="text-xs text-muted-foreground">Service</p><p className="mt-1 font-semibold">{order.service}</p></div>
@@ -58,7 +57,7 @@ function PrintTrackingPage() {
         </div>
         <div className="mt-8">
           <h2 className="text-lg font-bold">Order progress</h2>
-          {cancelled ? <p className="mt-4 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm">This print order has been cancelled. Please contact us if you need clarification.</p> : (
+          {cancelled ? <p className="mt-4 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm">This print order has been cancelled. Please contact us if you need clarification.</p> : currentIndex < 0 ? <p role="status" className="mt-4 rounded-lg border bg-muted/40 p-4 text-sm">Your order is on record. We are waiting for the next production status update. Refresh this page later to check progress.</p> : (
             <ol className="mt-5 space-y-0">
               {STEPS.map((step, index) => {
                 const done = currentIndex >= index;
