@@ -10,7 +10,7 @@ import { useCart } from "@/lib/cart";
 import { BUSINESS, waLink } from "@/lib/business";
 import { applyReferralCode, getMyReferralCode } from "@/lib/customer-referrals.functions";
 import { getMyWhatsAppConsent, saveMyWhatsAppConsent } from "@/lib/customer-whatsapp-consent.functions";
-import { getMyPrivacyDataExportUrl, getMyPrivacyRequests, submitPrivacyRequest } from "@/lib/privacy-requests.functions";
+import { getMyPrivacyRequests, submitPrivacyRequest } from "@/lib/privacy-requests.functions";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
 
 type PortalData = Awaited<ReturnType<typeof getCustomerPortalData>>;
@@ -801,8 +801,8 @@ function CustomerAccountPage() {
                   </div>}
                   {request.status === "completed" && request.export_generated_at && ["access", "portability"].includes(request.request_type) && <div className="mt-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3">
                     <p className="text-sm font-bold">Your data report is ready</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Generated {new Date(request.export_generated_at).toLocaleDateString("en-KE")}. Your private download link expires after 30 seconds.</p>
-                    <button type="button" onClick={async () => { try { const session = await supabase.auth.getSession(); const accessToken = session.data.session?.access_token; if (!accessToken) throw new Error("Please sign in again."); const result = await getMyPrivacyDataExportUrl({ data: { requestId: request.id }, headers: { Authorization: "Bearer " + accessToken } }); window.location.assign(result.url); } catch (cause) { toast.error(cause instanceof Error ? cause.message : "Your data report could not be downloaded."); } }} className="mt-3 inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground"><ArrowDownToLine className="h-4 w-4" /> Download my data report</button>
+                    <p className="mt-1 text-xs text-muted-foreground">Generated {new Date(request.export_generated_at).toLocaleDateString("en-KE")}. Downloads are checked against your signed-in account and the current request status each time.</p>
+                    <button type="button" onClick={async (event) => { const button = event.currentTarget; button.disabled = true; try { const session = await supabase.auth.getSession(); const accessToken = session.data.session?.access_token; if (!accessToken) throw new Error("Please sign in again."); const response = await fetch("/api/account/privacy-export?requestId=" + encodeURIComponent(request.id), { headers: { Authorization: "Bearer " + accessToken }, cache: "no-store" }); if (!response.ok) throw new Error(response.status === 404 ? "This data package is no longer available. Contact Ngara Tech Hub if you need a new copy." : "Your data report could not be downloaded. Please sign in again and retry."); const blob = await response.blob(); const objectUrl = URL.createObjectURL(blob); const link = document.createElement("a"); link.href = objectUrl; link.download = "ngara-tech-hub-my-data.json"; document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(objectUrl); } catch (cause) { toast.error(cause instanceof Error ? cause.message : "Your data report could not be downloaded."); } finally { button.disabled = false; } }} className="mt-3 inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground"><ArrowDownToLine className="h-4 w-4" /> Download my data report</button>
                   </div>}
                 </article>) : <p className="text-xs text-muted-foreground">No privacy requests submitted.</p>}
               </div>
