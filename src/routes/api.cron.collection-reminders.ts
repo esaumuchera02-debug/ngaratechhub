@@ -1,14 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { authenticateCollectionReminderRequest } from "@/lib/collection-reminder-cron-auth";
 
 export const Route = createFileRoute("/api/cron/collection-reminders")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const expected = process.env["COLLECTION_REMINDER_CRON_SECRET"];
-        const supplied = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
-        if (!expected || !supplied || supplied !== expected) {
-          return Response.json({ error: "Unauthorized" }, { status: 401 });
-        }
+        const expected = request.headers.get("x-worker-collection-reminder-secret") ?? undefined;
+        const authError = await authenticateCollectionReminderRequest(request, expected);
+        if (authError) return authError;
         const [{ supabaseAdmin }, { sendTemplateEmail }] = await Promise.all([
           import("@/integrations/supabase/client.server"),
           import("@/lib/email-templates/send-email"),

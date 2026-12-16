@@ -48,7 +48,18 @@ export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
       const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
+      // Forward the Worker secret only to the cron route. Overwrite any client-supplied
+      // value so callers cannot spoof this internal header.
+      const workerEnv = env as Record<string, string | undefined>;
+      let forwardedRequest = request;
+      if (new URL(request.url).pathname === "/api/cron/collection-reminders") {
+        const headers = new Headers(request.headers);
+        const cronSecret = workerEnv["COLLECTION_REMINDER_CRON_SECRET"];
+        if (cronSecret) headers.set("x-worker-collection-reminder-secret", cronSecret);
+        else headers.delete("x-worker-collection-reminder-secret");
+        forwardedRequest = new Request(request, { headers });
+      }
+      const response = await handler.fetch(forwardedRequest, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);
     } catch (error) {
       console.error(error);
