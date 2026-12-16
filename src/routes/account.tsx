@@ -49,7 +49,7 @@ function MilestoneStepper({ steps, currentIndex, selectedStep, onSelect, label }
   const progress = steps.length > 1 ? Math.max(0, currentIndex) / (steps.length - 1) * 100 : 0;
   return <div className="mt-5">
     <div className="account-milestone-scroll -mx-1 overflow-x-auto px-1 pb-2" role="region" aria-label="Order progress milestones" tabIndex={0}>
-      <div className="relative min-w-[34rem] px-1 sm:min-w-0 sm:px-2 account-milestone-track">
+      <div className="relative min-w-[34rem] px-1 md:min-w-0 md:px-2 account-milestone-track">
       <div className="absolute left-5 right-5 top-4 h-1 rounded-full bg-muted" />
       <div className="absolute left-5 right-5 top-4 h-1 rounded-full bg-emerald-500 transition-all duration-500" style={{ transform: `scaleX(${progress / 100})`, transformOrigin: "left center" }} />
       <ol aria-label={label} className="account-milestone-list relative grid gap-2 sm:gap-1" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
