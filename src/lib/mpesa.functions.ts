@@ -3,12 +3,14 @@ import { getRequest } from "@tanstack/react-start/server";
 import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { normalizeKenyanPhone } from "./mpesa";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const itemSchema = z.array(z.object({ id: z.string().uuid(), qty: z.number().int().min(1).max(50), phoneModel: z.string().trim().max(100).optional().default(""), colour: z.string().trim().max(60).optional().default("") })).min(1).max(30);
 const fulfilmentSchema = z.enum(["pickup", "delivery"]);
 const checkoutInput = z.object({
   requestFirstOrderDiscount: z.boolean().default(false),
   pointsToRedeem: z.number().int().min(0).max(250000).default(0),
+  loyaltyAuthorizationToken: z.string().min(20).max(2000).optional(),
   verificationToken: z.string().min(20).max(2000).optional(),
   sessionId: z.string().uuid().optional(),
   customerName: z.string().trim().min(1).max(100),
@@ -21,7 +23,49 @@ const checkoutInput = z.object({
   deliveryAddress: z.string().trim().max(250).optional().default(""),
 });
 
+
 const ONLINE_DISCOUNT_RATE = 0.05;
+
+function signLoyaltyRedemptionAuthorization(userId: string, phone: string, expiresAt: number) {
+  const secret = verificationSecret();
+  if (!secret) throw new Error("Rewards verification is not configured.");
+  const payload = Buffer.from(JSON.stringify({ userId, phone, exp: expiresAt })).toString("base64url");
+  const signature = createHmac("sha256", secret).update("loyalty-redemption:").update(payload).digest("base64url");
+  return `${payload}.${signature}`;
+}
+
+function validateLoyaltyRedemptionAuthorization(token: string, phone: string) {
+  const secret = verificationSecret();
+  const [payload, signature] = token.split(".");
+  if (!secret || !payload || !signature) return false;
+  const expected = createHmac("sha256", secret).update("loyalty-redemption:").update(payload).digest();
+  let supplied: Buffer;
+  try { supplied = Buffer.from(signature, "base64url"); } catch { return false; }
+  if (supplied.length !== expected.length || !timingSafeEqual(expected, supplied)) return false;
+  try {
+    const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { userId?: unknown; phone?: unknown; exp?: unknown };
+    return typeof claims.userId === "string" && claims.phone === phone &&
+      typeof claims.exp === "number" && Number.isSafeInteger(claims.exp) && claims.exp > Date.now() &&
+      claims.exp <= Date.now() + 6 * 60 * 1000;
+  } catch { return false; }
+}
+
+export const authorizeLoyaltyRedemption = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ phone: z.string().trim().min(10).max(16) }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: authResult, error } = await context.supabase.auth.getUser();
+    const user = authResult?.user;
+    if (error || !user || !user.phone_confirmed_at || !user.phone) {
+      throw new Error("Sign in to your customer account and verify your mobile number before redeeming Ngara Rewards.");
+    }
+    const verifiedPhone = normalizeKenyanPhone(user.phone);
+    if (normalizeKenyanPhone(data.phone) !== verifiedPhone) {
+      throw new Error("Ngara Rewards can only be redeemed when the M-PESA number matches the verified mobile number on your account.");
+    }
+    return { token: signLoyaltyRedemptionAuthorization(context.userId, verifiedPhone, Date.now() + 5 * 60 * 1000) };
+  });
+
 
 
 const normalizeCheckoutEmail = (email: string) => email.trim().toLowerCase();
@@ -248,6 +292,9 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => checkoutInput.parse(input))
   .handler(async ({ data }) => {
     const phone = normalizeKenyanPhone(data.phone);
+    if (data.pointsToRedeem > 0 && (!data.loyaltyAuthorizationToken || !validateLoyaltyRedemptionAuthorization(data.loyaltyAuthorizationToken, phone))) {
+      throw new Error("Verify ownership of this mobile number in your signed-in customer account before redeeming Ngara Rewards.");
+    }
     const email = normalizeCheckoutEmail(data.customerEmail);
     const needsEmailVerification = data.requestFirstOrderDiscount || data.pointsToRedeem > 0;
     const sessionHash = needsEmailVerification && data.sessionId
