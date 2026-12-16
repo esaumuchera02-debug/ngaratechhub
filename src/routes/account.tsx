@@ -801,7 +801,7 @@ function CustomerAccountPage() {
                   </div>}
                   {request.status === "completed" && request.export_generated_at && ["access", "portability"].includes(request.request_type) && <div className="mt-3 rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3">
                     <p className="text-sm font-bold">Your data report is ready</p>
-                    <p className="mt-1 text-xs text-muted-foreground">Generated {new Date(request.export_generated_at).toLocaleDateString("en-KE")}. Your private download link expires after five minutes.</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Generated {new Date(request.export_generated_at).toLocaleDateString("en-KE")}. Your private download link expires after 30 seconds.</p>
                     <button type="button" onClick={async () => { try { const session = await supabase.auth.getSession(); const accessToken = session.data.session?.access_token; if (!accessToken) throw new Error("Please sign in again."); const result = await getMyPrivacyDataExportUrl({ data: { requestId: request.id }, headers: { Authorization: "Bearer " + accessToken } }); window.location.assign(result.url); } catch (cause) { toast.error(cause instanceof Error ? cause.message : "Your data report could not be downloaded."); } }} className="mt-3 inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground"><ArrowDownToLine className="h-4 w-4" /> Download my data report</button>
                   </div>}
                 </article>) : <p className="text-xs text-muted-foreground">No privacy requests submitted.</p>}
