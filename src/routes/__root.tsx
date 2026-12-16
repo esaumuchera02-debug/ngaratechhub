@@ -117,10 +117,11 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <CartProvider>
+        <a href="#main-content" className="skip-link">Skip to main content</a>
         <AnnouncementBar />
         <SiteHeader />
         <CartDrawer />
-        <main>
+        <main id="main-content" tabIndex={-1}>
           <Outlet />
         </main>
         <SiteFooter />
