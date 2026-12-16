@@ -6,7 +6,7 @@ export async function authenticateCollectionReminderRequest(
     return Response.json({ error: "Server configuration error" }, { status: 500 });
   }
 
-  const match = /^Bearer ([^\\s,]+)$/i.exec(
+  const match = /^Bearer ([^\s,]+)$/i.exec(
     request.headers.get("authorization") ?? "",
   );
   const supplied = match?.[1];
