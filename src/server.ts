@@ -50,7 +50,17 @@ export default {
       const handler = await getServerEntry();
       // Bind the Cloudflare Worker secret to server-only process memory before
       // invoking route handlers. Never forward it through an HTTP request header.
-      const workerEnv = env as Record<string, unknown>;
+      // Nitro's Cloudflare handler calls this entry as fetch(request) only, so the
+      // `env` argument is undefined at runtime. Nitro attaches the real bindings to
+      // request.runtime.cloudflare.env and to globalThis.__env__; fall back to those
+      // and never assume `env` exists, otherwise every request throws and 500s.
+      const nitroRequest = request as Request & {
+        runtime?: { cloudflare?: { env?: Record<string, unknown> } };
+      };
+      const workerEnv = (env ??
+        nitroRequest.runtime?.cloudflare?.env ??
+        (globalThis as { __env__?: Record<string, unknown> }).__env__ ??
+        {}) as Record<string, unknown>;
       // Cloudflare Workers expose secrets and environment variables through
       // the per-request env binding, not automatically through process.env.
       // Server-only integrations (including Supabase) read process.env, so
