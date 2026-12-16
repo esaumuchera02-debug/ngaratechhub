@@ -1,0 +1,57 @@
+/* Cross-site UX refinement — Ngara Tech Hub brand (sky blue + white).
+   Kept additive so existing routes, content, SEO and checkout behaviour remain intact. */
+:root {
+  --ux-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+html { scroll-padding-top: 5.5rem; }
+body { min-width: 320px; overflow-x: clip; }
+#root, main { min-width: 0; }
+img, video, iframe, canvas, svg { max-width: 100%; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+::selection { background: color-mix(in srgb, var(--brand) 24%, transparent); }
+
+/* Predictable mobile gutters and prevent flex/grid children from forcing overflow. */
+@media (max-width: 767px) {
+  .container-site { padding-inline: clamp(1rem, 4.5vw, 1.25rem); }
+  .site-header .container-site { gap: .5rem; }
+  .site-header { padding-top: var(--ux-safe-top, 0px); }
+  .mobile-nav-panel { max-height: min(75dvh, 36rem); overflow-y: auto; overscroll-behavior: contain; }
+  main { overflow-wrap: anywhere; }
+  main :where(.grid, [class*="grid-cols-"]) > * { min-width: 0; }
+  main :where(.flex, [class*="flex"]) > * { min-width: 0; }
+  main :where(input, select, textarea) { max-width: 100%; font-size: 16px; }
+  main :where(button, [role="button"], a.btn-lift) { touch-action: manipulation; }
+  main :where(table) { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  main :where(pre) { max-width: 100%; overflow-x: auto; }
+  main :where(img) { height: auto; }
+  .glass-tabbar { padding: .35rem; gap: .2rem; border-radius: 1.35rem; }
+  .glass-tabbar a { min-height: 3.6rem; border-radius: 1rem; }
+  .glass-tabbar a svg { width: 1.2rem; height: 1.2rem; }
+  .glass-tabbar a span { line-height: 1.1; }
+  .wa-pulse { animation: none; }
+}
+@media (max-width: 420px) {
+  .container-site { padding-inline: 1rem; }
+  .glass-tabbar { max-width: 100%; }
+  .glass-tabbar a { font-size: 9px; }
+  main :where(h1.display) { overflow-wrap: normal; hyphens: auto; }
+  main :where(.rounded-2xl, .rounded-xl) { scroll-margin-top: 5rem; }
+}
+/* Inputs and interactive panels remain comfortable to use on touch screens. */
+main :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+  min-height: 2.75rem;
+}
+main :where(button, a) { text-underline-offset: .2em; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}

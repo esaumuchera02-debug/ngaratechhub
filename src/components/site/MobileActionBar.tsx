@@ -1,5 +1,5 @@
 import { OpenStatus } from "./OpenStatus";
-import { Home, Printer, ShoppingBag, ShoppingCart } from "lucide-react";
+import { Home, Printer, ShoppingBag, ShoppingCart, UserRound } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { waLink } from "@/lib/business";
 import { WhatsAppIcon } from "./WhatsAppIcon";
@@ -15,10 +15,10 @@ const isPrintingRoute = (path: string) =>
 
 const isCheckoutRoute = (path: string) => path.startsWith("/checkout");
 
-const actionClass = "flex min-w-0 flex-col items-center justify-center gap-1 rounded-full py-2 text-[10px] font-bold transition-all duration-200 active:scale-[0.96] sm:text-[11px]";
+const actionClass = "flex min-w-0 min-h-12 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-[10px] font-bold leading-tight transition-all duration-200 active:scale-[0.96] sm:text-[11px]";
 const activeClass = "bg-primary/10 text-primary";
 
-/** Persistent primary destinations for every customer-facing mobile route. */
+/** Persistent self-service destinations for customer-facing mobile routes. */
 export function MobileActionBar() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { count, total } = useCart();
@@ -28,59 +28,39 @@ export function MobileActionBar() {
   const homeActive = path === "/";
   const printingActive = isPrintingRoute(path);
   const shopActive = path === "/shop" || path.startsWith("/shop/");
-  const cartActive = path === "/cart";
+  const accountActive = path === "/account";
 
   return (
     <>
       <div
-        className="pointer-events-none fixed inset-x-0 z-40 flex justify-center px-4 md:hidden"
-        style={{ bottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
+        className="pointer-events-none fixed inset-x-0 z-40 flex justify-center px-3 md:hidden"
+        style={{ bottom: "calc(0.65rem + env(safe-area-inset-bottom))" }}
       >
         <nav
           aria-label="Main navigation"
-          className="glass-tabbar pointer-events-auto grid w-full max-w-md grid-cols-4 gap-1 rounded-full border border-border/60 bg-background/85 p-1.5 shadow-lg backdrop-blur-md"
+          className="glass-tabbar pointer-events-auto grid w-full max-w-md grid-cols-5 gap-1 rounded-[1.4rem] border border-border/60 bg-background/90 p-1.5 shadow-[0_12px_40px_-16px_rgba(0,0,0,.35)] backdrop-blur-xl"
         >
-          <Link
-            to="/"
-            aria-current={homeActive ? "page" : undefined}
-            data-active={homeActive}
-            className={actionClass + " " + (homeActive ? activeClass : "text-muted-foreground hover:text-primary")}
-          >
-            <Home className="h-5 w-5" />
-            <span>Home</span>
+          <Link to="/" aria-current={homeActive ? "page" : undefined} data-active={homeActive}
+            className={actionClass + " " + (homeActive ? activeClass : "text-muted-foreground hover:text-primary")}>
+            <Home className="h-5 w-5" /><span>Home</span>
           </Link>
-          <Link
-            to="/services"
-            aria-current={printingActive ? "page" : undefined}
-            data-active={printingActive}
-            className={actionClass + " " + (printingActive ? activeClass : "text-muted-foreground hover:text-primary")}
-          >
-            <Printer className="h-5 w-5" />
-            <span>Printing</span>
+          <Link to="/services" aria-current={printingActive ? "page" : undefined} data-active={printingActive}
+            className={actionClass + " " + (printingActive ? activeClass : "text-muted-foreground hover:text-primary")}>
+            <Printer className="h-5 w-5" /><span>Printing</span>
           </Link>
-          <Link
-            to="/shop"
-            aria-current={shopActive ? "page" : undefined}
-            data-active={shopActive}
-            className={actionClass + " " + (shopActive ? activeClass : "text-muted-foreground hover:text-primary")}
-          >
-            <ShoppingBag className="h-5 w-5" />
-            <span>Shop</span>
+          <Link to="/shop" aria-current={shopActive ? "page" : undefined} data-active={shopActive}
+            className={actionClass + " " + (shopActive ? activeClass : "text-muted-foreground hover:text-primary")}>
+            <ShoppingBag className="h-5 w-5" /><span>Shop</span>
           </Link>
-          <Link
-            to="/cart"
-            aria-current={cartActive ? "page" : undefined}
-            data-active={cartActive}
-            aria-label={count > 0 ? `Cart: ${count} items, ${total} Kenyan shillings` : "Cart"}
-            className={actionClass + " " + (cartActive || count > 0 ? activeClass : "text-muted-foreground hover:text-primary")}
-          >
+          <Link to="/account" aria-current={accountActive ? "page" : undefined} data-active={accountActive}
+            className={actionClass + " " + (accountActive ? activeClass : "text-muted-foreground hover:text-primary")}>
+            <UserRound className="h-5 w-5" /><span>My Orders</span>
+          </Link>
+          <Link to="/cart" aria-label={count > 0 ? `Cart: ${count} items, ${total} Kenyan shillings` : "Cart"}
+            className={actionClass + " " + (count > 0 ? activeClass : "text-muted-foreground hover:text-primary")}>
             <span className="relative">
               <ShoppingCart className="h-5 w-5" />
-              {count > 0 && (
-                <span className="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-extrabold text-primary-foreground">
-                  {count > 99 ? "99+" : count}
-                </span>
-              )}
+              {count > 0 && <span className="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-extrabold text-primary-foreground">{count > 99 ? "99+" : count}</span>}
             </span>
             <span>Cart</span>
           </Link>
