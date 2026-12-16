@@ -112,8 +112,8 @@ function requiredEnv(name: string) {
 export function getDarajaConfig(): DarajaConfig {
   const environment = getMpesaEnvironment(process.env["MPESA_ENV"]);
   // The callback destination is deliberately fixed; no other host/path is accepted.
-  const callbackUrl = process.env["MPESA_CALLBACK_URL"] || "https://www.ngaratech.co.ke/api/public/mpesa/callback";
-  const parsedCallback = new URL(callbackUrl);
+  const callbackBaseUrl = process.env["MPESA_CALLBACK_URL"] || "https://www.ngaratech.co.ke/api/public/mpesa/callback";
+  const parsedCallback = new URL(callbackBaseUrl);
   if (
     parsedCallback.protocol !== "https:" ||
     parsedCallback.hostname !== "www.ngaratech.co.ke" ||
@@ -121,8 +121,11 @@ export function getDarajaConfig(): DarajaConfig {
     parsedCallback.search ||
     parsedCallback.hash
   ) {
-    throw new Error("MPESA_CALLBACK_URL must be https://www.ngaratech.co.ke/api/public/mpesa/callback.");
+    throw new Error("MPESA_CALLBACK_URL must be https://www.ngaratech.co.ke/api/public/mpesa/callback without a query string.");
   }
+  const callbackSecret = requiredEnv("MPESA_CALLBACK_SECRET");
+  parsedCallback.searchParams.set("token", callbackSecret);
+  const callbackUrl = parsedCallback.toString();
 
   if (environment === "production") {
     const shortcode = requiredEnv("MPESA_LIVE_SHORTCODE");
