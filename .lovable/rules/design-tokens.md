@@ -59,4 +59,11 @@ Border-radius classes:
 | `rounded-lg` | `--radius-lg` |
 | `rounded-xl` | `--radius-xl` |
 | `rounded` | `--radius` |
+## Ngara Tech Hub brand mapping
 
+- Deep Navy: `#2C3E50` — primary structure, primary actions and high-contrast text.
+- Coral: `#FF6F61` — brand accent, emphasis and selected states; use the `brand` token rather than hardcoding the value.
+- Soft Yellow: `#F9E79F` — restrained highlight surfaces.
+- Off White: `#FAFAFA` — light page and surface backgrounds.
+
+Use semantic tokens (`primary`, `brand`, `accent`) in components. Do not introduce unrelated cyan/blue brand accents or raw colour values in new UI. Preserve accessible contrast: coral surfaces use deep navy text, and navy surfaces use white text.
