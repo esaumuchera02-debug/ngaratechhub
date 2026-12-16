@@ -1,5 +1,13 @@
 # Roadmap
 
+## Current bug-fix pass
+
+- [ ] Fix the admin privacy deletion-preview type error and verify the production typecheck
+- [x] Confirm pending walk-in invoices can be paid from Admin → Orders (action already present)
+- [ ] Use the verified shop directions link in customer emails and account actions
+- [x] Hide the mobile product cart counter when the cart is empty (guard already present)
+- [ ] Restrict internal signup and loyalty trigger functions from public API execution
+
 - [x] Fix customer login controls blocked by cookie/floating navigation, restore portal order loading, and verify mobile/desktop sign-in and sign-out
 
 - [ ] M-PESA Daraja sandbox checkout: apply existing order/payment schema, public verified callback, automatic status polling and tests

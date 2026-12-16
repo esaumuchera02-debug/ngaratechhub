@@ -20,14 +20,17 @@ import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProductSitemapDotxmlRouteImport } from './routes/product-sitemap[.]xml'
+import { Route as RefundsRouteImport } from './routes/refunds'
 import { Route as ServicesRouteImport } from './routes/services'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesBulkPrintingNgaraRouteImport } from './routes/services.bulk-printing-ngara'
 import { Route as ServicesPhotocopyingNgaraRouteImport } from './routes/services.photocopying-ngara'
 import { Route as ShopProductIdRouteImport } from './routes/shop_.$productId'
+import { Route as AuthenticatedAdminPrivacyRequestsRouteImport } from './routes/_authenticated/admin_.privacy-requests'
 import { Route as ApiAdminEnquiryFilesRouteImport } from './routes/api.admin.enquiry-files'
 import { Route as ApiAdminPrintFilesRouteImport } from './routes/api.admin.print-files'
 import { Route as ApiCronCollectionRemindersRouteImport } from './routes/api.cron.collection-reminders'
@@ -95,6 +98,11 @@ const ProductSitemapDotxmlRoute = ProductSitemapDotxmlRouteImport.update({
   path: '/product-sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RefundsRoute = RefundsRouteImport.update({
+  id: '/refunds',
+  path: '/refunds',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ServicesRoute = ServicesRouteImport.update({
   id: '/services',
   path: '/services',
@@ -108,6 +116,11 @@ const ShopRoute = ShopRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
@@ -137,6 +150,12 @@ const ShopProductIdRoute = ShopProductIdRouteImport.update({
   path: '/shop/$productId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminPrivacyRequestsRoute =
+  AuthenticatedAdminPrivacyRequestsRouteImport.update({
+    id: '/admin_/privacy-requests',
+    path: '/admin/privacy-requests',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiAdminEnquiryFilesRoute = ApiAdminEnquiryFilesRouteImport.update({
   id: '/api/admin/enquiry-files',
   path: '/api/admin/enquiry-files',
@@ -206,14 +225,17 @@ export interface FileRoutesByFullPath {
   '/cookies': typeof CookiesRoute
   '/privacy': typeof PrivacyRoute
   '/product-sitemap.xml': typeof ProductSitemapDotxmlRoute
+  '/refunds': typeof RefundsRoute
   '/services': typeof ServicesRouteWithChildren
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
   '/shop/$productId': typeof ShopProductIdRoute
   '/services/': typeof ServicesIndexRoute
+  '/admin/privacy-requests': typeof AuthenticatedAdminPrivacyRequestsRoute
   '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
   '/api/admin/print-files': typeof ApiAdminPrintFilesRoute
   '/api/cron/collection-reminders': typeof ApiCronCollectionRemindersRoute
@@ -237,13 +259,16 @@ export interface FileRoutesByTo {
   '/cookies': typeof CookiesRoute
   '/privacy': typeof PrivacyRoute
   '/product-sitemap.xml': typeof ProductSitemapDotxmlRoute
+  '/refunds': typeof RefundsRoute
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
   '/shop/$productId': typeof ShopProductIdRoute
   '/services': typeof ServicesIndexRoute
+  '/admin/privacy-requests': typeof AuthenticatedAdminPrivacyRequestsRoute
   '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
   '/api/admin/print-files': typeof ApiAdminPrintFilesRoute
   '/api/cron/collection-reminders': typeof ApiCronCollectionRemindersRoute
@@ -269,14 +294,17 @@ export interface FileRoutesById {
   '/cookies': typeof CookiesRoute
   '/privacy': typeof PrivacyRoute
   '/product-sitemap.xml': typeof ProductSitemapDotxmlRoute
+  '/refunds': typeof RefundsRoute
   '/services': typeof ServicesRouteWithChildren
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms': typeof TermsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
   '/shop_/$productId': typeof ShopProductIdRoute
   '/services/': typeof ServicesIndexRoute
+  '/_authenticated/admin_/privacy-requests': typeof AuthenticatedAdminPrivacyRequestsRoute
   '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
   '/api/admin/print-files': typeof ApiAdminPrintFilesRoute
   '/api/cron/collection-reminders': typeof ApiCronCollectionRemindersRoute
@@ -302,14 +330,17 @@ export interface FileRouteTypes {
     | '/cookies'
     | '/privacy'
     | '/product-sitemap.xml'
+    | '/refunds'
     | '/services'
     | '/shop'
     | '/sitemap.xml'
+    | '/terms'
     | '/admin'
     | '/services/bulk-printing-ngara'
     | '/services/photocopying-ngara'
     | '/shop/$productId'
     | '/services/'
+    | '/admin/privacy-requests'
     | '/api/admin/enquiry-files'
     | '/api/admin/print-files'
     | '/api/cron/collection-reminders'
@@ -333,13 +364,16 @@ export interface FileRouteTypes {
     | '/cookies'
     | '/privacy'
     | '/product-sitemap.xml'
+    | '/refunds'
     | '/shop'
     | '/sitemap.xml'
+    | '/terms'
     | '/admin'
     | '/services/bulk-printing-ngara'
     | '/services/photocopying-ngara'
     | '/shop/$productId'
     | '/services'
+    | '/admin/privacy-requests'
     | '/api/admin/enquiry-files'
     | '/api/admin/print-files'
     | '/api/cron/collection-reminders'
@@ -364,14 +398,17 @@ export interface FileRouteTypes {
     | '/cookies'
     | '/privacy'
     | '/product-sitemap.xml'
+    | '/refunds'
     | '/services'
     | '/shop'
     | '/sitemap.xml'
+    | '/terms'
     | '/_authenticated/admin'
     | '/services/bulk-printing-ngara'
     | '/services/photocopying-ngara'
     | '/shop_/$productId'
     | '/services/'
+    | '/_authenticated/admin_/privacy-requests'
     | '/api/admin/enquiry-files'
     | '/api/admin/print-files'
     | '/api/cron/collection-reminders'
@@ -397,9 +434,11 @@ export interface RootRouteChildren {
   CookiesRoute: typeof CookiesRoute
   PrivacyRoute: typeof PrivacyRoute
   ProductSitemapDotxmlRoute: typeof ProductSitemapDotxmlRoute
+  RefundsRoute: typeof RefundsRoute
   ServicesRoute: typeof ServicesRouteWithChildren
   ShopRoute: typeof ShopRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TermsRoute: typeof TermsRoute
   ShopProductIdRoute: typeof ShopProductIdRoute
   ApiAdminEnquiryFilesRoute: typeof ApiAdminEnquiryFilesRoute
   ApiAdminPrintFilesRoute: typeof ApiAdminPrintFilesRoute
@@ -492,6 +531,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductSitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/refunds': {
+      id: '/refunds'
+      path: '/refunds'
+      fullPath: '/refunds'
+      preLoaderRoute: typeof RefundsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/services': {
       id: '/services'
       path: '/services'
@@ -511,6 +557,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin': {
@@ -547,6 +600,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/shop/$productId'
       preLoaderRoute: typeof ShopProductIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/admin_/privacy-requests': {
+      id: '/_authenticated/admin_/privacy-requests'
+      path: '/admin/privacy-requests'
+      fullPath: '/admin/privacy-requests'
+      preLoaderRoute: typeof AuthenticatedAdminPrivacyRequestsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/api/admin/enquiry-files': {
       id: '/api/admin/enquiry-files'
@@ -630,10 +690,13 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedAdminPrivacyRequestsRoute: typeof AuthenticatedAdminPrivacyRequestsRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedAdminPrivacyRequestsRoute:
+    AuthenticatedAdminPrivacyRequestsRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -669,9 +732,11 @@ const rootRouteChildren: RootRouteChildren = {
   CookiesRoute: CookiesRoute,
   PrivacyRoute: PrivacyRoute,
   ProductSitemapDotxmlRoute: ProductSitemapDotxmlRoute,
+  RefundsRoute: RefundsRoute,
   ServicesRoute: ServicesRouteWithChildren,
   ShopRoute: ShopRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TermsRoute: TermsRoute,
   ShopProductIdRoute: ShopProductIdRoute,
   ApiAdminEnquiryFilesRoute: ApiAdminEnquiryFilesRoute,
   ApiAdminPrintFilesRoute: ApiAdminPrintFilesRoute,

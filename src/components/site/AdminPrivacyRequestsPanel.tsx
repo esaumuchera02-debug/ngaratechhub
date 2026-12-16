@@ -112,7 +112,7 @@ export function AdminPrivacyRequestsPanel() {
                   <p className="mt-1 text-xs text-muted-foreground">The server recorded an audit entry. Financial and print records were retained.</p>
                   <pre className="mt-2 overflow-x-auto rounded-lg bg-background p-2 text-[11px]">{JSON.stringify(anonymisationResults[request.id], null, 2)}</pre>
                 </div>}
-                {deletionPreviews[request.id] && <div className="mt-3 space-y-2">
+                {deletionPreview && <div className="mt-3 space-y-2">
                   <p className="text-xs font-semibold text-muted-foreground">Previewed {new Date(deletionPreview.generatedAt).toLocaleString("en-KE")} · verified account email: {request.email}</p>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {Object.entries(deletionPreview.counts).map(([label, count]) => <div key={label} className="rounded-lg border bg-background p-2"><p className="text-[11px] capitalize text-muted-foreground">{label}</p><p className="text-lg font-black tabular-nums">{count}</p></div>)}

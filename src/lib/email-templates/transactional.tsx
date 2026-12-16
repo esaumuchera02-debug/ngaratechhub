@@ -3,6 +3,7 @@ import {
   Body, Column, Container, Head, Heading, Hr, Html, Preview,
   Row, Section, Text,
 } from '@react-email/components'
+import { BUSINESS } from '@/lib/business'
 
 const BLUE = '#38B6FF'
 const BLACK = '#000000'
@@ -387,7 +388,7 @@ export function CollectionReminderEmail({ name, reference, kind, service, remind
       <Text style={label}>COLLECTION DETAILS</Text>
       <Text style={value}>Ngara Tech Hub — Ground Floor, Highlands Plaza, Ngara (opposite Qwetu Parklands), Nairobi.</Text>
       <Text style={value}>Open daily, 9:00 AM – 7:00 PM.</Text>
-      <Text style={value}><a href="https://www.google.com/maps/search/?api=1&query=Ngara+Tech+Hub+Highlands+Plaza+Ngara+Nairobi">Get directions on Google Maps</a></Text>
+      <Text style={value}><a href={BUSINESS.directions}>Get directions on Google Maps</a></Text>
     </Section>
     <Text style={copy}>Can't make it to the shop? Reply to this email or message us on WhatsApp at +254 769 705 399 to arrange rider or courier delivery to your doorstep.</Text>
     <Text style={copy}>Thank you for choosing Ngara Tech Hub. We look forward to seeing you.</Text>
