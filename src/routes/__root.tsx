@@ -61,6 +61,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           </button>
           <a href="/" className="btn-lift rounded-md border px-4 py-2 text-sm font-medium">Go home</a>
         </div>
+        <p className="mt-6 text-sm text-muted-foreground">
+          Need something now?{" "}
+          <a href={waLink("Hello Ngara Tech Hub, your website isn't loading and I'd like to place an order.")} target="_blank" rel="noreferrer" className="font-medium text-foreground underline">
+            Message us on WhatsApp
+          </a>
+          .
+        </p>
       </div>
     </div>
   );

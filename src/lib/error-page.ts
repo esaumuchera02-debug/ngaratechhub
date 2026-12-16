@@ -1,4 +1,10 @@
+import { BUSINESS, waLink } from "./business";
+
 export function renderErrorPage(): string {
+  // Static, trusted constants only. WhatsApp is the shop's main channel, so a
+  // customer who hits this page can still reach the business right away.
+  const whatsappHref = waLink("Hello Ngara Tech Hub, your website isn't loading and I'd like to place an order.");
+  const telHref = `tel:+${BUSINESS.whatsapp}`;
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -14,6 +20,8 @@ export function renderErrorPage(): string {
       a, button { padding: 0.5rem 1rem; border-radius: 0.375rem; font: inherit; cursor: pointer; text-decoration: none; border: 1px solid transparent; }
       .primary { background: #111; color: #fff; }
       .secondary { background: #fff; color: #111; border-color: #d1d5db; }
+      .contact { margin: 1.5rem 0 0; font-size: 0.875rem; }
+      .contact a { display: inline; padding: 0; border: 0; border-radius: 0; color: #111; text-decoration: underline; }
     </style>
   </head>
   <body>
@@ -24,6 +32,7 @@ export function renderErrorPage(): string {
         <button class="primary" onclick="location.reload()">Try again</button>
         <a class="secondary" href="/">Go home</a>
       </div>
+      <p class="contact">Need something now? <a href="${whatsappHref}" rel="noreferrer">Message us on WhatsApp</a> or <a href="${telHref}">call ${BUSINESS.phoneDisplay}</a>.</p>
     </div>
   </body>
 </html>`;
