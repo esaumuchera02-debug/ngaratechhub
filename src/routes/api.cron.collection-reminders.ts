@@ -1,14 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { env } from "cloudflare:workers";
 import { authenticateCollectionReminderRequest } from "@/lib/collection-reminder-cron-auth";
 
 export const Route = createFileRoute("/api/cron/collection-reminders")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const expected = (env as unknown as Record<string, string | undefined>)[
-          "COLLECTION_REMINDER_CRON_SECRET"
-        ];
+        const expected = request.headers.get("x-worker-collection-reminder-secret") ?? undefined;
         const authError = await authenticateCollectionReminderRequest(request, expected);
         if (authError) return authError;
         const [{ supabaseAdmin }, { sendTemplateEmail }] = await Promise.all([
