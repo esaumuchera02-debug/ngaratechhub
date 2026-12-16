@@ -47,6 +47,10 @@ function MilestoneStepper({ steps, currentIndex, selectedStep, onSelect, label }
 }) {
   const detailIndex = selectedStep ?? Math.max(0, currentIndex);
   const progress = steps.length > 1 ? Math.max(0, currentIndex) / (steps.length - 1) * 100 : 0;
+  if (currentIndex < 0) return <div className="mt-5 rounded-xl border border-dashed bg-muted/30 px-4 py-4" role="status" aria-live="polite">
+    <p className="text-sm font-semibold">Progress update pending</p>
+    <p className="mt-1 text-xs leading-5 text-muted-foreground">Your order is on record. The next milestone will appear here when our team updates its status.</p>
+  </div>;
   return <div className="mt-5">
     <div className="account-milestone-scroll -mx-1 overflow-x-auto px-1 pb-2" role="region" aria-label="Order progress milestones" tabIndex={0}>
       <div className="relative min-w-[34rem] px-1 md:min-w-0 md:px-2 account-milestone-track">
