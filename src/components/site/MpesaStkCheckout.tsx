@@ -3,11 +3,12 @@ import { Loader2, Smartphone, CircleCheck, Store, Truck, MapPin } from "lucide-r
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { initiateMpesaCheckout, retryMpesaOrderPayment, getMpesaOrderStatus, sendCheckoutEmailCode, verifyCheckoutEmailCode } from "@/lib/mpesa.functions";
+import { initiateMpesaCheckout, retryMpesaOrderPayment, getMpesaOrderStatus, sendCheckoutEmailCode, verifyCheckoutEmailCode, authorizeLoyaltyRedemption } from "@/lib/mpesa.functions";
 import type { CartItem } from "@/lib/cart";
 import { formatKES } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
+import { supabase } from "@/integrations/supabase/client";
 
 type CheckoutState = { orderId: string; checkoutRequestId: string; retryToken: string; amountKes: number; deliveryFeeKes: number; discountKes: number; loyaltyPointsRedeemed: number; distanceKm: number | null; phone: string } | null;
 type PaymentState = "idle" | "pending" | "paid" | "failed" | "cancelled";
@@ -173,6 +174,17 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     setBusy(true);
     setMessage("");
     try {
+      let loyaltyAuthorizationToken: string | undefined;
+      if (redeemLoyalty) {
+        const { data: sessionData } = await supabase.auth.getSession();
+        const accessToken = sessionData.session?.access_token;
+        if (!accessToken) throw new Error("Sign in to your customer account and verify your mobile number before redeeming Ngara Rewards.");
+        const authorization = await authorizeLoyaltyRedemption({
+          data: { phone },
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        loyaltyAuthorizationToken = authorization.token;
+      }
       const result = await initiateMpesaCheckout({
         data: {
           customerName: name,
@@ -180,6 +192,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
       ageGuardianConfirmed: true,
           requestFirstOrderDiscount,
           pointsToRedeem: redeemLoyalty ? Math.max(0, Math.floor(Number(pointsToRedeem) || 0)) : 0,
+          ...(loyaltyAuthorizationToken ? { loyaltyAuthorizationToken } : {}),
           ...((requestFirstOrderDiscount || redeemLoyalty) ? { verificationToken, sessionId: checkoutSessionId } : {}),
           phone,
           items: items.map((item) => ({ id: cartProductId(item)!, qty: item.qty, phoneModel: item.details?.find((detail) => detail.startsWith("Phone model:"))?.slice("Phone model:".length).trim() ?? "", colour: item.details?.find((detail) => detail.startsWith("Colour:"))?.slice("Colour:".length).trim() ?? "" })),
@@ -375,9 +388,9 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           <div className="space-y-3 border-t border-primary/20 bg-primary/[0.035] py-3 sm:rounded-lg sm:border sm:p-3">
             <label className="flex cursor-pointer items-start gap-3">
               <input type="checkbox" checked={redeemLoyalty} onChange={(event) => { setRedeemLoyalty(event.target.checked); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setEmailCode(""); setMessage(""); }} className="mt-1 h-4 w-4 accent-primary" />
-              <span><span className="block text-sm font-semibold">Use my Ngara Rewards points</span><span className="mt-1 block text-xs text-muted-foreground">10 points = KES 1 off. For example, 100 points give you KES 10 off. Verify your email to protect your rewards balance. Your available balance is checked securely before payment.</span></span>
+              <span><span className="block text-sm font-semibold">Use my Ngara Rewards points</span><span className="mt-1 block text-xs text-muted-foreground">10 points = KES 1 off. For example, 100 points give you KES 10 off. Verify your email and sign in with the mobile number you want to use. Your balance and phone ownership are checked before payment.</span></span>
             </label>
-            {redeemLoyalty && <div className="space-y-1.5"><Label htmlFor="loyalty-points">Points to redeem</Label><Input id="loyalty-points" type="number" min="1" max="250000" step="1" inputMode="numeric" value={pointsToRedeem} onChange={(event) => setPointsToRedeem(event.target.value.replace(/\D/g, "").slice(0, 6))} /><p className="text-xs text-muted-foreground">Enter the number of points you want to use. 10 points = KES 1. Your selected points are worth <strong className="text-foreground">{formatKES(Math.floor((Number(pointsToRedeem) || 0) / 10))}</strong> off. The server checks your real balance and caps the discount at your eligible order subtotal.</p></div>}
+            {redeemLoyalty && <div className="space-y-1.5"><Label htmlFor="loyalty-points">Points to redeem</Label><Input id="loyalty-points" type="number" min="1" max="250000" step="1" inputMode="numeric" value={pointsToRedeem} onChange={(event) => setPointsToRedeem(event.target.value.replace(/\D/g, "").slice(0, 6))} /><p className="text-xs text-muted-foreground">Enter the number of points you want to use. 10 points = KES 1. Your selected points are worth <strong className="text-foreground">{formatKES(Math.floor((Number(pointsToRedeem) || 0) / 10))}</strong> off. The server checks your real balance, verified mobile ownership and eligible order subtotal.</p></div>}
           </div>
           <section className="space-y-2 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <h4 className="text-sm font-semibold">3. Pay with M-PESA</h4>
