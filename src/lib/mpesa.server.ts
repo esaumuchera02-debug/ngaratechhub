@@ -124,6 +124,9 @@ export function getDarajaConfig(): DarajaConfig {
     throw new Error("MPESA_CALLBACK_URL must be https://www.ngaratech.co.ke/api/public/mpesa/callback without a query string.");
   }
   const callbackSecret = requiredEnv("MPESA_CALLBACK_SECRET");
+  if (Buffer.byteLength(callbackSecret, "utf8") < 32) {
+    throw new Error("MPESA_CALLBACK_SECRET must contain at least 32 bytes of random data.");
+  }
   parsedCallback.searchParams.set("token", callbackSecret);
   const callbackUrl = parsedCallback.toString();
 
