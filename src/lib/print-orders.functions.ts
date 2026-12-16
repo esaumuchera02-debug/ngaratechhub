@@ -147,6 +147,9 @@ export const updatePrintOrder = createServerFn({ method: "POST" })
     const { data: previousOrder, error: previousError } = await supabaseAdmin.from("enquiries")
       .select("print_status,ready_for_collection_at,email").eq("id", data.id).eq("kind", "print_order").maybeSingle();
     if (previousError || !previousOrder) throw new Error("We couldn't find this print order. Please refresh and try again.");
+    if ((data.email?.trim().toLowerCase() ?? null) !== (previousOrder.email?.trim().toLowerCase() ?? null)) {
+      throw new Error("A print order's customer email cannot be changed during a status or quotation update. Contact the customer and use the verified reassignment process.");
+    }
     // Admins can't price or approve their own print jobs.
     const { data: adminUser } = await supabaseAdmin.auth.admin.getUserById(context.userId);
     const adminEmail = adminUser?.user?.email?.trim().toLowerCase();
