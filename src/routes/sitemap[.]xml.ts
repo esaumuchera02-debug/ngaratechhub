@@ -5,6 +5,7 @@ import { SITE_URL } from "@/lib/seo";
 export const STATIC_PATHS = [
   ["/", "1.0"],
   ["/services", "0.9"],
+  ["/book-printing", "0.8"],
   ["/construction-printing-nairobi", "0.9"],
   ["/services/bulk-printing-ngara", "0.9"],
   ["/services/photocopying-ngara", "0.9"],
