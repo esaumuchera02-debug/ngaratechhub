@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { BUSINESS } from "@/lib/business";
@@ -51,7 +51,7 @@ function verifyPrintUploadToken(token: string, folder: string) {
 export const createPrintUploadSession = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({}).parse(input))
   .handler(async () => {
-    const folder = randomBytes(16).toString("hex").replace(/^(........)(....)(....)(....)(............)$/, "$1-$2-4$3-a$4-$5");
+    const folder = randomUUID();
     const expiresAt = Date.now() + 30 * 60 * 1000;
     return { uploadFolder: folder, uploadToken: signPrintUploadToken(folder, expiresAt), expiresAt };
   });
