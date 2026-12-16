@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { initiateMpesaCheckout, retryMpesaOrderPayment, getMpesaOrderStatus, sendCheckoutEmailCode, verifyCheckoutEmailCode, authorizeLoyaltyRedemption } from "@/lib/mpesa.functions";
 import type { CartItem } from "@/lib/cart";
-import { formatKES } from "@/lib/business";
+import { formatKES, waLink } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
 import { supabase } from "@/integrations/supabase/client";
@@ -135,8 +135,9 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   );
   if (!eligible) return (
     <section className="mt-4 rounded-xl border bg-card p-4" aria-label="Online checkout availability">
-      <h3 className="font-semibold">Online checkout</h3>
-      <p className="mt-1 text-sm text-muted-foreground">One or more items in this cart need a price confirmation or are not eligible for M-PESA product checkout. You can still send the whole cart to us on WhatsApp and we’ll confirm the order.</p>
+      <h3 className="font-semibold">Online checkout unavailable for this cart</h3>
+      <p className="mt-1 text-sm text-muted-foreground">At least one item needs a price or specification confirmation before online payment. Your cart is still saved. Send the full cart to our team and we’ll confirm the details before you pay.</p>
+      <a href={waLink("Hello Ngara Tech Hub, I need help completing this cart. Please confirm the prices and specifications for my items.")} target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">Continue with WhatsApp order</a>
     </section>
   );
 
@@ -249,7 +250,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             {fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery</span><strong>Confirmed via WhatsApp / Call</strong></div>}
             <div className="mt-2 flex justify-between border-t pt-2"><span className="font-semibold">Total charged</span><strong>{formatKES(order.amountKes)}</strong></div>
           </div>
-          <p className="text-sm" aria-live="polite">{message}</p>
+          <p className="text-sm" role="status" aria-live="polite">{message}</p>
           {paymentState === "pending" && <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-950 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200">
             <div className="flex items-center gap-3"><span className="mpesa-radar"><Smartphone className="relative z-10 h-8 w-8" /></span><div><p className="font-semibold">Approve the M-PESA prompt</p><p className="text-xs text-green-800 dark:text-emerald-300">Your payment status is checked automatically every 3 seconds.</p></div></div>
             <ol aria-label="M-PESA payment progress" className="mt-5 space-y-0">
@@ -335,7 +336,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               <p className="mt-1 text-muted-foreground">Our team will confirm your delivery fee and timing with you on WhatsApp or by phone before dispatch. The M-PESA prompt covers your ordered items only. Pay the delivery fee directly to the rider.</p>
             </div>
           </div>}
-          {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
+          {message && <p role="alert" aria-live="assertive" className="rounded-md border border-destructive/25 bg-destructive/5 p-3 text-sm text-destructive">{message}</p>}
           <Button type="button" onClick={() => setCheckoutStep(2)} disabled={fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5)} className="w-full">Continue to customer details</Button>
           </div>}
           {checkoutStep === 2 && <div className="space-y-3">
