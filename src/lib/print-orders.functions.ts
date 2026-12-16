@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { BUSINESS } from "@/lib/business";
@@ -17,14 +18,51 @@ const printOrderInput = z.object({
   details: z.string().trim().min(1).max(3000),
   attachments: z.array(attachmentSchema).max(5).default([]),
   uploadFolder: z.string().uuid(),
+  uploadToken: z.string().min(40).max(200),
   ageGuardianConfirmed: z.literal(true),
 });
+
 const TRACKING_ORIGIN = "https://www.ngaratech.co.ke";
+const uploadSessionSecret = () => process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? "";
+
+function signPrintUploadToken(folder: string, expiresAt: number) {
+  const secret = uploadSessionSecret();
+  if (!secret) throw new Error("Secure print uploads are not configured.");
+  const payload = Buffer.from(JSON.stringify({ folder, exp: expiresAt })).toString("base64url");
+  const signature = createHmac("sha256", secret).update("print-upload:").update(payload).digest("base64url");
+  return `${payload}.${signature}`;
+}
+
+function verifyPrintUploadToken(token: string, folder: string) {
+  const secret = uploadSessionSecret();
+  const [payload, signature] = token.split(".");
+  if (!secret || !payload || !signature) return false;
+  const expected = createHmac("sha256", secret).update("print-upload:").update(payload).digest();
+  const supplied = Buffer.from(signature, "base64url");
+  if (supplied.length !== expected.length || !timingSafeEqual(expected, supplied)) return false;
+  try {
+    const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { folder?: unknown; exp?: unknown };
+    return claims.folder === folder && typeof claims.exp === "number" &&
+      Number.isSafeInteger(claims.exp) && claims.exp > Date.now() &&
+      claims.exp <= Date.now() + 35 * 60 * 1000;
+  } catch { return false; }
+}
+
+export const createPrintUploadSession = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => z.object({}).parse(input))
+  .handler(async () => {
+    const folder = randomBytes(16).toString("hex").replace(/^(........)(....)(....)(....)(............)$/, "$1-$2-4$3-a$4-$5");
+    const expiresAt = Date.now() + 30 * 60 * 1000;
+    return { uploadFolder: folder, uploadToken: signPrintUploadToken(folder, expiresAt), expiresAt };
+  });
+
 
 export const submitPrintOrder = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => printOrderInput.parse(input))
   .handler(async ({ data }) => {
-    const { createHash, randomBytes } = await import("node:crypto");
+    if (!verifyPrintUploadToken(data.uploadToken, data.uploadFolder)) {
+      throw new Error("This upload session is invalid or expired. Please upload your artwork again.");
+    }
     const hash = (value: string) => createHash("sha256").update(value).digest("hex");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const folder = `incoming/${data.uploadFolder}`;
