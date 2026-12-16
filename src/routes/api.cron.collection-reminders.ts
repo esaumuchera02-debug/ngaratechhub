@@ -5,8 +5,11 @@ export const Route = createFileRoute("/api/cron/collection-reminders")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const expected = request.headers.get("x-worker-collection-reminder-secret") ?? undefined;
-        const authError = await authenticateCollectionReminderRequest(request, expected);
+        // The expected secret comes only from the server runtime, never from a request header.
+        const authError = await authenticateCollectionReminderRequest(
+          request,
+          process.env["COLLECTION_REMINDER_CRON_SECRET"],
+        );
         if (authError) return authError;
         const [{ supabaseAdmin }, { sendTemplateEmail }] = await Promise.all([
           import("@/integrations/supabase/client.server"),
