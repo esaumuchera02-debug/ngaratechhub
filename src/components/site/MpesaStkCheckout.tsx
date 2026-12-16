@@ -9,7 +9,7 @@ import { formatKES } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
 
-type CheckoutState = { orderId: string; checkoutRequestId: string; amountKes: number; deliveryFeeKes: number; discountKes: number; loyaltyPointsRedeemed: number; distanceKm: number | null; phone: string } | null;
+type CheckoutState = { orderId: string; checkoutRequestId: string; retryToken: string; amountKes: number; deliveryFeeKes: number; discountKes: number; loyaltyPointsRedeemed: number; distanceKm: number | null; phone: string } | null;
 type PaymentState = "idle" | "pending" | "paid" | "failed" | "cancelled";
 type Fulfilment = "pickup" | "delivery";
 
@@ -42,7 +42,6 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const deliveryAddress = deliveryStreet.trim();
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
-  const [retryPhone, setRetryPhone] = useState("");
   const [order, setOrder] = useState<CheckoutState>(null);
   const [paymentState, setPaymentState] = useState<PaymentState>("idle");
   const [message, setMessage] = useState("");
@@ -188,8 +187,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           ...(fulfilment === "delivery" ? { deliveryZone, deliveryAddress } : { deliveryAddress: "" }),
         },
       });
-      setOrder({ orderId: result.orderId, checkoutRequestId: result.checkoutRequestId, amountKes: result.amountKes, deliveryFeeKes: result.deliveryFeeKes, discountKes: result.discountKes, loyaltyPointsRedeemed: result.loyaltyPointsRedeemed ?? 0, distanceKm: result.distanceKm, phone: normalizeKenyanPhone(phone) });
-      setRetryPhone(phone);
+      setOrder({ orderId: result.orderId, checkoutRequestId: result.checkoutRequestId, retryToken: result.retryToken, amountKes: result.amountKes, deliveryFeeKes: result.deliveryFeeKes, discountKes: result.discountKes, loyaltyPointsRedeemed: result.loyaltyPointsRedeemed ?? 0, distanceKm: result.distanceKm, phone: normalizeKenyanPhone(phone) });
       setPaymentState("pending");
       setMessage("STK Push sent. Check your phone and enter your M-PESA PIN to approve the payment.");
     } catch (error) {
@@ -213,9 +211,9 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     setBusy(true); setMessage("");
     try {
       const result = await retryMpesaOrderPayment({ data: {
-        orderId: order.orderId, originalPhone: order.phone, phone: retryPhone,
+        orderId: order.orderId, retryToken: order.retryToken,
       } });
-      setOrder({ ...order, checkoutRequestId: result.checkoutRequestId, amountKes: result.amountKes, phone: normalizeKenyanPhone(retryPhone) });
+      setOrder({ ...order, checkoutRequestId: result.checkoutRequestId, amountKes: result.amountKes });
       setPaymentState("pending");
       setMessage("Fresh M-PESA prompt sent. Check your phone and enter your PIN to approve.");
     } catch (error) {
@@ -275,12 +273,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           </>}
           {(paymentState === "failed" || paymentState === "cancelled") && <div className="space-y-3 rounded-xl border border-amber-500/40 bg-amber-500/5 p-4">
             <p className="text-sm font-semibold">{paymentState === "cancelled" ? "No funds were deducted." : "No payment has been confirmed."}</p>
-            <div className="space-y-1.5">
-              <Label htmlFor="retry-mpesa-phone">M-PESA phone number</Label>
-              <Input id="retry-mpesa-phone" type="tel" inputMode="tel" autoComplete="tel" value={retryPhone} onChange={(event) => setRetryPhone(event.target.value)} placeholder="07XX XXX XXX" className="h-12 px-4" />
-              <p className="text-xs text-muted-foreground">You can update the number if you entered it incorrectly.</p>
-            </div>
-            <Button type="button" onClick={() => void retryPayment()} disabled={busy || retryPhone.trim().length < 10} className="w-full">
+            <p className="text-xs text-muted-foreground">We'll send the new prompt only to the original checkout number: <strong>{order.phone}</strong>. If that number is incorrect, start a new checkout with the correct number.</p>
+            <Button type="button" onClick={() => void retryPayment()} disabled={busy || !order.retryToken} className="w-full">
               {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Smartphone className="mr-2 h-4 w-4" />}
               {busy ? "Sending fresh prompt…" : paymentState === "cancelled" ? "Retry M-PESA prompt" : "Send fresh prompt"}
             </Button>

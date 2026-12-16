@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
-import { createHash, createHmac, randomInt, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { normalizeKenyanPhone } from "./mpesa";
 
@@ -412,6 +412,17 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       }
     }
 
+    // Issue a high-entropy, order-specific capability for this browser checkout.
+    // Only its SHA-256 hash is persisted; the raw token is returned once to the client.
+    const retryToken = randomBytes(32).toString("base64url");
+    const retryTokenHash = createHash("sha256").update(retryToken).digest("hex");
+    const { error: retryTokenError } = await (supabaseAdmin as any).from("orders")
+      .update({ payment_retry_token_hash: retryTokenHash }).eq("id", order.id).eq("status", "pending_payment");
+    if (retryTokenError) {
+      await supabaseAdmin.from("orders").update({ status: "payment_failed" }).eq("id", order.id).eq("status", "pending_payment");
+      throw new Error("We couldn't secure this checkout session. Please start checkout again.");
+    }
+
     const { data: payment, error: paymentError } = await supabaseAdmin.from("mpesa_payments").insert({
       order_id: order.id, phone_number: phone, amount_kes: amountKes, status: "initiated",
     }).select("id").single();
@@ -515,7 +526,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
           message: emailError instanceof Error ? emailError.message : "Unknown error",
         });
       }
-      return { orderId: order.id, checkoutRequestId: result.CheckoutRequestID, amountKes, deliveryFeeKes, discountKes, loyaltyPointsRedeemed, distanceKm };
+      return { orderId: order.id, checkoutRequestId: result.CheckoutRequestID, retryToken, amountKes, deliveryFeeKes, discountKes, loyaltyPointsRedeemed, distanceKm };
     } catch (error) {
       const providerMessage = error instanceof Error ? error.message : "Unknown error";
       console.error("[M-PESA] STK checkout failed", {
@@ -543,45 +554,73 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
 export const retryMpesaOrderPayment = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({
     orderId: z.string().uuid(),
-    originalPhone: z.string().trim().min(10).max(16),
-    phone: z.string().trim().min(10).max(16),
+    retryToken: z.string().min(40).max(200),
   }).parse(input))
   .handler(async ({ data }) => {
-    const originalPhone = normalizeKenyanPhone(data.originalPhone);
-    const phone = normalizeKenyanPhone(data.phone);
-    await enforceMpesaCheckoutAbuseControls(phone);
     const [{ supabaseAdmin }, { createDarajaPassword, getDarajaAccessToken, getDarajaConfig, postDarajaJson }] = await Promise.all([
       import("@/integrations/supabase/client.server"),
       import("./mpesa.server"),
     ]);
-    await assertNoRecentActiveStkPrompt(supabaseAdmin, phone);
-    const { data: order, error: orderError } = await supabaseAdmin.from("orders")
-      .select("id,customer_phone,amount_kes,status,discount_kes,loyalty_discount_kes").eq("id", data.orderId).maybeSingle();
+    const { data: order, error: orderError } = await (supabaseAdmin as any).from("orders")
+      .select("id,customer_phone,amount_kes,status,discount_kes,loyalty_discount_kes,payment_retry_token_hash,payment_retry_count,payment_retry_last_at")
+      .eq("id", data.orderId).maybeSingle();
     if (orderError || !order || order.status !== "payment_failed" ||
         typeof order.customer_phone !== "string" || !order.customer_phone ||
-        normalizeKenyanPhone(order.customer_phone) !== originalPhone) {
-      throw new Error("This payment can no longer be retried from this checkout. Please refresh your order or contact the shop.");
+        typeof order.payment_retry_token_hash !== "string") {
+      throw new Error("This payment can no longer be retried from this checkout. Please start a new checkout or contact the shop.");
     }
+
+    const suppliedHash = createHash("sha256").update(data.retryToken).digest();
+    const storedHash = Buffer.from(order.payment_retry_token_hash, "hex");
+    if (storedHash.length !== suppliedHash.length || !timingSafeEqual(storedHash, suppliedHash)) {
+      throw new Error("This checkout session has expired or is not valid. Please start a new checkout.");
+    }
+
+    const phone = normalizeKenyanPhone(order.customer_phone);
+    const retryCount = Number(order.payment_retry_count ?? 0);
+    if (!Number.isInteger(retryCount) || retryCount >= 3) {
+      throw new Error("This order has reached its M-PESA retry limit. Please start a fresh checkout or contact the shop.");
+    }
+    const now = new Date();
+    const lastRetryAt = order.payment_retry_last_at ? new Date(order.payment_retry_last_at).getTime() : 0;
+    const elapsedMs = now.getTime() - lastRetryAt;
+    if (lastRetryAt && elapsedMs < 60_000) {
+      const waitSeconds = Math.ceil((60_000 - elapsedMs) / 1000);
+      throw new Error(`Please wait ${waitSeconds} seconds before requesting another M-PESA prompt.`);
+    }
+
+    await enforceMpesaCheckoutAbuseControls(phone);
+    await assertNoRecentActiveStkPrompt(supabaseAdmin, phone);
     const { data: payments, error: paymentsError } = await supabaseAdmin.from("mpesa_payments")
       .select("status").eq("order_id", order.id);
     if (paymentsError || !payments?.length || payments.some((payment) => ["initiated", "pending", "success"].includes(payment.status))) {
       throw new Error("A payment request is still active or already confirmed. Check its status before retrying.");
     }
-    // The failure trigger refunds reserved rewards. If that refund exists, remove the
-    // loyalty discount from the retry total; otherwise the customer would keep both
-    // the refunded points and the discounted STK amount.
+
     const { data: loyaltyRefunds, error: loyaltyRefundError } = await supabaseAdmin.from("loyalty_points_ledger")
       .select("id").eq("order_id", order.id).eq("reason", "checkout_redeem_refund").limit(1);
     if (loyaltyRefundError) throw new Error("Could not verify the Ngara Rewards refund before retrying.");
     const refundedLoyaltyDiscountKes = loyaltyRefunds?.length
       ? Math.max(0, Number(order.loyalty_discount_kes ?? 0))
       : 0;
-    // Claim the failed order before creating a fresh provider request. This prevents
-    // two rapid retry clicks from creating parallel STK prompts for the same order.
-    const { data: claimed, error: claimError } = await supabaseAdmin.from("orders")
-      .update({ status: "pending_payment", customer_phone: phone })
-      .eq("id", order.id).eq("status", "payment_failed").select("id").maybeSingle();
-    if (claimError || !claimed) throw new Error("This order is already being retried. Please wait a moment.");
+
+    // Atomically claim this retry. The count and timestamp predicates stop concurrent
+    // requests from bypassing the cooldown or the three-retry ceiling.
+    const retryAt = now.toISOString();
+    let claimQuery = (supabaseAdmin as any).from("orders")
+      .update({
+        status: "pending_payment",
+        payment_retry_count: retryCount + 1,
+        payment_retry_last_at: retryAt,
+      })
+      .eq("id", order.id).eq("status", "payment_failed")
+      .eq("payment_retry_count", retryCount);
+    claimQuery = lastRetryAt
+      ? claimQuery.lte("payment_retry_last_at", new Date(now.getTime() - 60_000).toISOString())
+      : claimQuery.is("payment_retry_last_at", null);
+    const { data: claimed, error: claimError } = await claimQuery.select("id").maybeSingle();
+    if (claimError || !claimed) throw new Error("This order is already being retried, or its retry cooldown is active. Please wait and try again.");
+
     let retryAmountKes = Number(order.amount_kes);
     if (refundedLoyaltyDiscountKes > 0) {
       const { data: repricedOrder, error: repriceError } = await supabaseAdmin.from("orders")
@@ -593,19 +632,20 @@ export const retryMpesaOrderPayment = createServerFn({ method: "POST" })
         .eq("id", order.id).eq("status", "pending_payment")
         .select("amount_kes").maybeSingle();
       if (repriceError || !repricedOrder) {
-        await supabaseAdmin.from("orders").update({ status: "payment_failed", customer_phone: originalPhone })
-          .eq("id", order.id).eq("status", "pending_payment");
+        await supabaseAdmin.from("orders").update({ status: "payment_failed" }).eq("id", order.id).eq("status", "pending_payment");
         throw new Error("We couldn't safely restore the refunded Ngara Rewards discount. Please contact the shop before retrying.");
       }
       retryAmountKes = Number(repricedOrder.amount_kes);
     }
-    const { data: payment, error: paymentError } = await supabaseAdmin.from("mpesa_payments")
-      .insert({ order_id: order.id, phone_number: phone, amount_kes: retryAmountKes, status: "initiated" })
-      .select("id").single();
+
+    const { data: payment, error: paymentError } = await supabaseAdmin.from("mpesa_payments").insert({
+      order_id: order.id, phone_number: phone, amount_kes: retryAmountKes, status: "initiated",
+    }).select("id").single();
     if (paymentError || !payment) {
-      await supabaseAdmin.from("orders").update({ status: "payment_failed", customer_phone: originalPhone }).eq("id", order.id).eq("status", "pending_payment");
+      await supabaseAdmin.from("orders").update({ status: "payment_failed" }).eq("id", order.id).eq("status", "pending_payment");
       throw new Error("We couldn't prepare a new M-PESA prompt. Please try again.");
     }
+
     let accepted = false;
     try {
       const config = getDarajaConfig();
@@ -638,13 +678,13 @@ export const retryMpesaOrderPayment = createServerFn({ method: "POST" })
           status: "failed", result_description: "The retry STK request was not accepted.",
           updated_at: new Date().toISOString(),
         }).eq("id", payment.id);
-        await supabaseAdmin.from("orders").update({ status: "payment_failed", customer_phone: originalPhone }).eq("id", order.id).eq("status", "pending_payment");
+        await supabaseAdmin.from("orders").update({ status: "payment_failed" }).eq("id", order.id).eq("status", "pending_payment");
       }
       const detail = error instanceof Error ? error.message : "Unknown provider error";
       if (/already in process|Unable to lock subscriber/i.test(detail)) {
         throw new Error("Your SIM is busy with another M-PESA prompt. Unlock your phone, finish or dismiss the earlier prompt, then try again.");
       }
-      throw new Error("We couldn't send a fresh M-PESA prompt. Please check your number and try again.");
+      throw new Error("We couldn't send a fresh M-PESA prompt. Please try again.");
     }
   });
 

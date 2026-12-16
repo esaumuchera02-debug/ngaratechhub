@@ -25,6 +25,7 @@ const checkoutResult = {
   amountKes: 600,
   deliveryFeeKes: 0,
   distanceKm: null,
+  retryToken: "secure-retry-token-for-test",
 };
 
 async function startPayment() {
@@ -145,14 +146,18 @@ describe("M-PESA checkout status feedback", () => {
     expect(screen.queryByText(/Payment confirmed/)).not.toBeInTheDocument();
   });
 
-  it("retries a cancelled payment with a fresh STK request and allows a corrected phone number", async () => {
+  it("retries a cancelled payment using the session token and original checkout number", async () => {
     mocks.status.mockResolvedValue({ status: "cancelled", amountKes: 600, resultCode: 1032 });
     await startPayment();
     await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
-    fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0711222333" } });
+    expect(screen.getByText((_, element) =>
+      element?.tagName === "P" &&
+      element.textContent?.includes("only to the original checkout number: 254712345678")
+    )).toBeInTheDocument();
+    expect(screen.queryByLabelText("M-PESA phone number")).not.toBeInTheDocument();
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Retry M-PESA prompt" })); await Promise.resolve(); });
     expect(mocks.retry).toHaveBeenCalledWith({ data: {
-      orderId: checkoutResult.orderId, originalPhone: "254712345678", phone: "0711222333",
+      orderId: checkoutResult.orderId, retryToken: "secure-retry-token-for-test",
     } });
     expect(screen.getByText("Fresh M-PESA prompt sent. Check your phone and enter your PIN to approve.")).toBeInTheDocument();
   });
