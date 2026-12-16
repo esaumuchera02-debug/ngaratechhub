@@ -122,24 +122,6 @@ export const getMyPrivacyRequests = createServerFn({ method: "GET" })
     return (data ?? []) as MyPrivacyRequestRow[];
   });
 
-export const getMyPrivacyDataExportUrl = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => exportInput.parse(input))
-  .handler(async ({ context, data }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: request, error } = await (supabaseAdmin as any).from("privacy_requests")
-      .select("id,request_type,status,export_storage_path")
-      .eq("id", data.requestId).eq("user_id", context.userId).maybeSingle();
-    if (error || !request) throw new Error("We couldn't find that privacy request.");
-    if (!["access", "portability"].includes(request.request_type) || request.status !== "completed" || !request.export_storage_path) {
-      throw new Error("Your data report is not ready to download yet.");
-    }
-    const { data: signed, error: signError } = await supabaseAdmin.storage
-      .from("privacy-data-exports").createSignedUrl(request.export_storage_path, 30, { download: "ngara-tech-hub-my-data.json" });
-    if (signError || !signed?.signedUrl) throw new Error("Your download link could not be created. Please contact Ngara Tech Hub.");
-    return { url: signed.signedUrl };
-  });
-
 export const getAdminPrivacyRequests = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
