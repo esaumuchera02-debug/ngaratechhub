@@ -88,3 +88,36 @@ main :where(button, a) { text-underline-offset: .2em; }
   .glass-tabbar a svg { width: 1.1rem; height: 1.1rem; }
   .container-site { padding-inline: .875rem; }
 }
+
+
+/* Phase 3: admin workspace ergonomics on phones and small tablets. */
+.admin-main { min-width: 0; }
+.admin-nav {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, #4ab1ec 55%, transparent) transparent;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+}
+.admin-nav > button {
+  flex: 0 0 auto;
+  min-height: 2.75rem;
+  white-space: nowrap;
+  scroll-snap-align: start;
+}
+@media (max-width: 767px) {
+  .admin-main { padding-inline: clamp(.875rem, 3.5vw, 1.25rem); }
+  .admin-main :where(form) { min-width: 0; }
+  .admin-main :where(form > .flex, form .flex) { flex-wrap: wrap; }
+  .admin-main :where(input, select, textarea) { min-width: 0; }
+  .admin-main :where(.overflow-x-auto) {
+    max-width: 100%;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .admin-main :where(button) { min-height: 2.5rem; }
+  .admin-main :where(.rounded-xl.border, .rounded-2xl.border) { min-width: 0; }
+}
+@media (max-width: 420px) {
+  .admin-main { padding-inline: .75rem; }
+  .admin-main :where(.grid) { min-width: 0; }
+}
