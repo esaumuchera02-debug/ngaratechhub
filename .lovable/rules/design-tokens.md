@@ -66,4 +66,4 @@ Border-radius classes:
 - Soft Yellow: `#F9E79F` — restrained highlight surfaces.
 - Off White: `#FAFAFA` — light page and surface backgrounds.
 
-Use semantic tokens (`primary`, `brand`, `accent`) in components. Do not introduce unrelated cyan/blue brand accents or raw colour values in new UI. Preserve accessible contrast: coral surfaces use deep navy text, and navy surfaces use white text.
+Use semantic tokens (`primary`, `brand`, `accent`) in components. Do not introduce unrelated cyan/blue brand accents or raw colour values in new UI. Preserve accessible contrast: coral surfaces use the accessible dark-ink foreground token, and navy surfaces use white text.
