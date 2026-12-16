@@ -50,10 +50,16 @@ export default {
       const handler = await getServerEntry();
       // Bind the Cloudflare Worker secret to server-only process memory before
       // invoking route handlers. Never forward it through an HTTP request header.
-      const workerEnv = env as Record<string, string | undefined>;
-      const cronSecret = workerEnv["COLLECTION_REMINDER_CRON_SECRET"];
-      if (cronSecret) process.env["COLLECTION_REMINDER_CRON_SECRET"] = cronSecret;
-      else delete process.env["COLLECTION_REMINDER_CRON_SECRET"];
+      const workerEnv = env as Record<string, unknown>;
+      // Cloudflare Workers expose secrets and environment variables through
+      // the per-request env binding, not automatically through process.env.
+      // Server-only integrations (including Supabase) read process.env, so
+      // copy string bindings into the server runtime before route handlers run.
+      // This stays inside the Worker entry point and never forwards secrets
+      // through request headers or client-side VITE_* definitions.
+      for (const [key, value] of Object.entries(workerEnv)) {
+        if (typeof value === "string") process.env[key] = value;
+      }
 
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);
