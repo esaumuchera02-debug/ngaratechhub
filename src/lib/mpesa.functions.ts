@@ -739,12 +739,30 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => z.object({
     orderId: z.string().uuid(),
     checkoutRequestId: z.string().min(1).max(150),
+    retryToken: z.string().min(40).max(200),
   }).parse(input))
   .handler(async ({ data }) => {
     const [{ supabaseAdmin }, { queryDarajaStkPayment }] = await Promise.all([
       import("@/integrations/supabase/client.server"),
       import("./mpesa.server"),
     ]);
+
+    // The order ID and Safaricom CheckoutRequestID are identifiers, not secrets.
+    // Require the high-entropy checkout capability issued to the initiating browser
+    // before reading payment/order data or querying Safaricom.
+    const { data: order, error: orderError } = await (supabaseAdmin as any).from("orders")
+      .select("id,status,amount_kes,payment_retry_token_hash")
+      .eq("id", data.orderId).maybeSingle();
+    if (orderError || !order || typeof order.payment_retry_token_hash !== "string") {
+      throw new Error("Payment request not found.");
+    }
+    const suppliedHash = createHash("sha256").update(data.retryToken).digest();
+    let storedHash: Buffer;
+    try { storedHash = Buffer.from(order.payment_retry_token_hash, "hex"); } catch { throw new Error("Payment request not found."); }
+    if (storedHash.length !== suppliedHash.length || !timingSafeEqual(storedHash, suppliedHash)) {
+      throw new Error("Payment request not found.");
+    }
+
     const { data: payment, error: paymentError } = await supabaseAdmin
       .from("mpesa_payments")
       .select("id,order_id,status,mpesa_receipt_number,result_code,result_description")
@@ -752,10 +770,6 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
       .eq("checkout_request_id", data.checkoutRequestId)
       .maybeSingle();
     if (paymentError || !payment) throw new Error("Payment request not found.");
-
-    const { data: order, error } = await supabaseAdmin
-      .from("orders").select("status,amount_kes").eq("id", data.orderId).maybeSingle();
-    if (error || !order) throw new Error("Order not found.");
 
     // Recover safely if the payment row was marked successful but the order update
     // did not complete (for example, if the callback was interrupted between writes).
