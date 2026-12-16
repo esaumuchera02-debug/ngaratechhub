@@ -99,7 +99,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
       if (!active) return;
       setChecking(true);
       try {
-        const result = await getMpesaOrderStatus({ data: { orderId: order.orderId, checkoutRequestId: order.checkoutRequestId } });
+        const result = await getMpesaOrderStatus({ data: { orderId: order.orderId, checkoutRequestId: order.checkoutRequestId, retryToken: order.retryToken } });
         if (!active) return;
         if (result.status !== "pending_payment") { applyOrderStatus(result.status, result.resultCode, result.resultDescription); return; }
         polls += 1;
@@ -213,7 +213,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     if (!order) return;
     setChecking(true);
     try {
-      const result = await getMpesaOrderStatus({ data: { orderId: order.orderId, checkoutRequestId: order.checkoutRequestId } });
+      const result = await getMpesaOrderStatus({ data: { orderId: order.orderId, checkoutRequestId: order.checkoutRequestId, retryToken: order.retryToken } });
       applyOrderStatus(result.status, result.resultCode, result.resultDescription);
     } catch { setMessage("Unable to check payment status right now. Please try again shortly; do not start another payment yet."); }
     finally { setChecking(false); }
