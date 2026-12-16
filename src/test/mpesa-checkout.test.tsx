@@ -150,7 +150,10 @@ describe("M-PESA checkout status feedback", () => {
     mocks.status.mockResolvedValue({ status: "cancelled", amountKes: 600, resultCode: 1032 });
     await startPayment();
     await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
-    expect(screen.getByText(/only to the original checkout number: 254712345678/i)).toBeInTheDocument();
+    expect(screen.getByText((_, element) =>
+      element?.tagName === "P" &&
+      element.textContent?.includes("only to the original checkout number: 254712345678")
+    )).toBeInTheDocument();
     expect(screen.queryByLabelText("M-PESA phone number")).not.toBeInTheDocument();
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Retry M-PESA prompt" })); await Promise.resolve(); });
     expect(mocks.retry).toHaveBeenCalledWith({ data: {
