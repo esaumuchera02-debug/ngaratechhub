@@ -1,4 +1,4 @@
-/* Cross-site UX refinement — Ngara Tech Hub brand (sky blue + white).
+/* Cross-site UX refinement — Ngara Tech Hub brand (deep navy + coral).
    Kept additive so existing routes, content, SEO and checkout behaviour remain intact. */
 :root {
   --ux-safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -94,7 +94,7 @@ main :where(button, a) { text-underline-offset: .2em; }
 .admin-main { min-width: 0; }
 .admin-nav {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, #4ab1ec 55%, transparent) transparent;
+  scrollbar-color: color-mix(in srgb, var(--brand) 55%, transparent) transparent;
   overscroll-behavior-x: contain;
   scroll-snap-type: x proximity;
 }
@@ -121,3 +121,22 @@ main :where(button, a) { text-underline-offset: .2em; }
   .admin-main { padding-inline: .75rem; }
   .admin-main :where(.grid) { min-width: 0; }
 }
+
+/* Keyboard users can bypass repeated navigation and reach the page content immediately. */
+.skip-link {
+  position: fixed;
+  inset-block-start: .75rem;
+  inset-inline-start: .75rem;
+  z-index: 10000;
+  transform: translateY(calc(-100% - 1rem));
+  border-radius: .5rem;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: .75rem 1rem;
+  font-size: .875rem;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgb(0 0 0 / .2);
+  transition: transform .18s ease;
+}
+.skip-link:focus { transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) { .skip-link { transition: none; } }
