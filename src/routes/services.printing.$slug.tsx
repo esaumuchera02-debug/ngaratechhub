@@ -3,7 +3,7 @@ import { ArrowLeft, ChevronRight } from "lucide-react";
 import { ServiceOrderPage } from "@/components/site/ServiceDetailDialog";
 import { SERVICE_DETAILS } from "@/lib/service-details";
 import { serviceBySlug } from "@/lib/services";
-import { BUSINESS, formatKES } from "@/lib/business";
+import { BUSINESS, formatKES, waLink } from "@/lib/business";
 import { cardPrice } from "@/lib/service-details";
 import { pageHead, SITE_URL } from "@/lib/seo";
 
@@ -99,7 +99,7 @@ function ServicePage() {
         <>
           <section className="mt-6 rounded-xl border bg-card p-5 sm:p-7">
             <p className="eyebrow">Walk-in lamination · Ngara, Nairobi</p>
-            <h1 className="display mt-2 text-2xl sm:text-3xl">Document lamination near Ngara &amp; Fig Tree</h1>
+            <h2 className="display mt-2 text-2xl sm:text-3xl">Document lamination near Ngara &amp; Fig Tree</h2>
             <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">Need to protect an ID, certificate, report or A3 plan? Visit Ngara Tech Hub at Highlands Plaza, Ground Floor, opposite Qwetu Parklands. Most small walk-in jobs are completed while you wait. Open daily, 9:00 AM–7:00 PM.</p>
             <div className="mt-4 flex flex-wrap gap-3">
               <a href={BUSINESS.directions} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground hover:opacity-90">Get directions</a>
