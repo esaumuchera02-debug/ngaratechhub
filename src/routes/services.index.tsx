@@ -71,16 +71,6 @@ function ServicesPage() {
         <ShowcaseGrid search={serviceSearch} onSearchChange={setServiceSearch} />
       </section>
 
-      <section className="container-site pb-10">
-        <Link to="/services/books-publishing" className="group flex flex-col gap-4 rounded-2xl border bg-card p-5 transition-colors hover:border-primary sm:flex-row sm:items-center sm:justify-between sm:p-7">
-          <div className="flex items-start gap-4">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><BookOpen className="h-6 w-6" /></span>
-            <div><p className="eyebrow">Dedicated book printing hub</p><h2 className="display mt-1 text-2xl">Books &amp; Publishing</h2><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Configure paperbacks, hardcovers, wire-o manuals and saddle-stitched booklets with our four-step book quote builder.</p></div>
-          </div>
-          <span className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground">Build a book <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
-        </Link>
-      </section>
-
       <PrintBundles />
       <PriceList />
       <StudentPrintShortcut />
@@ -242,7 +232,7 @@ function AccessoryGrid({ children }: { children: React.ReactNode }) {
 
 const FILTERS: Record<string, string[] | null> = {
   All: null,
-  Documents: ["Document Printing", "Photocopying", "Bulk Scanning", "Bulk Printing", "Bulk Photocopying"],
+  Documents: ["Document Printing", "Photocopying", "Bulk Scanning", "Bulk Printing", "Bulk Photocopying", "Books & Publishing"],
   Marketing: ["Posters & Flyers", "Brochures", "Election & Campaign Printing", "Corporate Printing & Branding"],
   "Branding & Stickers": ["Business Cards", "Envelopes", "Certificates", "Letterheads", "Stickers & Product Labels"],
   "A3 & Architectural": ["A3 Printing", "Construction Printing & Document Protection", "Lamination"],
@@ -321,6 +311,7 @@ function serviceTurnaround(name: string): string | undefined {
   if (["Document Printing", "Photocopying", "Lamination", "Certificates", "Photo Printing", "A3 Printing"].includes(name)) {
     return "While you wait · subject to queue";
   }
+  if (name === "Books & Publishing") return "Custom quote · 2–5 days";
   if (name === "Bulk Scanning") return "Confirm turnaround on WhatsApp";
   if (name === "Phone Accessories") return undefined;
   return "Standard 1–3 days · Rush 24h available";
@@ -332,10 +323,13 @@ function ShowcaseCard({ s }: { s: ShowcaseService }) {
         const start = d ? cardPrice(d) : undefined;
         const slug = SERVICE_SLUGS[s.name];
         const isConstruction = s.name === "Construction Printing & Document Protection";
+        const isBooks = s.name === "Books & Publishing";
         if (!slug && !isConstruction) return null;
-        const linkProps = isConstruction
-          ? { to: "/construction-printing-nairobi" as const }
-          : { to: "/services/printing/$slug" as const, params: { slug: slug! } };
+        const linkProps = isBooks
+          ? { to: "/services/books-publishing" as const }
+          : isConstruction
+            ? { to: "/construction-printing-nairobi" as const }
+            : { to: "/services/printing/$slug" as const, params: { slug: slug! } };
         return (
           <Link {...linkProps} aria-label={`${s.name}${start !== undefined ? ` — from ${formatKES(start)} per ${d?.unit}` : ""} — view options and order`}
             className="svc-card group flex w-full flex-col overflow-hidden rounded-lg border bg-card text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
