@@ -1,4 +1,4 @@
-/* Cross-site UX refinement — Ngara Tech Hub brand (black + sky blue).
+/* Cross-site UX refinement — Ngara Tech Hub brand (sky blue + white).
    Kept additive so existing routes, content, SEO and checkout behaviour remain intact. */
 :root {
   --ux-safe-bottom: env(safe-area-inset-bottom, 0px);
