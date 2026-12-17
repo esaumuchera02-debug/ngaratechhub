@@ -61,7 +61,7 @@ main :where(button, a) { text-underline-offset: .2em; }
 @media (max-width: 767px) {
   .account-milestone-scroll {
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--brand) 55%, transparent) transparent;
+    scrollbar-color: color-mix(in srgb, #4ab1ec 55%, transparent) transparent;
     overscroll-behavior-x: contain;
   }
   .account-milestone-scroll:focus-visible {
