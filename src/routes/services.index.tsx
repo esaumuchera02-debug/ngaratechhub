@@ -71,6 +71,16 @@ function ServicesPage() {
         <ShowcaseGrid search={serviceSearch} onSearchChange={setServiceSearch} />
       </section>
 
+      <section className="container-site pb-10">
+        <Link to="/services/books-publishing" className="group flex flex-col gap-4 rounded-2xl border bg-card p-5 transition-colors hover:border-primary sm:flex-row sm:items-center sm:justify-between sm:p-7">
+          <div className="flex items-start gap-4">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><BookOpen className="h-6 w-6" /></span>
+            <div><p className="eyebrow">Dedicated book printing hub</p><h2 className="display mt-1 text-2xl">Books &amp; Publishing</h2><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Configure paperbacks, hardcovers, wire-o manuals and saddle-stitched booklets with our four-step book quote builder.</p></div>
+          </div>
+          <span className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground">Build a book <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /></span>
+        </Link>
+      </section>
+
       <PrintBundles />
       <PriceList />
       <StudentPrintShortcut />
