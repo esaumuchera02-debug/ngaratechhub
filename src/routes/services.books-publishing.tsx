@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, BookOpen, Check, MessageCircle, ShoppingCart } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Check, MessageCircle, ShoppingCart, RotateCcw } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { BUSINESS, waLink } from "@/lib/business";
 import { pageHead } from "@/lib/seo";
@@ -159,6 +159,7 @@ function BooksPublishingPage() {
           </div>
 
           <aside className="h-fit rounded-xl border bg-muted/20 p-4 lg:sticky lg:top-24">
+            <Book3DPreview format={format} binding={binding} pages={pageCount} paper={paper} />
             <p className="eyebrow">Your book specification</p><h3 className="mt-1 font-bold">{format}</h3>
             <dl className="mt-3 space-y-2 text-xs">
               <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Size</dt><dd className="text-right font-semibold">{size === "Custom" ? customWidth + " × " + customHeight + " cm" : size}</dd></div>
@@ -182,5 +183,55 @@ function BooksPublishingPage() {
       </section>
       <div className="mt-6"><Link to="/services" className="inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline"><ArrowLeft className="h-4 w-4" /> Back to printing services</Link></div>
     </main>
+  );
+}
+
+
+type PreviewView = "isometric" | "spine" | "front";
+
+function Book3DPreview({ format, binding, pages, paper }: { format: BookFormat; binding: Binding; pages: number; paper: Paper }) {
+  const [view, setView] = useState<PreviewView>("isometric");
+  const gsmCaliper: Record<Paper, number> = {
+    "White 80gsm": 0.10,
+    "Book cream 80gsm": 0.11,
+    "Heavy white 100gsm": 0.12,
+    "Glossy art paper 150gsm": 0.15,
+  };
+  const spineMm = Math.max(1.2, (pages / 2) * gsmCaliper[paper]);
+  const thickness = Math.min(30, Math.max(4, spineMm));
+  const isHardcover = binding === "Hardcase binding" || binding === "Hardcover Wire-O";
+  const isWire = binding === "Softcover Wire-O" || binding === "Hardcover Wire-O";
+  const isSaddle = binding === "Saddle-stitched";
+  const transform = view === "front" ? "rotateX(0deg) rotateY(0deg)" : view === "spine" ? "rotateX(0deg) rotateY(-82deg)" : "rotateX(8deg) rotateY(-28deg)";
+  return (
+    <section aria-label="Interactive 3D book preview" className="mb-5 overflow-hidden rounded-xl border bg-card p-3">
+      <div className="flex items-center justify-between gap-2">
+        <div><p className="eyebrow">Live 3D preview</p><p className="text-xs text-muted-foreground">Illustrative model · proportions update with your options</p></div>
+        <button type="button" onClick={() => setView("isometric")} aria-label="Reset 3D book view" className="rounded-md border p-2 text-muted-foreground hover:text-foreground"><RotateCcw className="h-4 w-4" /></button>
+      </div>
+      <div className="relative mt-2 grid h-56 place-items-center overflow-hidden rounded-lg bg-gradient-to-br from-muted/60 via-background to-muted/30" style={{ perspective: "900px" }}>
+        <div className="relative transition-transform duration-500" style={{ width: 158, height: 204, transformStyle: "preserve-3d", transform }}>
+          <div className="absolute inset-y-1 right-0 rounded-r-sm" style={{ width: 158, transform: `translateZ(-${thickness}px)`, background: "repeating-linear-gradient(to bottom,#f8f5ed 0px,#f8f5ed 2px,#d8d2c6 3px)" }} />
+          <div className="absolute inset-y-1 right-0 rounded-r-sm border-y border-r border-stone-300/70" style={{ width: 158, transform: `translateZ(-${thickness / 2}px)`, background: "repeating-linear-gradient(to bottom,#fffdf7 0px,#fffdf7 3px,#e5dfd3 4px)" }} />
+          <div className="absolute inset-y-0 left-0 rounded-l-sm" style={{ width: thickness, transform: `rotateY(-90deg) translateZ(${thickness / 2}px)`, transformOrigin: "left center", background: isWire ? "linear-gradient(90deg,#a1a1aa,#f4f4f5,#71717a)" : isHardcover ? "linear-gradient(90deg,#172b45,#314d70,#172b45)" : "linear-gradient(90deg,#8f302b,#d45c53,#8f302b)" }} />
+          <div className="absolute inset-0 overflow-hidden rounded-sm border border-black/15 shadow-xl" style={{ transform: `translateZ(${thickness / 2}px)`, background: "linear-gradient(135deg,rgba(255,255,255,.35),transparent 35%,rgba(255,255,255,.08) 60%,rgba(0,0,0,.12)),linear-gradient(145deg,#263f5b,#172b45 68%,#102238)" }}>
+            <div className="absolute inset-0 opacity-25" style={{ background: "linear-gradient(115deg,transparent 15%,rgba(255,255,255,.65) 28%,transparent 42%)" }} />
+            <div className="relative flex h-full flex-col justify-between p-4 text-center text-white">
+              <span className="text-[8px] font-bold uppercase tracking-[.25em]">Ngara Tech Hub · Print Studio</span>
+              <div><div className="mx-auto mb-2 h-px w-10 bg-white/60" /><p className="font-serif text-xl font-bold leading-tight">{format === "Perfect-bound paperback" ? "Your Book Title" : format === "Hardcover / hard case" ? "The Collected Edition" : format === "Wire-O / spiral bound" ? "WORKBOOK" : "PROGRAMME"}</p><p className="mt-2 text-[8px] uppercase tracking-[.18em] text-white/75">{pages} pages · {paper}</p></div>
+              <span className="text-[8px] uppercase tracking-[.2em] text-white/75">{isHardcover ? "Hard case" : isWire ? "Wire binding" : isSaddle ? "Folded booklet" : "Paperback"}</span>
+            </div>
+          </div>
+          {isHardcover && <div className="pointer-events-none absolute -inset-[5px] rounded-sm border-[5px] border-[#c6a66a]/70" style={{ transform: `translateZ(${thickness / 2 - 1}px)` }} />}
+          {isWire && <div className="absolute -left-3 top-2 bottom-2 flex flex-col justify-around" style={{ transform: `translateZ(${thickness / 2 + 2}px)` }}>{Array.from({ length: 11 }, (_, i) => <span key={i} className="h-3 w-5 rounded-full border-2 border-zinc-400 bg-transparent shadow-sm" />)}</div>}
+          {isSaddle && <div className="absolute left-0 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col gap-8" style={{ transform: `translateZ(${thickness / 2 + 2}px) translate(-50%,-50%)` }}><span className="h-2 w-1 rounded-sm bg-zinc-300 shadow" /><span className="h-2 w-1 rounded-sm bg-zinc-300 shadow" /></div>}
+          {!isWire && !isSaddle && !isHardcover && <><div className="absolute left-0 top-0 h-full w-[3px] bg-white/30" style={{ transform: `translateZ(${thickness / 2 + 1}px)` }} /><div className="absolute left-1 top-0 h-full w-px bg-black/20" style={{ transform: `translateZ(${thickness / 2 + 1}px)` }} /></>}
+        </div>
+      </div>
+      <div className="mt-3 flex gap-1.5" role="group" aria-label="Book preview angle">
+        {(["isometric", "spine", "front"] as PreviewView[]).map((angle) => <button key={angle} type="button" aria-pressed={view === angle} onClick={() => setView(angle)} className={"min-h-9 flex-1 rounded-md border px-2 text-[11px] font-semibold capitalize transition-colors " + (view === angle ? "border-primary bg-primary text-primary-foreground" : "bg-background hover:border-primary")}>{angle === "isometric" ? "3D view" : angle + " view"}</button>)}
+      </div>
+      <p className="mt-2 text-center text-[10px] text-muted-foreground">Estimated spine thickness: {spineMm.toFixed(1)} mm · Actual thickness depends on paper caliper and finishing.</p>
+    </section>
   );
 }
