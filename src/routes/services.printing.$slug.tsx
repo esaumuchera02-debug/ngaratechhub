@@ -6,6 +6,7 @@ import { serviceBySlug } from "@/lib/services";
 import { formatKES } from "@/lib/business";
 import { cardPrice } from "@/lib/service-details";
 import { pageHead, SITE_URL } from "@/lib/seo";
+import { serviceFaqs } from "@/lib/service-faqs";
 
 export const Route = createFileRoute("/services/printing/$slug")({
   loader: ({ params }) => {
@@ -46,6 +47,17 @@ export const Route = createFileRoute("/services/printing/$slug")({
           url: `${SITE_URL}${path}`,
           provider: { "@id": `${SITE_URL}/#business` },
           areaServed: { "@type": "City", name: "Nairobi" },
+        }),
+      }, {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: serviceFaqs(service.name).map((faq) => ({
+            "@type": "Question",
+            name: faq.q,
+            acceptedAnswer: { "@type": "Answer", text: faq.a },
+          })),
         }),
       }],
     };
