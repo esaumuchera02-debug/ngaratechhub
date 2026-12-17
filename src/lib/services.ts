@@ -1,7 +1,7 @@
 import {
   FileText, Copy, IdCard, Image, Sticker, Droplets, Palette, PenTool,
   Plug, Headphones, Smartphone, Shield, Cable, BatteryCharging, Package,
-  Layers, Megaphone, Newspaper, Flag,
+  Layers, Megaphone, Newspaper, Flag, BookOpen,
   type LucideIcon,
 } from "lucide-react";
 
@@ -69,6 +69,7 @@ const bulkScanningImg = PHOTOS.bulkScanning;
 export type ShowcaseService = { name: string; desc: string; img: string; alt: string; cta: "quote" | "whatsapp" };
 
 export const SHOWCASE: ShowcaseService[] = [
+  { name: "Books & Publishing", desc: "Custom paperback books, hardcovers, wire-o manuals and saddle-stitched booklets. Configure your specifications and request a tailored quote.", img: PHOTOS.bulkReports, alt: "Neatly stacked printed books and bound academic reports", cta: "quote" },
   { name: "Bulk Printing", desc: "High-volume printing for notes, assignments, reports and office documents with bulk rates based on quantity and specifications.", img: bulkImg, alt: "Binders packed with bulk printed documents", cta: "quote" },
   { name: "Bulk Photocopying", desc: "Large photocopy runs of notes, past papers, handouts and forms, with quantity and collection timing confirmed before the job.", img: bulkCopyImg, alt: "Man running a copy job on an office photocopier", cta: "quote" },
   { name: "Bulk Scanning", desc: "Large scanning runs of files, records, registers, photos and ID documents — searchable PDFs and images ready to email, print or archive.", img: bulkScanningImg, alt: "Hands placing a stack of documents onto a flatbed scanner", cta: "quote" },
@@ -92,6 +93,7 @@ export const SHOWCASE: ShowcaseService[] = [
 
 /** Shareable URL slug for each showcase service: /services/printing/<slug>. */
 export const SERVICE_SLUGS: Record<string, string> = {
+  "Books & Publishing": "books-publishing",
   "Bulk Printing": "bulk-printing",
   "Bulk Photocopying": "bulk-photocopying",
   "Bulk Scanning": "bulk-scanning",
