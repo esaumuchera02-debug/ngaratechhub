@@ -99,6 +99,16 @@ const COLOUR_FIRST: OptionGroup = { label: "Print colour", choices: [{ label: "C
 const FINISH: OptionGroup = { label: "Finish", choices: [{ label: "Matte" }, { label: "Gloss" }] };
 
 export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
+  "Books & Publishing": {
+    about: "Custom book printing for novels, workbooks, manuals, reports, programmes and booklets. Choose your format, finished size, page count, paper stock, print colour, binding and quantity to receive a tailored quote.",
+    unit: "book", units: "books",
+    options: [],
+    quantities: [50, 100, 250, 500, 1000],
+    includes: ["Paperback, hardcover, Wire-O and saddle-stitched formats", "White, cream, heavy and glossy paper options", "Custom quantities and Nairobi delivery by arrangement", "Final pricing confirmed after specifications and artwork review"],
+    printJob: true,
+    hideCardPrice: true,
+  },
+
   "Bulk Printing": {
     about: "High-volume printing for notes, assignments, past papers, reports, manuals and office documents — handled in one visit.",
     unit: "page", units: "pages",
