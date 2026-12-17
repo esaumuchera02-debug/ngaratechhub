@@ -29,7 +29,7 @@ const specific: Record<string, ServiceFaq[]> = {
     { q: "Can you laminate A3 prints too?", a: "A3 lamination is available as a separate service. Printing and lamination are charged separately." },
   ],
   "Lamination": [
-    { q: "What sizes can you laminate?", a: "We offer ID-size, A4 and A3 lamination. The displayed price is for lamination only; printing is charged separately." },
+    { q: "What sizes can you laminate?", a: "We offer ID-size, A4 and A3 lamination. The displayed price is for lamination only. Printing and lamination are charged separately." },
     { q: "Can laminated documents be unlaminated?", a: "Lamination is intended as a lasting protective finish. Removing it can damage the document, so we do not recommend peeling it off." },
     { q: "Do you laminate construction drawings and site notices?", a: "Yes. We handle supported sizes for drawings, site plans, safety notices, inspection checklists, permits and schedules." },
   ],

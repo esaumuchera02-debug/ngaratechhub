@@ -1,0 +1,186 @@
+import { useMemo, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, ArrowRight, BookOpen, Check, MessageCircle, ShoppingCart } from "lucide-react";
+import { useCart } from "@/lib/cart";
+import { BUSINESS, waLink } from "@/lib/business";
+import { pageHead } from "@/lib/seo";
+
+type BookFormat = "Perfect-bound paperback" | "Hardcover / hard case" | "Wire-O / spiral bound" | "Saddle-stitched booklet";
+type BookSize = "A4" | "A5" | "B5" | "A6" | "Custom";
+type Paper = "White 80gsm" | "Book cream 80gsm" | "Heavy white 100gsm" | "Glossy art paper 150gsm";
+type Binding = "Saddle-stitched" | "Perfect-bound softcover" | "Thread-sewn perfect bound" | "Softcover Wire-O" | "Hardcover Wire-O" | "Hardcase binding";
+
+const FORMATS: { name: BookFormat; description: string }[] = [
+  { name: "Perfect-bound paperback", description: "Bookshop-style softcover books for novels, reports and publications." },
+  { name: "Hardcover / hard case", description: "Rigid-cover books for premium editions, keepsakes and durable reference copies." },
+  { name: "Wire-O / spiral bound", description: "Lay-flat manuals, workbooks, training guides and cookbooks." },
+  { name: "Saddle-stitched booklet", description: "Lightweight folded booklets for programmes, magazines and catalogues." },
+];
+const BINDINGS: Binding[] = ["Saddle-stitched", "Perfect-bound softcover", "Thread-sewn perfect bound", "Softcover Wire-O", "Hardcover Wire-O", "Hardcase binding"];
+const VOLUME_TIERS = [50, 100, 250, 500, 1000];
+const roundBookPages = (value: number) => Math.max(4, Math.ceil(Math.max(1, value) / 4) * 4);
+
+export const Route = createFileRoute("/services/books-publishing")({
+  head: () => ({ ...pageHead("/services/books-publishing", "Book Printing & Publishing in Nairobi | Ngara Tech Hub", "Configure paperback books, hardcover books, wire-o manuals and saddle-stitched booklets. Get a tailored book printing quotation from Ngara Tech Hub in Nairobi.") }),
+  component: BooksPublishingPage,
+});
+
+function BooksPublishingPage() {
+  const [step, setStep] = useState(1);
+  const [format, setFormat] = useState<BookFormat>("Perfect-bound paperback");
+  const [size, setSize] = useState<BookSize>("A5");
+  const [customWidth, setCustomWidth] = useState("14.8");
+  const [customHeight, setCustomHeight] = useState("21");
+  const [pages, setPages] = useState("120");
+  const [paper, setPaper] = useState<Paper>("White 80gsm");
+  const [interior, setInterior] = useState<"Black & white" | "Full colour">("Black & white");
+  const [binding, setBinding] = useState<Binding>("Perfect-bound softcover");
+  const [copies, setCopies] = useState("50");
+  const [fulfilment, setFulfilment] = useState<"Pickup in Ngara" | "Nairobi delivery">("Pickup in Ngara");
+  const [notes, setNotes] = useState("");
+  const cart = useCart();
+  const navigate = useNavigate();
+  const pageCount = roundBookPages(Number(pages) || 4);
+  const copyCount = Math.max(1, Math.floor(Number(copies) || 1));
+  const bindingError = binding === "Saddle-stitched" && pageCount > 120
+    ? "Saddle-stitched booklets are limited to 120 pages."
+    : (binding === "Perfect-bound softcover" || binding === "Thread-sewn perfect bound") && pageCount < 60
+      ? "Perfect binding requires at least 60 pages."
+      : binding === "Hardcase binding" && pageCount < 80
+        ? "Hardcase binding requires at least 80 pages."
+        : "";
+  const specs = useMemo(() => [
+    "Book format: " + format,
+    "Finished size: " + (size === "Custom" ? customWidth + " × " + customHeight + " cm (custom)" : size),
+    "Interior pages: " + pageCount + " (multiple of 4)",
+    "Interior: " + interior,
+    "Paper stock: " + paper,
+    "Cover / binding: " + binding,
+    "Copies: " + copyCount.toLocaleString("en-KE"),
+    "Fulfilment: " + fulfilment,
+    notes.trim() ? "Additional notes: " + notes.trim() : "",
+  ].filter(Boolean), [format, size, customWidth, customHeight, pageCount, interior, paper, binding, copyCount, fulfilment, notes]);
+  const message = ["Hello Ngara Tech Hub, please quote my book printing order:", ...specs.map((item) => "• " + item), "", "Please confirm the total price, price per book, production lead time and artwork requirements."].join("\n");
+
+  const addToCart = () => {
+    cart.add({
+      id: "svc-books-" + Date.now(),
+      name: "Book printing — " + format,
+      price: null,
+      details: specs,
+      pending: ["Book production rate and binding/finishing costs", "Final delivery fee (if delivery is selected)"],
+    });
+    void navigate({ to: "/cart" });
+  };
+
+  return (
+    <main className="container-site pb-16 pt-6 md:pt-10">
+      <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-sm text-muted-foreground">
+        <Link to="/" className="hover:text-foreground">Home</Link><span>/</span>
+        <Link to="/services" className="hover:text-foreground">Printing</Link><span>/</span>
+        <span aria-current="page" className="font-semibold text-foreground">Books &amp; Publishing</span>
+      </nav>
+      <section className="rounded-2xl border bg-card p-5 sm:p-8">
+        <p className="eyebrow inline-flex items-center gap-2"><BookOpen className="h-4 w-4" /> Book printing · Nairobi-wide</p>
+        <h1 className="display mt-3 max-w-3xl text-3xl sm:text-4xl md:text-5xl">Books &amp; Publishing</h1>
+        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base">From paperback books and premium hardcovers to lay-flat manuals and event booklets. Configure your specifications in four steps, then request a detailed quotation or save the job to your cart.</p>
+        <div className="mt-5 flex flex-wrap gap-2 text-xs font-semibold">
+          <span className="rounded-full border bg-background px-3 py-2">Ngara studio pickup</span>
+          <span className="rounded-full border bg-background px-3 py-2">Nairobi delivery by arrangement</span>
+          <span className="rounded-full border bg-background px-3 py-2">Custom print quantities</span>
+        </div>
+      </section>
+
+      <section className="mt-8 grid gap-3 sm:grid-cols-2 xl:grid-cols-4" aria-label="Book formats">
+        {FORMATS.map((item) => <article key={item.name} className="rounded-xl border bg-card p-4"><h2 className="font-bold">{item.name}</h2><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.description}</p></article>)}
+      </section>
+
+      <section id="book-calculator" className="mt-8 overflow-hidden rounded-2xl border bg-card">
+        <div className="border-b p-5 sm:p-7">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div><p className="eyebrow">Interactive book calculator</p><h2 className="display mt-1 text-2xl sm:text-3xl">Build your book</h2></div>
+            <span className="rounded-full border bg-background px-3 py-1.5 text-xs font-bold">4-step quote builder</span>
+          </div>
+          <ol className="mt-6 grid grid-cols-4 gap-2" aria-label="Calculator progress">
+            {["Format", "Pages & paper", "Binding", "Copies & quote"].map((label, index) => <li key={label} className="min-w-0"><div className={"h-1.5 rounded-full " + (step >= index + 1 ? "bg-primary" : "bg-muted")} /><p className={"mt-2 truncate text-[10px] font-semibold sm:text-xs " + (step === index + 1 ? "text-primary" : "text-muted-foreground")}>{index + 1}. {label}</p></li>)}
+          </ol>
+        </div>
+
+        <div className="grid gap-6 p-5 sm:p-7 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="min-w-0">
+            {step === 1 && <div>
+              <h3 className="text-lg font-bold">Step 1 · Choose your book format</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Select the finished style that best suits your publication.</p>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {FORMATS.map((item) => <button key={item.name} type="button" aria-pressed={format === item.name} onClick={() => { setFormat(item.name); if (item.name === "Hardcover / hard case") setBinding("Hardcase binding"); else if (item.name === "Wire-O / spiral bound") setBinding("Softcover Wire-O"); else if (item.name === "Saddle-stitched booklet") setBinding("Saddle-stitched"); else setBinding("Perfect-bound softcover"); }} className={"rounded-xl border p-4 text-left transition-colors hover:border-primary " + (format === item.name ? "border-primary bg-primary/5 ring-1 ring-primary/20" : "bg-background")}>
+                  <span className="flex items-center justify-between gap-2 font-bold">{item.name}{format === item.name && <Check className="h-4 w-4 text-primary" />}</span><span className="mt-2 block text-sm text-muted-foreground">{item.description}</span>
+                </button>)}
+              </div>
+            </div>}
+
+            {step === 2 && <div>
+              <h3 className="text-lg font-bold">Step 2 · Size, page count &amp; interior</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Book page counts are rounded up to the next multiple of four for folded sections.</p>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <label className="grid gap-1.5 text-sm font-semibold">Finished size<select value={size} onChange={(e) => setSize(e.target.value as BookSize)} className="h-11 rounded-lg border bg-background px-3 font-normal"><option>A4</option><option>A5</option><option>B5</option><option>A6</option><option>Custom</option></select></label>
+                {size === "Custom" && <div className="grid grid-cols-2 gap-2"><label className="grid gap-1.5 text-sm font-semibold">Width (cm)<input type="number" min="5" max="50" step="0.1" value={customWidth} onChange={(e) => setCustomWidth(e.target.value)} className="h-11 rounded-lg border bg-background px-3 font-normal" /></label><label className="grid gap-1.5 text-sm font-semibold">Height (cm)<input type="number" min="5" max="70" step="0.1" value={customHeight} onChange={(e) => setCustomHeight(e.target.value)} className="h-11 rounded-lg border bg-background px-3 font-normal" /></label></div>}
+                <label className="grid gap-1.5 text-sm font-semibold">Interior page count<input type="number" min="4" max="2000" step="4" value={pages} onChange={(e) => setPages(e.target.value)} onBlur={() => setPages(String(pageCount))} className="h-11 rounded-lg border bg-background px-3 font-normal" /><span className="text-xs font-normal text-muted-foreground">Calculated page count: {pageCount} pages</span></label>
+                <label className="grid gap-1.5 text-sm font-semibold">Interior colour<select value={interior} onChange={(e) => setInterior(e.target.value as typeof interior)} className="h-11 rounded-lg border bg-background px-3 font-normal"><option>Black &amp; white</option><option>Full colour</option></select></label>
+                <label className="grid gap-1.5 text-sm font-semibold sm:col-span-2">Paper stock<select value={paper} onChange={(e) => setPaper(e.target.value as Paper)} className="h-11 rounded-lg border bg-background px-3 font-normal"><option>White 80gsm</option><option>Book cream 80gsm</option><option>Heavy white 100gsm</option><option>Glossy art paper 150gsm</option></select></label>
+              </div>
+            </div>}
+
+            {step === 3 && <div>
+              <h3 className="text-lg font-bold">Step 3 · Cover &amp; binding</h3><p className="mt-1 text-sm text-muted-foreground">Binding requirements are checked against the selected page count.</p>
+              <div className="mt-4 grid gap-2 sm:grid-cols-2">{BINDINGS.map((option) => <button key={option} type="button" aria-pressed={binding === option} onClick={() => setBinding(option)} className={"min-h-12 rounded-lg border px-3 py-3 text-left text-sm font-semibold transition-colors hover:border-primary " + (binding === option ? "border-primary bg-primary/5 text-primary" : "bg-background")}>{option}</button>)}</div>
+              <div className="mt-4 rounded-lg border bg-muted/30 p-4 text-sm"><p className="font-semibold">Binding rules</p><ul className="mt-2 list-disc space-y-1 pl-5 text-muted-foreground"><li>Saddle-stitched: up to 120 pages.</li><li>Perfect-bound and thread-sewn: minimum 60 pages.</li><li>Hardcase binding: minimum 80 pages.</li><li>Final spine width and cover layout are confirmed from selected paper and page count.</li></ul></div>
+              {bindingError && <p role="alert" className="mt-3 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm font-semibold text-destructive">{bindingError}</p>}
+            </div>}
+
+            {step === 4 && <div>
+              <h3 className="text-lg font-bold">Step 4 · Copies &amp; fulfilment</h3><p className="mt-1 text-sm text-muted-foreground">Choose the print run. Larger quantities are quoted using volume pricing.</p>
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                <label className="grid gap-1.5 text-sm font-semibold">Number of copies<input type="number" min="1" max="100000" step="1" value={copies} onChange={(e) => setCopies(e.target.value)} className="h-11 rounded-lg border bg-background px-3 font-normal" /></label>
+                <label className="grid gap-1.5 text-sm font-semibold">Pickup or delivery<select value={fulfilment} onChange={(e) => setFulfilment(e.target.value as typeof fulfilment)} className="h-11 rounded-lg border bg-background px-3 font-normal"><option>Pickup in Ngara</option><option>Nairobi delivery</option></select></label>
+                <label className="grid gap-1.5 text-sm font-semibold sm:col-span-2">Special instructions (optional)<textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} placeholder="Cover finish, ribbon, artwork status, preferred deadline…" className="rounded-lg border bg-background px-3 py-2 font-normal" /></label>
+              </div>
+              <div className="mt-5 rounded-xl border bg-muted/30 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2"><p className="font-bold">Volume quotation tiers</p><span className="text-xs text-muted-foreground">Per-copy savings confirmed in your quote</span></div>
+                <div className="mt-3 grid grid-cols-5 gap-2">{VOLUME_TIERS.map((tier) => <div key={tier} className={"rounded-lg border bg-card p-2 text-center " + (copyCount >= tier ? "border-primary" : "")}><p className="text-sm font-extrabold tabular-nums">{tier === 1000 ? "1,000+" : tier}</p><p className="mt-1 text-[10px] text-muted-foreground">copies</p></div>)}</div>
+                <div className="mt-4 grid gap-2 sm:grid-cols-2"><div className="rounded-lg bg-card p-3"><p className="text-xs text-muted-foreground">Price per book</p><p className="mt-1 font-bold">Quote required</p></div><div className="rounded-lg bg-card p-3"><p className="text-xs text-muted-foreground">Total for {copyCount.toLocaleString("en-KE")} copies</p><p className="mt-1 font-bold">Quote required</p></div></div>
+                <p className="mt-3 text-xs leading-relaxed text-muted-foreground">We are not displaying estimated prices until the current paper, print and binding rate card is confirmed. Your specifications will be sent together so we can return an accurate per-book and total price.</p>
+              </div>
+            </div>}
+
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t pt-5">
+              <button type="button" onClick={() => setStep((current) => Math.max(1, current - 1))} disabled={step === 1} className="inline-flex min-h-11 items-center gap-2 rounded-lg border px-4 text-sm font-semibold disabled:opacity-40"><ArrowLeft className="h-4 w-4" /> Back</button>
+              {step < 4 ? <button type="button" disabled={step === 3 && !!bindingError} onClick={() => setStep((current) => Math.min(4, current + 1))} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground disabled:opacity-40">Continue <ArrowRight className="h-4 w-4" /></button> : <span className="text-xs text-muted-foreground">Your configured specifications are ready to send.</span>}
+            </div>
+          </div>
+
+          <aside className="h-fit rounded-xl border bg-muted/20 p-4 lg:sticky lg:top-24">
+            <p className="eyebrow">Your book specification</p><h3 className="mt-1 font-bold">{format}</h3>
+            <dl className="mt-3 space-y-2 text-xs">
+              <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Size</dt><dd className="text-right font-semibold">{size === "Custom" ? customWidth + " × " + customHeight + " cm" : size}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Pages</dt><dd className="font-semibold tabular-nums">{pageCount}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Interior</dt><dd className="text-right font-semibold">{interior}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Paper</dt><dd className="text-right font-semibold">{paper}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Binding</dt><dd className="text-right font-semibold">{binding}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Copies</dt><dd className="font-semibold tabular-nums">{copyCount.toLocaleString("en-KE")}</dd></div>
+              <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Fulfilment</dt><dd className="text-right font-semibold">{fulfilment}</dd></div>
+            </dl>
+            <div className="mt-4 rounded-lg border bg-card p-3"><p className="text-xs text-muted-foreground">Live pricing</p><p className="mt-1 text-xl font-extrabold">Quote required</p><p className="mt-1 text-xs text-muted-foreground">No unverified prices or hidden assumptions.</p></div>
+            <a href={waLink(message)} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#25D366] px-4 text-sm font-bold text-white hover:opacity-90"><MessageCircle className="h-4 w-4" /> Request quote on WhatsApp</a>
+            <button type="button" onClick={addToCart} className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border bg-background px-4 text-sm font-bold hover:border-primary"><ShoppingCart className="h-4 w-4" /> Add specs to cart</button>
+            <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">Cart items with unconfirmed book pricing cannot trigger M-Pesa payment. We will confirm the final amount before checkout.</p>
+          </aside>
+        </div>
+      </section>
+      <section className="mt-8 grid gap-4 rounded-2xl border bg-card p-5 sm:grid-cols-2 sm:p-7">
+        <div><h2 className="font-bold">Pickup from Ngara</h2><p className="mt-1 text-sm text-muted-foreground">Collect completed book orders from {BUSINESS.location}.</p></div>
+        <div><h2 className="font-bold">Delivery across Nairobi</h2><p className="mt-1 text-sm text-muted-foreground">Courier delivery can be arranged after the job is quoted and confirmed.</p></div>
+      </section>
+      <div className="mt-6"><Link to="/services" className="inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline"><ArrowLeft className="h-4 w-4" /> Back to printing services</Link></div>
+    </main>
+  );
+}
