@@ -60,12 +60,4 @@ Border-radius classes:
 | `rounded-xl` | `--radius-xl` |
 | `rounded` | `--radius` |
 
-## Ngara Tech Hub brand mapping
 
-The official logo and user-confirmed brand reference are the source of truth:
-
-- Black: `#000000` — primary text, structure and high-contrast actions.
-- Sky blue: `#3AB7FF` — brand accent, highlights, focus and selected states.
-- White: `#FFFFFF` — backgrounds and clean surfaces.
-
-Use semantic tokens (`primary`, `brand`, `accent`) in components. Do not introduce coral, mustard/yellow, generic navy or unrelated blue shades. Use black text on sky-blue surfaces and white text on black surfaces. Keep body text and muted UI colours accessible.
