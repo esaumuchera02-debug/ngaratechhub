@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import accessoriesAsset from "@/assets/phone-accessories.jpg.asset.json";
 const accessories = accessoriesAsset.url;
-import { ArrowRight, Calculator, FileText, Minus, Plus, Search, X, BookOpen, CreditCard, Layers, Scissors, Image as ImageIcon, Ruler, ShieldCheck } from "lucide-react";
+import { ArrowRight, Calculator, FileText, Minus, Plus, Search, X, CreditCard, Layers, Scissors, Image as ImageIcon, Ruler, ShieldCheck } from "lucide-react";
 import { ACCESSORIES, SERVICE_SLUGS, SHOWCASE, type Service, type ShowcaseService } from "@/lib/services";
 import { BULK_MIN_PAGES, SERVICE_DETAILS, cardPrice, priceList, unitPrice } from "@/lib/service-details";
 import { bulkEstimate, type BulkJob } from "@/lib/bulk-calculator";
@@ -324,7 +324,7 @@ function ShowcaseCard({ s }: { s: ShowcaseService }) {
         const slug = SERVICE_SLUGS[s.name];
         const isConstruction = s.name === "Construction Printing & Document Protection";
         const isBooks = s.name === "Books & Publishing";
-        if (!slug && !isConstruction) return null;
+        if (!slug && !isConstruction && !isBooks) return null;
         const linkProps = isBooks
           ? { to: "/services/books-publishing" as const }
           : isConstruction
