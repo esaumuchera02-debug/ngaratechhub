@@ -14,8 +14,8 @@ export const submitWelcomeOfferSignup = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const firstName = data.firstName.trim();
     const email = data.email.trim().toLowerCase();
-    const phone = data.phone.replace(/[\\s()-]/g, "");
-    if (phone && !/^(?:\\+254|254|0)?7\\d{8}$/.test(phone)) {
+    const phone = data.phone.replace(/[\s()-]/g, "");
+    if (phone && !/^(?:\+254|254|0)?7\d{8}$/.test(phone)) {
       throw new Error("Enter a valid Kenyan mobile number, or leave it blank.");
     }
 
