@@ -1,7 +1,7 @@
 import {
   FileText, Copy, IdCard, Image, Sticker, Droplets, Palette, PenTool,
   Plug, Headphones, Smartphone, Shield, Cable, BatteryCharging, Package,
-  Layers, Megaphone, Newspaper, Flag, BookOpen,
+  Layers, Megaphone, Newspaper, Flag,
   type LucideIcon,
 } from "lucide-react";
 
@@ -93,7 +93,6 @@ export const SHOWCASE: ShowcaseService[] = [
 
 /** Shareable URL slug for each showcase service: /services/printing/<slug>. */
 export const SERVICE_SLUGS: Record<string, string> = {
-  "Books & Publishing": "books-publishing",
   "Bulk Printing": "bulk-printing",
   "Bulk Photocopying": "bulk-photocopying",
   "Bulk Scanning": "bulk-scanning",
