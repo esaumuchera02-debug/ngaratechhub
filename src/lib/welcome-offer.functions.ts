@@ -9,15 +9,21 @@ const signupInput = z.object({
   ageGuardianConfirmed: z.literal(true),
 });
 
+/** Normalize and validate optional Kenyan mobile numbers before storing a signup. */
+export function normalizeWelcomeOfferPhone(value: string): string {
+  const phone = value.replace(/[\s()-]/g, "");
+  if (phone && !/^(?:\+254|254|0)?7\d{8}$/.test(phone)) {
+    throw new Error("Enter a valid Kenyan mobile number, or leave it blank.");
+  }
+  return phone;
+}
+
 export const submitWelcomeOfferSignup = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => signupInput.parse(input))
   .handler(async ({ data }) => {
     const firstName = data.firstName.trim();
     const email = data.email.trim().toLowerCase();
-    const phone = data.phone.replace(/[\s()-]/g, "");
-    if (phone && !/^(?:\+254|254|0)?7\d{8}$/.test(phone)) {
-      throw new Error("Enter a valid Kenyan mobile number, or leave it blank.");
-    }
+    const phone = normalizeWelcomeOfferPhone(data.phone);
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as any;
