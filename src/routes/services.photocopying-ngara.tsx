@@ -150,6 +150,10 @@ function PhotocopyingPage() {
               <h3 className="font-bold group-hover:text-brand">Bulk printing in Ngara</h3>
               <p className="mt-1 text-sm text-muted-foreground">High-volume document printing with quotations based on quantity and specifications.</p>
             </Link>
+            <Link to="/services/printing/lamination" className="group rounded-md border bg-background p-5 transition-colors hover:border-brand">
+              <h3 className="font-bold group-hover:text-brand">Laminate your copies</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Protect IDs, certificates and documents. ID KES 50 · A4 KES 70 · A3 KES 100.</p>
+            </Link>
             <Link to="/services" className="group rounded-md border bg-background p-5 transition-colors hover:border-brand">
               <h3 className="font-bold group-hover:text-brand">All printing services</h3>
               <p className="mt-1 text-sm text-muted-foreground">Business cards, posters, stickers, labels and more.</p>

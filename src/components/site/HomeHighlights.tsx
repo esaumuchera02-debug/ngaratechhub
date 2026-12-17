@@ -11,6 +11,7 @@ import { SHOWCASE, SERVICE_SLUGS } from "@/lib/services";
 import { type Product } from "@/lib/products";
 import { ProductCard } from "@/components/site/ProductCard";
 import { homepageProducts } from "@/lib/product-discovery";
+import { BUSINESS } from "@/lib/business";
 
 const QUICK_PRICES = ["Photocopying", "Document Printing", "Lamination"];
 const POPULAR_SERVICES = ["Document Printing", "Business Cards", "Bulk Printing", "Bulk Photocopying", "Stickers & Product Labels", "Posters & Flyers", "Lamination"];
@@ -83,8 +84,9 @@ export function PopularServices() {
           </Link>
           <div className="flex flex-1 flex-col p-4 pt-2">
             <p className="inline-flex w-fit flex-col rounded-full bg-accent px-3 py-1.5 text-sm font-bold text-brand">{cardPrice(detail) !== undefined ? `From ${formatKES(cardPrice(detail))}` : "Quote on WhatsApp"}<span className="text-[11px] font-medium text-muted-foreground">/ {detail.unit}</span></p>
-            <p className="mt-2 flex-1 text-xs text-muted-foreground">{name === "Lamination" ? "ID, A4 & A3 · printing charged separately" : service.desc}</p>
-            <Button asChild variant="outline" className="mt-4 w-full gap-1 px-2"><Link to="/services/printing/$slug" params={{ slug }}>Order <ArrowRight className="h-4 w-4" /></Link></Button>
+            <p className="mt-2 flex-1 text-xs text-muted-foreground">{name === "Lamination" ? "Walk-in ID, A4 & A3 · while you wait · printing extra" : service.desc}</p>
+            <Button asChild variant="outline" className="mt-4 w-full gap-1 px-2"><Link to="/services/printing/$slug" params={{ slug }}>{name === "Lamination" ? "Lamination details" : "Order"} <ArrowRight className="h-4 w-4" /></Link></Button>
+            {name === "Lamination" && <a href={BUSINESS.directions} target="_blank" rel="noreferrer" className="mt-2 text-center text-xs font-bold text-brand hover:underline">Get directions to our Ngara shop</a>}
           </div>
         </article></div>;
       })}
