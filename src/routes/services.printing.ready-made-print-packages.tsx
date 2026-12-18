@@ -9,8 +9,10 @@ const PACKAGES = [
   { name: "Startup Branding Kit", audience: "For new businesses", description: "Bring your core identity and first customer-facing materials together.", icon: Rocket, includes: ["Business cards", "Letterhead artwork", "Logo or brand artwork consultation", "Social profile artwork"] },
   { name: "Business Marketing Kit", audience: "For promotions and launches", description: "Coordinate printed materials for your next campaign, promotion or event.", icon: Megaphone, includes: ["Flyers or brochures", "Business cards", "Poster or promotional artwork", "Print-ready file check"] },
   { name: "Corporate Office Kit", audience: "For everyday office use", description: "Keep essential business stationery consistent across your team.", icon: BriefcaseBusiness, includes: ["Letterheads", "Branded envelopes", "Receipt or invoice books", "Business cards"] },
+  { name: "Business Launch Stationery Pack", audience: "Fixed starter bundle · KES 5,500", description: "A coordinated starter stationery set for a new or growing Nairobi business.", icon: BriefcaseBusiness, includes: ["200 business cards", "50 letterheads", "50 envelopes", "Complete pack price: KES 5,500"] },
+  { name: "Retail & Promotional Pack", audience: "For shops, products and promotions", description: "Put your retail promotion together with A5 flyers and branded product stickers in custom sizes.", icon: Megaphone, includes: ["A5 promotional flyers", "Branded product stickers", "Custom sizes and quantities", "Gloss or matte finish quoted to specification"] },
   { name: "Event Branding Kit", audience: "For events and exhibitions", description: "Bring event promotion and attendee materials together in one coordinated print enquiry.", icon: Megaphone, includes: ["Event flyers or programmes", "Posters or banners", "Name badges or lanyards quoted to specification", "Print-ready artwork check"] },
-  { name: "Student & Study Kit", audience: "For coursework and projects", description: "Bring related study and project documents into one print enquiry.", icon: GraduationCap, includes: ["Bulk document printing", "Photocopying", "Binding options", "Lamination where required"] },
+  { name: "Student & Study Kit", audience: "For coursework and projects", description: "Explore our dedicated academic printing page for thesis binding, project submission kits, past papers and revision booklets.", icon: GraduationCap, includes: ["Thesis and project printing", "Clear covers and binding options", "Past papers and revision booklets", "Bulk double-sided printing"] },
 ] as const;
 
 const FAQS = [
@@ -46,6 +48,16 @@ export const Route = createFileRoute("/services/printing/ready-made-print-packag
           provider: { "@id": `${SITE_URL}/#business` },
           areaServed: { "@type": "City", name: "Nairobi" },
           serviceType: "Business printing packages and bundled print solutions",
+          hasOfferCatalog: {
+            "@type": "OfferCatalog",
+            name: "Business and promotional print packages",
+            itemListElement: [
+              { "@type": "Offer", name: "Business Launch Stationery Pack", price: "5500", priceCurrency: "KES", itemOffered: { "@type": "Service", name: "200 business cards, 50 letterheads and 50 envelopes" } },
+              { "@type": "Offer", name: "Retail & Promotional Pack", itemOffered: { "@type": "Service", name: "A5 promotional flyers and custom branded product stickers" } },
+              { "@type": "Offer", name: "Business Marketing Kit", itemOffered: { "@type": "Service", name: "Flyers, brochures, business cards and promotional artwork" } },
+              { "@type": "Offer", name: "Corporate Office Kit", itemOffered: { "@type": "Service", name: "Letterheads, branded envelopes, receipt books and business cards" } },
+            ],
+          },
         }) },
         { type: "application/ld+json", children: JSON.stringify({
           "@context": "https://schema.org", "@type": "FAQPage",
@@ -84,7 +96,7 @@ function ReadyMadePrintPackagesPage() {
         <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
         <p className="eyebrow relative">More done in one order · Ngara, Nairobi</p>
         <h1 className="display relative mt-3 max-w-3xl text-3xl leading-tight sm:text-4xl md:text-5xl">Ready-Made Print Solutions</h1>
-        <p className="relative mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">Bring related print jobs together instead of ordering each item separately. Choose a starting package, adjust the items or quantities, and get one clear quotation before production.</p>
+        <p className="relative mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">Bring related print jobs together instead of ordering each item separately. Choose a starting package, adjust the items or quantities, and get one clear quotation before production. Business launch stationery and retail promotion packages are featured here; students can explore the dedicated <Link to="/services/academic-printing-ngara" className="font-semibold text-primary underline-offset-4 hover:underline">academic printing page</Link>.</p>
         <div className="relative mt-6 flex flex-wrap gap-2 text-xs font-semibold">
           <span className="rounded-full border bg-background px-3 py-2">Custom quantities</span>
           <span className="rounded-full border bg-background px-3 py-2">Ngara collection</span>
