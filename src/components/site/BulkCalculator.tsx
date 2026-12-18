@@ -6,6 +6,7 @@ import { bulkEstimate, bulkPageCount, bulkQuote, type BulkJob } from "@/lib/bulk
 import { bulkCalculatorRates as rates, bulkRate } from "@/lib/bulk-prices";
 import { waLink } from "@/lib/business";
 import { PrintFinishPreview } from "@/components/site/PrintFinishPreview";
+import { BulkVolumeTiers } from "@/components/site/BulkVolumeTiers";
 
 const initialJob: BulkJob = { documents: [{ pages: 200, copies: 1 }], colour: "bw", paper: "white80", binding: "none" };
 const steps = ["Pages & copies", "Customize finish", "Your price"];
@@ -59,6 +60,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
           <input id="bulk-volume-slider" type="range" min={1} max={2000} step={1} value={job.documents[0]?.pages ?? 1} onChange={(event) => changeDocument(0, "pages", Number(event.target.value))} className="mt-2 w-full accent-emerald-600" />
           <p className="mt-1 text-[11px] text-muted-foreground">Drag to adjust pages per copy. Your total updates across all documents and copies.</p>
         </div>
+        <BulkVolumeTiers quantity={pageCount ?? 0} />
         {job.documents.map((document, index) => <div key={index} className="border-b border-border pb-5">
           <div className="mb-3 flex items-center justify-between"><h4 className="text-sm font-semibold">{job.documents.length === 1 ? "Your document" : `Document ${index + 1}`}</h4>
             {job.documents.length > 1 && <Button variant="ghost" size="icon" title="Remove document" aria-label={`Remove document ${index + 1}`} onClick={() => setJob(prev => ({ ...prev, documents: prev.documents.filter((_, i) => i !== index) }))}><X className="h-4 w-4" /></Button>}</div>
