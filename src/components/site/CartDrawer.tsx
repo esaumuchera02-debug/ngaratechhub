@@ -6,6 +6,7 @@ import { useCart } from "@/lib/cart";
 import { formatKES } from "@/lib/business";
 import { CartItemList } from "./CartItems";
 import { FreeDeliveryProgress } from "./FreeDeliveryProgress";
+import { CartRecommendations } from "./CartRecommendations";
 
 /** Slide-out cart (the main cart lives on the /cart page). */
 export function CartDrawer() {
@@ -24,6 +25,7 @@ export function CartDrawer() {
           <>
             <div className="flex-1 overflow-y-auto px-4">
               <CartItemList items={items} highlightId={lastAddedId} />
+              <CartRecommendations />
             </div>
             <div className="space-y-3 border-t p-4">
               <div className="flex justify-between text-sm">

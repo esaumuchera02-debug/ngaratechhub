@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useId } from "react";
 import { Link } from "@tanstack/react-router";
 import { useCart } from "@/lib/cart";
 import { getFrequentlyBoughtTogether } from "@/lib/shop-growth.functions";
@@ -9,6 +10,7 @@ import { toast } from "sonner";
 type SuggestedProduct = { id: string; name: string; price: number | null; image_url: string | null; compatible_models?: string[] | null; available_colours?: string[] | null };
 
 export function CartRecommendations() {
+  const headingId = useId();
   const { items, add } = useCart();
   const productIds = [...new Set(items.map((item) => item.productId).filter((id): id is string => Boolean(id)))];
   const eligibleSubtotal = items.filter((item) => item.price != null && !item.pending?.length && (Boolean(item.productId) || !item.id.startsWith("svc-"))).reduce((sum, item) => sum + (item.price ?? 0) * item.qty, 0);
@@ -23,13 +25,13 @@ export function CartRecommendations() {
         if (seen.has(item.id)) return false;
         seen.add(item.id);
         return true;
-      }).slice(0, 4) as SuggestedProduct[];
+      }).slice(0, 3) as SuggestedProduct[];
     },
     staleTime: 5 * 60 * 1000,
   });
   if (!data.length) return null;
-  return <section className="mt-6 rounded-xl border bg-card p-4" aria-labelledby="cart-recommendations-title">
-    <h2 id="cart-recommendations-title" className="font-bold">Complete your order</h2>
+  return <section className="mt-6 rounded-xl border bg-card p-4" aria-labelledby={headingId}>
+    <h2 id={headingId} className="font-bold">Complete your order</h2>
     <p className="mt-1 text-xs text-muted-foreground">{remainingForFreeDelivery > 0 ? `Add relevant accessories to your order — you're ${formatKES(remainingForFreeDelivery)} away from free Nairobi delivery.` : "Your order qualifies for free Nairobi delivery. These accessories may complete your setup."}</p>
     <div className="mt-3 grid grid-cols-2 gap-3">
       {data.map((item) => {

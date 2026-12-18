@@ -26,7 +26,7 @@ export function BulkVolumeTiers({ quantity }: { quantity: number }) {
           return (
             <article key={tier.min} aria-current={active ? "true" : undefined} className={`rounded-lg border p-3 ${active ? "border-primary bg-primary/[0.06] ring-1 ring-primary/30" : "border-border bg-background"}`}>
               <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-bold">{range}</p>
+                <div className="flex flex-wrap items-center gap-2"><p className="text-sm font-bold">{range}</p>{index === 2 && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">Lowest colour rate</span>}{index === 3 && <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">Lowest B&amp;W rate</span>}</div>
                 {active && <span className="text-[10px] font-bold uppercase tracking-wide text-primary">Selected</span>}
               </div>
               <div className="mt-3 grid grid-cols-2 gap-3 text-xs">
