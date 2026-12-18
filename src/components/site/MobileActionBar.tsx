@@ -87,6 +87,7 @@ export function AnnouncementBar() {
         <OpenStatus /><span aria-hidden className="hidden opacity-50 sm:inline">·</span><span className="hidden sm:inline">Ngara, Nairobi</span><span aria-hidden className="opacity-50">·</span>
         <a href={waLink("Hello Ngara Tech Hub!")} target="_blank" rel="noreferrer" className="whitespace-nowrap underline-offset-2 hover:underline"><span className="hidden sm:inline">WhatsApp </span>+254 769 705 399</a>
         <span aria-hidden className="hidden opacity-50 sm:inline">·</span><span className="hidden sm:inline">Printing, photocopying &amp; phone accessories</span>
+        <span className="hidden font-extrabold text-primary-foreground lg:inline">· Free Nairobi delivery over KES 10,000</span>
       </div>
     </div>
   );

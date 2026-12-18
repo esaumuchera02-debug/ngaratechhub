@@ -5,6 +5,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { useCart } from "@/lib/cart";
 import { formatKES } from "@/lib/business";
 import { CartItemList } from "./CartItems";
+import { FreeDeliveryProgress } from "./FreeDeliveryProgress";
 
 /** Slide-out cart (the main cart lives on the /cart page). */
 export function CartDrawer() {
@@ -16,6 +17,7 @@ export function CartDrawer() {
         <SheetHeader>
           <SheetTitle>Your cart</SheetTitle>
         </SheetHeader>
+        {items.length > 0 && <div className="px-4 pt-3"><FreeDeliveryProgress items={items} /></div>}
         {items.length === 0 ? (
           <p className="mt-10 text-center text-sm text-muted-foreground">Your cart is empty.</p>
         ) : (
