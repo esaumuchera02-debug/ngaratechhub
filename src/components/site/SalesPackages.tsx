@@ -1,4 +1,4 @@
-import { ArrowRight, BriefcaseBusiness, GraduationCap, Megaphone, Rocket } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, CalendarDays, GraduationCap, Megaphone, Rocket } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { waLink } from "@/lib/business";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,12 @@ const packages = [
     description: "A coordinated set of everyday printed materials for a professional workplace.",
     includes: ["Letterheads", "Branded envelopes", "Receipt or invoice books", "Business cards"],
     icon: BriefcaseBusiness,
+  },
+  {
+    name: "Event Branding Kit",
+    description: "Coordinate promotional and attendee materials for an event or exhibition.",
+    includes: ["Event flyers or programmes", "Posters or banners", "Name badges or lanyards quoted to specification", "Print-ready file check"],
+    icon: CalendarDays,
   },
   {
     name: "Student & Study Kit",
