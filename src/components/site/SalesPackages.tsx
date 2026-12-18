@@ -1,4 +1,5 @@
 import { ArrowRight, BriefcaseBusiness, GraduationCap, Megaphone, Rocket } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { waLink } from "@/lib/business";
 import { Button } from "@/components/ui/button";
 
@@ -66,6 +67,11 @@ export function SalesPackages() {
               </Button>
             </article>
           ))}
+        </div>
+        <div className="mt-7 flex justify-center">
+          <Button asChild variant="outline" className="w-full sm:w-auto">
+            <Link to="/services/printing/ready-made-print-packages">Explore all package details and customise <ArrowRight className="ml-2 h-4 w-4" /></Link>
+          </Button>
         </div>
         <p className="mt-5 text-center text-xs text-muted-foreground">
           Package contents are starting points and can be adjusted. Final inclusions, artwork requirements, pricing and turnaround are confirmed in your quotation.
