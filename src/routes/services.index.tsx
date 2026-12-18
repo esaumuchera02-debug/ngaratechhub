@@ -96,6 +96,21 @@ function Index() {
       <FindUsStrip />
       <HomepagePriceEstimator />
       <PopularServices />
+
+      <section className="flow-reveal container-site py-10" aria-labelledby="ready-made-services-card">
+        <article className="grid gap-5 rounded-2xl border bg-card p-5 sm:p-7 md:grid-cols-[1fr_auto] md:items-center">
+          <div>
+            <p className="eyebrow">More done in one order</p>
+            <h2 id="ready-made-services-card" className="display mt-2 text-2xl sm:text-3xl">Ready-Made Print Solutions</h2>
+            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">Bring business stationery, marketing materials or study printing together in one package. Choose a starting point, customise quantities and request one quotation.</p>
+            <p className="mt-3 text-xs font-semibold text-muted-foreground">Startup · Marketing · Corporate · Student packages</p>
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row md:flex-col">
+            <Button asChild><Link to="/services/printing/ready-made-print-packages">View print packages <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+            <Button asChild variant="outline"><a href={waLink("Hello Ngara Tech Hub, please help me choose a ready-made print package.")} target="_blank" rel="noreferrer">WhatsApp enquiry</a></Button>
+          </div>
+        </article>
+      </section>
       <HowItWorks />
       <StudentPrintShortcut />
       <CampusEssentials />
