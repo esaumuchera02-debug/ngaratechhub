@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowRight, FileText, GraduationCap, Palette, Wallet, Smartphone, Printer, MessageCircle } from "lucide-react";
+import { ArrowRight, FileText, GraduationCap, Palette, Wallet } from "lucide-react";
 import { PHOTOS } from "@/lib/photos";
 import { Button } from "@/components/ui/button";
 import { waLink } from "@/lib/business";
@@ -16,7 +16,8 @@ import { FeatureList } from "@/components/site/FeatureList";
 import { useFlowReveal } from "@/hooks/use-flow-reveal";
 import { FindUsStrip, RealWorkGallery } from "@/components/site/HomeExtras";
 import { StudentPrintShortcut } from "@/components/site/StudentPrintShortcut";
-import { HeroPrices, PopularServices, FeaturedProducts } from "@/components/site/HomeHighlights";
+import { PopularServices, FeaturedProducts } from "@/components/site/HomeHighlights";
+import { HomepageQuickActionCard } from "@/components/site/HomepageQuickActionCard";
 import { productsQuery } from "@/lib/products";
 import { CustomerReviewWall, homepageReviewsQuery } from "@/components/site/CustomerReviewWall";
 import { CampusEssentials } from "@/components/site/CampusEssentials";
@@ -57,45 +58,36 @@ function Index() {
           <img src={PHOTOS.heroDesktop} alt="Commercial printing press stacking freshly printed sheets" fetchPriority="high" decoding="async" width={2400} height={1142} className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
         </picture>
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-background/88 via-background/70 to-background/55 md:bg-gradient-to-r md:from-background md:via-background/78 md:to-background/20" />
-        <div className="container-site flex items-center py-10 sm:py-12 md:min-h-[580px] md:py-14">
-        <div className="fade-up w-full max-w-2xl">
-          <div className="mb-3 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border bg-background/80 px-3 py-2 text-xs font-semibold shadow-sm">
-            <OpenStatus className="text-foreground" />
-            <span className="text-muted-foreground">· 9:00 AM–7:00 PM · Highlands Plaza, Ngara (Opposite Qwetu)</span>
+        <div className="container-site grid w-full items-center gap-8 py-9 sm:py-12 md:min-h-[580px] md:grid-cols-[1.05fr_0.95fr] md:gap-10 md:py-14 lg:gap-14">
+          <div className="fade-up w-full max-w-2xl">
+            <div className="mb-4 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border bg-background/85 px-3 py-2 text-xs font-semibold shadow-sm">
+              <OpenStatus className="text-foreground" />
+              <span className="text-muted-foreground">· 9:00 AM–7:00 PM · Highlands Plaza, Ngara (Opposite Qwetu)</span>
+            </div>
+            <p className="eyebrow">Ngara Tech Hub · Ngara, Nairobi</p>
+            <h1 className="display mt-3 max-w-2xl text-[2.5rem] leading-[1.05] sm:mt-4 sm:text-5xl md:text-6xl lg:text-7xl">
+              Fast Printing. Fair Bulk Rates. Everyday Tech<span className="text-brand">.</span>
+            </h1>
+            <p className="mt-5 max-w-xl text-base text-muted-foreground sm:mt-6 sm:text-lg">
+              From assignments and business documents to binding, lamination and phone accessories, get what you need at Ngara Tech Hub. Walk in for while-you-wait prints or send your file ahead.
+            </p>
+            <div className="mt-7 grid gap-3 sm:flex sm:flex-wrap">
+              <Button asChild size="lg" className="h-12 w-full sm:h-11 sm:w-auto">
+                <Link to="/services">Explore Printing Services <ArrowRight className="ml-1 h-4 w-4" /></Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="h-12 w-full bg-background/80 sm:h-11 sm:w-auto">
+                <Link to="/shop">Shop Phone Accessories</Link>
+              </Button>
+            </div>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border bg-background/80 px-3 py-2 text-xs font-semibold"><span className="h-1.5 w-1.5 rounded-full bg-brand" /> Most small prints while you wait</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border bg-background/80 px-3 py-2 text-xs font-semibold"><span className="h-1.5 w-1.5 rounded-full bg-brand" /> Bulk discounts</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border bg-background/80 px-3 py-2 text-xs font-semibold"><span className="h-1.5 w-1.5 rounded-full bg-brand" /> M-PESA · Card · Cash</span>
+            </div>
           </div>
-          <p className="eyebrow">Ngara Tech Hub · Ngara, Nairobi</p>
-          <h1 className="display mt-3 max-w-2xl text-[2.5rem] leading-[1.05] sm:mt-4 sm:text-5xl md:text-6xl lg:text-7xl">
-            Printing &amp; photocopying, made easy<span className="text-brand">.</span>
-          </h1>
-          <p className="mt-5 max-w-xl text-base text-muted-foreground sm:mt-6 sm:text-lg">
-            From everyday document prints to high-volume jobs, stickers and business branding — get document printing and photocopying in Ngara, Nairobi. Plus phone accessories for your everyday tech.
-          </p>
-          <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
-            <Button asChild size="lg" className="h-12 w-full sm:h-11 sm:w-auto">
-              <Link to="/services">Explore Printing <ArrowRight className="ml-1 h-4 w-4" /></Link>
-            </Button>
-            <Button asChild size="lg" variant="outline" className="h-12 w-full bg-background/70 sm:h-11 sm:w-auto">
-              <Link to="/shop">Browse Shop &amp; Accessories</Link>
-            </Button>
+          <div className="fade-up w-full md:py-3">
+            <HomepageQuickActionCard />
           </div>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <Link to="/shop" className="group rounded-2xl border bg-card/95 p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md">
-              <div className="flex items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Smartphone className="h-5 w-5" /></span><div className="min-w-0"><h2 className="font-extrabold">Phone Accessories</h2><p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">Chargers, cables, privacy glass &amp; cases</p></div></div>
-              <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-primary">Shop accessories <ArrowRight className="h-4 w-4" /></span>
-            </Link>
-            <Link to="/services" className="group rounded-2xl border bg-card/95 p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md">
-              <div className="flex items-center gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Printer className="h-5 w-5" /></span><div className="min-w-0"><h2 className="font-extrabold">Print &amp; Document Hub</h2><p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">Instant printing, binding &amp; bulk rates</p></div></div>
-              <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-primary">Order or calculate <ArrowRight className="h-4 w-4" /></span>
-            </Link>
-          </div>
-          <a href={waLink("Hello Ngara Tech Hub, I’m in a hurry and would like to send a PDF/document for printing. Please confirm the price and collection time.")} target="_blank" rel="noreferrer" className="mt-3 flex items-center gap-3 rounded-xl border border-whatsapp/25 bg-whatsapp/5 p-3.5 transition hover:bg-whatsapp/10">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-whatsapp text-whatsapp-foreground"><MessageCircle className="h-5 w-5" /></span>
-            <span className="min-w-0 flex-1"><span className="block text-sm font-extrabold">In a hurry? Send your file on WhatsApp</span><span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">Send your PDF or document to +254 769 705 399, then collect your print at Highlands Plaza.</span></span>
-            <ArrowRight className="h-4 w-4 shrink-0 text-whatsapp" />
-          </a>
-          <HeroPrices />
-          <Button asChild variant="link" className="mt-2 h-auto justify-start px-0 text-sm"><Link to="/services">Explore all printing services <ArrowRight className="ml-1 h-4 w-4" /></Link></Button>
-        </div>
         </div>
       </section>
 
