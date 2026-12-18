@@ -10,7 +10,7 @@ import { useCart } from "@/lib/cart";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
 import { supabase } from "@/integrations/supabase/client";
 
-type CheckoutState = { orderId: string; checkoutRequestId: string; retryToken: string; amountKes: number; deliveryFeeKes: number; discountKes: number; loyaltyPointsRedeemed: number; distanceKm: number | null; phone: string } | null;
+type CheckoutState = { orderId: string; checkoutRequestId: string; retryToken: string; amountKes: number; deliveryFeeKes: number; deliveryFeeWaived: boolean; discountKes: number; loyaltyPointsRedeemed: number; distanceKm: number | null; phone: string } | null;
 type PaymentState = "idle" | "pending" | "paid" | "failed" | "cancelled";
 type Fulfilment = "pickup" | "delivery";
 
@@ -120,6 +120,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   }, [applyOrderStatus, order, paymentState]);
 
   const merchandiseSubtotal = items.reduce((sum, item) => sum + (item.price ?? 0) * item.qty, 0);
+  const qualifiesForFreeNairobiDelivery = merchandiseSubtotal >= 10_000 && ["ngara_cbd", "other_nairobi"].includes(deliveryZone);
   const estimatedFirstOrderDiscountKes =
     requestFirstOrderDiscount && emailVerified && !firstOrderDiscountUnavailable
       ? Math.round(Math.round(merchandiseSubtotal) * 0.05)
@@ -168,7 +169,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
       setMessage("Please confirm that you are an adult customer or a parent/guardian submitting this order.");
       return;
     }
-    if (fulfilment === "delivery" && !deliveryFeeAcknowledged) {
+    if (fulfilment === "delivery" && !qualifiesForFreeNairobiDelivery && !deliveryFeeAcknowledged) {
       setMessage("Please confirm that the delivery fee is separate from the M-PESA amount and will be agreed before dispatch.");
       return;
     }
@@ -201,7 +202,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           ...(fulfilment === "delivery" ? { deliveryZone, deliveryAddress } : { deliveryAddress: "" }),
         },
       });
-      setOrder({ orderId: result.orderId, checkoutRequestId: result.checkoutRequestId, retryToken: result.retryToken, amountKes: result.amountKes, deliveryFeeKes: result.deliveryFeeKes, discountKes: result.discountKes, loyaltyPointsRedeemed: result.loyaltyPointsRedeemed ?? 0, distanceKm: result.distanceKm, phone: normalizeKenyanPhone(phone) });
+      setOrder({ orderId: result.orderId, checkoutRequestId: result.checkoutRequestId, retryToken: result.retryToken, amountKes: result.amountKes, deliveryFeeKes: result.deliveryFeeKes, deliveryFeeWaived: result.deliveryFeeWaived === true, discountKes: result.discountKes, loyaltyPointsRedeemed: result.loyaltyPointsRedeemed ?? 0, distanceKm: result.distanceKm, phone: normalizeKenyanPhone(phone) });
       setPaymentState("pending");
       setMessage("STK Push sent. Check your phone and enter your M-PESA PIN to approve the payment.");
     } catch (error) {
@@ -247,7 +248,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           <div className="rounded-lg bg-secondary/50 p-3 text-sm">
             {order.discountKes > 0 && <div className="flex justify-between"><span>First-order discount (5%)</span><strong className="text-primary">−{formatKES(order.discountKes)}</strong></div>}
             {order.loyaltyPointsRedeemed > 0 && <div className="flex justify-between"><span>Ngara Rewards ({order.loyaltyPointsRedeemed} points)</span><strong className="text-primary">−{formatKES(Math.floor(order.loyaltyPointsRedeemed / 10))}</strong></div>}
-            {fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery</span><strong>Confirmed via WhatsApp / Call</strong></div>}
+            {fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery</span><strong>{order.deliveryFeeWaived ? "FREE (Orders over KES 10,000)" : "Confirmed via WhatsApp / Call"}</strong></div>}
             <div className="mt-2 flex justify-between border-t pt-2"><span className="font-semibold">Total charged</span><strong>{formatKES(order.amountKes)}</strong></div>
           </div>
           <p className="text-sm" role="status" aria-live="polite">{message}</p>
@@ -331,10 +332,17 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               <Label htmlFor="delivery-address">Delivery address *</Label>
               <Input id="delivery-address" autoComplete="street-address" placeholder="Building name, street, house / office number or landmark" value={deliveryStreet} onChange={(event) => { setDeliveryStreet(event.target.value); setDeliveryFeeAcknowledged(false); }} maxLength={250} required className="h-12 px-4" />
             </div>
-            <div className="rounded-md border border-primary/20 bg-primary/5 p-3 text-xs">
-              <p className="font-semibold text-foreground">Delivery fee confirmed separately</p>
-              <p className="mt-1 text-muted-foreground">Our team will confirm your delivery fee and timing with you on WhatsApp or by phone before dispatch. The M-PESA prompt covers your ordered items only. Pay the delivery fee directly to the rider.</p>
-            </div>
+            {qualifiesForFreeNairobiDelivery ? (
+              <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-3 text-xs">
+                <p className="font-semibold text-emerald-700 dark:text-emerald-400">You've unlocked free Nairobi delivery!</p>
+                <p className="mt-1 text-muted-foreground">Your eligible items subtotal is at least KES 10,000. Confirm your Nairobi delivery address so our team can arrange dispatch. No delivery fee will be charged.</p>
+              </div>
+            ) : (
+              <div className="rounded-md border border-primary/20 bg-primary/5 p-3 text-xs">
+                <p className="font-semibold text-foreground">Delivery fee confirmed separately</p>
+                <p className="mt-1 text-muted-foreground">Our team will confirm your delivery fee and timing with you on WhatsApp or by phone before dispatch. The M-PESA prompt covers your ordered items only. Pay the delivery fee directly to the rider.</p>
+              </div>
+            )}
           </div>}
           {message && <p role="alert" aria-live="assertive" className="rounded-md border border-destructive/25 bg-destructive/5 p-3 text-sm text-destructive">{message}</p>}
           <Button type="button" onClick={() => setCheckoutStep(2)} disabled={fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5)} className="w-full">Continue to customer details</Button>
@@ -400,17 +408,17 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               {estimatedFirstOrderDiscountKes > 0 && <div className="flex justify-between text-primary"><span>Estimated first-order discount (5%)</span><strong>−{formatKES(estimatedFirstOrderDiscountKes)}</strong></div>}
               {requestFirstOrderDiscount && !emailVerified && <p className="text-xs text-muted-foreground">Your 5% offer will be calculated after email verification.</p>}
               {redeemLoyalty && <p className="text-xs text-muted-foreground">Your rewards balance and final redemption will be checked securely before the M-PESA prompt.</p>}
-              {fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery fee</span><strong>Not included — KES 0 added to this prompt</strong></div>}
+              {fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery fee</span><strong>{qualifiesForFreeNairobiDelivery ? "FREE (Orders over KES 10,000)" : "Quoted separately — not included in M-PESA"}</strong></div>}
               <div className="flex justify-between border-t pt-2 font-semibold">
                 <span>{amountNeedsServerValidation ? "Amount to pay" : estimatedFirstOrderDiscountKes > 0 ? "Estimated amount to pay" : "Amount to pay now"}</span>
                 <strong>{amountNeedsServerValidation ? "Confirmed before M-PESA prompt" : formatKES(estimatedAmountAfterFirstOrderDiscount)}</strong>
               </div>
             </div>
-            {fulfilment === "delivery" && <label className="flex cursor-pointer items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-relaxed"><input type="checkbox" checked={deliveryFeeAcknowledged} onChange={(event) => setDeliveryFeeAcknowledged(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I understand the M-PESA amount above covers products only. The delivery fee is separate, will be confirmed with me before dispatch, and is paid to the rider only after I agree to the fee.</span></label>}
+            {fulfilment === "delivery" && !qualifiesForFreeNairobiDelivery && <label className="flex cursor-pointer items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-relaxed"><input type="checkbox" checked={deliveryFeeAcknowledged} onChange={(event) => setDeliveryFeeAcknowledged(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I understand the M-PESA amount above covers products only. The delivery fee is separate, will be confirmed with me before dispatch, and is paid to the rider only after I agree to the fee.</span></label>}
             <label className="flex cursor-pointer items-start gap-2 rounded-md border p-3 text-xs leading-relaxed"><input type="checkbox" required checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I confirm I am 18 or older, or I am a parent/guardian placing this order and consenting to the processing of the child’s information needed to fulfil it.</span></label>
           </section>
           {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
-          <Button type="submit" disabled={busy || !ageGuardianConfirmed || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5 || !deliveryFeeAcknowledged))} className="h-12 w-full bg-green-600 text-white hover:bg-green-700">
+          <Button type="submit" disabled={busy || !ageGuardianConfirmed || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5 || (!qualifiesForFreeNairobiDelivery && !deliveryFeeAcknowledged)))} className="h-12 w-full bg-green-600 text-white hover:bg-green-700">
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Smartphone className="mr-2 h-4 w-4" />}
             {busy ? "Sending STK Push…" : redeemLoyalty || (requestFirstOrderDiscount && !emailVerified) ? "Continue to M-PESA payment" : "Pay " + formatKES(estimatedAmountAfterFirstOrderDiscount) + " via M-PESA STK"}
           </Button>
