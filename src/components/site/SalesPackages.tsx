@@ -1,4 +1,5 @@
-import { ArrowRight, BriefcaseBusiness, GraduationCap, Megaphone, Rocket } from "lucide-react";
+import { ArrowRight, BriefcaseBusiness, CalendarDays, GraduationCap, Megaphone, Rocket } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { waLink } from "@/lib/business";
 import { Button } from "@/components/ui/button";
 
@@ -20,6 +21,12 @@ const packages = [
     description: "A coordinated set of everyday printed materials for a professional workplace.",
     includes: ["Letterheads", "Branded envelopes", "Receipt or invoice books", "Business cards"],
     icon: BriefcaseBusiness,
+  },
+  {
+    name: "Event Branding Kit",
+    description: "Coordinate promotional and attendee materials for an event or exhibition.",
+    includes: ["Event flyers or programmes", "Posters or banners", "Name badges or lanyards quoted to specification", "Print-ready file check"],
+    icon: CalendarDays,
   },
   {
     name: "Student & Study Kit",
@@ -66,6 +73,11 @@ export function SalesPackages() {
               </Button>
             </article>
           ))}
+        </div>
+        <div className="mt-7 flex justify-center">
+          <Button asChild variant="outline" className="w-full sm:w-auto">
+            <Link to="/services/printing/ready-made-print-packages">Explore all package details and customise <ArrowRight className="ml-2 h-4 w-4" /></Link>
+          </Button>
         </div>
         <p className="mt-5 text-center text-xs text-muted-foreground">
           Package contents are starting points and can be adjusted. Final inclusions, artwork requirements, pricing and turnaround are confirmed in your quotation.
