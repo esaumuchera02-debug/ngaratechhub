@@ -90,5 +90,10 @@ export function AnnouncementBar() {
         <span className="hidden font-extrabold text-primary-foreground lg:inline">· Free Nairobi delivery over KES 10,000</span>
       </div>
     </div>
+    <div className="border-b border-border/60 bg-secondary text-secondary-foreground">
+      <div className="container-site flex min-h-8 items-center justify-center px-3 py-1.5 text-center text-[10px] font-medium sm:text-xs">
+        <span>Need it today? Ask us to confirm same-day studio pickup or CBD courier availability · M-PESA accepted.</span>
+      </div>
+    </div>
   );
 }
