@@ -82,6 +82,7 @@ export function MobileActionBar() {
 
 export function AnnouncementBar() {
   return (
+    <>
     <div className="min-h-10 bg-primary text-primary-foreground">
       <div className="container-site flex min-h-10 flex-nowrap items-center justify-center gap-2 overflow-hidden py-2 text-center text-[11px] font-medium sm:text-sm">
         <OpenStatus /><span aria-hidden className="hidden opacity-50 sm:inline">·</span><span className="hidden sm:inline">Ngara, Nairobi</span><span aria-hidden className="opacity-50">·</span>
@@ -95,5 +96,6 @@ export function AnnouncementBar() {
         <span>Need it today? Ask us to confirm same-day studio pickup or CBD courier availability · M-PESA accepted.</span>
       </div>
     </div>
+    </>
   );
 }
