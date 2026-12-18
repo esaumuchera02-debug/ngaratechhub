@@ -66,7 +66,7 @@ export function serviceFaqs(serviceName: string): ServiceFaq[] {
     : "Timing depends on the quantity, size and job requirements. Contact us with the details and we will confirm the collection time before starting.";
   const isLamination = serviceName === "Lamination";
   const locationFaq: ServiceFaq = isLamination
-    ? { q: "Where can I laminate documents near Ngara or Fig Tree?", a: "Visit Ngara Tech Hub at " + BUSINESS.location + ". We are opposite Qwetu Parklands. Use the Google Maps directions link below." }
+    ? { q: "Where can I get lamination near me in Ngara or Fig Tree?", a: "Visit Ngara Tech Hub at " + BUSINESS.location + ". We are opposite Qwetu Parklands. Use the Google Maps directions link below." }
     : { q: "Where can I get " + noun + " near me in Ngara, Nairobi?", a: "Visit Ngara Tech Hub at " + BUSINESS.location + ". We are opposite Qwetu Parklands. Use the Google Maps directions link below." };
   const timingFaq: ServiceFaq = isLamination
     ? { q: "How long does lamination take?", a: "Most small walk-in lamination jobs are completed in minutes while you wait. Larger quantities may take longer; contact us with the size and quantity to confirm." }
