@@ -25,6 +25,7 @@ const checkoutInput = z.object({
 
 
 const ONLINE_DISCOUNT_RATE = 0.05;
+const FREE_NAIROBI_DELIVERY_THRESHOLD_KES = 10_000;
 
 function signLoyaltyRedemptionAuthorization(userId: string, phone: string, expiresAt: number) {
   const secret = verificationSecret();
@@ -363,12 +364,17 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     }
 
     let deliveryFeeKes = 0;
+    let deliveryFeeWaived = false;
     let distanceKm: number | null = null;
     let normalizedAddress: string | null = null;
     if (data.fulfilmentMethod === "delivery") {
       normalizedAddress = data.deliveryAddress.trim();
       if (!data.deliveryZone || normalizedAddress.length < 5) throw new Error("Choose a delivery area and enter a complete delivery address.");
-      // Delivery is quoted manually after checkout. Never add a rider fee to the M-PESA prompt.
+      // Delivery remains excluded from the M-PESA prompt. For qualifying Nairobi
+      // orders, persist the free-delivery entitlement so it cannot be inferred from
+      // client-side cart values or accidentally applied to outside-Nairobi addresses.
+      deliveryFeeWaived = subtotal >= FREE_NAIROBI_DELIVERY_THRESHOLD_KES &&
+        ["ngara_cbd", "other_nairobi"].includes(data.deliveryZone);
       deliveryFeeKes = 0;
       distanceKm = null;
     }
@@ -411,6 +417,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       delivery_address: normalizedAddress,
       delivery_distance_km: distanceKm,
       delivery_fee_kes: deliveryFeeKes,
+      delivery_fee_waived: deliveryFeeWaived,
     };
     let { data: order, error: orderError } = await supabaseAdmin.from("orders").insert(orderPayload as any).select("id").single();
     // Partial unique indexes in migration 0023 serialize first-order discount claims
@@ -573,7 +580,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
           message: emailError instanceof Error ? emailError.message : "Unknown error",
         });
       }
-      return { orderId: order.id, checkoutRequestId: result.CheckoutRequestID, retryToken, amountKes, deliveryFeeKes, discountKes, loyaltyPointsRedeemed, distanceKm };
+      return { orderId: order.id, checkoutRequestId: result.CheckoutRequestID, retryToken, amountKes, deliveryFeeKes, deliveryFeeWaived, discountKes, loyaltyPointsRedeemed, distanceKm };
     } catch (error) {
       const providerMessage = error instanceof Error ? error.message : "Unknown error";
       console.error("[M-PESA] STK checkout failed", {
