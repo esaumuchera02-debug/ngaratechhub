@@ -37,8 +37,9 @@ export function CartProformaInvoice({ items, total }: { items: InvoiceItem[]; to
       <div class="notice"><strong>Important:</strong> This document is a proforma estimate only, not a tax invoice or proof of payment. Prices and stock are subject to final verification by Ngara Tech Hub. Delivery, where applicable, is confirmed separately; eligible Nairobi orders of KES 10,000 or more qualify for free Nairobi delivery under the current promotion. Please contact us to confirm the final quotation and payment instructions before making payment. No payment has been received or order marked as paid by generating this document.</div>
       <div class="footer">Thank you for considering Ngara Tech Hub. KRA PIN and bank-transfer instructions are not displayed because verified business details have not yet been configured for customer documents.</div>
       </main><script>window.addEventListener("load",()=>window.print());</script></body></html>`;
-    const popup = window.open("", "_blank", "noopener,noreferrer");
+    const popup = window.open("", "_blank");
     if (!popup) return;
+    popup.opener = null;
     popup.document.open();
     popup.document.write(documentHtml);
     popup.document.close();
