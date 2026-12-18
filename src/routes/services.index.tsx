@@ -18,9 +18,28 @@ import { StudentProjectPackager } from "@/components/site/StudentProjectPackager
 import { PHOTOS } from "@/lib/photos";
 
 export const Route = createFileRoute("/services/")({
-  head: () => ({
-    ...pageHead('/services', 'Printing at Ngara Tech Hub | Printing Services in Ngara, Nairobi', 'Explore printing services in Ngara, Nairobi: document and bulk printing, photocopying, campaign printing, business cards, posters, stickers, bottle labels and branding. Request a quote.', pexelsShare(357514)),
-  }),
+  head: () => {
+    const head = pageHead('/services', 'Printing at Ngara Tech Hub | Printing Services in Ngara, Nairobi', 'Explore printing services in Ngara, Nairobi: document and bulk printing, photocopying, campaign printing, business cards, posters, stickers, bottle labels and branding. Request a quote.', pexelsShare(357514));
+    return {
+      ...head,
+      scripts: [{
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "OfferCatalog",
+          "@id": "https://www.ngaratech.co.ke/services#offer-catalog",
+          name: "Academic and business print packages in Nairobi",
+          url: "https://www.ngaratech.co.ke/services",
+          itemListElement: [
+            { "@type": "Offer", name: "Thesis & Project Submission Kit", itemOffered: { "@type": "Service", name: "80gsm document printing, clear acetate covers and tape or spiral binding" }, description: "Black-and-white printing from KES 10 per page; binding and finishing quoted separately." },
+            { "@type": "Offer", name: "Past Papers & Revision Booklets", price: "2.50", priceCurrency: "KES", itemOffered: { "@type": "Service", name: "Double-sided black-and-white past papers and revision booklet printing" }, description: "From KES 2.50 per printed page at qualifying volume; 200-page combined minimum. Final rate depends on quantity." },
+            { "@type": "Offer", name: "Business Launch Stationery Pack", price: "5500", priceCurrency: "KES", itemOffered: { "@type": "Service", name: "200 business cards, 50 letterheads and 50 envelopes" } },
+            { "@type": "Offer", name: "Retail & Promotional Pack", itemOffered: { "@type": "Service", name: "A5 flyers and custom branded product stickers in custom sizes" } },
+          ],
+        }),
+      }],
+    };
+  },
   component: ServicesPage,
 });
 
@@ -497,6 +516,11 @@ function PrintBundles() {
                   className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
                   {bundle.action} <ArrowRight className="h-4 w-4" />
                 </a>
+              )}
+              {bundle.category === "academic" && (
+                <Link to="/services/academic-printing-ngara" className="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-md border px-4 py-2 text-sm font-semibold text-primary transition-colors hover:border-brand hover:bg-accent/40">
+                  Academic printing details <ArrowRight className="h-4 w-4" />
+                </Link>
               )}
             </div>
           </article>
