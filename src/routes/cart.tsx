@@ -8,6 +8,7 @@ import { CartItemList } from "@/components/site/CartItems";
 import { TrustBadges } from "@/components/site/TrustBadges";
 import { MpesaStkCheckout } from "@/components/site/MpesaStkCheckout";
 import { CartRecommendations } from "@/components/site/CartRecommendations";
+import { FreeDeliveryProgress } from "@/components/site/FreeDeliveryProgress";
 
 export const Route = createFileRoute("/cart")({
   head: () => {
@@ -57,6 +58,8 @@ function CartPage() {
         </div>
         {items.length > 0 && <ContinueShopping toShop={toShop} />}
       </div>
+
+      {ready && items.length > 0 && <div className="mt-5"><FreeDeliveryProgress items={items} /></div>}
 
       {!ready ? (
         <div className="mt-8 grid min-h-[min(560px,65vh)] gap-6 lg:grid-cols-[1fr_420px] lg:items-start" aria-label="Loading cart" aria-busy="true"><div className="space-y-4"><div className="h-7 w-40 animate-pulse rounded bg-surface" /><div className="h-28 animate-pulse rounded-xl bg-surface" /><div className="h-28 animate-pulse rounded-xl bg-surface" /></div><div className="h-[min(560px,65vh)] animate-pulse rounded-xl bg-surface" /></div>
