@@ -11,6 +11,8 @@ type SuggestedProduct = { id: string; name: string; price: number | null; image_
 export function CartRecommendations() {
   const { items, add } = useCart();
   const productIds = [...new Set(items.map((item) => item.productId).filter((id): id is string => Boolean(id)))];
+  const eligibleSubtotal = items.filter((item) => item.price != null && !item.pending?.length && (Boolean(item.productId) || !item.id.startsWith("svc-"))).reduce((sum, item) => sum + (item.price ?? 0) * item.qty, 0);
+  const remainingForFreeDelivery = Math.max(0, 10_000 - eligibleSubtotal);
   const { data = [] } = useQuery({
     queryKey: ["cart-companion-recommendations", productIds],
     enabled: productIds.length > 0,
@@ -28,7 +30,7 @@ export function CartRecommendations() {
   if (!data.length) return null;
   return <section className="mt-6 rounded-xl border bg-card p-4" aria-labelledby="cart-recommendations-title">
     <h2 id="cart-recommendations-title" className="font-bold">Complete your order</h2>
-    <p className="mt-1 text-xs text-muted-foreground">Accessories customers often purchase with items in your cart.</p>
+    <p className="mt-1 text-xs text-muted-foreground">{remainingForFreeDelivery > 0 ? `Add relevant accessories to your order — you're ${formatKES(remainingForFreeDelivery)} away from free Nairobi delivery.` : "Your order qualifies for free Nairobi delivery. These accessories may complete your setup."}</p>
     <div className="mt-3 grid grid-cols-2 gap-3">
       {data.map((item) => {
         const needsOptions = Boolean(item.compatible_models?.length || item.available_colours?.length);
