@@ -317,16 +317,28 @@ export const emailWalkInReceipt = createServerFn({ method: "POST" })
     if (!["paid", "processing", "ready_for_collection", "completed"].includes(order.status)) {
       throw new Error("A receipt can only be emailed after payment is confirmed.");
     }
-    // Receipts only go to the email already on the sale; one may be added if none is saved yet.
-    const savedEmail = order.customer_email?.trim().toLowerCase();
-    if (savedEmail && savedEmail !== data.email.toLowerCase()) {
-      throw new Error("This receipt can only be emailed to the address saved on the sale.");
+    // The first-time recipient capture and its audit record are committed atomically
+    // by a database function. Once set, the recipient cannot be changed by this action.
+    const requestedEmail = data.email.toLowerCase();
+    const savedEmail = order.customer_email?.trim().toLowerCase() || null;
+    if (savedEmail && savedEmail !== requestedEmail) {
+      throw new Error("This receipt can only be emailed to the address permanently saved on the sale.");
     }
-    const { error: saveError } = await supabaseAdmin.from("orders").update({
-      customer_email: data.email.toLowerCase(),
-      billing_email: data.email.toLowerCase(),
-    }).eq("id", order.id);
-    if (saveError) throw new Error("Could not save the customer's email address.");
+    if (!savedEmail) {
+      const { data: locked, error: lockError } = await (supabaseAdmin as any).rpc("lock_walk_in_receipt_email", {
+        p_order_id: order.id,
+        p_actor_user_id: context.userId,
+        p_recipient_email: requestedEmail,
+      });
+      if (lockError) throw new Error("Could not securely save and audit the customer's receipt email address.");
+      if (locked !== true) {
+        const { data: latestOrder, error: reloadError } = await supabaseAdmin.from("orders")
+          .select("customer_email").eq("id", order.id).maybeSingle();
+        if (reloadError || latestOrder?.customer_email?.trim().toLowerCase() !== requestedEmail) {
+          throw new Error("This receipt can only be emailed to the address permanently saved on the sale.");
+        }
+      }
+    }
     const { data: payments } = await supabaseAdmin.from("mpesa_payments")
       .select("id,status,mpesa_receipt_number,transaction_date")
       .eq("order_id", order.id).order("created_at", { ascending: false }).limit(1);
