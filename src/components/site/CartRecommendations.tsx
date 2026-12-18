@@ -23,7 +23,7 @@ export function CartRecommendations() {
         if (seen.has(item.id)) return false;
         seen.add(item.id);
         return true;
-      }).slice(0, 4) as SuggestedProduct[];
+      }).slice(0, 3) as SuggestedProduct[];
     },
     staleTime: 5 * 60 * 1000,
   });
