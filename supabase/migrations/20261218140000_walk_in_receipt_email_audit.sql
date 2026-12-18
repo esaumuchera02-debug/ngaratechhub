@@ -18,3 +18,44 @@ alter table public.walk_in_receipt_email_audit enable row level security;
 -- role bypasses RLS and is the only writer used by emailWalkInReceipt.
 revoke all on table public.walk_in_receipt_email_audit from anon, authenticated;
 grant all on table public.walk_in_receipt_email_audit to service_role;
+
+-- Atomically set the immutable recipient and record which administrator added it.
+create or replace function public.lock_walk_in_receipt_email(
+  p_order_id uuid,
+  p_actor_user_id uuid,
+  p_recipient_email text
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if p_recipient_email is null
+     or length(p_recipient_email) > 254
+     or p_recipient_email !~* '^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$' then
+    raise exception 'Invalid receipt email address';
+  end if;
+
+  update public.orders
+     set customer_email = lower(trim(p_recipient_email)),
+         billing_email = lower(trim(p_recipient_email))
+   where id = p_order_id
+     and customer_email is null;
+
+  if not found then
+    return false;
+  end if;
+
+  insert into public.walk_in_receipt_email_audit (
+    order_id, actor_user_id, recipient_email, action
+  ) values (
+    p_order_id, p_actor_user_id, lower(trim(p_recipient_email)), 'recipient_added'
+  );
+
+  return true;
+end;
+$$;
+
+revoke all on function public.lock_walk_in_receipt_email(uuid, uuid, text) from public, anon, authenticated;
+grant execute on function public.lock_walk_in_receipt_email(uuid, uuid, text) to service_role;
