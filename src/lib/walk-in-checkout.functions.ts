@@ -325,7 +325,7 @@ export const emailWalkInReceipt = createServerFn({ method: "POST" })
       throw new Error("This receipt can only be emailed to the address permanently saved on the sale.");
     }
     if (!savedEmail) {
-      const { data: locked, error: lockError } = await supabaseAdmin.rpc("lock_walk_in_receipt_email", {
+      const { data: locked, error: lockError } = await (supabaseAdmin as any).rpc("lock_walk_in_receipt_email", {
         p_order_id: order.id,
         p_actor_user_id: context.userId,
         p_recipient_email: requestedEmail,
