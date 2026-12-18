@@ -9,6 +9,7 @@ import { TrustBadges } from "@/components/site/TrustBadges";
 import { MpesaStkCheckout } from "@/components/site/MpesaStkCheckout";
 import { CartRecommendations } from "@/components/site/CartRecommendations";
 import { FreeDeliveryProgress } from "@/components/site/FreeDeliveryProgress";
+import { CartProformaInvoice } from "@/components/site/CartProformaInvoice";
 
 export const Route = createFileRoute("/cart")({
   head: () => {
@@ -105,6 +106,7 @@ function CartPage() {
             </div>
 
             <div className="mt-5 border-t pt-4"><TrustBadges compact /></div>
+            <CartProformaInvoice items={items} total={total} />
             <div id="online-checkout" ref={checkoutRef} className="scroll-mt-24"><MpesaStkCheckout items={items} /></div>
             <button onClick={clear} className="mt-3 w-full rounded-md py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive lg:hidden">Clear cart</button>
           </aside>
