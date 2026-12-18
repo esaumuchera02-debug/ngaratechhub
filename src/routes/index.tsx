@@ -17,7 +17,6 @@ import { useFlowReveal } from "@/hooks/use-flow-reveal";
 import { FindUsStrip, RealWorkGallery } from "@/components/site/HomeExtras";
 import { StudentPrintShortcut } from "@/components/site/StudentPrintShortcut";
 import { PopularServices, FeaturedProducts } from "@/components/site/HomeHighlights";
-import { HomepageQuickActionCard } from "@/components/site/HomepageQuickActionCard";
 import { productsQuery } from "@/lib/products";
 import { CustomerReviewWall, homepageReviewsQuery } from "@/components/site/CustomerReviewWall";
 import { CampusEssentials } from "@/components/site/CampusEssentials";
@@ -58,7 +57,7 @@ function Index() {
           <img src={PHOTOS.heroDesktop} alt="Commercial printing press stacking freshly printed sheets" fetchPriority="high" decoding="async" width={2400} height={1142} className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
         </picture>
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-background/88 via-background/70 to-background/55 md:bg-gradient-to-r md:from-background md:via-background/78 md:to-background/20" />
-        <div className="container-site grid w-full items-center gap-8 py-9 sm:py-12 md:min-h-[580px] md:grid-cols-[1.05fr_0.95fr] md:gap-10 md:py-14 lg:gap-14">
+        <div className="container-site flex w-full items-center py-9 sm:py-12 md:min-h-[580px] md:py-14">
           <div className="fade-up w-full max-w-2xl">
             <div className="mb-4 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border bg-background/85 px-3 py-2 text-xs font-semibold shadow-sm">
               <OpenStatus className="text-foreground" />
@@ -84,9 +83,6 @@ function Index() {
               <span className="inline-flex items-center gap-1.5 rounded-full border bg-background/80 px-3 py-2 text-xs font-semibold"><span className="h-1.5 w-1.5 rounded-full bg-brand" /> Bulk discounts</span>
               <span className="inline-flex items-center gap-1.5 rounded-full border bg-background/80 px-3 py-2 text-xs font-semibold"><span className="h-1.5 w-1.5 rounded-full bg-brand" /> M-PESA · Card · Cash</span>
             </div>
-          </div>
-          <div className="fade-up w-full md:py-3">
-            <HomepageQuickActionCard />
           </div>
         </div>
       </section>
