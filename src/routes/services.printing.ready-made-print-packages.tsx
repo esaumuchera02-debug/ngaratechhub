@@ -28,6 +28,7 @@ export const Route = createFileRoute("/services/printing/ready-made-print-packag
     return {
       ...head,
       scripts: [
+        { type: "application/ld+json", children: JSON.stringify(localBusinessJsonLd) },
         { type: "application/ld+json", children: JSON.stringify({
           "@context": "https://schema.org", "@type": "BreadcrumbList",
           itemListElement: [
