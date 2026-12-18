@@ -1,5 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Menu, ShoppingBag, User, X } from "lucide-react";
+import { Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { CommandDialog, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem, CommandShortcut } from "@/components/ui/command";
 import { useEffect, useState, type CSSProperties } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Logo } from "./Logo";
@@ -21,8 +22,28 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [signedIn, setSignedIn] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { count } = useCart();
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const quickLinks = [
+    { label: "Ready-Made Print Packages", keywords: "bundles startup branding marketing corporate student print", to: "/services/printing/ready-made-print-packages" },
+    { label: "All Printing Services", keywords: "printing photocopying scanning services", to: "/services" },
+    { label: "Bulk Printing Calculator", keywords: "bulk pages price calculator", to: "/services/printing/bulk-printing" },
+    { label: "Shop Phone Accessories", keywords: "shop chargers cases cables earbuds", to: "/shop" },
+    { label: "Contact Ngara Tech Hub", keywords: "contact location directions whatsapp", to: "/contact" },
+  ] as const;
 
   useEffect(() => {
     let mounted = true;
@@ -71,6 +92,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-2">
+          <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search services and pages" title="Search (Ctrl+K / ⌘K)" className="inline-flex h-10 w-10 items-center justify-center rounded-md transition-colors hover:bg-secondary active:scale-95"><Search className="h-5 w-5" /></button>
           <ThemeToggle />
           <Link to="/account" aria-label="My Account / Orders" title="My Orders & Files"
             className="relative inline-flex h-10 w-10 items-center justify-center rounded-md transition-colors duration-200 hover:bg-secondary active:scale-95">
@@ -104,6 +126,20 @@ export function SiteHeader() {
           </a>
         </nav>
       </div>
+      <CommandDialog open={searchOpen} onOpenChange={setSearchOpen}>
+        <CommandInput placeholder="Search services, packages and pages…" />
+        <CommandList>
+          <CommandEmpty>No matching pages found.</CommandEmpty>
+          <CommandGroup heading="Quick links">
+            {quickLinks.map((item) => (
+              <CommandItem key={item.to} value={item.label + " " + item.keywords} onSelect={() => { setSearchOpen(false); window.location.assign(item.to); }}>
+                <Search className="h-4 w-4" /> {item.label}
+                {item.label === "Ready-Made Print Packages" && <CommandShortcut>New</CommandShortcut>}
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        </CommandList>
+      </CommandDialog>
     </header>
   );
 }
