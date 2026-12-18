@@ -20,6 +20,7 @@ import { PopularServices, FeaturedProducts } from "@/components/site/HomeHighlig
 import { productsQuery } from "@/lib/products";
 import { CustomerReviewWall, homepageReviewsQuery } from "@/components/site/CustomerReviewWall";
 import { CampusEssentials } from "@/components/site/CampusEssentials";
+import { SalesPackages } from "@/components/site/SalesPackages";
 
 export const Route = createFileRoute("/")({
   head: () => {
@@ -92,6 +93,7 @@ function Index() {
       <StudentPrintShortcut />
       <CampusEssentials />
       <PopularServices />
+      <SalesPackages />
       <FeaturedProducts products={products} />
       <CustomerReviewWall />
       <RealWorkGallery />
