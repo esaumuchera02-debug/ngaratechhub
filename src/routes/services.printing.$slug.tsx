@@ -36,18 +36,7 @@ export const Route = createFileRoute("/services/printing/$slug")({
             { "@type": "ListItem", position: 3, name: service.name, item: `${SITE_URL}${path}` },
           ],
         }),
-      }, ...(service.name === "Lamination" ? [{
-        type: "application/ld+json",
-        children: JSON.stringify({
-          "@context": "https://schema.org",
-          "@type": "FAQPage",
-          mainEntity: [
-            { "@type": "Question", name: "Where can I laminate documents near Ngara or Fig Tree?", acceptedAnswer: { "@type": "Answer", text: "Ngara Tech Hub provides ID, A4 and A3 lamination at Highlands Plaza, Ground Floor, opposite Qwetu Parklands in Ngara, Nairobi. Open daily from 9:00 AM to 7:00 PM." } },
-            { "@type": "Question", name: "How long does lamination take?", acceptedAnswer: { "@type": "Answer", text: "Most walk-in lamination jobs are handled while you wait. Timing depends on the size and quantity." } },
-            { "@type": "Question", name: "What sizes can I laminate?", acceptedAnswer: { "@type": "Answer", text: "We laminate ID-size documents, A4 documents and A3 plans. Bulk quantities can be quoted separately." } }
-          ]
-        }),
-      }] : []), {
+      }, {
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",
@@ -118,14 +107,6 @@ function ServicePage() {
               <a href={waLink("Hello Ngara Tech Hub, I'd like to confirm lamination for my document. Please advise on availability.")} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-lg border px-4 text-sm font-bold hover:border-brand">Ask about lamination</a>
             </div>
             <p className="mt-4 text-sm font-semibold">Lamination rates: ID KES 50 · A4 KES 70 · A3 KES 100. Printing is charged separately.</p>
-          </section>
-          <section className="mt-8">
-            <h2 className="display text-2xl sm:text-3xl">Lamination near me – frequently asked questions</h2>
-            <div className="mt-4 grid gap-3">
-              <article className="rounded-lg border bg-card p-4"><h3 className="font-bold">Where can I laminate documents near Ngara or Fig Tree?</h3><p className="mt-2 text-sm text-muted-foreground">Visit Ngara Tech Hub at Highlands Plaza, Ground Floor, opposite Qwetu Parklands, Ngara. We are open daily from 9:00 AM to 7:00 PM.</p></article>
-              <article className="rounded-lg border bg-card p-4"><h3 className="font-bold">How long does lamination take?</h3><p className="mt-2 text-sm text-muted-foreground">Most small walk-in lamination jobs are completed in minutes while you wait. Larger quantities may take longer.</p></article>
-              <article className="rounded-lg border bg-card p-4"><h3 className="font-bold">What sizes do you laminate?</h3><p className="mt-2 text-sm text-muted-foreground">We laminate ID cards and documents, A4 sheets and A3 plans. Bulk lamination is available on quotation.</p></article>
-            </div>
           </section>
         </>
       )}

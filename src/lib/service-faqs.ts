@@ -64,11 +64,18 @@ export function serviceFaqs(serviceName: string): ServiceFaq[] {
   const timing = detail?.printJob
     ? "The available production options are Standard (3 days), Express (2 days) and Rush (24 hours in Nairobi). The final collection time is confirmed with you before production."
     : "Timing depends on the quantity, size and job requirements. Contact us with the details and we will confirm the collection time before starting.";
+  const isLamination = serviceName === "Lamination";
+  const locationFaq: ServiceFaq = isLamination
+    ? { q: "Where can I get lamination near me in Ngara or Fig Tree?", a: "Visit Ngara Tech Hub at " + BUSINESS.location + ". We are opposite Qwetu Parklands. Use the Google Maps directions link below." }
+    : { q: "Where can I get " + noun + " near me in Ngara, Nairobi?", a: "Visit Ngara Tech Hub at " + BUSINESS.location + ". We are opposite Qwetu Parklands. Use the Google Maps directions link below." };
+  const timingFaq: ServiceFaq = isLamination
+    ? { q: "How long does lamination take?", a: "Most small walk-in lamination jobs are completed in minutes while you wait. Larger quantities may take longer; contact us with the size and quantity to confirm." }
+    : { q: "How quickly can my " + noun + " order be ready?", a: timing };
   return [
-    { q: "Where can I get " + noun + " near me in Ngara, Nairobi?", a: "Visit Ngara Tech Hub at " + BUSINESS.location + ". We are opposite Qwetu Parklands. Use the Google Maps directions link below." },
-    { q: "How quickly can my " + noun + " order be ready?", a: timing },
+    locationFaq,
+    timingFaq,
     { q: "How do I send my files or place an order?", a: "Use this page's order builder, WhatsApp us at " + BUSINESS.phoneDisplay + ", email " + BUSINESS.email + ", or bring files on a flash drive to the counter. Please wait for our confirmation before assuming a job is in production." },
     ...(specific[serviceName] ?? []),
-    { q: "Where exactly is Ngara Tech Hub and when are you open?", a: "We are at " + BUSINESS.location + ". Opening hours: " + BUSINESS.hours.map((h) => h.days + ": " + h.time).join("; ") + "." },
+    ...(!isLamination ? [{ q: "Where exactly is Ngara Tech Hub and when are you open?", a: "We are at " + BUSINESS.location + ". Opening hours: " + BUSINESS.hours.map((h) => h.days + ": " + h.time).join("; ") + "." }] : []),
   ];
 }
