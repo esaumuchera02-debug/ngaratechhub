@@ -18,7 +18,7 @@ export function HomepageQuickActionCard() {
   const detail = SERVICE_DETAILS[service];
   const price = cardPrice(detail);
   const slug = SERVICE_SLUGS[service];
-  const priceLabel = price === undefined ? "Get a quick quote" : `From ${formatKES(price)} / ${detail.unit}`;
+  const priceLabel = service === "Bulk Printing" ? "KES 4 / page · single-sided" : price === undefined ? "Get a quick quote" : `From ${formatKES(price)} / ${detail.unit}`;
   const message = [
     "Hello Ngara Tech Hub, I'd like to enquire about printing.",
     `Service: ${selected.label}`,
@@ -68,7 +68,7 @@ export function HomepageQuickActionCard() {
           </Link>
         </Button>
       </div>
-      <p className="mt-2 text-center text-[11px] text-muted-foreground">Send your PDF or document to ${BUSINESS.phoneDisplay} · collect in Ngara</p>
+      <p className="mt-2 text-center text-[11px] text-muted-foreground">Send your PDF or document to {BUSINESS.phoneDisplay} · collect in Ngara</p>
 
       <div className="mt-5 flex items-center gap-3 rounded-xl border bg-background/75 p-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><Smartphone className="h-5 w-5" /></span>
