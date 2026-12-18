@@ -3,12 +3,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, BriefcaseBusiness, GraduationCap, Megaphone, MessageCircle, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { waLink } from "@/lib/business";
-import { pageHead, SITE_URL, pexelsShare } from "@/lib/seo";
+import { pageHead, SITE_URL, pexelsShare, localBusinessJsonLd } from "@/lib/seo";
 
 const PACKAGES = [
   { name: "Startup Branding Kit", audience: "For new businesses", description: "Bring your core identity and first customer-facing materials together.", icon: Rocket, includes: ["Business cards", "Letterhead artwork", "Logo or brand artwork consultation", "Social profile artwork"] },
   { name: "Business Marketing Kit", audience: "For promotions and launches", description: "Coordinate printed materials for your next campaign, promotion or event.", icon: Megaphone, includes: ["Flyers or brochures", "Business cards", "Poster or promotional artwork", "Print-ready file check"] },
   { name: "Corporate Office Kit", audience: "For everyday office use", description: "Keep essential business stationery consistent across your team.", icon: BriefcaseBusiness, includes: ["Letterheads", "Branded envelopes", "Receipt or invoice books", "Business cards"] },
+  { name: "Event Branding Kit", audience: "For events and exhibitions", description: "Bring event promotion and attendee materials together in one coordinated print enquiry.", icon: Megaphone, includes: ["Event flyers or programmes", "Posters or banners", "Name badges or lanyards quoted to specification", "Print-ready artwork check"] },
   { name: "Student & Study Kit", audience: "For coursework and projects", description: "Bring related study and project documents into one print enquiry.", icon: GraduationCap, includes: ["Bulk document printing", "Photocopying", "Binding options", "Lamination where required"] },
 ] as const;
 
