@@ -317,37 +317,25 @@ export const emailWalkInReceipt = createServerFn({ method: "POST" })
     if (!["paid", "processing", "ready_for_collection", "completed"].includes(order.status)) {
       throw new Error("A receipt can only be emailed after payment is confirmed.");
     }
-    // The receipt recipient is immutable once captured. If no email was saved at sale
-    // creation, the first receipt request may add one; concurrent requests cannot
-    // overwrite it because the update is conditional on customer_email IS NULL.
+    // The first-time recipient capture and its audit record are committed atomically
+    // by a database function. Once set, the recipient cannot be changed by this action.
     const requestedEmail = data.email.toLowerCase();
     const savedEmail = order.customer_email?.trim().toLowerCase() || null;
     if (savedEmail && savedEmail !== requestedEmail) {
       throw new Error("This receipt can only be emailed to the address permanently saved on the sale.");
     }
     if (!savedEmail) {
-      const { data: lockedOrder, error: lockError } = await supabaseAdmin.from("orders")
-        .update({ customer_email: requestedEmail, billing_email: requestedEmail })
-        .eq("id", order.id).is("customer_email", null)
-        .select("id").maybeSingle();
-      if (lockError) throw new Error("Could not lock the customer's receipt email address.");
-      if (!lockedOrder) {
-        // Another request may have won the lock. Reload and allow only the same recipient.
+      const { data: locked, error: lockError } = await supabaseAdmin.rpc("lock_walk_in_receipt_email", {
+        p_order_id: order.id,
+        p_actor_user_id: context.userId,
+        p_recipient_email: requestedEmail,
+      });
+      if (lockError) throw new Error("Could not securely save and audit the customer's receipt email address.");
+      if (locked !== true) {
         const { data: latestOrder, error: reloadError } = await supabaseAdmin.from("orders")
           .select("customer_email").eq("id", order.id).maybeSingle();
         if (reloadError || latestOrder?.customer_email?.trim().toLowerCase() !== requestedEmail) {
           throw new Error("This receipt can only be emailed to the address permanently saved on the sale.");
-        }
-      } else {
-        const { error: auditError } = await supabaseAdmin.from("walk_in_receipt_email_audit").insert({
-          order_id: order.id,
-          actor_user_id: context.userId,
-          recipient_email: requestedEmail,
-          action: "recipient_added",
-        });
-        if (auditError) {
-          // Fail closed: do not send to an address whose capture was not audited.
-          throw new Error("The receipt email was saved, but its audit record could not be written. Contact support before sending.");
         }
       }
     }
