@@ -13,7 +13,7 @@ describe("Search indexing policy", () => {
   });
 
   it("uses a self-referencing published canonical for each public page", () => {
-    for (const path of ["/", "/shop", "/services", "/about", "/contact", ...Object.values(SERVICE_SLUGS).map((slug) => `/services/printing/${slug}`)]) {
+    for (const path of ["/", "/shop", "/services", "/about", "/contact", "/services/academic-printing-ngara", ...Object.values(SERVICE_SLUGS).map((slug) => `/services/printing/${slug}`)]) {
       const head = pageHead(path, path, "Page description");
       expect(head.links).toEqual([{ rel: "canonical", href: `${SITE_URL}${path}` }]);
       expect(head.meta).toContainEqual({ name: "robots", content: "index, follow" });
@@ -26,10 +26,10 @@ describe("Search indexing policy", () => {
     }
   });
 
-  it("lists exactly the 31 public content URLs, excluding cart and admin", () => {
+  it("lists exactly the 32 public content URLs, excluding cart and admin", () => {
     const urls = STATIC_PATHS.map(([path]) => `${SITE_URL}${path}`);
-    const paths = ["/", "/services", "/construction-printing-nairobi", "/services/bulk-printing-ngara", "/services/photocopying-ngara", "/shop", "/about", "/contact", "/privacy", "/cookies", "/terms", "/refunds", "/services/printing/ready-made-print-packages", ...Object.values(SERVICE_SLUGS).map((slug) => `/services/printing/${slug}`)];
-    expect(urls).toHaveLength(31);
+    const paths = ["/", "/services", "/construction-printing-nairobi", "/services/bulk-printing-ngara", "/services/photocopying-ngara", "/shop", "/about", "/contact", "/privacy", "/cookies", "/terms", "/refunds", "/services/printing/ready-made-print-packages", "/services/academic-printing-ngara", ...Object.values(SERVICE_SLUGS).map((slug) => `/services/printing/${slug}`)];
+    expect(urls).toHaveLength(32);
     expect(new Set(urls)).toEqual(new Set(paths.map((path) => `${SITE_URL}${path}`)));
     expect(urls).not.toContain(`${SITE_URL}/cart`);
     expect(urls).not.toContain(`${SITE_URL}/admin`);
