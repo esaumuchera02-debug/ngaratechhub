@@ -25,6 +25,7 @@ export const STATIC_PATHS = [
   ["/services/printing/brochures", "0.8"],
   ["/services/printing/campaign-printing", "0.8"],
   ["/services/printing/corporate-branding", "0.8"],
+  ["/services/printing/ready-made-print-packages", "0.8"],
   ["/services/printing/phone-accessories", "0.8"],
   ["/shop", "0.9"],
   ["/about", "0.6"],
