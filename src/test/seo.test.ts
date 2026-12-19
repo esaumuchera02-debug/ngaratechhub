@@ -51,6 +51,6 @@ describe("Search indexing policy", () => {
     expect(localBusinessJsonLd.openingHoursSpecification.dayOfWeek).toHaveLength(7);
     expect(localBusinessJsonLd.openingHoursSpecification.opens).toBe("09:00");
     expect(localBusinessJsonLd.openingHoursSpecification.closes).toBe("19:00");
-    expect(localBusinessJsonLd.paymentAccepted).toBe("M-PESA, Card, Cash");
+    expect(localBusinessJsonLd.paymentAccepted).toBe("M-PESA, Cash");
   });
 });
