@@ -239,6 +239,14 @@ describe("WhatsApp order message", () => {
 
 describe("stickers are priced by size and finishing", () => {
   const d = get("Stickers & Product Labels");
+  it("keeps A4 sheet-layout pricing out of all customer-facing copy", () => {
+    expect(d.about).not.toMatch(/A4|per sheet|pieces fit/i);
+    expect(d.includes.join(" ")).not.toMatch(/A4|per sheet|pieces fit/i);
+    const quote = quoteOrder(d, { selected: base(d), quantity: 100, size: "5 × 7 cm" });
+    expect(quote.lines.map((line) => line.label).join(" ")).not.toMatch(/A4|per sheet|pieces fit/i);
+    const message = buildOrderMessage({ service: "Stickers & Product Labels", detail: d, state: { selected: base(d), quantity: 100, size: "5 × 7 cm" } });
+    expect(message).not.toMatch(/A4|per sheet|pieces fit|KES 30/i);
+  });
   it("has no fixed price", () => expect(quoteOrder(d, { selected: base(d), quantity: 100 }).total).toBe(0));
   it("sends size and finishing in the order", () => {
     const msg = buildOrderMessage({ service: "Stickers & Product Labels", detail: d, state: { selected: { ...base(d), Finishing: "Gloss" }, quantity: 100, size: "5 × 7 cm" } });
