@@ -268,7 +268,7 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
               updated_at: now,
             }).eq("id", payment.id).in("status", ["initiated", "pending"]);
             if (paymentError) throw new Error("Could not record the verified payment.");
-            const { data: confirmed, error: confirmationError } = await (supabaseAdmin as any).rpc("confirm_mpesa_order_payment", {
+            const { data: confirmed, error: confirmationError } = await confirmOrderPayment(supabaseAdmin, {
               p_order_id: payment.order_id,
               p_payment_id: payment.id,
               p_receipt: details.receipt,
