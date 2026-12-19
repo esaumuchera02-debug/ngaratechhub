@@ -29,7 +29,7 @@ function AuthPage() {
     try {
       if (mode === "forgot") {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/auth`,
+          redirectTo: `${window.location.origin}/account`,
         });
         if (error) { toast.error(error.message); return; }
         toast.success("Password reset instructions sent. Check your email.");
