@@ -175,7 +175,7 @@ export const generatePrivacyDataExport = createServerFn({ method: "POST" })
       return result.data ?? [];
     };
 
-    const [emailOrders, phoneOrders, printJobsByEmail, printJobsByPhone, emailLedger, phoneLedger, whatsappConsent, referralsByEmail, referralsByPhone, welcomeSignups] = await Promise.all([
+    const [emailOrders, phoneOrders, printJobsByEmail, printJobsByPhone, emailLedger, phoneLedger, whatsappConsent, referralsByEmail, referralsByPhone, welcomeSignups, cartsByEmail, cartsByPhone, preferencesByEmail, preferencesByPhone] = await Promise.all([
       byEmail("orders", "id,customer_name,customer_email,customer_phone,items,amount_kes,status,created_at,paid_at,fulfilment_method,delivery_address,delivery_distance_km,delivery_fee_kes,delivery_zone,discount_kes", "customer_email"),
       byPhone("orders", "id,customer_name,customer_email,customer_phone,items,amount_kes,status,created_at,paid_at,fulfilment_method,delivery_address,delivery_distance_km,delivery_fee_kes,delivery_zone,discount_kes", "customer_phone"),
       email ? (async () => { const r = await db.from("enquiries").select("id,name,email,phone,kind,service,message,created_at,print_reference,print_status,quote_kes,deposit_kes,print_updated_at,attachments").in("email", [email, email.toUpperCase()]).limit(1000); if (r.error) throw new Error("Print and enquiry records could not be included. No partial export was created."); return r.data ?? []; })() : Promise.resolve([]),
@@ -186,10 +186,16 @@ export const generatePrivacyDataExport = createServerFn({ method: "POST" })
       email ? (async () => { const r = await db.from("customer_referrals").select("id,referrer_email,referrer_phone,referral_code,referred_email,referred_phone,status,qualifying_order_id,created_at,attributed_at,rewarded_at").or(`referrer_email.eq.${email},referred_email.eq.${email}`).limit(1000); if (r.error) throw new Error("Referral records could not be included. No partial export was created."); return r.data ?? []; })() : Promise.resolve([]),
       phone ? (async () => { const r = await db.from("customer_referrals").select("id,referrer_email,referrer_phone,referral_code,referred_email,referred_phone,status,qualifying_order_id,created_at,attributed_at,rewarded_at").or(`referrer_phone.eq.${phone},referred_phone.eq.${phone}`).limit(1000); if (r.error) throw new Error("Phone-linked referral records could not be included. No partial export was created."); return r.data ?? []; })() : Promise.resolve([]),
       byEmail("welcome_offer_signups", "first_name,email,phone,whatsapp_marketing_opt_in,source,created_at"),
+      byEmail("abandoned_carts", "id,customer_email,customer_phone,customer_name,cart_items,subtotal_kes,consented_at,last_reminder_at,recovered_order_id,status,created_at,updated_at"),
+      byPhone("abandoned_carts", "id,customer_email,customer_phone,customer_name,cart_items,subtotal_kes,consented_at,last_reminder_at,recovered_order_id,status,created_at,updated_at", "customer_phone"),
+      byEmail("customer_preferences", "id,email,phone,marketing_opt_in,abandoned_cart_opt_in,updated_at"),
+      byPhone("customer_preferences", "id,email,phone,marketing_opt_in,abandoned_cart_opt_in,updated_at", "phone"),
     ]);
 
     const printJobs = [...new Map([...printJobsByEmail, ...printJobsByPhone].map((row: any) => [row.id, row])).values()];
     const orders = [...new Map([...emailOrders, ...phoneOrders].map((row: any) => [row.id, row])).values()];
+    const abandonedCartRecords = [...new Map([...cartsByEmail, ...cartsByPhone].map((row: any) => [row.id, row])).values()];
+    const customerPreferences = [...new Map([...preferencesByEmail, ...preferencesByPhone].map((row: any) => [row.id, row])).values()];
     const orderIds = orders.map((row: any) => row.id);
     let payments: any[] = [];
     if (orderIds.length) {
@@ -220,11 +226,14 @@ export const generatePrivacyDataExport = createServerFn({ method: "POST" })
         referralRecords: referrals,
         whatsappMarketingConsent: whatsappConsent,
         welcomeOfferSignups: welcomeSignups,
+        abandonedCartRecords,
+        customerPreferences,
       },
       notes: [
         "This export contains records linked to the verified email address and/or verified phone number on the signed-in account.",
         "Payment callback payloads, authentication secrets, passwords, access tokens, and private file contents are not included.",
         "Artwork and order attachments are represented by stored metadata only; original file contents are not embedded in this JSON report.",
+        "Abandoned-cart recovery tokens and other security secrets are not included; cart contents, consent and customer preference records are included.",
       ],
     };
     const generatedAt = new Date().toISOString();
