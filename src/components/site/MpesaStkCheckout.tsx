@@ -141,6 +141,14 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const eligible = items.length > 0 && !mixedCart && items.every((item) =>
     (item.printOrder || cartProductId(item) !== null) && item.price != null && !item.pending?.length
   );
+  useEffect(() => {
+    if (hasPrinting && fulfilment === "delivery") {
+      setFulfilment("pickup");
+      setDeliveryZone("");
+      setDeliveryStreet("");
+      setDeliveryFeeAcknowledged(false);
+    }
+  }, [hasPrinting, fulfilment]);
   if (!eligible) return (
     <section className="mt-4 rounded-xl border bg-card p-4" aria-label="Online checkout availability">
       <h3 className="font-semibold">{mixedCart ? "Please separate printing and accessories" : "Online checkout unavailable for this cart"}</h3>
@@ -342,14 +350,14 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               <h3 className="mb-4 text-base font-semibold">Delivery</h3>
               <fieldset className="space-y-2 border-0 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <legend className="px-1 text-sm font-semibold">1. Fulfilment</legend>
-            <p className="text-xs text-muted-foreground">Choose free shop pickup or delivery. Delivery charges are confirmed separately before dispatch.</p>
+            <p className="text-xs text-muted-foreground">{hasPrinting ? "Printing orders use shop pickup for online payment. Arrange delivery with our team on WhatsApp after the job is confirmed." : "Choose free shop pickup or delivery. Delivery charges are confirmed separately before dispatch."}</p>
             <div className="grid grid-cols-2 gap-2">
               <button type="button" onClick={() => { setFulfilment("pickup"); setMessage(""); }} aria-pressed={fulfilment === "pickup"} className={`rounded-lg border p-3 text-left transition-colors ${fulfilment === "pickup" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
                 <Store className="mb-2 h-5 w-5 text-primary" /><span className="block text-sm font-semibold">Shop pickup</span><span className="mt-1 block text-xs text-muted-foreground">Free</span>
               </button>
-              <button type="button" onClick={() => { setFulfilment("delivery"); setMessage(""); }} aria-pressed={fulfilment === "delivery"} className={`rounded-lg border p-3 text-left transition-colors ${fulfilment === "delivery" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
+              {!hasPrinting && <button type="button" onClick={() => { setFulfilment("delivery"); setMessage(""); }} aria-pressed={fulfilment === "delivery"} className={`rounded-lg border p-3 text-left transition-colors ${fulfilment === "delivery" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
                 <Truck className="mb-2 h-5 w-5 text-primary" /><span className="block text-sm font-semibold">Delivery</span><span className="mt-1 block text-xs text-muted-foreground">Fee confirmed separately</span>
-              </button>
+              </button>}
             </div>
           </fieldset>
           {fulfilment === "delivery" && <div className="space-y-3 border-t py-3 sm:rounded-lg sm:border sm:p-3">
