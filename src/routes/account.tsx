@@ -375,7 +375,14 @@ function CustomerAccountPage() {
       const phone = `+${normalizeKenyanPhone(rewardsPhone)}`;
       const { error: otpError } = await supabase.auth.signInWithOtp({
         phone,
-        options: { shouldCreateUser: true },
+        options: {
+          shouldCreateUser: true,
+          data: {
+            age_guardian_confirmation: true,
+            age_guardian_confirmation_version: "2026-12-14",
+            age_guardian_confirmed_at: new Date().toISOString(),
+          },
+        },
       });
       if (otpError) throw otpError;
       setRewardsPhone(phone);
@@ -568,6 +575,10 @@ function CustomerAccountPage() {
               <p className="mt-1 text-sm leading-6 text-muted-foreground">No email, password or separate account form needed. Verify your mobile number by SMS to see the rewards already earned on it.</p>
             </div>
           </div>
+          <label className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+            <input type="checkbox" checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" />
+            <span>I confirm I am 18 or older, or I am the parent/guardian consenting to the processing of the account holder's information. <a href="/privacy" className="font-semibold underline">Privacy Policy</a>.</span>
+          </label>
           <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto]">
             <label className="block text-sm font-semibold">
               Kenyan mobile number
@@ -577,7 +588,7 @@ function CustomerAccountPage() {
                 className="mt-1.5 h-12 w-full rounded-xl border border-border bg-background px-3 text-base font-normal text-foreground outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:opacity-70" />
             </label>
             {!rewardsOtpSent ? (
-              <button type="button" onClick={() => void sendRewardsOtp()} disabled={rewardsOtpBusy || rewardsPhone.trim().length < 9}
+              <button type="button" onClick={() => void sendRewardsOtp()} disabled={rewardsOtpBusy || rewardsPhone.trim().length < 9 || !ageGuardianConfirmed}
                 className="mt-auto inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
                 {rewardsOtpBusy ? "Sending code…" : "Send SMS code"}
               </button>
