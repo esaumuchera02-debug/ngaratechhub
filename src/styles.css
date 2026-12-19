@@ -911,10 +911,10 @@ html.dark .admin-main h1,html.dark .admin-main h2,.dark .admin-main h1,.dark .ad
 .account-portal .account-content textarea:focus {
   border-color: #4AB1EC; outline: 3px solid rgba(74,177,236,.16); outline-offset: 0;
 }
-.account-portal .account-login-visual { background: #000; border-color: #171717; }
-.account-portal .account-login-visual img { opacity: .12; filter: grayscale(1); }
+.account-portal .account-login-visual { background: #111820; border-color: #171717; }
+.account-portal .account-login-visual img { opacity: .82 !important; filter: none !important; }
 .account-portal .account-login-visual > div:nth-child(2) {
-  background: linear-gradient(145deg,rgba(0,0,0,.76),rgba(0,0,0,.94)) !important;
+  background: linear-gradient(180deg,rgba(0,0,0,.32),rgba(0,0,0,.18) 42%,rgba(0,0,0,.76)) !important;
 }
 .account-portal .account-login-visual p.text-xs { color: #4AB1EC !important; }
 .account-portal .account-login-card { border-color: #e5e7eb; border-radius: 22px; }
