@@ -26,7 +26,7 @@ create or replace function public.confirm_walk_in_split_payment(
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $
+as $$
 declare
   v_payment public.mpesa_payments%rowtype;
   v_order public.orders%rowtype;
