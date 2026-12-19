@@ -929,7 +929,7 @@ html.dark .admin-main h1,html.dark .admin-main h2,.dark .admin-main h1,.dark .ad
 @media (max-width: 1023px) {
   .account-portal .account-sidebar { order: 2; }
   .account-portal .account-content { order: 1; }
-  .account-portal .account-mobile-tabs { top: 8px; margin-inline: -2px; }
+  .account-portal .account-mobile-tabs { top: 4.25rem; margin-inline: -2px; scroll-margin-top: 5rem; }
 }
 @media (max-width: 640px) {
   .account-portal { padding-top: 14px !important; }
