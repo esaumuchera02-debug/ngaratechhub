@@ -383,7 +383,11 @@ export function quoteOrder(d: ServiceDetail, s: OrderState): Quote {
   const q = orderQuantity(d, s);
   const unit = d.documents ? bulkPrintRate(q, (s.selected["Print colour"] ?? s.selected["Copy colour"] ?? "Black & white") as "Black & white" | "Colour", (s.selected["Print sides"] ?? "Single-sided") as "Single-sided" | "Double-sided") : d.customSize ? stickerPricing(s.size).unitPrice : unitPrice(d, s.selected);
   const quantityLabel = `${q.toLocaleString("en-KE")} ${d.documents ? "printed sides" : q === 1 ? d.unit : d.units}`;
+  const stickerLayout = d.customSize ? stickerPricing(s.size) : undefined;
   lines.push({ label: unit !== undefined ? `${quantityLabel} × ${fmt(unit)}` : quantityLabel, amount: unit !== undefined ? unit * q : undefined });
+  if (stickerLayout && stickerLayout.piecesPerSheet > 0 && unit !== undefined) {
+    lines.push({ label: `A4 layout: ${stickerLayout.piecesPerSheet} ${stickerLayout.piecesPerSheet === 1 ? "piece" : "pieces"} per sheet · KES ${STICKER_A4_SHEET_PRICE} per sheet · KES ${STICKER_MINIMUM_UNIT_PRICE} minimum per piece`, amount: 0 });
+  }
 
   if (d.binding && s.binding && s.binding !== d.binding[0]?.label) {
     const b = d.binding.find((x) => x.label === s.binding);
@@ -413,7 +417,11 @@ export function quoteOrder(d: ServiceDetail, s: OrderState): Quote {
 export function orderDetails(d: ServiceDetail, s: OrderState): string[] {
   const out = d.options.map((g) => `${g.label}: ${s.selected[g.label]}`);
   if (d.documents && s.documents?.length) out.unshift(...s.documents.map((x, i) => `Document ${i + 1}: ${x.pages} ${x.pages === 1 ? "page" : "pages"} × ${x.copies} ${x.copies === 1 ? "copy" : "copies"}`));
-  if (d.customSize) out.unshift(`Size: ${s.size?.trim() || "not sure — please advise"}`);
+  if (d.customSize) {
+    out.unshift(`Size: ${s.size?.trim() || "not sure — please advise"}`);
+    const pricing = stickerPricing(s.size);
+    if (pricing.piecesPerSheet && pricing.unitPrice !== undefined) out.push(`Sticker sheet calculation: ${pricing.piecesPerSheet} per A4 sheet at KES ${STICKER_A4_SHEET_PRICE} per sheet; KES ${pricing.unitPrice.toFixed(2)} per piece (KES ${STICKER_MINIMUM_UNIT_PRICE} minimum)`);
+  }
   if (d.binding && s.binding && s.binding !== d.binding[0]?.label) out.push(`Binding: ${s.binding} (${Math.max(1, s.boundCopies ?? 1)} bound ${(s.boundCopies ?? 1) === 1 ? "copy" : "copies"})`);
   if (d.laminate && s.laminate) out.push(`Lamination: ${d.laminate.label} × ${laminatedSheets(s).toLocaleString("en-KE")} ${laminatedSheets(s) === 1 ? "sheet" : "sheets"}`);
   if (d.printJob) {
