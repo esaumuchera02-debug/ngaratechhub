@@ -21,6 +21,7 @@ import { productsQuery } from "@/lib/products";
 import { CustomerReviewWall, homepageReviewsQuery } from "@/components/site/CustomerReviewWall";
 import { CampusEssentials } from "@/components/site/CampusEssentials";
 import { SalesPackages } from "@/components/site/SalesPackages";
+import { TrustHighlights } from "@/components/site/TrustHighlights";
 
 export const Route = createFileRoute("/")({
   head: () => {
@@ -88,6 +89,7 @@ function Index() {
         </div>
       </section>
 
+      <TrustHighlights />
       <FindUsStrip />
       <HomepagePriceEstimator />
       <StudentPrintShortcut />
