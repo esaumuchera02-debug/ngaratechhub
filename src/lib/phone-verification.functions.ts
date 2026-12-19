@@ -42,6 +42,12 @@ export const requestWhatsAppPhoneVerification = createServerFn({ method: "POST" 
     try { phone = normalizeKenyanPhone(data.phone); }
     catch { throw new Error("Enter a valid Kenyan mobile number, such as 0712 345 678."); }
 
+    if (user.phone && user.phone_confirmed_at) {
+      try {
+        if (normalizeKenyanPhone(user.phone) === phone) return { alreadyVerified: true, phone };
+      } catch { /* The customer may be changing an older or non-Kenyan auth phone. */ }
+    }
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as any;
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
@@ -138,10 +144,23 @@ export const confirmWhatsAppPhoneVerification = createServerFn({ method: "POST" 
     if (senderPhone !== request.phone) throw new Error("The WhatsApp sender's number does not match the number on the request.");
     if (!safeDigestEqual(codeDigest(data.code), request.verification_code_hash)) throw new Error("The code does not match this request.");
 
+    const { data: existingOwner, error: ownerError } = await db.from("customer_phone_verifications")
+      .select("user_id").eq("phone", request.phone).eq("status", "verified").limit(1).maybeSingle();
+    if (ownerError) throw new Error("We couldn't check whether this number is already linked to another account.");
+    if (existingOwner && existingOwner.user_id !== request.user_id) {
+      throw new Error("This mobile number is already verified on another customer account. Please escalate for a manual account review.");
+    }
+
     const { data: updated, error: updateError } = await db.from("customer_phone_verifications")
       .update({ status: "verified", verified_at: new Date().toISOString(), verified_by: context.userId, sender_phone: senderPhone })
       .eq("id", request.id).eq("status", "pending").gt("expires_at", new Date().toISOString())
       .select("id").maybeSingle();
+    if (updateError?.code === "23505") throw new Error("This mobile number has just been verified on another account. Please review before proceeding.");
     if (updateError || !updated) throw new Error("This request has already been processed. Refresh the pending list.");
+    await db.from("customer_phone_verifications")
+      .update({ status: "expired" })
+      .eq("user_id", request.user_id)
+      .eq("status", "verified")
+      .neq("id", request.id);
     return { success: true, phone: request.phone, userId: request.user_id };
   });
