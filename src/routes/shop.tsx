@@ -16,6 +16,7 @@ import { availablePhoneModels, productMatchesSearch } from "@/lib/product-discov
 import { parseRecentlyViewedProductIds, RECENTLY_VIEWED_PRODUCTS_KEY } from "@/lib/recently-viewed";
 import { productSlug, type Product } from "@/lib/products";
 import { ShopWelcomePopup } from "@/components/site/ShopWelcomePopup";
+import { TrustHighlights } from "@/components/site/TrustHighlights";
 
 const categoryIcons = {
   Chargers: Zap,
@@ -179,6 +180,7 @@ function ShopPage() {
 
 
       {recentlyViewed.length > 0 && <section className="mt-12 border-t pt-8" aria-labelledby="recently-viewed-title"><div className="flex flex-wrap items-end justify-between gap-2"><div><p className="eyebrow">PICK UP WHERE YOU LEFT OFF</p><h2 id="recently-viewed-title" className="display mt-2 text-2xl">Recently viewed</h2><p className="mt-1 text-sm text-muted-foreground">Products you have looked at on this device.</p></div><button type="button" onClick={() => { try { window.localStorage.removeItem(RECENTLY_VIEWED_PRODUCTS_KEY); } catch { /* Storage can be disabled by the browser. */ } setRecentlyViewedIds([]); }} className="text-xs font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground">Clear history</button></div><div className="mt-5 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4">{recentlyViewed.slice(0, 4).map((item) => <ProductCard key={item.id} p={item} />)}</div></section>}
+      <TrustHighlights />
       <ShopBundles />
       <PhoneBundleCustomizer products={data} />
       <div className="mt-12 flex flex-col gap-4 rounded-xl border bg-secondary/40 p-5 md:flex-row md:items-center md:justify-between md:p-7">
