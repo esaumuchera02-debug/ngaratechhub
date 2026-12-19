@@ -746,7 +746,7 @@ function CustomerAccountPage() {
               <p className="eyebrow">ACCOUNT SECURITY</p>
               <h2 className="mt-1 text-lg font-extrabold">Verify your mobile number</h2>
               <p className="mt-1 text-sm text-muted-foreground">A verified mobile number protects your Ngara Rewards balance and referral rewards. Use the same number at M-PESA checkout.</p>
-              {portal.phone && portal.phone === accountPhone && !referralNeedsVerification ? (
+              {portal.phone && portal.phone === accountPhone.replace(/^\+/, "") && !referralNeedsVerification ? (
                 <p className="mt-3 inline-flex items-center gap-2 rounded-lg bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-700"><ShieldCheck className="h-4 w-4" /> {accountPhone} · Verified</p>
               ) : (
                 <div className="mt-3 grid max-w-md gap-2">
