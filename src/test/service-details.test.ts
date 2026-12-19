@@ -73,13 +73,13 @@ describe("owner-supplied printing prices (KES)", () => {
     expect(SHOWCASE.some((s) => s.name === "Colour Printing")).toBe(false);
     expect(SHOWCASE.some((s) => s.name === "Photo Printing")).toBe(true);
   });
-  it("bulk printing card starting price is KES 4", () => {
-    expect(cardPrice(get("Bulk Printing"))).toBe(4);
+  it("bulk printing card starting price is KES 2, the lowest bulk rate", () => {
+    expect(cardPrice(get("Bulk Printing"))).toBe(2);
   });
-  it("photocopying is 5 per black & white copy and 10 per colour copy", () => {
-    expect(unitPrice(get("Photocopying"), { "Copy colour": "Black & white" })).toBe(5);
+  it("photocopying starts at KES 10 per copy", () => {
+    expect(unitPrice(get("Photocopying"), { "Copy colour": "Black & white" })).toBe(10);
     expect(unitPrice(get("Photocopying"), { "Copy colour": "Colour" })).toBe(10);
-    expect(cardPrice(get("Photocopying"))).toBe(5);
+    expect(cardPrice(get("Photocopying"))).toBe(10);
   });
   it("brochures are 70 each", () => {
     expect(startingPrice(get("Brochures"))).toBe(70);
@@ -210,10 +210,10 @@ describe("WhatsApp order message", () => {
     expect(msg).toContain("Estimated total: KES 1,150");
     expect(msg).toContain("To confirm: Designing fee");
   });
-  it("prices black & white photocopies at KES 5 each", () => {
+  it("prices black & white photocopies at KES 10 each", () => {
     const d = get("Photocopying");
     const msg = buildOrderMessage({ service: "Photocopying", detail: d, state: { selected: base(d), quantity: 500 } });
-    expect(msg).toContain("Estimated total: KES 2,500");
+    expect(msg).toContain("Estimated total: KES 5,000");
   });
   it("prices colour photocopies at KES 10 each", () => {
     const d = get("Photocopying");
