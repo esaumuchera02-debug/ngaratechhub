@@ -15,6 +15,10 @@ async function sendConfirmedPaymentReceipt(supabaseAdmin: any, payment: {
       .select("id,customer_name,customer_email,customer_phone,amount_kes,items,fulfilment_method,delivery_address,delivery_fee_kes,discount_kes").eq("id", payment.order_id).maybeSingle();
     if (error) throw new Error("Could not load order details for receipt.");
     if (!order?.customer_email || !payment.mpesa_receipt_number) return;
+    const { data: splitAllocations, error: allocationError } = await (supabaseAdmin as any).from("walk_in_payment_allocations")
+      .select("payment_method,amount_kes,payment_reference,status").eq("order_id", payment.order_id).order("created_at", { ascending: true });
+    if (allocationError) throw new Error("Could not load split payment allocations for receipt.");
+    const isSplit = Array.isArray(splitAllocations) && splitAllocations.length > 0;
     const [{ sendTemplateEmail }, { createDocumentUrl }] = await Promise.all([
       import("@/lib/email-templates/send-email"),
       import("@/lib/documents/order-pdf.server"),
