@@ -85,8 +85,8 @@ describe("owner-supplied printing prices (KES)", () => {
     expect(startingPrice(get("Brochures"))).toBe(70);
     expect(quoteOrder(get("Brochures"), { selected: base(get("Brochures")), quantity: 50 }).total).toBe(3500);
   });
-  it("bulk photocopying card starting price is KES 4, the same as bulk printing", () => {
-    expect(cardPrice(get("Bulk Photocopying"))).toBe(4);
+  it("bulk photocopying card starting price is KES 2, the same as bulk printing", () => {
+    expect(cardPrice(get("Bulk Photocopying"))).toBe(2);
   });
   it("A3 printing: black & white 20, colour 30 per page", () => {
     const d = get("A3 Printing");
