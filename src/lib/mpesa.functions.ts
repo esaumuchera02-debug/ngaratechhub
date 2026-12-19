@@ -235,8 +235,8 @@ export const verifyCheckoutEmailCode = createServerFn({ method: "POST" })
 async function hasPreviousPaidOrder(supabaseAdmin: any, email: string, phone: string) {
   const [emailPaid, phonePaid, emailPendingDiscount, phonePendingDiscount] = await Promise.all([
     // paid_at is historical and remains set even if an admin later changes fulfilment/cancellation status.
-    supabaseAdmin.from("orders").select("id").not("paid_at", "is", null).ilike("customer_email", email).limit(1),
-    supabaseAdmin.from("orders").select("id").not("paid_at", "is", null).eq("customer_phone", phone).limit(1),
+    supabaseAdmin.from("orders").select("items").not("paid_at", "is", null).ilike("customer_email", email).limit(1000),
+    supabaseAdmin.from("orders").select("items").not("paid_at", "is", null).eq("customer_phone", phone).limit(1000),
     supabaseAdmin.from("orders").select("id").eq("status", "pending_payment").gt("welcome_discount_kes", 0).ilike("customer_email", email).limit(1),
     supabaseAdmin.from("orders").select("id").eq("status", "pending_payment").gt("welcome_discount_kes", 0).eq("customer_phone", phone).limit(1),
   ]);
@@ -247,8 +247,14 @@ async function hasPreviousPaidOrder(supabaseAdmin: any, email: string, phone: st
     });
     throw new Error("We couldn't verify first-order discount eligibility. Please try again.");
   }
-  return [emailPaid, phonePaid, emailPendingDiscount, phonePendingDiscount]
-    .some((result) => (result.data?.length ?? 0) > 0);
+  const hasPaidShopOrder = [emailPaid, phonePaid].some((result) =>
+    (result.data ?? []).some((order: any) =>
+      Array.isArray(order.items) && order.items.some((line: any) => typeof line?.product_id === "string")
+    )
+  );
+  return hasPaidShopOrder ||
+    (emailPendingDiscount.data?.length ?? 0) > 0 ||
+    (phonePendingDiscount.data?.length ?? 0) > 0;
 }
 
 
