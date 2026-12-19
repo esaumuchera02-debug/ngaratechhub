@@ -105,7 +105,7 @@ export const createWalkInSale = createServerFn({ method: "POST" })
       if (rateError || allowed !== true) throw new Error("Too many walk-in payment prompts. Please wait before trying again.");
     }
 
-    const paidImmediately = !data.issueInvoice && data.paymentMethod !== "mpesa";
+    const paidImmediately = !data.issueInvoice && (data.paymentMethod === "cash" || data.paymentMethod === "direct_till");
     const { data: order, error: orderError } = await supabaseAdmin.from("orders").insert({
       customer_name: data.customerName?.trim() || "Walk-in Customer",
       customer_email: data.billingEmail?.trim().toLowerCase() || null, customer_phone: phone || null, items: snapshot, amount_kes: amountKes,
@@ -223,14 +223,18 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
           // still be entering their PIN, and a later callback/query can confirm payment.
           // Keep the order and payment pending so the counter continues polling safely.
         } else if (result.ResponseCode === "0" && matchesRequest && Number.isFinite(resultCode) && resultCode === 0) {
-          const { data: confirmed, error: confirmationError } = await (supabaseAdmin as any).rpc("confirm_mpesa_order_payment", {
-            p_order_id: order.id,
-            p_payment_id: payment.id,
-            p_receipt: payment.mpesa_receipt_number,
-            p_transaction_date: payment.transaction_date,
-            p_result_code: 0,
-            p_result_description: result.ResultDesc ?? "Safaricom STK Query confirmed payment",
-          });
+          const { data: splitAllocation, error: allocationError } = await supabaseAdmin.from("walk_in_payment_allocations")
+            .select("id").eq("order_id", order.id).eq("payment_method", "mpesa").maybeSingle();
+          if (allocationError) throw new Error("Could not inspect split payment allocations.");
+          const { data: confirmed, error: confirmationError } = await (supabaseAdmin as any).rpc(
+            splitAllocation ? "confirm_walk_in_split_payment" : "confirm_mpesa_order_payment", {
+              p_order_id: order.id,
+              p_payment_id: payment.id,
+              p_receipt: payment.mpesa_receipt_number,
+              p_transaction_date: payment.transaction_date,
+              p_result_code: 0,
+              p_result_description: result.ResultDesc ?? "Safaricom STK Query confirmed payment",
+            });
           if (confirmationError || confirmed !== true) throw new Error("Could not reconcile the confirmed counter payment.");
           const refreshed = await supabaseAdmin.from("orders")
             .select("id,customer_name,customer_email,customer_phone,items,amount_kes,discount_kes,status,created_at,paid_at,payment_method,payment_reference,company_name,kra_pin,billing_contact_person,billing_email,billing_address")
