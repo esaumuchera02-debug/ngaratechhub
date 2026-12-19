@@ -1,4 +1,4 @@
-import { CreditCard, FileLock2, MapPin, ScanLine } from "lucide-react";
+import { CreditCard, FileLock2, MapPin, ShieldCheck } from "lucide-react";
 
 const trustItems = [
   {
@@ -7,19 +7,19 @@ const trustItems = [
     description: "Visit us at Highlands Plaza, Ground Floor, opposite Qwetu Parklands.",
   },
   {
-    icon: ScanLine,
-    title: "Check before you leave",
-    description: "Ask our team to confirm phone compatibility and test suitable accessories at the counter.",
+    icon: ShieldCheck,
+    title: "7-day accessory replacement",
+    description: "Eligible accessories can be brought back to our counter for replacement within 7 days of purchase.",
   },
   {
     icon: FileLock2,
     title: "Respect for print privacy",
-    description: "Customer documents are handled for the requested print job and are not reused as promotional material.",
+    description: "Uploaded documents are used for your requested print job and are not reused as promotional material. Automatic deletion after job completion is not yet enabled.",
   },
   {
     icon: CreditCard,
-    title: "Clear M-PESA checkout",
-    description: "Online orders use M-PESA STK Push. Never share your M-PESA PIN with anyone.",
+    title: "Convenient collection and payment",
+    description: "Free shop pickup is available. At the counter, we accept cash, M-PESA Till or STK; online checkout uses M-PESA STK Push. Never share your M-PESA PIN.",
   },
 ];
 
