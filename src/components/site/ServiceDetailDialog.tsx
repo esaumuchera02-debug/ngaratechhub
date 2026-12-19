@@ -512,10 +512,17 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
           <p className="text-xs text-muted-foreground">{quote.pending.length ? "Estimated total" : "Total"}</p>
           <p className="truncate text-lg font-extrabold leading-tight">{hasPrice ? formatKES(quote.total) : "Price on WhatsApp"}</p>
         </div>
+        <div className="min-w-0 md:mr-2 md:max-w-xs">
+          <p className="text-[11px] leading-4 text-muted-foreground">
+            {quote.pending.length
+              ? "Some details still need confirmation. WhatsApp is the quickest way to finalise this job."
+              : "Order online to continue to secure M-PESA checkout, or use WhatsApp to send your file and confirm details."}
+          </p>
+        </div>
         <div className="grid grid-cols-2 gap-2 md:flex md:shrink-0">
-          <Button type="button" onClick={addToCart} disabled={adding || !orderValid} aria-busy={adding}
+          <Button type="button" onClick={addToCart} disabled={adding || !orderValid} aria-busy={adding} aria-label="Order online and continue to cart"
             className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-70">
-            <ShoppingCart className="h-4 w-4" /> {adding ? "Adding…" : "Add to Cart"}
+            <ShoppingCart className="h-4 w-4" /> {adding ? "Adding…" : "Order Online"}
           </Button>
           <Button asChild disabled={!orderValid} className="h-auto whitespace-normal bg-whatsapp px-3 py-3 text-sm font-semibold text-whatsapp-foreground hover:bg-whatsapp/90 hover:text-whatsapp-foreground">
           <a href={orderValid ? waLink(message) : undefined} aria-disabled={!orderValid} onClick={(e) => { if (!orderValid) e.preventDefault(); }} tabIndex={orderValid ? 0 : -1} target="_blank" rel="noreferrer">
