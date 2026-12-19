@@ -21,7 +21,7 @@ This tracker is the working record for the site-wide UX modernisation requested 
 | Customer sign-in photography | [PR #298](https://github.com/esaumuchera02-debug/ngaratechhub/pull/298) | Code submitted; CI passed; visual preview still required |
 | Printing order method labels | [PR #299](https://github.com/esaumuchera02-debug/ngaratechhub/pull/299) | Code submitted; CI passed |
 | Customer account mobile tabs | [PR #300](https://github.com/esaumuchera02-debug/ngaratechhub/pull/300) | Code submitted; CI passed; visual preview still required |
-| Product quick-view accessibility | [PR #301](https://github.com/esaumuchera02-debug/ngaratechhub/pull/301) | Code submitted; CI passed |\n| Customer account phone-format lookups | [PR #307](https://github.com/esaumuchera02-debug/ngaratechhub/pull/307) | Code submitted; CI lint, tests and production build passed; real account verification still required |
+| Product quick-view accessibility | [PR #301](https://github.com/esaumuchera02-debug/ngaratechhub/pull/301) | Code submitted; CI passed |\n| Customer account phone-format lookups | [PR #307](https://github.com/esaumuchera02-debug/ngaratechhub/pull/307) | Code submitted; CI lint, tests and production build passed; real account verification still required |\n| Referral code retry safety | [PR #313](https://github.com/esaumuchera02-debug/ngaratechhub/pull/313) | Code submitted; CI pending; preserves saved referral code after a thrown application request |
 | WhatsApp cart total clarity | [PR #303](https://github.com/esaumuchera02-debug/ngaratechhub/pull/303) | Code submitted; CI lint, tests and production build passed |
 | Homepage payment-method accuracy | [PR #304](https://github.com/esaumuchera02-debug/ngaratechhub/pull/304) | Code submitted; CI lint, tests and production build passed |
 
@@ -71,7 +71,7 @@ This tracker is the working record for the site-wide UX modernisation requested 
 - [x] Restore the approved colour sign-in photograph by correcting the opacity/grayscale/overlay styles.
 - [x] Move sticky mobile account tabs below the global sticky header.
 - [ ] Verify logged-in and logged-out sign-in states on desktop and mobile.
-- [ ] Verify order/print progress, invoices, rewards, referral, phone verification and privacy export.\n- [x] Extend loyalty and shop-order phone lookup to common Kenyan number formats to match older records (PR #307; CI passed).
+- [ ] Verify order/print progress, invoices, rewards, referral, phone verification and privacy export.\n- [x] Extend loyalty and shop-order phone lookup to common Kenyan number formats to match older records (PR #307; CI passed).\n- [x] Preserve a pending referral code when the application request throws so transient failures do not discard it (PR #313; CI pending).
 - [ ] Verify dark-mode contrast throughout the portal.
 
 ### Phase 7 — Admin workspace
