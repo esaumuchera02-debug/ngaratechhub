@@ -83,9 +83,9 @@ export const createWalkInSale = createServerFn({ method: "POST" })
     if (!Number.isSafeInteger(subtotalKes) || subtotalKes < 1 || subtotalKes > 250000) throw new Error("The subtotal must be between KES 1 and KES 250,000.");
     if (data.discountKes >= subtotalKes && data.discountKes !== 0) throw new Error("Discount must be less than the sale subtotal.");
     const amountKes = subtotalKes - data.discountKes;
-    const mpesaAmountKes = data.paymentMethod === "split" ? Number(data.mpesaAmountKes) : amountKes;
-    const cashAmountKes = data.paymentMethod === "split" ? amountKes - mpesaAmountKes : 0;
-    if (data.paymentMethod === "split" && (!Number.isSafeInteger(mpesaAmountKes) || mpesaAmountKes < 1 || cashAmountKes < 1)) {
+    const mpesaAmountKes = !data.issueInvoice && data.paymentMethod === "split" ? Number(data.mpesaAmountKes) : amountKes;
+    const cashAmountKes = !data.issueInvoice && data.paymentMethod === "split" ? amountKes - mpesaAmountKes : 0;
+    if (!data.issueInvoice && data.paymentMethod === "split" && (!Number.isSafeInteger(mpesaAmountKes) || mpesaAmountKes < 1 || cashAmountKes < 1)) {
       throw new Error("Split payment requires at least KES 1 by M-PESA and KES 1 by cash.");
     }
     if (amountKes < 1) throw new Error("The amount to collect must be at least KES 1.");
