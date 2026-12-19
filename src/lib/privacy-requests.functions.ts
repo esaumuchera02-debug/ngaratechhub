@@ -354,7 +354,7 @@ export const previewPrivacyDeletion = createServerFn({ method: "POST" })
       count("abandoned_carts", "customer_email", email),
       phone ? (async () => { const r = await db.from("abandoned_carts").select("id", { count: "exact", head: true }).eq("customer_phone", phone).is("customer_email", null); if (r.error) throw new Error("Cart records could not be checked."); return r.count ?? 0; })() : 0,
       count("customer_preferences", "email", email),
-      phone ? count("customer_preferences", "phone", phone) : 0,
+      phone ? (async () => { const r = await db.from("customer_preferences").select("id", { count: "exact", head: true }).eq("phone", phone).is("email", null); if (r.error) throw new Error("Phone-only preference records could not be checked."); return r.count ?? 0; })() : 0,
     ]);
 
     return {
@@ -372,10 +372,15 @@ export const previewPrivacyDeletion = createServerFn({ method: "POST" })
         welcomeOfferSignups: welcomeSignups,
         abandonedCarts: cartsByEmail + cartsByPhoneOnly,
         customerPreferences: preferencesByEmail + preferencesByPhone,
+        phoneOnlyOrders: ordersByPhoneOnly,
+        phoneOnlyLoyaltyLedger: ledgerByPhoneOnly,
+        phoneOnlyAbandonedCarts: cartsByPhoneOnly,
+        phoneOnlyCustomerPreferences: preferencesByPhone,
       },
       exclusions: [
         "Paid orders, invoices, receipts, M-PESA transaction references and tax evidence must be reviewed for statutory retention; this preview does not authorise deleting them.",
         "Print artwork files and third-party processor copies require a separate storage/provider review.",
+        "Phone-only loyalty, abandoned-cart and preference records are shown separately and must be manually identity-reviewed before anonymisation can proceed; the current automated action will stop rather than silently leave them behind.",
         "Counts are record matches, not a deletion action. No data has been changed.",
       ],
     };
@@ -409,6 +414,27 @@ export const executePrivacyRequestAnonymisation = createServerFn({ method: "POST
     const verifiedEmail = user?.email && user.email_confirmed_at ? user.email.trim().toLowerCase() : "";
     if (authError || !user || !verifiedEmail || verifiedEmail !== request.email.trim().toLowerCase()) {
       throw new Error("The customer's verified account email does not match this request. No data was changed.");
+    }
+    let verifiedPhone: string | null = null;
+    if (user.phone && user.phone_confirmed_at) {
+      try { verifiedPhone = normalizeKenyanPhone(user.phone); } catch { verifiedPhone = null; }
+    }
+    // The SQL action currently matches these tables by email. Do not let the
+    // request be marked complete while phone-only personal records would be
+    // silently left behind; require an administrator to resolve them first.
+    if (verifiedPhone) {
+      const phoneOnlyChecks = await Promise.all([
+        db.from("loyalty_points_ledger").select("id", { count: "exact", head: true }).eq("customer_phone", verifiedPhone).is("customer_email", null),
+        db.from("abandoned_carts").select("id", { count: "exact", head: true }).eq("customer_phone", verifiedPhone).is("customer_email", null),
+        db.from("customer_preferences").select("id", { count: "exact", head: true }).eq("phone", verifiedPhone).is("email", null),
+      ]);
+      if (phoneOnlyChecks.some((result: any) => result.error)) {
+        throw new Error("Phone-only records could not be checked. No anonymisation was performed.");
+      }
+      const phoneOnlyTotal = phoneOnlyChecks.reduce((sum: number, result: any) => sum + (result.count ?? 0), 0);
+      if (phoneOnlyTotal > 0) {
+        throw new Error("Deletion is paused: phone-only loyalty, abandoned-cart or preference records still need manual identity review. Check the deletion preview, resolve those records, then retry. No anonymisation was performed.");
+      }
     }
     const { data: counts, error: actionError } = await db.rpc("execute_privacy_request_anonymisation", {
       p_request_id: request.id,
