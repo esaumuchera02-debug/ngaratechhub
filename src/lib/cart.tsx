@@ -109,7 +109,10 @@ export function cartWhatsAppMessage(items: CartItem[]) {
   );
   const total = cartTotal(items);
   const pending = items.some((i) => i.price == null || i.pending?.length);
-  return `Hello Ngara Tech Hub, I'd like to order:\n${lines.join("\n")}\n\nEstimated total: KES ${total.toLocaleString("en-KE")}${pending ? "\nPlease confirm the final price." : ""}`;
+  const totalLabel = pending
+    ? "Estimated priced subtotal (items awaiting confirmation are excluded)"
+    : "Estimated total";
+  return `Hello Ngara Tech Hub, I'd like to order:\n${lines.join("\n")}\n\n${totalLabel}: KES ${total.toLocaleString("en-KE")}${pending ? "\nSome item prices or specifications still need confirmation. Please confirm the final order total before payment." : ""}`;
 }
 
 /* ---------------- Order again ---------------- */
