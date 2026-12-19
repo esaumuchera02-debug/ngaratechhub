@@ -69,7 +69,7 @@ export function CookieConsent() {
 
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         <button type="button" onClick={() => save({ analytics: false, marketing: false })} className="min-h-10 rounded-md border bg-card px-3 py-2 text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Reject non-essential</button>
-        <button type="button" onClick={() => save({ analytics: false, marketing: true })} className="min-h-10 rounded-md border bg-card px-3 py-2 text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Accept all</button>
+        <button type="button" onClick={() => save({ analytics: false, marketing: true })} className="min-h-10 rounded-md border bg-card px-3 py-2 text-xs font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Allow marketing</button>
       </div>
 
       <button type="button" onClick={() => setCustomizing((value) => !value)} aria-expanded={customizing} className="mt-3 text-xs font-semibold underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
