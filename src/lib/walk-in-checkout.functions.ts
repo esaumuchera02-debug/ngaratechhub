@@ -147,7 +147,7 @@ export const createWalkInSale = createServerFn({ method: "POST" })
       throw new Error("Could not prepare the M-PESA payment. Please try again.");
     }
     if (data.paymentMethod === "split") {
-      const { error: allocationError } = await supabaseAdmin.from("walk_in_payment_allocations").insert([
+      const { error: allocationError } = await (supabaseAdmin as any).from("walk_in_payment_allocations").insert([
         { order_id: order.id, payment_method: "cash", amount_kes: cashAmountKes, status: "paid" },
         { order_id: order.id, payment_method: "mpesa", amount_kes: mpesaAmountKes, status: "pending", mpesa_payment_id: payment.id },
       ]);
@@ -223,7 +223,7 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
           // still be entering their PIN, and a later callback/query can confirm payment.
           // Keep the order and payment pending so the counter continues polling safely.
         } else if (result.ResponseCode === "0" && matchesRequest && Number.isFinite(resultCode) && resultCode === 0) {
-          const { data: splitAllocation, error: allocationError } = await supabaseAdmin.from("walk_in_payment_allocations")
+          const { data: splitAllocation, error: allocationError } = await (supabaseAdmin as any).from("walk_in_payment_allocations")
             .select("id").eq("order_id", order.id).eq("payment_method", "mpesa").maybeSingle();
           if (allocationError) throw new Error("Could not inspect split payment allocations.");
           const { data: confirmed, error: confirmationError } = await (supabaseAdmin as any).rpc(
