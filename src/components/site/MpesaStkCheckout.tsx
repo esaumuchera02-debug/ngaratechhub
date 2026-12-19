@@ -395,7 +395,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               <span className="font-semibold">{fulfilment === "pickup" ? "Shop pickup" : "Delivery"}</span>
               <button type="button" onClick={() => setCheckoutStep(2)} className="text-xs font-semibold text-primary">Change</button>
             </div>
-            <div className="space-y-3 border-t py-3 sm:rounded-lg sm:border sm:p-3">
+            {!hasPrinting && <div className="space-y-3 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <label className="flex cursor-pointer items-start gap-3">
               <input
                 type="checkbox"
@@ -430,18 +430,18 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               </>}
               <p className="text-xs text-muted-foreground">The code expires after 10 minutes and is linked to your email and M-PESA number.</p>
             </div>}
-          </div>
-          <div className="space-y-3 border-t border-primary/20 bg-primary/[0.035] py-3 sm:rounded-lg sm:border sm:p-3">
+          </div>}
+          {!hasPrinting && <div className="space-y-3 border-t border-primary/20 bg-primary/[0.035] py-3 sm:rounded-lg sm:border sm:p-3">
             <label className="flex cursor-pointer items-start gap-3">
               <input type="checkbox" checked={redeemLoyalty} onChange={(event) => { setRedeemLoyalty(event.target.checked); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setEmailCode(""); setMessage(""); }} className="mt-1 h-4 w-4 accent-primary" />
               <span><span className="block text-sm font-semibold">Use my Ngara Rewards points</span><span className="mt-1 block text-xs text-muted-foreground">10 points = KES 1 off. For example, 100 points give you KES 10 off. Verify your email and sign in with the mobile number you want to use. Your balance and phone ownership are checked before payment.</span></span>
             </label>
             {redeemLoyalty && <div className="space-y-1.5"><Label htmlFor="loyalty-points">Points to redeem</Label><Input id="loyalty-points" type="number" min="1" max="250000" step="1" inputMode="numeric" value={pointsToRedeem} onChange={(event) => setPointsToRedeem(event.target.value.replace(/\D/g, "").slice(0, 6))} /><p className="text-xs text-muted-foreground">Enter the number of points you want to use. 10 points = KES 1. Your selected points are worth <strong className="text-foreground">{formatKES(Math.floor((Number(pointsToRedeem) || 0) / 10))}</strong> off. The server checks your real balance, verified mobile ownership and eligible order subtotal.</p></div>}
-          </div>
+          </div>}
           <section className="space-y-2 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <h4 className="text-sm font-semibold">3. Pay with M-PESA</h4>
             <div className="space-y-1 text-sm">
-              <div className="flex justify-between"><span>Products subtotal</span><strong>{formatKES(merchandiseSubtotal)}</strong></div>
+              <div className="flex justify-between"><span>{hasPrinting ? "Printing order subtotal" : "Products subtotal"}</span><strong>{formatKES(merchandiseSubtotal)}</strong></div>
               {estimatedFirstOrderDiscountKes > 0 && <div className="flex justify-between text-primary"><span>Estimated first-order discount (5%)</span><strong>−{formatKES(estimatedFirstOrderDiscountKes)}</strong></div>}
               {requestFirstOrderDiscount && !emailVerified && <p className="text-xs text-muted-foreground">Your 5% offer will be calculated after email verification.</p>}
               {redeemLoyalty && <p className="text-xs text-muted-foreground">Your rewards balance and final redemption will be checked securely before the M-PESA prompt.</p>}
