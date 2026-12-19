@@ -10,9 +10,8 @@ type InventoryProduct = {
 };
 
 function tsvCell(value: string): string {
-  // Google expects tab-separated values. Remove control characters so a product
-  // identifier can never create extra columns or rows.
-  return value.replace(/[\\t\\r\\n]/g, " ").trim();
+  // Strip control characters so identifiers cannot create extra TSV columns or rows.
+  return value.replace(/[\t\r\n]/g, " ").trim();
 }
 
 function formatKesPrice(price: number): string {
@@ -24,12 +23,10 @@ export const Route = createFileRoute("/api/public/google-local-inventory.tsv")({
     handlers: {
       GET: async () => {
         try {
-          // Load the service-role client only inside the server handler.
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const products: InventoryProduct[] = [];
 
-          // Page through the catalogue so the feed is not silently truncated
-          // by PostgREST's default row limit.
+          // Page through the catalogue to avoid PostgREST's default row limit.
           for (let offset = 0; ; offset += PAGE_SIZE) {
             const { data, error } = await supabaseAdmin
               .from("products")
@@ -55,7 +52,7 @@ export const Route = createFileRoute("/api/public/google-local-inventory.tsv")({
           }
 
           const rows = [
-            ["id", "store_code", "availability", "price"].join("\\t"),
+            ["id", "store_code", "availability", "price"].join("\t"),
             ...products
               .filter((product) =>
                 typeof product.id === "string" &&
@@ -70,10 +67,10 @@ export const Route = createFileRoute("/api/public/google-local-inventory.tsv")({
                 STORE_CODE,
                 product.in_stock ? "in_stock" : "out_of_stock",
                 formatKesPrice(product.price as number),
-              ].join("\\t")),
+              ].join("\t")),
           ];
 
-          return new Response(`${rows.join("\\n")}\\n`, {
+          return new Response(`${rows.join("\n")}\n`, {
             status: 200,
             headers: {
               "Content-Type": "text/tab-separated-values; charset=utf-8",
