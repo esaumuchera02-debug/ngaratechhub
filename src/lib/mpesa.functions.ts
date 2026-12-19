@@ -15,7 +15,7 @@ const checkoutInput = z.object({
   sessionId: z.string().uuid().optional(),
   customerName: z.string().trim().min(1).max(100),
   customerEmail: z.string().trim().email().max(255),
-  ageGuardianConfirmed: z.literal(true),
+  privacyTermsAccepted: z.literal(true),
   phone: z.string().trim().min(10).max(16),
   items: itemSchema,
   fulfilmentMethod: fulfilmentSchema.default("pickup"),
