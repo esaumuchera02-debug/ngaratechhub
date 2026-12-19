@@ -134,13 +134,16 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   );
   const amountNeedsServerValidation =
     redeemLoyalty || (requestFirstOrderDiscount && !emailVerified);
-  const eligible = items.length > 0 && items.every((item) =>
-    cartProductId(item) !== null && item.price != null && !item.pending?.length
+  const hasPrinting = items.some((item) => !!item.printOrder || item.id.startsWith("svc-"));
+  const hasAccessories = items.some((item) => !item.printOrder && !item.id.startsWith("svc-"));
+  const mixedCart = hasPrinting && hasAccessories;
+  const eligible = items.length > 0 && !mixedCart && items.every((item) =>
+    (item.printOrder || cartProductId(item) !== null) && item.price != null && !item.pending?.length
   );
   if (!eligible) return (
     <section className="mt-4 rounded-xl border bg-card p-4" aria-label="Online checkout availability">
-      <h3 className="font-semibold">Online checkout unavailable for this cart</h3>
-      <p className="mt-1 text-sm text-muted-foreground">At least one item needs a price or specification confirmation before online payment. Your cart is still saved. Send the full cart to our team and we’ll confirm the details before you pay.</p>
+      <h3 className="font-semibold">{mixedCart ? "Please separate printing and accessories" : "Online checkout unavailable for this cart"}</h3>
+      <p className="mt-1 text-sm text-muted-foreground">{mixedCart ? "Printing jobs and phone accessories must be checked out separately so each order is priced and recorded correctly. Your cart is saved; remove one category and complete its checkout first." : "At least one item needs a price or specification confirmation before online payment. Your cart is still saved. Send the full cart to our team and we’ll confirm the details before you pay."}</p>
       <a href={waLink("Hello Ngara Tech Hub, I need help completing this cart. Please confirm the prices and specifications for my items.")} target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">Continue with WhatsApp order</a>
     </section>
   );
@@ -204,7 +207,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           ...(loyaltyAuthorizationToken ? { loyaltyAuthorizationToken } : {}),
           ...((requestFirstOrderDiscount || redeemLoyalty) ? { verificationToken, sessionId: checkoutSessionId } : {}),
           phone,
-          items: items.map((item) => ({ id: cartProductId(item)!, qty: item.qty, phoneModel: item.details?.find((detail) => detail.startsWith("Phone model:"))?.slice("Phone model:".length).trim() ?? "", colour: item.details?.find((detail) => detail.startsWith("Colour:"))?.slice("Colour:".length).trim() ?? "" })),
+          items: items.map((item) => ({ id: item.printOrder ? item.id : cartProductId(item)!, qty: item.qty, ...(item.printOrder ? { printOrder: item.printOrder } : {}), phoneModel: item.details?.find((detail) => detail.startsWith("Phone model:"))?.slice("Phone model:".length).trim() ?? "", colour: item.details?.find((detail) => detail.startsWith("Colour:"))?.slice("Colour:".length).trim() ?? "" })),
           fulfilmentMethod: fulfilment,
           ...(fulfilment === "delivery" ? { deliveryZone, deliveryAddress } : { deliveryAddress: "" }),
         },

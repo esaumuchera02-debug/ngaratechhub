@@ -193,6 +193,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
       details: orderDetails(d, state),
       pending: quote.pending.length ? quote.pending : undefined,
       lines: quote.lines,
+      printOrder: { serviceKey: service.name, state },
     });
     onClose();
     toast.success("Printing order added to cart", { action: { label: "Continue browsing", onClick: () => { void navigate({ to: "/services" }); } } });

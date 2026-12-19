@@ -4,8 +4,10 @@ import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 
 import { z } from "zod";
 import { normalizeKenyanPhone } from "./mpesa";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { SERVICE_DETAILS, quoteOrder, type OrderState } from "@/lib/service-details";
 
-const itemSchema = z.array(z.object({ id: z.string().uuid(), qty: z.number().int().min(1).max(50), phoneModel: z.string().trim().max(100).optional().default(""), colour: z.string().trim().max(60).optional().default("") })).min(1).max(30);
+const printOrderSchema = z.object({ serviceKey: z.string().trim().min(1).max(80), state: z.object({ selected: z.record(z.string(), z.string().max(120)).default({}), quantity: z.number().int().min(1).max(100000), turnaround: z.enum(["rush", "express", "standard"]).optional(), zone: z.string().max(40).optional(), date: z.string().max(10).optional(), artwork: z.enum(["ready", "later", "design"]).optional(), fileName: z.string().max(255).optional(), binding: z.string().max(100).optional(), boundCopies: z.number().int().min(1).max(10000).optional(), notes: z.string().max(500).optional(), size: z.string().max(80).optional(), laminate: z.boolean().optional(), laminatedSheets: z.number().int().min(1).max(100000).optional(), documents: z.array(z.object({ pages: z.number().int().min(1).max(100000), copies: z.number().int().min(1).max(10000) })).max(100).optional() }) });
+const itemSchema = z.array(z.object({ id: z.string().trim().min(1).max(120), qty: z.number().int().min(1).max(50), phoneModel: z.string().trim().max(100).optional().default(""), colour: z.string().trim().max(60).optional().default(""), printOrder: printOrderSchema.optional() })).min(1).max(30);
 const fulfilmentSchema = z.enum(["pickup", "delivery"]);
 const checkoutInput = z.object({
   requestFirstOrderDiscount: z.boolean().default(false),
@@ -347,33 +349,42 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       throw new Error("We couldn't start the M-PESA payment. Please try again.");
     }
 
-    const ids = [...new Set(data.items.map((item) => item.id))];
-    const { data: products, error: productsError } = await supabaseAdmin
-      .from("products").select("id,name,category,price,in_stock,active,compatible_models,available_colours").in("id", ids);
-    if (productsError) throw new Error("We couldn't verify the cart. Please try again.");
-    if (!products || products.length !== ids.length || products.some((product) => !product.active || !product.in_stock || product.price == null || Number(product.price) <= 0)) {
-      throw new Error("One or more products are unavailable or need a confirmed price. Please refresh your cart.");
+    const printItems = data.items.filter((item) => !!item.printOrder);
+    const productItems = data.items.filter((item) => !item.printOrder);
+    if (printItems.length > 0 && productItems.length > 0) throw new Error("Please check out printing jobs and phone accessories separately.");
+    const ids = [...new Set(productItems.map((item) => item.id))];
+    let products: Array<{ id: string; name: string; category: string | null; price: number | null; in_stock: boolean; active: boolean; compatible_models: unknown; available_colours: unknown }> = [];
+    if (ids.length) {
+      const { data: verifiedProducts, error: productsError } = await supabaseAdmin.from("products").select("id,name,category,price,in_stock,active,compatible_models,available_colours").in("id", ids);
+      if (productsError) throw new Error("We couldn't verify the cart. Please try again.");
+      if (!verifiedProducts || verifiedProducts.length !== ids.length || verifiedProducts.some((product) => !product.active || !product.in_stock || product.price == null || Number(product.price) <= 0)) throw new Error("One or more products are unavailable or need a confirmed price. Please refresh your cart.");
+      products = verifiedProducts;
     }
-
     const byId = new Map(products.map((product) => [product.id, product]));
     const snapshot = data.items.map((item) => {
+      if (item.printOrder) {
+        const detail = SERVICE_DETAILS[item.printOrder.serviceKey];
+        if (!detail || !detail.printJob) throw new Error("This printing service is not available for online checkout.");
+        const printState = item.printOrder.state as OrderState;
+        const invalidSelection = detail.options.some((group) => {
+          const selected = printState.selected?.[group.label];
+          return !selected || !group.choices.some((choice) => choice.label === selected);
+        });
+        if (invalidSelection) throw new Error(item.printOrder.serviceKey + " has an incomplete or invalid option selection. Please refresh the service and try again.");
+        if (detail.documents && (!printState.documents?.length || printState.documents.some((document) => !Number.isInteger(document.pages) || document.pages < 1 || !Number.isInteger(document.copies) || document.copies < 1))) throw new Error("Enter valid page and copy counts for every printing document.");
+        const quote = quoteOrder(detail, printState);
+        if (quote.pending.length || quote.lines.some((line) => line.amount === undefined || !Number.isFinite(line.amount)) || !Number.isSafeInteger(Math.round(quote.total)) || quote.total <= 0) throw new Error(item.printOrder.serviceKey + " needs price or specification confirmation before M-PESA payment. Please use WhatsApp to confirm the quote.");
+        return { service_key: item.printOrder.serviceKey, name: item.printOrder.serviceKey, unit_price_kes: Math.round(quote.total), quantity: item.qty, print_details: printState, price_lines: quote.lines };
+      }
       const product = byId.get(item.id);
       if (!product) throw new Error("A cart item could not be verified.");
       const compatibleModels = Array.isArray(product.compatible_models) ? product.compatible_models : [];
       const availableColours = Array.isArray(product.available_colours) ? product.available_colours : [];
       const requiresModel = /case|cover|screen protector|screen glass|tempered glass|screen guard/i.test(`${product.name} ${product.category}`);
-      if ((compatibleModels.length > 0 || requiresModel) && !item.phoneModel) {
-        throw new Error(`Select a phone model for ${product.name}.`);
-      }
-      if (compatibleModels.length > 0 && !compatibleModels.includes(item.phoneModel)) {
-        throw new Error(`The selected phone model is not available for ${product.name}. Please refresh the shop and try again.`);
-      }
-      if (availableColours.length > 0 && !item.colour) {
-        throw new Error(`Select a colour for ${product.name}.`);
-      }
-      if (availableColours.length > 0 && !availableColours.includes(item.colour)) {
-        throw new Error(`The selected colour is not available for ${product.name}. Please refresh the shop and try again.`);
-      }
+      if ((compatibleModels.length > 0 || requiresModel) && !item.phoneModel) throw new Error(`Select a phone model for ${product.name}.`);
+      if (compatibleModels.length > 0 && !compatibleModels.includes(item.phoneModel)) throw new Error(`The selected phone model is not available for ${product.name}. Please refresh the shop and try again.`);
+      if (availableColours.length > 0 && !item.colour) throw new Error(`Select a colour for ${product.name}.`);
+      if (availableColours.length > 0 && !availableColours.includes(item.colour)) throw new Error(`The selected colour is not available for ${product.name}. Please refresh the shop and try again.`);
       return { product_id: product.id, name: product.name, unit_price_kes: Number(product.price), quantity: item.qty, ...(item.phoneModel ? { phone_model: item.phoneModel } : {}), ...(item.colour ? { colour: item.colour } : {}) };
     });
     const subtotal = snapshot.reduce((sum, item) => sum + Math.round(item.unit_price_kes * 100) / 100 * item.quantity, 0);
