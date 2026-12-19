@@ -19,7 +19,7 @@ create or replace function public.confirm_walk_in_split_payment(
   p_order_id uuid,
   p_payment_id uuid,
   p_receipt text,
-  p_transaction_date timestamptz,
+  p_transaction_date text,
   p_result_code integer,
   p_result_description text
 ) returns boolean
@@ -67,5 +67,7 @@ begin
   return false;
 end;
 $$;
-revoke all on function public.confirm_walk_in_split_payment(uuid,uuid,text,timestamptz,integer,text) from public, anon, authenticated;
-grant execute on function public.confirm_walk_in_split_payment(uuid,uuid,text,timestamptz,integer,text) to service_role;
+revoke all on function public.confirm_walk_in_split_payment(uuid,uuid,text,text,integer,text from public, anon, authenticated;
+grant execute on function public.confirm_walk_in_split_payment(uuid,uuid,text,text,integer,text to service_role;
+
+notify pgrst, 'reload schema';
