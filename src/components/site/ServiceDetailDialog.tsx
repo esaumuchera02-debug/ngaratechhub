@@ -10,7 +10,7 @@ import { toast } from "sonner";
 import { BulkDocumentEditor } from "./BulkDocumentEditor";
 import { PrintOptionHelp } from "./PrintOptionHelp";
 import {
-  ARTWORK_MAX_BYTES, ARTWORK_TYPES, DELIVERY_ZONES, SERVICE_DETAILS, TURNAROUND, turnaroundFee, turnaroundRule, itemValue, buildOrderMessage, orderDetails,
+  ARTWORK_MAX_BYTES, ARTWORK_TYPES, DELIVERY_ZONES, SERVICE_DETAILS, TURNAROUND, turnaroundFee, turnaroundRule, itemValue, buildOrderMessage, orderDetails, stickerPricing, STICKER_A4_SHEET_PRICE, STICKER_MINIMUM_UNIT_PRICE,
   cardPrice, quoteOrder, turnaroundAllowed, documentPages, bulkOrderValid, type BulkDocument, type ArtworkMode, type ServiceDetail, type TurnaroundId,
 } from "@/lib/service-details";
 import type { ShowcaseService } from "@/lib/services";
@@ -255,7 +255,12 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
                   <input inputMode="decimal" aria-label="Height in cm" placeholder="Height" value={sizeH} onChange={(e) => setSizeH(e.target.value.replace(/[^0-9.]/g, "").slice(0, 5))} className="h-12 w-24 rounded-lg border bg-background px-3 text-base" />
                   <span className="text-sm text-muted-foreground">cm</span>
                 </div>
-                <p className="mt-2 text-xs text-muted-foreground">Any size. Not sure? Leave it empty and we'll advise on WhatsApp. Price is confirmed for your size and finishing.</p>
+                {(() => {
+                  const pricing = stickerPricing(sizeW && sizeH ? `${sizeW} × ${sizeH} cm` : undefined);
+                  return pricing.piecesPerSheet > 0 && pricing.unitPrice !== undefined
+                    ? <p className="mt-2 rounded-lg bg-brand/10 px-3 py-2 text-xs text-foreground">About {pricing.piecesPerSheet} {pricing.piecesPerSheet === 1 ? "piece" : "pieces"} fit on one A4 sheet (KES {STICKER_A4_SHEET_PRICE}). Estimated price: <b>KES {pricing.unitPrice.toLocaleString("en-KE")} per piece</b> (KES {STICKER_MINIMUM_UNIT_PRICE} minimum). Material and finishing may change the final quote.</p>
+                    : <p className="mt-2 text-xs text-muted-foreground">Enter the sticker width and height. Pricing is based on how many fit on an A4 sheet at KES {STICKER_A4_SHEET_PRICE} per sheet, with a KES {STICKER_MINIMUM_UNIT_PRICE} minimum per piece. Not sure? Leave it empty and we'll advise on WhatsApp.</p>;
+                })()}
               </Section>
             )}
 
