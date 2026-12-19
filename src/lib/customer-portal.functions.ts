@@ -5,6 +5,14 @@ import { normalizeKenyanPhone } from "@/lib/mpesa";
 
 const EMPTY_INPUT = z.object({});
 
+function getKenyanPhoneLookupValues(phone: string | null): string[] {
+  if (!phone) return [];
+  const normalized = normalizeKenyanPhone(phone);
+  const local = `0${normalized.slice(3)}`;
+  const spacedLocal = `${local.slice(0, 4)} ${local.slice(4, 7)} ${local.slice(7)}`;
+  return [...new Set([normalized, `+${normalized}`, local, spacedLocal, normalized.slice(3)])];
+}
+
 type StoredPrintOrder = {
   id: string;
   service: string | null;
@@ -51,6 +59,7 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
     // Rewards can be attached to either verified account identifier.
     // Query both independently, then deduplicate by ledger row ID so entries
     // containing both email and phone are counted exactly once.
+    const phoneLookupValues = getKenyanPhoneLookupValues(phone);
     const loyaltyQueries = [
       ...(verifiedEmail ? [supabaseAdmin.from("loyalty_points_ledger")
         .select("id,points,reason,created_at,order_id")
@@ -58,7 +67,7 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
         .order("created_at", { ascending: false }).limit(10000)] : []),
       ...(phone ? [supabaseAdmin.from("loyalty_points_ledger")
         .select("id,points,reason,created_at,order_id")
-        .eq("customer_phone", phone)
+        .in("customer_phone", phoneLookupValues)
         .order("created_at", { ascending: false }).limit(10000)] : []),
     ];
     const loyaltyResults = await Promise.all(loyaltyQueries);
@@ -99,7 +108,7 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
     const shopQueries = phone
       ? [supabaseAdmin.from("orders")
           .select("id,customer_name,status,amount_kes,items,fulfilment_method,created_at")
-          .eq("customer_phone", phone).in("status", paidStatuses)
+          .in("customer_phone", phoneLookupValues).in("status", paidStatuses)
           .order("created_at", { ascending: false }).limit(50)]
       : verifiedEmail ? [supabaseAdmin.from("orders")
           .select("id,customer_name,status,amount_kes,items,fulfilment_method,created_at")
