@@ -175,10 +175,11 @@ export const generatePrivacyDataExport = createServerFn({ method: "POST" })
       return result.data ?? [];
     };
 
-    const [emailOrders, phoneOrders, printJobs, emailLedger, phoneLedger, whatsappConsent, referralsByEmail, referralsByPhone, welcomeSignups] = await Promise.all([
+    const [emailOrders, phoneOrders, printJobsByEmail, printJobsByPhone, emailLedger, phoneLedger, whatsappConsent, referralsByEmail, referralsByPhone, welcomeSignups] = await Promise.all([
       byEmail("orders", "id,customer_name,customer_email,customer_phone,items,amount_kes,status,created_at,paid_at,fulfilment_method,delivery_address,delivery_distance_km,delivery_fee_kes,delivery_zone,discount_kes", "customer_email"),
       byPhone("orders", "id,customer_name,customer_email,customer_phone,items,amount_kes,status,created_at,paid_at,fulfilment_method,delivery_address,delivery_distance_km,delivery_fee_kes,delivery_zone,discount_kes", "customer_phone"),
-      email ? (async () => { const r = await db.from("enquiries").select("id,name,email,kind,service,message,created_at,print_reference,print_status,quote_kes,deposit_kes,print_updated_at,attachments").in("email", [email, email.toUpperCase()]).limit(1000); if (r.error) throw new Error("Print and enquiry records could not be included. No partial export was created."); return r.data ?? []; })() : Promise.resolve([]),
+      email ? (async () => { const r = await db.from("enquiries").select("id,name,email,phone,kind,service,message,created_at,print_reference,print_status,quote_kes,deposit_kes,print_updated_at,attachments").in("email", [email, email.toUpperCase()]).limit(1000); if (r.error) throw new Error("Print and enquiry records could not be included. No partial export was created."); return r.data ?? []; })() : Promise.resolve([]),
+      byPhone("enquiries", "id,name,email,phone,kind,service,message,created_at,print_reference,print_status,quote_kes,deposit_kes,print_updated_at,attachments", "phone"),
       byEmail("loyalty_points_ledger", "id,customer_email,customer_phone,order_id,points,reason,created_at", "customer_email"),
       byPhone("loyalty_points_ledger", "id,customer_email,customer_phone,order_id,points,reason,created_at", "customer_phone"),
       (async () => { const r = await db.from("customer_whatsapp_consents").select("email,phone,opted_in,consented_at,revoked_at,updated_at").eq("user_id", request.user_id).maybeSingle(); if (r.error) throw new Error("WhatsApp consent records could not be included. No partial export was created."); return r.data ? [r.data] : []; })(),
@@ -187,6 +188,7 @@ export const generatePrivacyDataExport = createServerFn({ method: "POST" })
       byEmail("welcome_offer_signups", "first_name,email,phone,whatsapp_marketing_opt_in,source,created_at"),
     ]);
 
+    const printJobs = [...new Map([...printJobsByEmail, ...printJobsByPhone].map((row: any) => [row.id, row])).values()];
     const orders = [...new Map([...emailOrders, ...phoneOrders].map((row: any) => [row.id, row])).values()];
     const orderIds = orders.map((row: any) => row.id);
     let payments: any[] = [];
