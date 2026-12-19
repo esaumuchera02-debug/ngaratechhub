@@ -22,6 +22,9 @@ create index if not exists customer_phone_verifications_pending_idx
 create index if not exists customer_phone_verifications_verified_idx
   on public.customer_phone_verifications(user_id, verified_at desc)
   where status = 'verified';
+create unique index if not exists customer_phone_verifications_one_owner_phone_idx
+  on public.customer_phone_verifications(phone)
+  where status = 'verified';
 
 alter table public.customer_phone_verifications enable row level security;
 revoke all on public.customer_phone_verifications from anon, authenticated;
