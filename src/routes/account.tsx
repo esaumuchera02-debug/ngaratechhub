@@ -507,7 +507,7 @@ function CustomerAccountPage() {
 
       {!sessionEmail && !loading && (
         <div className="mx-auto mt-3 grid w-full max-w-6xl items-stretch gap-5 md:mt-8 md:grid-cols-[0.92fr_1.08fr]">
-          <div className="account-login-visual relative hidden min-h-[640px] flex-col justify-between overflow-hidden rounded-[2rem] border border-border/70 bg-black p-8 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)] md:flex lg:p-10">
+          <div className="account-login-visual relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[2rem] md:min-h-[640px] border border-border/70 bg-black p-8 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)] md:flex lg:p-10">
             <img
               src="https://images.unsplash.com/photo-1523726491678-bf852e717f6a?auto=format&fit=crop&w=1400&q=85"
               alt="Creative workspace with professional design and print materials"
@@ -519,9 +519,10 @@ function CustomerAccountPage() {
               <span className="text-sm font-extrabold tracking-tight">NGARA TECH HUB</span>
             </div>
             <div className="relative z-10 max-w-lg text-white">
-              <p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-white/75">Your account, all in one place</p>
-              <h2 className="text-4xl font-black leading-tight tracking-tight lg:text-5xl">Everything you need, in one account.</h2>
-              <p className="mt-5 max-w-md text-base leading-7 text-white/85">Track orders, access receipts and manage your printing and phone accessories purchases with ease.</p>
+              <p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-white/75">NGARA TECH HUB · CUSTOMER PORTAL</p>
+              <h2 className="text-4xl font-black leading-tight tracking-tight lg:text-5xl">Hello!</h2>
+              <p className="mt-3 text-xl font-bold leading-tight text-white">Welcome to your account.</p>
+              <p className="mt-4 max-w-md text-base leading-7 text-white/85">Track your shop orders, follow printing jobs, download receipts and manage your Ngara Tech Hub purchases — all in one place.</p>
               <div className="mt-7 flex flex-wrap gap-2">
                 <span className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur-sm">Print services</span>
                 <span className="rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur-sm">Phone accessories</span>
