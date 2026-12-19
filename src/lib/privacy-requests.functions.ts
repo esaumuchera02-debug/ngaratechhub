@@ -341,7 +341,7 @@ export const previewPrivacyDeletion = createServerFn({ method: "POST" })
       return result.count ?? 0;
     };
     const [ordersByEmail, ordersByPhoneOnly, enquiries, reviews, ledgerByEmail, ledgerByPhoneOnly,
-      referralsAsReferrer, referralsAsReferred, consent, welcomeSignups, cartsByEmail, cartsByPhoneOnly,
+      referralsAsReferrer, referralsAsReferred, referralsByReferrerPhone, referralsByReferredPhone, consent, welcomeSignups, cartsByEmail, cartsByPhoneOnly,
       preferencesByEmail, preferencesByPhone] = await Promise.all([
       count("orders", "customer_email", email),
       phone ? (async () => { const r = await db.from("orders").select("id", { count: "exact", head: true }).eq("customer_phone", phone).is("customer_email", null); if (r.error) throw new Error("Order records could not be checked."); return r.count ?? 0; })() : 0,
@@ -351,6 +351,8 @@ export const previewPrivacyDeletion = createServerFn({ method: "POST" })
       phone ? (async () => { const r = await db.from("loyalty_points_ledger").select("id", { count: "exact", head: true }).eq("customer_phone", phone).is("customer_email", null); if (r.error) throw new Error("Loyalty records could not be checked."); return r.count ?? 0; })() : 0,
       count("customer_referrals", "referrer_email", email),
       count("customer_referrals", "referred_email", email),
+      phone ? (async () => { const r = await db.from("customer_referrals").select("id", { count: "exact", head: true }).eq("referrer_phone", phone).is("referrer_email", null); if (r.error) throw new Error("Phone-only referral records could not be checked."); return r.count ?? 0; })() : 0,
+      phone ? (async () => { const r = await db.from("customer_referrals").select("id", { count: "exact", head: true }).eq("referred_phone", phone).is("referred_email", null); if (r.error) throw new Error("Phone-only referral records could not be checked."); return r.count ?? 0; })() : 0,
       (async () => { const r = await db.from("customer_whatsapp_consents").select("user_id", { count: "exact", head: true }).eq("user_id", request.user_id); if (r.error) throw new Error("Marketing consent records could not be checked."); return r.count ?? 0; })(),
       count("welcome_offer_signups", "email", email),
       count("abandoned_carts", "customer_email", email),
@@ -369,7 +371,8 @@ export const previewPrivacyDeletion = createServerFn({ method: "POST" })
         printEnquiries: enquiries,
         productReviews: reviews,
         loyaltyLedger: ledgerByEmail + ledgerByPhoneOnly,
-        referralRecords: referralsAsReferrer + referralsAsReferred,
+        referralRecords: referralsAsReferrer + referralsAsReferred + referralsByReferrerPhone + referralsByReferredPhone,
+        phoneOnlyReferralRecords: referralsByReferrerPhone + referralsByReferredPhone,
         whatsappConsent: consent,
         welcomeOfferSignups: welcomeSignups,
         abandonedCarts: cartsByEmail + cartsByPhoneOnly,
@@ -382,7 +385,7 @@ export const previewPrivacyDeletion = createServerFn({ method: "POST" })
       exclusions: [
         "Paid orders, invoices, receipts, M-PESA transaction references and tax evidence must be reviewed for statutory retention; this preview does not authorise deleting them.",
         "Print artwork files and third-party processor copies require a separate storage/provider review.",
-        "Phone-only loyalty, abandoned-cart and preference records are shown separately and must be manually identity-reviewed before anonymisation can proceed; the current automated action will stop rather than silently leave them behind.",
+        "Phone-only loyalty, abandoned-cart and preference records are shown separately and must be manually identity-reviewed before anonymisation can proceed; the current automated action will stop rather than silently leave them behind. Phone-linked referral attribution is included in the anonymisation action when a verified phone is available.",
         "Counts are record matches, not a deletion action. No data has been changed.",
       ],
     };
@@ -442,6 +445,7 @@ export const executePrivacyRequestAnonymisation = createServerFn({ method: "POST
       p_request_id: request.id,
       p_actor_user_id: context.userId,
       p_verified_email: verifiedEmail,
+      p_verified_phone: verifiedPhone,
       p_confirmation: data.confirmation,
     });
     if (actionError || !counts) {
