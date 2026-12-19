@@ -63,7 +63,7 @@ export const turnaroundRule = (t: Turnaround) => (t.rate === 0 ? "No extra" : `+
 /** Item value the turnaround percentage applies to: printing + binding, before design and delivery. */
 export function itemValue(d: ServiceDetail, s: OrderState): number | undefined {
   const quantity = orderQuantity(d, s);
-  const unit = d.documents ? bulkPrintRate(quantity, (s.selected["Print colour"] ?? s.selected["Copy colour"] ?? "Black & white") as "Black & white" | "Colour", (s.selected["Print sides"] ?? "Single-sided") as "Single-sided" | "Double-sided") : unitPrice(d, s.selected);
+  const unit = d.documents ? bulkPrintRate(quantity, (s.selected["Print colour"] ?? s.selected["Copy colour"] ?? "Black & white") as "Black & white" | "Colour", (s.selected["Print sides"] ?? "Single-sided") as "Single-sided" | "Double-sided") : d.customSize ? stickerPricing(s.size).unitPrice : unitPrice(d, s.selected);
   if (unit === undefined) return undefined;
   let v = unit * quantity;
   if (d.binding && s.binding && s.binding !== d.binding[0]?.label) {
