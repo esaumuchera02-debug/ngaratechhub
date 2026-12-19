@@ -66,6 +66,12 @@ export const requestWhatsAppPhoneVerification = createServerFn({ method: "POST" 
       .limit(1).maybeSingle();
     if (existingError) throw new Error("We couldn't check your verified mobile number. Please try again.");
     if (existing?.phone === phone) return { alreadyVerified: true, phone };
+    const { data: phoneOwner, error: phoneOwnerError } = await db.from("customer_phone_verifications")
+      .select("user_id").eq("phone", phone).eq("status", "verified").limit(1).maybeSingle();
+    if (phoneOwnerError) throw new Error("We couldn't check whether this number is already linked to another account.");
+    if (phoneOwner && phoneOwner.user_id !== context.userId) {
+      throw new Error("This mobile number is already verified on another customer account. Please contact the shop for an account review.");
+    }
 
     await db.from("customer_phone_verifications")
       .update({ status: "expired" })
