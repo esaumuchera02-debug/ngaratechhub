@@ -349,12 +349,13 @@ export const previewPrivacyDeletion = createServerFn({ method: "POST" })
       if (result.error) throw new Error(`The ${table} records could not be checked. No deletion preview was produced.`);
       return result.count ?? 0;
     };
-    const [ordersByEmail, ordersByPhoneOnly, enquiries, reviews, ledgerByEmail, ledgerByPhoneOnly,
+    const [ordersByEmail, ordersByPhoneOnly, enquiries, enquiriesByPhoneOnly, reviews, ledgerByEmail, ledgerByPhoneOnly,
       referralsAsReferrer, referralsAsReferred, referralsByReferrerPhone, referralsByReferredPhone, consent, welcomeSignups, cartsByEmail, cartsByPhoneOnly,
       preferencesByEmail, preferencesByPhone] = await Promise.all([
       count("orders", "customer_email", email),
       phone ? (async () => { const r = await db.from("orders").select("id", { count: "exact", head: true }).eq("customer_phone", phone).is("customer_email", null); if (r.error) throw new Error("Order records could not be checked."); return r.count ?? 0; })() : 0,
       count("enquiries", "email", email),
+      phone ? (async () => { const r = await db.from("enquiries").select("id", { count: "exact", head: true }).eq("phone", phone).is("email", null); if (r.error) throw new Error("Phone-only print enquiry records could not be checked."); return r.count ?? 0; })() : 0,
       count("product_reviews", "customer_email", email),
       count("loyalty_points_ledger", "customer_email", email),
       phone ? (async () => { const r = await db.from("loyalty_points_ledger").select("id", { count: "exact", head: true }).eq("customer_phone", phone).is("customer_email", null); if (r.error) throw new Error("Loyalty records could not be checked."); return r.count ?? 0; })() : 0,
@@ -377,7 +378,8 @@ export const previewPrivacyDeletion = createServerFn({ method: "POST" })
       verifiedPhoneAvailable: Boolean(phone),
       counts: {
         orders: ordersByEmail + ordersByPhoneOnly,
-        printEnquiries: enquiries,
+        printEnquiries: enquiries + enquiriesByPhoneOnly,
+        phoneOnlyPrintEnquiries: enquiriesByPhoneOnly,
         productReviews: reviews,
         loyaltyLedger: ledgerByEmail + ledgerByPhoneOnly,
         referralRecords: referralsAsReferrer + referralsAsReferred + referralsByReferrerPhone + referralsByReferredPhone,
@@ -393,7 +395,7 @@ export const previewPrivacyDeletion = createServerFn({ method: "POST" })
       },
       exclusions: [
         "Paid orders, invoices, receipts, M-PESA transaction references and tax evidence must be reviewed for statutory retention; this preview does not authorise deleting them.",
-        "Print artwork files and third-party processor copies require a separate storage/provider review.",
+        "Print enquiries (including phone-only enquiries) and artwork files are retained for a separate operational/legal review; this anonymisation action does not modify them.",
         "Phone-only loyalty, abandoned-cart and preference records are shown separately and must be manually identity-reviewed before anonymisation can proceed; the current automated action will stop rather than silently leave them behind. Phone-linked referral attribution is included in the anonymisation action when a verified phone is available.",
         "Counts are record matches, not a deletion action. No data has been changed.",
       ],
