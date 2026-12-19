@@ -166,7 +166,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
       return;
     }
     if (!privacyTermsAccepted) {
-      setMessage("Please confirm that you are an adult customer or a parent/guardian submitting this order.");
+      setMessage("Please tick the box to confirm that you have read and agree to the Privacy Policy, Terms of Service, and Returns & Refunds Policy.");
       return;
     }
     if (fulfilment === "delivery" && !qualifiesForFreeNairobiDelivery && !deliveryFeeAcknowledged) {
@@ -439,7 +439,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               </div>
             </div>
             {fulfilment === "delivery" && !qualifiesForFreeNairobiDelivery && <label className="flex cursor-pointer items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-relaxed"><input type="checkbox" checked={deliveryFeeAcknowledged} onChange={(event) => setDeliveryFeeAcknowledged(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I understand the M-PESA amount above covers products only. The delivery fee is separate, will be confirmed with me before dispatch, and is paid to the rider only after I agree to the fee.</span></label>}
-            <label className="flex cursor-pointer items-start gap-2 rounded-md border p-3 text-xs leading-relaxed"><input type="checkbox" required checked={privacyTermsAccepted} onChange={(event) => setPrivacyTermsAccepted(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I have read and agree to the <a href="https://muchera.co.ke/privacy" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">Privacy Policy</a>, <a href="https://muchera.co.ke/terms" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">Terms of Service</a>, and <a href="https://muchera.co.ke/refunds" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">Returns &amp; Refunds Policy</a>.</span></label>
+            <label className="flex cursor-pointer items-start gap-2 rounded-md border p-3 text-xs leading-relaxed"><input id="checkout-policy-acknowledgement" type="checkbox" required checked={privacyTermsAccepted} onChange={(event) => { setPrivacyTermsAccepted(event.currentTarget.checked); setMessage(""); }} aria-describedby="checkout-policy-copy" className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer accent-primary" /><span id="checkout-policy-copy">I have read and agree to the <a href="/privacy" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">Privacy Policy</a>, <a href="/terms" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">Terms of Service</a>, and <a href="/refunds" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">Returns &amp; Refunds Policy</a>.</span></label>
           </section>
           {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
           <Button type="submit" disabled={busy || !privacyTermsAccepted || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5 || (!qualifiesForFreeNairobiDelivery && !deliveryFeeAcknowledged)))} className="h-12 w-full bg-green-600 text-white hover:bg-green-700">
