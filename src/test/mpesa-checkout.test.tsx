@@ -103,6 +103,7 @@ describe("M-PESA checkout status feedback", () => {
         customerName: "Delivery Customer",
         customerEmail: "delivery@example.com",
         privacyTermsAccepted: true,
+        etimsRequested: false,
         requestFirstOrderDiscount: false,
         pointsToRedeem: 0,
         phone: "0712345678",
