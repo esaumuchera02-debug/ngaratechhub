@@ -40,7 +40,7 @@ begin
     return new;
   end if;
 
-  eligible_spend := public.eligible_shop_product_subtotal(new.items);
+  eligible_spend := least(public.eligible_shop_product_subtotal(new.items), greatest(coalesce(new.amount_kes, 0), 0));
   earned := floor(greatest(coalesce(eligible_spend, 0), 0) / 100.0)::integer;
 
   if earned > 0 and new.customer_email is not null then
@@ -70,7 +70,7 @@ declare
   order_email text;
   eligible_spend numeric;
 begin
-  eligible_spend := public.eligible_shop_product_subtotal(new.items);
+  eligible_spend := least(public.eligible_shop_product_subtotal(new.items), greatest(coalesce(new.amount_kes, 0), 0));
   if new.status <> 'paid' or coalesce(eligible_spend, 0) < 500 then
     return new;
   end if;
