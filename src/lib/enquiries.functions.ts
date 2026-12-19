@@ -10,11 +10,17 @@ const enquiryInput = z.object({
   message: z.string().trim().min(1).max(2000),
   kind: z.enum(["enquiry", "quote"]).default("enquiry"),
   ageGuardianConfirmed: z.literal(true),
+  etimsRequested: z.boolean().default(false),
+  companyName: z.string().trim().max(160).optional().or(z.literal("")),
+  kraPin: z.string().trim().toUpperCase().max(11).optional().or(z.literal("")),
 });
 
 export const submitEnquiry = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => enquiryInput.parse(input))
   .handler(async ({ data }) => {
+    if (data.etimsRequested && (!data.companyName || !/^[A-Z]\\d{9}[A-Z]$/.test(data.kraPin ?? ""))) {
+      throw new Error("Company name and a valid KRA PIN are required for an eTIMS invoice request.");
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: enquiry, error } = await (supabaseAdmin as any).from("enquiries").insert({
       name: data.name,
@@ -23,6 +29,9 @@ export const submitEnquiry = createServerFn({ method: "POST" })
       service: data.service || null,
       message: data.message,
       kind: data.kind,
+      etims_requested: data.etimsRequested,
+      company_name: data.etimsRequested ? data.companyName : null,
+      kra_pin: data.etimsRequested ? data.kraPin : null,
       age_guardian_confirmed_at: new Date().toISOString(),
       status: "new",
     }).select("id").single();
