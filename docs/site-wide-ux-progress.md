@@ -21,7 +21,7 @@ This tracker is the working record for the site-wide UX modernisation requested 
 | Customer sign-in photography | [PR #298](https://github.com/esaumuchera02-debug/ngaratechhub/pull/298) | Code submitted; CI passed; visual preview still required |
 | Printing order method labels | [PR #299](https://github.com/esaumuchera02-debug/ngaratechhub/pull/299) | Code submitted; CI passed |
 | Customer account mobile tabs | [PR #300](https://github.com/esaumuchera02-debug/ngaratechhub/pull/300) | Code submitted; CI passed; visual preview still required |
-| Product quick-view accessibility | [PR #301](https://github.com/esaumuchera02-debug/ngaratechhub/pull/301) | Code submitted; CI pending at last check |
+| Product quick-view accessibility | [PR #301](https://github.com/esaumuchera02-debug/ngaratechhub/pull/301) | Code submitted; CI passed |
 
 ## Phases and remaining work
 
@@ -78,7 +78,7 @@ This tracker is the working record for the site-wide UX modernisation requested 
 
 ### Phase 8 — Final quality and regression
 - [x] CI lint, tests and production build passed for PRs #295–#300.
-- [ ] Confirm PR #301 CI result.
+- [x] PR #301 CI lint, tests and production build passed.
 - [ ] Run visual browser checks for desktop, tablet and mobile.
 - [ ] Run full customer journey regression after the reviewed PRs are integrated.
 - [ ] Confirm SEO routes, metadata, sitemap, payment security and admin privacy remain intact.
