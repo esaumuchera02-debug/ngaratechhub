@@ -168,7 +168,7 @@ export const createWalkInSale = createServerFn({ method: "POST" })
         ResponseDescription?: string; errorCode?: string; errorMessage?: string;
       }>(config, token, "/mpesa/stkpush/v1/processrequest", {
         BusinessShortCode: config.shortcode, Password: password, Timestamp: timestamp,
-        TransactionType: config.transactionType, Amount: amountKes, PartyA: phone,
+        TransactionType: config.transactionType, Amount: mpesaAmountKes, PartyA: phone,
         PartyB: config.partyB, PhoneNumber: phone, CallBackURL: config.callbackUrl,
         AccountReference: `NTH-WI-${order.id.slice(0, 8)}`, TransactionDesc: "Ngara Tech Hub walk-in sale",
       }, "Walk-in M-PESA STK Push");
