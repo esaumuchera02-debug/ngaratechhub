@@ -13,11 +13,23 @@ async function getVerifiedReferralIdentity(context: any) {
   const email = user?.email?.trim().toLowerCase() ?? null;
   const verifiedEmail = email && user?.email_confirmed_at ? email : null;
   let phone: string | null = null;
-  if (user?.phone && user?.phone_confirmed_at) {
-    try { phone = normalizeKenyanPhone(user.phone); } catch { phone = null; }
+  if (user) {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: manualVerification, error: manualVerificationError } = await (supabaseAdmin as any)
+      .from("customer_phone_verifications")
+      .select("phone")
+      .eq("user_id", user.id)
+      .eq("status", "verified")
+      .order("verified_at", { ascending: false })
+      .limit(1).maybeSingle();
+    if (!manualVerificationError && manualVerification?.phone) {
+      try { phone = normalizeKenyanPhone(manualVerification.phone); } catch { phone = null; }
+    } else if (user.phone && user.phone_confirmed_at) {
+      try { phone = normalizeKenyanPhone(user.phone); } catch { phone = null; }
+    }
   }
   if (error || !user || !phone) {
-    throw new Error("Verify your Kenyan mobile number to access referrals.");
+    throw new Error("Verify your Kenyan mobile number through your Ngara Tech Hub account to access referrals.");
   }
   return { user, email: verifiedEmail, phone };
 }
