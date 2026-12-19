@@ -39,7 +39,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const [deliveryStreet, setDeliveryStreet] = useState("");
   const [deliveryZone, setDeliveryZone] = useState("");
   const [deliveryFeeAcknowledged, setDeliveryFeeAcknowledged] = useState(false);
-  const [privacyTermsAccepted, setAgeGuardianConfirmed] = useState(false);
+  const [privacyTermsAccepted, setPrivacyTermsAccepted] = useState(false);
   const deliveryAddress = deliveryStreet.trim();
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
