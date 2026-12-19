@@ -22,6 +22,8 @@ This tracker is the working record for the site-wide UX modernisation requested 
 | Printing order method labels | [PR #299](https://github.com/esaumuchera02-debug/ngaratechhub/pull/299) | Code submitted; CI passed |
 | Customer account mobile tabs | [PR #300](https://github.com/esaumuchera02-debug/ngaratechhub/pull/300) | Code submitted; CI passed; visual preview still required |
 | Product quick-view accessibility | [PR #301](https://github.com/esaumuchera02-debug/ngaratechhub/pull/301) | Code submitted; CI passed |
+| WhatsApp cart total clarity | [PR #303](https://github.com/esaumuchera02-debug/ngaratechhub/pull/303) | Code submitted; CI queued at last check |
+| Homepage payment-method accuracy | [PR #304](https://github.com/esaumuchera02-debug/ngaratechhub/pull/304) | Code submitted; CI queued at last check |
 
 ## Phases and remaining work
 
@@ -40,6 +42,7 @@ This tracker is the working record for the site-wide UX modernisation requested 
 ### Phase 2 — Homepage and service discovery
 - [x] Inspect existing hero, pricing estimator, student shortcut, popular services, featured products, trust highlights and real-work gallery.
 - [ ] Review section hierarchy and CTA consistency on mobile and desktop.
+- [x] Correct the homepage payment-method claim to match M-PESA online and Cash/Till in-store (PR #304).
 - [ ] Check photography, loading/layout shift and service-card pricing against canonical data.
 
 ### Phase 3 — Shop and product details
@@ -59,6 +62,7 @@ This tracker is the working record for the site-wide UX modernisation requested 
 
 ### Phase 5 — Cart, checkout and payment feedback
 - [x] Refresh stale saved print quotes when the cart is restored.
+- [x] Clarify WhatsApp cart subtotal when any item price/specification is pending (PR #303).
 - [ ] Audit mixed-cart handling, pending specifications, item editing and order summary.
 - [ ] Verify M-PESA initiating, pending, success, cancellation, failure, timeout and retry feedback.
 - [ ] Verify delivery/collection, discount and loyalty breakdown without changing payment rules.
