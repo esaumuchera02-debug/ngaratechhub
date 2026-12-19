@@ -15,7 +15,8 @@ const walkInInput = z.object({
   billingAddress: z.string().trim().max(300).optional(),
   phone: z.string().trim().max(16).optional(),
   mode: z.enum(["products", "custom"]),
-  paymentMethod: z.enum(["mpesa", "cash", "direct_till"]),
+  paymentMethod: z.enum(["mpesa", "cash", "direct_till", "split"]),
+  mpesaAmountKes: z.number().int().min(1).max(250000).optional(),
   tillReference: z.string().trim().max(40).optional(),
   discountKes: z.number().int().min(0).max(250000).default(0),
   items: z.array(z.object({ id: z.string().uuid(), quantity: z.number().int().min(1).max(50) })).max(30).default([]),
@@ -25,11 +26,14 @@ const walkInInput = z.object({
     unitPriceKes: z.number().int().min(1).max(250000),
   })).min(1).max(30).optional(),
 }).superRefine((value, ctx) => {
-  if (!value.issueInvoice && value.paymentMethod === "mpesa" && (!value.phone || value.phone.length < 10)) {
+  if (!value.issueInvoice && (value.paymentMethod === "mpesa" || value.paymentMethod === "split") && (!value.phone || value.phone.length < 10)) {
     ctx.addIssue({ code: "custom", message: "Enter the customer's M-PESA phone number." });
   }
   if (!value.issueInvoice && value.paymentMethod === "direct_till" && (!value.tillReference || value.tillReference.length < 4)) {
     ctx.addIssue({ code: "custom", message: "Enter the M-PESA transaction code after confirming the Till payment." });
+  }
+  if (!value.issueInvoice && value.paymentMethod === "split" && (!value.mpesaAmountKes || value.mpesaAmountKes < 1)) {
+    ctx.addIssue({ code: "custom", message: "Enter the M-PESA portion of the split payment." });
   }
   if (value.mode === "products" && value.items.length === 0) {
     ctx.addIssue({ code: "custom", message: "Add at least one in-stock product." });
@@ -50,7 +54,7 @@ export const createWalkInSale = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const phone = data.issueInvoice ? (data.phone ? normalizeKenyanPhone(data.phone) : "") : data.paymentMethod === "mpesa" ? normalizeKenyanPhone(data.phone!) : (data.phone ? normalizeKenyanPhone(data.phone) : "");
+    const phone = data.issueInvoice ? (data.phone ? normalizeKenyanPhone(data.phone) : "") : (data.paymentMethod === "mpesa" || data.paymentMethod === "split") ? normalizeKenyanPhone(data.phone!) : (data.phone ? normalizeKenyanPhone(data.phone) : "");
     let snapshot: Array<{ product_id?: string; name: string; unit_price_kes: number; quantity: number; sale_type?: string }>;
     let subtotalKes: number;
     if (data.mode === "products") {
@@ -79,9 +83,14 @@ export const createWalkInSale = createServerFn({ method: "POST" })
     if (!Number.isSafeInteger(subtotalKes) || subtotalKes < 1 || subtotalKes > 250000) throw new Error("The subtotal must be between KES 1 and KES 250,000.");
     if (data.discountKes >= subtotalKes && data.discountKes !== 0) throw new Error("Discount must be less than the sale subtotal.");
     const amountKes = subtotalKes - data.discountKes;
+    const mpesaAmountKes = !data.issueInvoice && data.paymentMethod === "split" ? Number(data.mpesaAmountKes) : amountKes;
+    const cashAmountKes = !data.issueInvoice && data.paymentMethod === "split" ? amountKes - mpesaAmountKes : 0;
+    if (!data.issueInvoice && data.paymentMethod === "split" && (!Number.isSafeInteger(mpesaAmountKes) || mpesaAmountKes < 1 || cashAmountKes < 1)) {
+      throw new Error("Split payment requires at least KES 1 by M-PESA and KES 1 by cash.");
+    }
     if (amountKes < 1) throw new Error("The amount to collect must be at least KES 1.");
 
-    if (!data.issueInvoice && data.paymentMethod === "mpesa") {
+    if (!data.issueInvoice && (data.paymentMethod === "mpesa" || data.paymentMethod === "split")) {
       const recentSince = new Date(Date.now() - 5 * 60 * 1000).toISOString();
       const { data: activeOrders, error } = await supabaseAdmin.from("orders").select("id")
         .eq("customer_phone", phone).eq("status", "pending_payment").gte("created_at", recentSince).limit(1);
@@ -96,7 +105,7 @@ export const createWalkInSale = createServerFn({ method: "POST" })
       if (rateError || allowed !== true) throw new Error("Too many walk-in payment prompts. Please wait before trying again.");
     }
 
-    const paidImmediately = !data.issueInvoice && data.paymentMethod !== "mpesa";
+    const paidImmediately = !data.issueInvoice && (data.paymentMethod === "cash" || data.paymentMethod === "direct_till");
     const { data: order, error: orderError } = await supabaseAdmin.from("orders").insert({
       customer_name: data.customerName?.trim() || "Walk-in Customer",
       customer_email: data.billingEmail?.trim().toLowerCase() || null, customer_phone: phone || null, items: snapshot, amount_kes: amountKes,
@@ -131,11 +140,22 @@ export const createWalkInSale = createServerFn({ method: "POST" })
     }
 
     const { data: payment, error: paymentError } = await supabaseAdmin.from("mpesa_payments").insert({
-      order_id: order.id, phone_number: phone, amount_kes: amountKes, status: "initiated",
+      order_id: order.id, phone_number: phone, amount_kes: mpesaAmountKes, status: "initiated",
     }).select("id").single();
     if (paymentError || !payment) {
       await supabaseAdmin.from("orders").update({ status: "payment_failed" }).eq("id", order.id);
       throw new Error("Could not prepare the M-PESA payment. Please try again.");
+    }
+    if (data.paymentMethod === "split") {
+      const { error: allocationError } = await (supabaseAdmin as any).from("walk_in_payment_allocations").insert([
+        { order_id: order.id, payment_method: "cash", amount_kes: cashAmountKes, status: "paid" },
+        { order_id: order.id, payment_method: "mpesa", amount_kes: mpesaAmountKes, status: "pending", mpesa_payment_id: payment.id },
+      ]);
+      if (allocationError) {
+        await supabaseAdmin.from("orders").update({ status: "payment_failed" }).eq("id", order.id);
+        await supabaseAdmin.from("mpesa_payments").update({ status: "failed", result_description: "Split payment allocation could not be saved." }).eq("id", payment.id);
+        throw new Error("Could not prepare the split payment. Please try again.");
+      }
     }
     let requestAccepted = false;
     try {
@@ -148,7 +168,8 @@ export const createWalkInSale = createServerFn({ method: "POST" })
         ResponseDescription?: string; errorCode?: string; errorMessage?: string;
       }>(config, token, "/mpesa/stkpush/v1/processrequest", {
         BusinessShortCode: config.shortcode, Password: password, Timestamp: timestamp,
-        TransactionType: config.transactionType, Amount: amountKes, PartyA: phone,
+        TransactionType: config.transactionType, Amount: mpesaAmountKes, // Split sales request only the M-PESA allocation.
+        PartyA: phone,
         PartyB: config.partyB, PhoneNumber: phone, CallBackURL: config.callbackUrl,
         AccountReference: `NTH-WI-${order.id.slice(0, 8)}`, TransactionDesc: "Ngara Tech Hub walk-in sale",
       }, "Walk-in M-PESA STK Push");
@@ -159,7 +180,7 @@ export const createWalkInSale = createServerFn({ method: "POST" })
         status: "pending", updated_at: new Date().toISOString(),
       }).eq("id", payment.id);
       if (trackingError) throw new Error("The prompt was sent but payment tracking could not be saved.");
-      return { orderId: order.id, amountKes, subtotalKes, discountKes: data.discountKes, paymentMethod: "mpesa" as const, status: "pending" as const };
+      return { orderId: order.id, amountKes, subtotalKes, discountKes: data.discountKes, paymentMethod: data.paymentMethod, status: "pending" as const, mpesaAmountKes, cashAmountKes };
     } catch (error) {
       if (!requestAccepted) {
         await supabaseAdmin.from("orders").update({ status: "payment_failed" }).eq("id", order.id);
@@ -203,14 +224,18 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
           // still be entering their PIN, and a later callback/query can confirm payment.
           // Keep the order and payment pending so the counter continues polling safely.
         } else if (result.ResponseCode === "0" && matchesRequest && Number.isFinite(resultCode) && resultCode === 0) {
-          const { data: confirmed, error: confirmationError } = await (supabaseAdmin as any).rpc("confirm_mpesa_order_payment", {
-            p_order_id: order.id,
-            p_payment_id: payment.id,
-            p_receipt: payment.mpesa_receipt_number,
-            p_transaction_date: payment.transaction_date,
-            p_result_code: 0,
-            p_result_description: result.ResultDesc ?? "Safaricom STK Query confirmed payment",
-          });
+          const { data: splitAllocation, error: allocationError } = await (supabaseAdmin as any).from("walk_in_payment_allocations")
+            .select("id").eq("order_id", order.id).eq("payment_method", "mpesa").maybeSingle();
+          if (allocationError) throw new Error("Could not inspect split payment allocations.");
+          const { data: confirmed, error: confirmationError } = await (supabaseAdmin as any).rpc(
+            splitAllocation ? "confirm_walk_in_split_payment" : "confirm_mpesa_order_payment", {
+              p_order_id: order.id,
+              p_payment_id: payment.id,
+              p_receipt: payment.mpesa_receipt_number,
+              p_transaction_date: payment.transaction_date,
+              p_result_code: 0,
+              p_result_description: result.ResultDesc ?? "Safaricom STK Query confirmed payment",
+            });
           if (confirmationError || confirmed !== true) throw new Error("Could not reconcile the confirmed counter payment.");
           const refreshed = await supabaseAdmin.from("orders")
             .select("id,customer_name,customer_email,customer_phone,items,amount_kes,discount_kes,status,created_at,paid_at,payment_method,payment_reference,company_name,kra_pin,billing_contact_person,billing_email,billing_address")

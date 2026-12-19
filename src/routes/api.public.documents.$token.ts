@@ -18,6 +18,12 @@ export const Route = createFileRoute("/api/public/documents/$token")({
           if (claims.type === "invoice" && (order.status === "paid" || Boolean(order.paid_at))) {
             if (order.payment_method === "cash" || order.payment_method === "direct_till") {
               payment = { amount_kes: Number(order.amount_kes), payment_method: order.payment_method, payment_reference: order.payment_reference, transaction_date: order.paid_at };
+            } else if (order.payment_method === "split") {
+              const [{ data: latestPayment }, { data: allocations }] = await Promise.all([
+                supabaseAdmin.from("mpesa_payments").select("amount_kes,mpesa_receipt_number,transaction_date").eq("order_id", claims.orderId).eq("status", "success").order("transaction_date", { ascending: false }).limit(1).maybeSingle(),
+                (supabaseAdmin as any).from("walk_in_payment_allocations").select("payment_method,amount_kes,payment_reference,status").eq("order_id", claims.orderId).order("created_at", { ascending: true }),
+              ]);
+              payment = { amount_kes: Number(order.amount_kes), payment_method: "split", mpesa_receipt_number: latestPayment?.mpesa_receipt_number, transaction_date: latestPayment?.transaction_date, allocations: allocations ?? [] } as any;
             } else {
               const { data: latestPayment, error: invoicePaymentError } = await supabaseAdmin.from("mpesa_payments")
                 .select("amount_kes,mpesa_receipt_number,transaction_date")
@@ -33,7 +39,14 @@ export const Route = createFileRoute("/api/public/documents/$token")({
                 .select("id,order_id,status,amount_kes,mpesa_receipt_number,transaction_date")
                 .eq("id", claims.paymentId).eq("order_id", claims.orderId).eq("status", "success").maybeSingle();
               if (paymentError || !data?.mpesa_receipt_number) return new Response("The M-PESA receipt is not available until payment is verified.", { status: 404 });
-              payment = { ...data, payment_method: "mpesa" };
+              if (order.payment_method === "split") {
+                const { data: allocations, error: allocationError } = await (supabaseAdmin as any).from("walk_in_payment_allocations")
+                  .select("payment_method,amount_kes,payment_reference,status").eq("order_id", claims.orderId).order("created_at", { ascending: true });
+                if (allocationError) return new Response("Payment allocation details are not available.", { status: 503 });
+                payment = { ...data, amount_kes: Number(order.amount_kes), payment_method: "split", allocations: allocations ?? [] } as any;
+              } else {
+                payment = { ...data, payment_method: "mpesa" };
+              }
             } else {
               if (!order.paid_at || !["cash", "direct_till"].includes(String(order.payment_method))) {
                 return new Response("The counter receipt is not available until payment is recorded.", { status: 404 });
