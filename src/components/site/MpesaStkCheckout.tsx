@@ -41,6 +41,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const [deliveryZone, setDeliveryZone] = useState("");
   const [deliveryFeeAcknowledged, setDeliveryFeeAcknowledged] = useState(false);
   const [privacyTermsAccepted, setPrivacyTermsAccepted] = useState(false);
+  const [ageGuardianConfirmed, setAgeGuardianConfirmed] = useState(false);
   const [etimsRequested, setEtimsRequested] = useState(false);
   const [etimsCompanyName, setEtimsCompanyName] = useState("");
   const [etimsKraPin, setEtimsKraPin] = useState("");
@@ -185,8 +186,12 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
       setMessage("Enter the company name and a valid KRA PIN to request an eTIMS invoice.");
       return;
     }
+    if (!ageGuardianConfirmed) {
+      setMessage("Please confirm you are 18 or older, or that you are a parent/guardian submitting this order.");
+      return;
+    }
     if (!privacyTermsAccepted) {
-      setMessage("Please confirm that you are an adult customer or a parent/guardian submitting this order.");
+      setMessage("Please agree to the Privacy Policy, Terms of Service and Returns & Refunds Policy before continuing.");
       return;
     }
     if (fulfilment === "delivery" && !qualifiesForFreeNairobiDelivery && !deliveryFeeAcknowledged) {
@@ -211,7 +216,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
         data: {
           customerName: name,
           customerEmail: email,
-      privacyTermsAccepted: true,
+          privacyTermsAccepted: true,
+          ageGuardianConfirmed: true,
           requestFirstOrderDiscount,
           pointsToRedeem: redeemLoyalty ? Math.max(0, Math.floor(Number(pointsToRedeem) || 0)) : 0,
           ...(loyaltyAuthorizationToken ? { loyaltyAuthorizationToken } : {}),
@@ -482,9 +488,10 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               </div>}
             </section>
             <label className="flex cursor-pointer items-start gap-2 rounded-md border p-3 text-xs leading-relaxed"><input type="checkbox" required checked={privacyTermsAccepted} onChange={(event) => setPrivacyTermsAccepted(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I have read and agree to the <a href="/privacy" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">Privacy Policy</a>, <a href="/terms" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">Terms of Service</a>, and <a href="/refunds" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">Returns &amp; Refunds Policy</a>.</span></label>
+            <label className="flex cursor-pointer items-start gap-2 rounded-md border p-3 text-xs leading-relaxed"><input type="checkbox" required checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I confirm I am 18 or older, or I am the parent/guardian submitting this order and consenting to the processing needed to fulfil it.</span></label>
           </section>
           {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
-          <Button type="submit" disabled={busy || !privacyTermsAccepted || (etimsRequested && (!etimsCompanyName.trim() || !/^[A-Z]\d{9}[A-Z]$/.test(etimsKraPin.trim().toUpperCase()))) || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5 || (!qualifiesForFreeNairobiDelivery && !deliveryFeeAcknowledged)))} className="h-12 w-full bg-green-600 text-white hover:bg-green-700">
+          <Button type="submit" disabled={busy || !privacyTermsAccepted || !ageGuardianConfirmed || (etimsRequested && (!etimsCompanyName.trim() || !/^[A-Z]\d{9}[A-Z]$/.test(etimsKraPin.trim().toUpperCase()))) || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5 || (!qualifiesForFreeNairobiDelivery && !deliveryFeeAcknowledged)))} className="h-12 w-full bg-green-600 text-white hover:bg-green-700">
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Smartphone className="mr-2 h-4 w-4" />}
             {busy ? "Sending STK Push…" : redeemLoyalty || (requestFirstOrderDiscount && !emailVerified) ? "Continue to M-PESA payment" : "Pay " + formatKES(estimatedAmountAfterFirstOrderDiscount) + " via M-PESA STK"}
           </Button>
