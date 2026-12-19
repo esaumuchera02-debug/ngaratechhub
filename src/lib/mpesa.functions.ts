@@ -16,6 +16,9 @@ const checkoutInput = z.object({
   customerName: z.string().trim().min(1).max(100),
   customerEmail: z.string().trim().email().max(255),
   privacyTermsAccepted: z.literal(true),
+  etimsRequested: z.boolean().default(false),
+  companyName: z.string().trim().min(1).max(160).optional(),
+  kraPin: z.string().trim().toUpperCase().regex(/^[A-Z]\d{9}[A-Z]$/).optional(),
   phone: z.string().trim().min(10).max(16),
   items: itemSchema,
   fulfilmentMethod: fulfilmentSchema.default("pickup"),
@@ -402,8 +405,12 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         throw new Error("Your email verification has expired or was already used. Please verify again.");
       }
     }
+    if (data.etimsRequested && (!data.companyName || !data.kraPin)) throw new Error("Company name and a valid KRA PIN are required for an eTIMS invoice request.");
     const orderPayload = {
       customer_name: data.customerName,
+      etims_requested: data.etimsRequested,
+      company_name: data.etimsRequested ? data.companyName : null,
+      kra_pin: data.etimsRequested ? data.kraPin : null,
       customer_email: email,
       age_guardian_confirmed_at: new Date().toISOString(),
       customer_phone: phone,
