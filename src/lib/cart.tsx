@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { triggerHaptic } from "@/lib/haptics";
-import type { OrderState } from "@/lib/service-details";
+import { orderDetails, quoteOrder, SERVICE_DETAILS, type OrderState } from "@/lib/service-details";
 
 export type CartLine = { label: string; amount?: number | undefined };
 
@@ -40,6 +40,28 @@ type CartCtx = {
 const Ctx = createContext<CartCtx | null>(null);
 const KEY = "nth-cart";
 
+/**
+ * Rebuild saved configured-print quotes from the current canonical service pricing.
+ * This prevents an older browser cart snapshot from keeping an obsolete "price to
+ * confirm" flag after a service's price/specification has since been configured.
+ * BulkCalculator lines carry their own structured bulkJob quote and are left intact.
+ */
+export function refreshConfiguredPrintItem(item: CartItem): CartItem {
+  const configured = item.printOrder;
+  if (!configured || configured.bulkJob) return item;
+  const detail = SERVICE_DETAILS[configured.serviceKey];
+  if (!detail) return item;
+
+  const quote = quoteOrder(detail, configured.state);
+  return {
+    ...item,
+    price: quote.pending.length ? null : quote.total,
+    pending: quote.pending.length ? quote.pending : undefined,
+    lines: quote.lines,
+    details: orderDetails(detail, configured.state),
+  };
+}
+
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -51,8 +73,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const raw = localStorage.getItem(KEY);
       if (raw) {
         const saved = JSON.parse(raw) as CartItem[];
+        const refreshed = Array.isArray(saved) ? saved.map(refreshConfiguredPrintItem) : [];
         // Merge with anything added before storage finished loading.
-        setItems((prev) => [...saved.filter((s) => !prev.some((p) => p.id === s.id)), ...prev]);
+        setItems((prev) => [...refreshed.filter((s) => !prev.some((p) => p.id === s.id)), ...prev]);
       }
     } catch {
       /* ignore */
