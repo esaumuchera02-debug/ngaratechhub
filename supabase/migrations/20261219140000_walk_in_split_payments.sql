@@ -25,8 +25,8 @@ create or replace function public.confirm_walk_in_split_payment(
 ) returns boolean
 language plpgsql
 security definer
-set search_path = public
-as $$
+set search_path = public, pg_temp
+as $
 declare
   v_payment public.mpesa_payments%rowtype;
   v_order public.orders%rowtype;
@@ -40,7 +40,7 @@ begin
   if not found then raise exception 'Walk-in order not found'; end if;
   select * into v_allocation from public.walk_in_payment_allocations
     where order_id = p_order_id and payment_method = 'mpesa' for update;
-  if not found or v_allocation.mpesa_payment_id <> p_payment_id then
+  if not found or v_allocation.mpesa_payment_id is distinct from p_payment_id then
     raise exception 'Split payment allocation mismatch';
   end if;
   if v_payment.status <> 'success' then
