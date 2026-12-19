@@ -90,7 +90,7 @@ function BulkPrintingPage() {
           <p className="mt-4 max-w-3xl text-muted-foreground">For bulk jobs of 200 pages or more, choose black &amp; white for everyday notes and office documents, or full colour for charts, presentations and materials where colour matters. Bulk photocopying is available at the same per-page rates.</p>
           <div className="mt-8 overflow-hidden rounded-lg border bg-card">
             <div className="grid grid-cols-3 gap-2 border-b bg-muted/40 px-4 py-3 text-xs font-semibold sm:text-sm"><span>Printed sides</span><span>B&amp;W single</span><span>B&amp;W double</span></div>
-            {[[ "200–499", "KSh 4", "KSh 3.50" ],[ "500–999", "KSh 3.50", "KSh 3" ],[ "1,000–2,499", "KSh 3", "KSh 2.50" ],[ "2,500+", "KSh 2.50", "KSh 2" ]].map(([qty, single, double]) => <div key={qty} className="grid grid-cols-3 gap-2 border-b px-4 py-3 text-sm last:border-0"><span className="font-medium">{qty}</span><span>{single}</span><span>{double}</span></div>)}
+            {[[ "200–499", "KSh 4", "KSh 3.50" ],[ "500–999", "KSh 3.50", "KSh 3" ],[ "1,000–2,499", "KSh 3", "KSh 2.50" ],[ "2,500+", "KSh 2.50", "KSh 2.50" ]].map(([qty, single, double]) => <div key={qty} className="grid grid-cols-3 gap-2 border-b px-4 py-3 text-sm last:border-0"><span className="font-medium">{qty}</span><span>{single}</span><span>{double}</span></div>)}
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <div className="rounded-lg border bg-card p-4"><p className="font-semibold">Colour single-sided</p><p className="mt-1 text-xl font-extrabold">From KSh 6</p><p className="text-xs text-muted-foreground">KSh 10 (200–499), KSh 8 (500–999), KSh 6 (1,000+)</p></div>
