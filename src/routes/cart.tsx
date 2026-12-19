@@ -74,7 +74,7 @@ function CartPage() {
           </div>
         </div>
       ) : (
-        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_460px] xl:gap-12 lg:items-start">
+        <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] xl:gap-10 lg:items-start">
           <div className="min-w-0">
             <div className="mb-4 flex items-center justify-between gap-4">
               <div>
@@ -84,15 +84,36 @@ function CartPage() {
               <button onClick={clear} className="hidden rounded-md px-3 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive lg:inline-flex">Clear cart</button>
             </div>
             <CartItemList items={items} highlightId={lastAddedId} roomy />
+            <div id="online-checkout" ref={checkoutRef} className="mt-6 scroll-mt-24 rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
+              <MpesaStkCheckout items={items} />
+            </div>
+            <div className="mt-4"><TrustBadges compact /></div>
+            <button onClick={clear} className="mt-3 w-full rounded-md py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive lg:hidden">Clear cart</button>
           </div>
 
-          <aside className="rounded-2xl border bg-card p-5 shadow-sm sm:p-6 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto" aria-label="Cart summary">
+          <aside className="rounded-2xl border bg-card p-4 shadow-sm sm:p-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto" aria-label="Order summary">
             <div className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5"><div className="rounded-lg border border-[#29AEEF]/35 bg-[#29AEEF]/10 p-3"><p className="text-xs font-extrabold uppercase tracking-wider text-primary">FIRST-ORDER OFFER</p><p className="mt-1 text-2xl font-black text-foreground">GET 5% OFF</p><p className="mt-1 text-xs text-muted-foreground">Optional: verify your email at checkout to claim 5% off your first eligible shop order.</p></div>{eligibleProductSubtotal > 0 && <div className="rounded-lg border border-border bg-muted/40 p-3"><div className="flex items-center justify-between gap-3"><p className="text-sm font-extrabold text-foreground">Ngara Rewards</p><span className="rounded-full bg-[#29AEEF] px-2.5 py-1 text-[11px] font-extrabold text-[#050505]">{rewardPointsOnPayment} pts on payment</span></div><p className="mt-1 text-xs text-muted-foreground">Earn 1 point for every KES 100 spent on eligible phone accessories.</p><div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${Math.min(100, (eligibleProductSubtotal % 100))}%` }} /></div><p className="mt-2 text-xs font-semibold text-foreground">{eligibleProductSubtotal % 100 === 0 ? `Add KES 100 to earn your next point.` : `Add ${formatKES(nextRewardMilestone - eligibleProductSubtotal)} to earn another point.`} <span className="font-normal text-muted-foreground">Use the same M-PESA number to collect your points.</span></p></div>}
-            <h2 className="text-lg font-bold tracking-tight">Order summary</h2>
-            <dl className="mt-3 space-y-2 text-sm">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-lg font-bold tracking-tight">Order summary</h2>
+              <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">{items.reduce((sum, item) => sum + item.qty, 0)} items</span>
+            </div>
+            <ul className="mt-4 divide-y divide-border text-sm">
+              {items.map((item) => <li key={item.id} className="flex items-start justify-between gap-3 py-3 first:pt-0">
+                <div className="min-w-0">
+                  <p className="font-semibold leading-snug">{item.name}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{item.qty} × {item.price == null ? "Price to confirm" : formatKES(item.price)}</p>
+                </div>
+                <p className="shrink-0 font-semibold tabular-nums">{item.price == null ? "TBC" : formatKES(item.price * item.qty)}</p>
+              </li>)}
+            </ul>
+            <dl className="mt-2 space-y-2 border-t pt-3 text-sm">
               <div className="flex justify-between gap-3">
-                <dt className="text-muted-foreground">Items</dt>
-                <dd className="font-medium">{items.length}</dd>
+                <dt className="text-muted-foreground">Subtotal</dt>
+                <dd className="font-medium">{formatKES(total)}</dd>
+              </div>
+              <div className="flex justify-between gap-3">
+                <dt className="text-muted-foreground">Delivery</dt>
+                <dd className="font-medium">Confirmed at checkout</dd>
               </div>
             </dl>
             <div className="mt-3 flex items-end justify-between gap-3 rounded-lg bg-surface px-4 py-3">
@@ -104,9 +125,6 @@ function CartPage() {
             </div>
             </div>
 
-            <div className="mt-5 border-t pt-4"><TrustBadges compact /></div>
-            <div id="online-checkout" ref={checkoutRef} className="scroll-mt-24"><MpesaStkCheckout items={items} /></div>
-            <button onClick={clear} className="mt-3 w-full rounded-md py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive lg:hidden">Clear cart</button>
           </aside>
           <div className="lg:col-span-2"><CartRecommendations /></div>
           {!checkoutVisible && <div className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-lg backdrop-blur sm:hidden">
