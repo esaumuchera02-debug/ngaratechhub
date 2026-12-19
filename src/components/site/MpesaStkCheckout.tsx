@@ -39,7 +39,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const [deliveryStreet, setDeliveryStreet] = useState("");
   const [deliveryZone, setDeliveryZone] = useState("");
   const [deliveryFeeAcknowledged, setDeliveryFeeAcknowledged] = useState(false);
-  const [ageGuardianConfirmed, setAgeGuardianConfirmed] = useState(false);
+  const [privacyTermsAccepted, setAgeGuardianConfirmed] = useState(false);
   const deliveryAddress = deliveryStreet.trim();
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -165,7 +165,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
       setMessage("Choose a delivery area and enter a complete delivery address.");
       return;
     }
-    if (!ageGuardianConfirmed) {
+    if (!privacyTermsAccepted) {
       setMessage("Please confirm that you are an adult customer or a parent/guardian submitting this order.");
       return;
     }
@@ -191,7 +191,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
         data: {
           customerName: name,
           customerEmail: email,
-      ageGuardianConfirmed: true,
+      privacyTermsAccepted: true,
           requestFirstOrderDiscount,
           pointsToRedeem: redeemLoyalty ? Math.max(0, Math.floor(Number(pointsToRedeem) || 0)) : 0,
           ...(loyaltyAuthorizationToken ? { loyaltyAuthorizationToken } : {}),
@@ -415,10 +415,10 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               </div>
             </div>
             {fulfilment === "delivery" && !qualifiesForFreeNairobiDelivery && <label className="flex cursor-pointer items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-relaxed"><input type="checkbox" checked={deliveryFeeAcknowledged} onChange={(event) => setDeliveryFeeAcknowledged(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I understand the M-PESA amount above covers products only. The delivery fee is separate, will be confirmed with me before dispatch, and is paid to the rider only after I agree to the fee.</span></label>}
-            <label className="flex cursor-pointer items-start gap-2 rounded-md border p-3 text-xs leading-relaxed"><input type="checkbox" required checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I confirm I am 18 or older, or I am a parent/guardian placing this order and consenting to the processing of the child’s information needed to fulfil it.</span></label>
+            <label className="flex cursor-pointer items-start gap-2 rounded-md border p-3 text-xs leading-relaxed"><input type="checkbox" required checked={privacyTermsAccepted} onChange={(event) => setPrivacyTermsAccepted(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I have read and agree to the <a href="https://muchera.co.ke/privacy" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">Privacy Policy</a>, <a href="https://muchera.co.ke/terms" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">Terms of Service</a>, and <a href="https://muchera.co.ke/refunds" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">Returns &amp; Refunds Policy</a>.</span></label>
           </section>
           {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
-          <Button type="submit" disabled={busy || !ageGuardianConfirmed || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5 || (!qualifiesForFreeNairobiDelivery && !deliveryFeeAcknowledged)))} className="h-12 w-full bg-green-600 text-white hover:bg-green-700">
+          <Button type="submit" disabled={busy || !privacyTermsAccepted || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5 || (!qualifiesForFreeNairobiDelivery && !deliveryFeeAcknowledged)))} className="h-12 w-full bg-green-600 text-white hover:bg-green-700">
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Smartphone className="mr-2 h-4 w-4" />}
             {busy ? "Sending STK Push…" : redeemLoyalty || (requestFirstOrderDiscount && !emailVerified) ? "Continue to M-PESA payment" : "Pay " + formatKES(estimatedAmountAfterFirstOrderDiscount) + " via M-PESA STK"}
           </Button>
