@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { createPortal } from "react-dom";
-import { Check, ImageOff, ShoppingCart, X, Eye } from "lucide-react";
+import { Check, ImageOff, ShoppingCart, Eye } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useCart } from "@/lib/cart";
 import { triggerHaptic } from "@/lib/haptics";
 import { type Product, productSlug } from "@/lib/products";
@@ -78,9 +78,10 @@ export function ProductCard({ p, onCompare, isCompared = false, compareDisabled 
       {onCompare && <button type="button" onClick={() => onCompare(p)} disabled={compareDisabled && !isCompared} aria-pressed={isCompared} className="mt-2 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition hover:border-primary hover:bg-primary/5 disabled:cursor-not-allowed disabled:opacity-50">{isCompared ? "✓ Added to compare" : compareDisabled ? "Compare limit reached" : "＋ Compare"}</button>}
 
     </article>
-    {quickViewOpen && createPortal(<div className="fixed inset-0 z-[10000] flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { triggerHaptic("tap"); setQuickViewOpen(false); } }}>
-      <section role="dialog" aria-modal="true" aria-label={`Quick view: ${name}`} className="max-h-[92dvh] w-full max-w-xl overflow-y-auto rounded-t-2xl bg-background p-4 shadow-2xl sm:rounded-2xl">
-        <div className="mb-3 flex items-center justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-wider text-primary">Quick view</p><h2 className="text-base font-bold">{name}</h2></div><button type="button" onClick={() => { triggerHaptic("tap"); setQuickViewOpen(false); }} aria-label="Close quick view" className="rounded-full border p-2 hover:bg-muted"><X className="h-4 w-4" /></button></div>
+    <Dialog open={quickViewOpen} onOpenChange={(nextOpen) => { setQuickViewOpen(nextOpen); if (!nextOpen) triggerHaptic("tap"); }}>
+      <DialogContent className="max-h-[92dvh] w-[calc(100%-1rem)] overflow-y-auto rounded-2xl p-4 shadow-2xl sm:max-w-xl sm:p-5">
+        <DialogTitle className="text-base font-bold">{name}</DialogTitle>
+        <DialogDescription className="text-xs text-muted-foreground">Quick view. Choose the compatible phone model and colour before adding this item to your cart.</DialogDescription>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
           <div className="flex min-h-48 items-center justify-center overflow-hidden rounded-xl bg-secondary/40">{quickImage ? <img src={quickImage} alt={name} className="max-h-64 w-full object-contain" /> : <ImageOff className="h-8 w-8 text-muted-foreground" />}</div>
           <div className="min-w-0">
@@ -94,8 +95,8 @@ export function ProductCard({ p, onCompare, isCompared = false, compareDisabled 
             <Link to="/shop/$productId" params={{ productId: productSlug(p) }} onClick={() => setQuickViewOpen(false)} className="mt-2 block text-center text-xs font-semibold text-primary underline underline-offset-4">Full product details</Link>
           </div>
         </div>
-      </section>
-    </div>, document.body)}
+      </DialogContent>
+    </Dialog>
     </>
   );
 }
