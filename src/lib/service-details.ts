@@ -112,7 +112,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   "Bulk Printing": {
     about: "High-volume printing for notes, assignments, past papers, reports, manuals and office documents — handled in one visit.",
     unit: "page", units: "pages",
-    price: 4,
+    price: 2.5,
     options: [{ label: "Print colour", choices: [{ label: "Black & white", price: 4 }, { label: "Colour", price: 10 }] }, SIDES],
     quantities: [200, 250, 500, 1000],
     includes: ["Black & white or full-colour runs", "Single or double-sided", "Students, offices, churches and schools"],
@@ -124,7 +124,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   "Bulk Photocopying": {
     about: "High-volume photocopying for notes, past papers, handouts, forms and office documents — large runs handled in one visit. Priced the same as bulk printing.",
     unit: "copy", units: "copies",
-    price: 4,
+    price: 2.5,
     options: [{ label: "Copy colour", choices: [{ label: "Black & white", price: 4 }, { label: "Colour", price: 10 }] }, SIDES],
     quantities: [200, 250, 500, 1000],
     includes: ["Large runs of notes, handouts and forms", "Single or double-sided", "Students, offices, churches and schools"],
@@ -174,6 +174,14 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     includes: ["A3 size — twice the size of A4", "Black & white or full colour", "From your PDF, image or phone file"],
     printJob: true,
     laminate: { label: "A3", fee: LAMINATION_FEES.a3 },
+  },
+  "Passport Photo Printing": {
+    about: "Passport-size photo printing for official applications. Starting at KES 100 for 2 pieces (KES 50 per piece). Confirm the required photo specifications before printing.",
+    price: 100, unit: "2-piece set", units: "2-piece sets",
+    options: [],
+    quantities: [1, 2, 3, 5, 10, 20],
+    includes: ["2 passport-size photo prints per set", "Starting price KES 100 per 2 pieces", "Bring a digital photo or ask us about taking/ preparing one"],
+    printJob: true,
   },
   "Photo Printing": {
     about: "Sharp, vibrant prints of your photos — family pictures, portraits, events and keepsakes. For colour documents, choose Document Printing.",
@@ -225,14 +233,14 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     printJob: true,
   },
   "Stickers & Product Labels": {
-    about: "Custom-cut stickers and product labels in any shape and size, including water-resistant bottle labels.",
-    unit: "piece", units: "pieces",
+    about: "Custom-cut stickers and product labels from KES 3 per piece. The price increases with the sticker size, material and finishing.",
+    price: 3, unit: "piece", units: "pieces",
     options: [
       { label: "Type", choices: [{ label: "Stickers" }, { label: "Product labels" }, { label: "Water bottle labels" }] },
       { label: "Finishing", choices: [{ label: "Matte" }, { label: "Gloss" }, { label: "Water-resistant" }, { label: "Not sure — advise me" }] },
     ],
     quantities: [50, 100, 250, 500, 1000],
-    includes: ["Any shape and size — price depends on size and finishing", "Water-resistant options for bottles"],
+    includes: ["Starting price: KES 3 per piece for smaller sizes", "Larger sticker sizes cost more; final price depends on dimensions, material and finishing", "Water-resistant options for bottles"],
     printJob: true,
     customSize: true,
   },
