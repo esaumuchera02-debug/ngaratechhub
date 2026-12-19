@@ -566,6 +566,7 @@ function CustomerAccountPage() {
       )}
 
       {!sessionEmail && !sessionPhone && !loading && (
+        <>
         <section aria-labelledby="phone-rewards-title" className="mx-auto mb-5 w-full max-w-3xl rounded-2xl border border-primary/20 bg-card p-5 shadow-sm sm:p-7">
           <div className="flex items-start gap-3">
             <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Gift className="h-5 w-5" /></div>
@@ -746,6 +747,7 @@ function CustomerAccountPage() {
           </div>
           <p className="mt-5 text-center text-xs text-muted-foreground md:col-span-2">Secure customer and staff access · Ngara Tech Hub, Nairobi</p>
         </div>
+        </>
       )}
 
       {loading && <div role="status" aria-live="polite" className="mt-6 flex min-h-36 flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card/90 px-5 py-8 text-center text-sm text-muted-foreground shadow-sm sm:mt-8"><RefreshCw className="h-6 w-6 animate-spin text-[#29AEEF]" /><span className="font-medium text-foreground">Loading your account…</span><span className="text-xs">Your orders, print jobs and rewards will appear here.</span></div>}
