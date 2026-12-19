@@ -10,6 +10,7 @@ describe("Ngara bulk printing calculator", () => {
     expect(bulkEstimate({ ...job, documents: [{ pages: 500, copies: 1 }] }, 1)?.perPage).toBe(3.5);
     expect(bulkEstimate({ ...job, documents: [{ pages: 1000, copies: 1 }] }, 1)?.perPage).toBe(3);
     expect(bulkEstimate({ ...job, documents: [{ pages: 2500, copies: 1 }] }, 1)?.perPage).toBe(2.5);
+    expect(bulkEstimate({ ...job, documents: [{ pages: 2500, copies: 1 }] }, 2)?.perPage).toBe(2);
     expect(bulkEstimate({ ...job, colour: "colour", documents: [{ pages: 500, copies: 1 }] }, 2)?.perPage).toBe(7);
     expect(bulkEstimate({ ...job, colour: "colour", documents: [{ pages: 1000, copies: 1 }] }, 2)?.perPage).toBe(5.5);
   });

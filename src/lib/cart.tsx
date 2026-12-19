@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { triggerHaptic } from "@/lib/haptics";
+import type { OrderState } from "@/lib/service-details";
 
 export type CartLine = { label: string; amount?: number | undefined };
 
@@ -16,6 +17,8 @@ export type CartItem = {
   pending?: string[] | undefined;
   /** Price breakdown of one configured order (from quoteOrder), shown on the cart page. */
   lines?: CartLine[] | undefined;
+  /** Structured printing selections; server recalculates the quote before accepting payment. */
+  printOrder?: { serviceKey: string; state: OrderState; bulkJob?: { documents: { pages: number; copies: number }[]; colour: "bw" | "colour"; paper: "white80" | "cream80" | "white100" | "glossy150"; binding: "none" | "tape" | "thread" | "spiral"; sides: "single" | "double" } } | undefined;
 };
 
 type CartCtx = {

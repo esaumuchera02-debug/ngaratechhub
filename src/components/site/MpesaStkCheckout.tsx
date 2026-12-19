@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { initiateMpesaCheckout, retryMpesaOrderPayment, getMpesaOrderStatus, sendCheckoutEmailCode, verifyCheckoutEmailCode, authorizeLoyaltyRedemption } from "@/lib/mpesa.functions";
 import type { CartItem } from "@/lib/cart";
+import { cartWhatsAppMessage } from "@/lib/cart";
 import { formatKES, waLink } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
@@ -134,14 +135,26 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   );
   const amountNeedsServerValidation =
     redeemLoyalty || (requestFirstOrderDiscount && !emailVerified);
-  const eligible = items.length > 0 && items.every((item) =>
-    cartProductId(item) !== null && item.price != null && !item.pending?.length
+  const hasPrinting = items.some((item) => !!item.printOrder || item.id.startsWith("svc-"));
+  const hasAccessories = items.some((item) => !item.printOrder && !item.id.startsWith("svc-"));
+  const mixedCart = hasPrinting && hasAccessories;
+  const eligible = items.length > 0 && !mixedCart && items.every((item) =>
+    (item.printOrder || cartProductId(item) !== null) && item.price != null && !item.pending?.length
   );
+  useEffect(() => {
+    if (hasPrinting && fulfilment === "delivery") {
+      setFulfilment("pickup");
+      setDeliveryZone("");
+      setDeliveryStreet("");
+      setDeliveryFeeAcknowledged(false);
+    }
+  }, [hasPrinting, fulfilment]);
   if (!eligible) return (
     <section className="mt-4 rounded-xl border bg-card p-4" aria-label="Online checkout availability">
-      <h3 className="font-semibold">Online checkout unavailable for this cart</h3>
-      <p className="mt-1 text-sm text-muted-foreground">At least one item needs a price or specification confirmation before online payment. Your cart is still saved. Send the full cart to our team and we’ll confirm the details before you pay.</p>
-      <a href={waLink("Hello Ngara Tech Hub, I need help completing this cart. Please confirm the prices and specifications for my items.")} target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">Continue with WhatsApp order</a>
+      <h3 className="font-semibold">{mixedCart ? "Please separate printing and accessories" : "Online checkout unavailable for this cart"}</h3>
+      <p className="mt-1 text-sm text-muted-foreground">{mixedCart ? "Printing jobs and phone accessories must be checked out separately so each order is priced and recorded correctly. Your cart is saved; remove one category and complete its checkout first." : "At least one item needs a price or specification confirmation before online payment. Your cart is still saved. Send the full cart to our team and we’ll confirm the details before you pay."}</p>
+      {!mixedCart && items.filter((item) => item.price == null || item.pending?.length || (item.id.startsWith("svc-") && !item.printOrder)).map((item) => <p key={item.id} className="mt-2 text-xs text-muted-foreground"><strong className="text-foreground">{item.name}:</strong> {item.pending?.join(", ") || "The printing specifications or price need confirmation."}</p>)}
+      <a href={waLink(cartWhatsAppMessage(items))} target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">Continue with WhatsApp order</a>
     </section>
   );
 
@@ -204,7 +217,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           ...(loyaltyAuthorizationToken ? { loyaltyAuthorizationToken } : {}),
           ...((requestFirstOrderDiscount || redeemLoyalty) ? { verificationToken, sessionId: checkoutSessionId } : {}),
           phone,
-          items: items.map((item) => ({ id: cartProductId(item)!, qty: item.qty, phoneModel: item.details?.find((detail) => detail.startsWith("Phone model:"))?.slice("Phone model:".length).trim() ?? "", colour: item.details?.find((detail) => detail.startsWith("Colour:"))?.slice("Colour:".length).trim() ?? "" })),
+          items: items.map((item) => ({ id: item.printOrder ? item.id : cartProductId(item)!, qty: item.qty, ...(item.printOrder ? { printOrder: item.printOrder, clientQuoteKes: item.price } : {}), phoneModel: item.details?.find((detail) => detail.startsWith("Phone model:"))?.slice("Phone model:".length).trim() ?? "", colour: item.details?.find((detail) => detail.startsWith("Colour:"))?.slice("Colour:".length).trim() ?? "" })),
           fulfilmentMethod: fulfilment,
           ...(fulfilment === "delivery" ? { deliveryZone, deliveryAddress } : { deliveryAddress: "" }),
         },
@@ -249,7 +262,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
         <Smartphone className="h-5 w-5 text-primary" />
         <h3 className="font-semibold">Order online · Pay with M-PESA</h3>
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">Secure checkout with an M-PESA STK Push. You can optionally claim 5% off your first order. Payment is confirmed by Safaricom before your order is marked paid.</p>
+      <p className="mt-1 text-xs text-muted-foreground">Secure checkout with an M-PESA STK Push. {hasPrinting ? "Printing is charged at the server-verified service price; shop discounts and Ngara Rewards do not apply to print jobs." : "You can optionally claim 5% off your first order."} Payment is confirmed by Safaricom before your order is marked paid.</p>
+      {hasPrinting && !hasAccessories && <a href={waLink(cartWhatsAppMessage(items))} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-10 items-center justify-center rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10">Prefer WhatsApp? Send this printing order</a>}
       {order ? (
         <div className="mt-3 space-y-3">
           <div className="rounded-lg bg-secondary/50 p-3 text-sm">
@@ -336,14 +350,14 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               <h3 className="mb-4 text-base font-semibold">Delivery</h3>
               <fieldset className="space-y-2 border-0 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <legend className="px-1 text-sm font-semibold">1. Fulfilment</legend>
-            <p className="text-xs text-muted-foreground">Choose free shop pickup or delivery. Delivery charges are confirmed separately before dispatch.</p>
+            <p className="text-xs text-muted-foreground">{hasPrinting ? "Printing orders use shop pickup for online payment. Arrange delivery with our team on WhatsApp after the job is confirmed." : "Choose free shop pickup or delivery. Delivery charges are confirmed separately before dispatch."}</p>
             <div className="grid grid-cols-2 gap-2">
               <button type="button" onClick={() => { setFulfilment("pickup"); setMessage(""); }} aria-pressed={fulfilment === "pickup"} className={`rounded-lg border p-3 text-left transition-colors ${fulfilment === "pickup" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
                 <Store className="mb-2 h-5 w-5 text-primary" /><span className="block text-sm font-semibold">Shop pickup</span><span className="mt-1 block text-xs text-muted-foreground">Free</span>
               </button>
-              <button type="button" onClick={() => { setFulfilment("delivery"); setMessage(""); }} aria-pressed={fulfilment === "delivery"} className={`rounded-lg border p-3 text-left transition-colors ${fulfilment === "delivery" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
+              {!hasPrinting && <button type="button" onClick={() => { setFulfilment("delivery"); setMessage(""); }} aria-pressed={fulfilment === "delivery"} className={`rounded-lg border p-3 text-left transition-colors ${fulfilment === "delivery" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
                 <Truck className="mb-2 h-5 w-5 text-primary" /><span className="block text-sm font-semibold">Delivery</span><span className="mt-1 block text-xs text-muted-foreground">Fee confirmed separately</span>
-              </button>
+              </button>}
             </div>
           </fieldset>
           {fulfilment === "delivery" && <div className="space-y-3 border-t py-3 sm:rounded-lg sm:border sm:p-3">
@@ -389,7 +403,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               <span className="font-semibold">{fulfilment === "pickup" ? "Shop pickup" : "Delivery"}</span>
               <button type="button" onClick={() => setCheckoutStep(2)} className="text-xs font-semibold text-primary">Change</button>
             </div>
-            <div className="space-y-3 border-t py-3 sm:rounded-lg sm:border sm:p-3">
+            {!hasPrinting && <div className="space-y-3 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <label className="flex cursor-pointer items-start gap-3">
               <input
                 type="checkbox"
@@ -424,18 +438,18 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               </>}
               <p className="text-xs text-muted-foreground">The code expires after 10 minutes and is linked to your email and M-PESA number.</p>
             </div>}
-          </div>
-          <div className="space-y-3 border-t border-primary/20 bg-primary/[0.035] py-3 sm:rounded-lg sm:border sm:p-3">
+          </div>}
+          {!hasPrinting && <div className="space-y-3 border-t border-primary/20 bg-primary/[0.035] py-3 sm:rounded-lg sm:border sm:p-3">
             <label className="flex cursor-pointer items-start gap-3">
               <input type="checkbox" checked={redeemLoyalty} onChange={(event) => { setRedeemLoyalty(event.target.checked); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setEmailCode(""); setMessage(""); }} className="mt-1 h-4 w-4 accent-primary" />
               <span><span className="block text-sm font-semibold">Use my Ngara Rewards points</span><span className="mt-1 block text-xs text-muted-foreground">10 points = KES 1 off. For example, 100 points give you KES 10 off. Verify your email and sign in with the mobile number you want to use. Your balance and phone ownership are checked before payment.</span></span>
             </label>
             {redeemLoyalty && <div className="space-y-1.5"><Label htmlFor="loyalty-points">Points to redeem</Label><Input id="loyalty-points" type="number" min="1" max="250000" step="1" inputMode="numeric" value={pointsToRedeem} onChange={(event) => setPointsToRedeem(event.target.value.replace(/\D/g, "").slice(0, 6))} /><p className="text-xs text-muted-foreground">Enter the number of points you want to use. 10 points = KES 1. Your selected points are worth <strong className="text-foreground">{formatKES(Math.floor((Number(pointsToRedeem) || 0) / 10))}</strong> off. The server checks your real balance, verified mobile ownership and eligible order subtotal.</p></div>}
-          </div>
+          </div>}
           <section className="space-y-2 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <h4 className="text-sm font-semibold">3. Pay with M-PESA</h4>
             <div className="space-y-1 text-sm">
-              <div className="flex justify-between"><span>Products subtotal</span><strong>{formatKES(merchandiseSubtotal)}</strong></div>
+              <div className="flex justify-between"><span>{hasPrinting ? "Printing order subtotal" : "Products subtotal"}</span><strong>{formatKES(merchandiseSubtotal)}</strong></div>
               {estimatedFirstOrderDiscountKes > 0 && <div className="flex justify-between text-primary"><span>Estimated first-order discount (5%)</span><strong>−{formatKES(estimatedFirstOrderDiscountKes)}</strong></div>}
               {requestFirstOrderDiscount && !emailVerified && <p className="text-xs text-muted-foreground">Your 5% offer will be calculated after email verification.</p>}
               {redeemLoyalty && <p className="text-xs text-muted-foreground">Your rewards balance and final redemption will be checked securely before the M-PESA prompt.</p>}

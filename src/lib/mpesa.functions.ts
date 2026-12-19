@@ -4,8 +4,16 @@ import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 
 import { z } from "zod";
 import { normalizeKenyanPhone } from "./mpesa";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { SERVICE_DETAILS, quoteOrder, type OrderState } from "@/lib/service-details";
+import { bulkEstimate, type BulkJob } from "@/lib/bulk-calculator";
 
-const itemSchema = z.array(z.object({ id: z.string().uuid(), qty: z.number().int().min(1).max(50), phoneModel: z.string().trim().max(100).optional().default(""), colour: z.string().trim().max(60).optional().default("") })).min(1).max(30);
+const bulkJobSchema = z.object({ documents: z.array(z.object({ pages: z.number().int().min(1).max(100000), copies: z.number().int().min(1).max(10000) })).min(1).max(100), colour: z.enum(["bw", "colour"]), paper: z.enum(["white80", "cream80", "white100", "glossy150"]), binding: z.enum(["none", "tape", "thread", "spiral"]), sides: z.enum(["single", "double"]) });
+const printOrderSchema = z.object({ serviceKey: z.string().trim().min(1).max(80), bulkJob: bulkJobSchema.optional(), state: z.object({ selected: z.record(z.string(), z.string().max(120)).default({}), quantity: z.number().int().min(1).max(100000), turnaround: z.enum(["rush", "express", "standard"]).optional(), zone: z.string().max(40).optional(), date: z.string().max(10).optional(), artwork: z.enum(["ready", "later", "design"]).optional(), fileName: z.string().max(255).optional(), binding: z.string().max(100).optional(), boundCopies: z.number().int().min(1).max(10000).optional(), notes: z.string().max(500).optional(), size: z.string().max(80).optional(), laminate: z.boolean().optional(), laminatedSheets: z.number().int().min(1).max(100000).optional(), documents: z.array(z.object({ pages: z.number().int().min(1).max(100000), copies: z.number().int().min(1).max(10000) })).max(100).optional() }) });
+const itemSchema = z.array(z.object({ id: z.string().trim().min(1).max(120), qty: z.number().int().min(1).max(50), clientQuoteKes: z.number().finite().nonnegative().nullable().optional(), phoneModel: z.string().trim().max(100).optional().default(""), colour: z.string().trim().max(60).optional().default(""), printOrder: printOrderSchema.optional() }).superRefine((item, ctx) => {
+  if (item.printOrder && !item.id.startsWith("svc-")) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["id"], message: "Printing cart lines must use a service cart ID." });
+  if (!item.printOrder && !z.string().uuid().safeParse(item.id).success) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["id"], message: "Product cart lines must use a valid product ID." });
+  if (item.printOrder && item.clientQuoteKes == null) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["clientQuoteKes"], message: "A displayed print quote is required for price confirmation." });
+})).min(1).max(30);
 const fulfilmentSchema = z.enum(["pickup", "delivery"]);
 const checkoutInput = z.object({
   requestFirstOrderDiscount: z.boolean().default(false),
@@ -227,8 +235,8 @@ export const verifyCheckoutEmailCode = createServerFn({ method: "POST" })
 async function hasPreviousPaidOrder(supabaseAdmin: any, email: string, phone: string) {
   const [emailPaid, phonePaid, emailPendingDiscount, phonePendingDiscount] = await Promise.all([
     // paid_at is historical and remains set even if an admin later changes fulfilment/cancellation status.
-    supabaseAdmin.from("orders").select("id").not("paid_at", "is", null).ilike("customer_email", email).limit(1),
-    supabaseAdmin.from("orders").select("id").not("paid_at", "is", null).eq("customer_phone", phone).limit(1),
+    supabaseAdmin.from("orders").select("items").not("paid_at", "is", null).ilike("customer_email", email).limit(1000),
+    supabaseAdmin.from("orders").select("items").not("paid_at", "is", null).eq("customer_phone", phone).limit(1000),
     supabaseAdmin.from("orders").select("id").eq("status", "pending_payment").gt("welcome_discount_kes", 0).ilike("customer_email", email).limit(1),
     supabaseAdmin.from("orders").select("id").eq("status", "pending_payment").gt("welcome_discount_kes", 0).eq("customer_phone", phone).limit(1),
   ]);
@@ -239,8 +247,14 @@ async function hasPreviousPaidOrder(supabaseAdmin: any, email: string, phone: st
     });
     throw new Error("We couldn't verify first-order discount eligibility. Please try again.");
   }
-  return [emailPaid, phonePaid, emailPendingDiscount, phonePendingDiscount]
-    .some((result) => (result.data?.length ?? 0) > 0);
+  const hasPaidShopOrder = [emailPaid, phonePaid].some((result) =>
+    (result.data ?? []).some((order: any) =>
+      Array.isArray(order.items) && order.items.some((line: any) => typeof line?.product_id === "string")
+    )
+  );
+  return hasPaidShopOrder ||
+    (emailPendingDiscount.data?.length ?? 0) > 0 ||
+    (phonePendingDiscount.data?.length ?? 0) > 0;
 }
 
 
@@ -347,33 +361,54 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       throw new Error("We couldn't start the M-PESA payment. Please try again.");
     }
 
-    const ids = [...new Set(data.items.map((item) => item.id))];
-    const { data: products, error: productsError } = await supabaseAdmin
-      .from("products").select("id,name,category,price,in_stock,active,compatible_models,available_colours").in("id", ids);
-    if (productsError) throw new Error("We couldn't verify the cart. Please try again.");
-    if (!products || products.length !== ids.length || products.some((product) => !product.active || !product.in_stock || product.price == null || Number(product.price) <= 0)) {
-      throw new Error("One or more products are unavailable or need a confirmed price. Please refresh your cart.");
+    const printItems = data.items.filter((item) => !!item.printOrder);
+    const productItems = data.items.filter((item) => !item.printOrder);
+    if (printItems.length > 0 && productItems.length > 0) throw new Error("Please check out printing jobs and phone accessories separately.");
+    if (printItems.length > 0 && (data.pointsToRedeem > 0 || data.requestFirstOrderDiscount)) throw new Error("Ngara Rewards and the first-order shop discount apply to eligible phone-accessory orders, not printing jobs. Continue without those offers.");
+    if (printItems.length > 0 && data.fulfilmentMethod === "delivery") throw new Error("Printing delivery fees need to be confirmed separately. Choose shop pickup or send this order via WhatsApp.");
+    const ids = [...new Set(productItems.map((item) => item.id))];
+    let products: Array<{ id: string; name: string; category: string | null; price: number | null; in_stock: boolean; active: boolean; compatible_models: unknown; available_colours: unknown }> = [];
+    if (ids.length) {
+      const { data: verifiedProducts, error: productsError } = await supabaseAdmin.from("products").select("id,name,category,price,in_stock,active,compatible_models,available_colours").in("id", ids);
+      if (productsError) throw new Error("We couldn't verify the cart. Please try again.");
+      if (!verifiedProducts || verifiedProducts.length !== ids.length || verifiedProducts.some((product) => !product.active || !product.in_stock || product.price == null || Number(product.price) <= 0)) throw new Error("One or more products are unavailable or need a confirmed price. Please refresh your cart.");
+      products = verifiedProducts;
     }
-
     const byId = new Map(products.map((product) => [product.id, product]));
     const snapshot = data.items.map((item) => {
+      if (item.printOrder) {
+        if (item.printOrder.bulkJob) {
+          const serviceKey = item.printOrder.serviceKey;
+          if (serviceKey !== "Bulk Printing" && serviceKey !== "Bulk Photocopying") throw new Error("Bulk calculator pricing is only valid for bulk printing and photocopying.");
+          const bulk = item.printOrder.bulkJob;
+          const estimate = bulkEstimate(bulk as BulkJob, bulk.sides === "single" ? 1 : 2, serviceKey);
+          if (!estimate || !estimate.bindingAllowed || !Number.isSafeInteger(estimate.total) || estimate.total <= 0) throw new Error("This bulk job needs more pages or a different binding before online payment. Please review the calculator or use WhatsApp for a quote.");
+          if (item.clientQuoteKes == null || Math.round(item.clientQuoteKes) !== estimate.total) throw new Error("The bulk printing price has changed. Please refresh the calculator and review the updated total before paying.");
+          return { service_key: serviceKey, name: serviceKey, unit_price_kes: estimate.total, quantity: item.qty, print_details: { ...bulk, sides: bulk.sides }, price_lines: [{ label: "Printing", amount: estimate.printing }, { label: "Binding", amount: estimate.binding }] };
+        }
+        const detail = SERVICE_DETAILS[item.printOrder.serviceKey];
+        if (!detail || !detail.printJob) throw new Error("This printing service is not available for online checkout.");
+        const printState = item.printOrder.state as OrderState;
+        const invalidSelection = detail.options.some((group) => {
+          const selected = printState.selected?.[group.label];
+          return !selected || !group.choices.some((choice) => choice.label === selected);
+        });
+        if (invalidSelection) throw new Error(item.printOrder.serviceKey + " has an incomplete or invalid option selection. Please refresh the service and try again.");
+        if (detail.documents && (!printState.documents?.length || printState.documents.some((document) => !Number.isInteger(document.pages) || document.pages < 1 || !Number.isInteger(document.copies) || document.copies < 1))) throw new Error("Enter valid page and copy counts for every printing document.");
+        const quote = quoteOrder(detail, printState);
+        if (quote.pending.length || quote.lines.some((line) => line.amount === undefined || !Number.isFinite(line.amount)) || !Number.isSafeInteger(Math.round(quote.total)) || quote.total <= 0) throw new Error(item.printOrder.serviceKey + " needs price or specification confirmation before M-PESA payment. Please use WhatsApp to confirm the quote.");
+        if (item.clientQuoteKes == null || Math.round(item.clientQuoteKes) !== Math.round(quote.total)) throw new Error("The price for " + item.printOrder.serviceKey + " has changed. Please refresh the service and review the updated total before paying.");
+        return { service_key: item.printOrder.serviceKey, name: item.printOrder.serviceKey, unit_price_kes: Math.round(quote.total), quantity: item.qty, print_details: printState, price_lines: quote.lines };
+      }
       const product = byId.get(item.id);
       if (!product) throw new Error("A cart item could not be verified.");
       const compatibleModels = Array.isArray(product.compatible_models) ? product.compatible_models : [];
       const availableColours = Array.isArray(product.available_colours) ? product.available_colours : [];
       const requiresModel = /case|cover|screen protector|screen glass|tempered glass|screen guard/i.test(`${product.name} ${product.category}`);
-      if ((compatibleModels.length > 0 || requiresModel) && !item.phoneModel) {
-        throw new Error(`Select a phone model for ${product.name}.`);
-      }
-      if (compatibleModels.length > 0 && !compatibleModels.includes(item.phoneModel)) {
-        throw new Error(`The selected phone model is not available for ${product.name}. Please refresh the shop and try again.`);
-      }
-      if (availableColours.length > 0 && !item.colour) {
-        throw new Error(`Select a colour for ${product.name}.`);
-      }
-      if (availableColours.length > 0 && !availableColours.includes(item.colour)) {
-        throw new Error(`The selected colour is not available for ${product.name}. Please refresh the shop and try again.`);
-      }
+      if ((compatibleModels.length > 0 || requiresModel) && !item.phoneModel) throw new Error(`Select a phone model for ${product.name}.`);
+      if (compatibleModels.length > 0 && !compatibleModels.includes(item.phoneModel)) throw new Error(`The selected phone model is not available for ${product.name}. Please refresh the shop and try again.`);
+      if (availableColours.length > 0 && !item.colour) throw new Error(`Select a colour for ${product.name}.`);
+      if (availableColours.length > 0 && !availableColours.includes(item.colour)) throw new Error(`The selected colour is not available for ${product.name}. Please refresh the shop and try again.`);
       return { product_id: product.id, name: product.name, unit_price_kes: Number(product.price), quantity: item.qty, ...(item.phoneModel ? { phone_model: item.phoneModel } : {}), ...(item.colour ? { colour: item.colour } : {}) };
     });
     const subtotal = snapshot.reduce((sum, item) => sum + Math.round(item.unit_price_kes * 100) / 100 * item.quantity, 0);
