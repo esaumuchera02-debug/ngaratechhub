@@ -30,6 +30,7 @@ export function EnquiryForm({
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
   const [ageGuardianConfirmed, setAgeGuardianConfirmed] = useState(false);
+  const [etimsRequested, setEtimsRequested] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState("");
 
@@ -49,10 +50,17 @@ export function EnquiryForm({
     setSubmitError("");
     setSubmitting(true);
     try {
-      await submitEnquiry({ data: { ...parsed.data, kind, ageGuardianConfirmed: true } });
+      const companyName = String(new FormData(form).get("companyName") ?? "").trim();
+      const kraPin = String(new FormData(form).get("kraPin") ?? "").trim().toUpperCase();
+      if (etimsRequested && (!companyName || !/^[A-Z]\\d{9}[A-Z]$/.test(kraPin))) {
+        setSubmitError("Enter the company name and a valid KRA PIN to request an eTIMS invoice.");
+        return;
+      }
+      await submitEnquiry({ data: { ...parsed.data, kind, ageGuardianConfirmed: true, etimsRequested, companyName: etimsRequested ? companyName : "", kraPin: etimsRequested ? kraPin : "" } });
       setSubmitted(true);
       form.reset();
       setAgeGuardianConfirmed(false);
+      setEtimsRequested(false);
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : "We couldn't submit your enquiry. Please try again.");
     } finally {
@@ -90,6 +98,20 @@ export function EnquiryForm({
           </select>
         </div>
       )}
+      <section className="grid gap-3 rounded-lg border p-4">
+        <div>
+          <p className="text-sm font-semibold">Need a tax invoice? <span className="font-normal text-muted-foreground">(optional)</span></p>
+          <p className="mt-1 text-xs text-muted-foreground">Request an eTIMS invoice with your company details. We’ll confirm availability before processing.</p>
+        </div>
+        <label className="flex cursor-pointer items-start gap-2 text-sm">
+          <input type="checkbox" checked={etimsRequested} onChange={(event) => setEtimsRequested(event.target.checked)} className="mt-0.5 h-4 w-4 accent-primary" />
+          <span className="font-semibold">I need an eTIMS receipt / tax invoice</span>
+        </label>
+        {etimsRequested && <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-1.5"><Label htmlFor="enquiry-company-name">Company name</Label><Input id="enquiry-company-name" name="companyName" required maxLength={160} placeholder="Enter the company name for the eTIMS invoice" /></div>
+          <div className="grid gap-1.5"><Label htmlFor="enquiry-kra-pin">KRA PIN</Label><Input id="enquiry-kra-pin" name="kraPin" required maxLength={11} placeholder="Enter the KRA PIN for the eTIMS invoice" onChange={(event) => { event.target.value = event.target.value.toUpperCase().replace(/\\s/g, ""); }} /><p className="text-xs text-muted-foreground">Format: A123456789Z</p></div>
+        </div>}
+      </section>
       <div className="grid gap-1.5">
         <Label htmlFor="message">{kind === "quote" ? "Project details (quantity, size, deadline)" : "Message"}</Label>
         <Textarea id="message" name="message" rows={5} maxLength={2000} />
