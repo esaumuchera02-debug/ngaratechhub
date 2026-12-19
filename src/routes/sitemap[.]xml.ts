@@ -20,6 +20,7 @@ export const STATIC_PATHS = [
   ["/services/printing/envelopes", "0.8"],
   ["/services/printing/certificates", "0.8"],
   ["/services/printing/letterheads", "0.8"],
+  ["/services/printing/passport-photo-printing", "0.8"],
   ["/services/printing/stickers-labels", "0.8"],
   ["/services/printing/flyers", "0.8"],
   ["/services/printing/brochures", "0.8"],

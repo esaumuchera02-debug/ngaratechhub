@@ -41,6 +41,9 @@ describe("website enquiry form", () => {
         message: "I need 500 roll stickers",
         kind: "enquiry",
         ageGuardianConfirmed: true,
+        etimsRequested: false,
+        companyName: "",
+        kraPin: "",
       },
     });
     expect(await screen.findByText(/we've received your enquiry/i)).toBeInTheDocument();

@@ -105,8 +105,10 @@ describe("owner-supplied printing prices (KES)", () => {
   });
   it("other cards still show their starting price", () => expect(cardPrice(get("Business Cards"))).toBe(10));
   it("posters have no invented price", () => expect(unitPrice(get("Posters & Flyers"), { Type: "Posters" })).toBeUndefined());
-  it("services without a supplied price show none", () => {
-    for (const s of ["Stickers & Product Labels", "Election & Campaign Printing", "Corporate Printing & Branding", "Phone Accessories"]) {
+  it("stickers show the confirmed KES 3 minimum while unpriced services show none", () => {
+    expect(startingPrice(get("Stickers & Product Labels"))).toBe(3);
+    expect(cardPrice(get("Stickers & Product Labels"))).toBe(3);
+    for (const s of ["Election & Campaign Printing", "Corporate Printing & Branding", "Phone Accessories"]) {
       expect(startingPrice(get(s))).toBeUndefined();
     }
   });
@@ -237,6 +239,14 @@ describe("WhatsApp order message", () => {
 
 describe("stickers are priced by size and finishing", () => {
   const d = get("Stickers & Product Labels");
+  it("keeps A4 sheet-layout pricing out of all customer-facing copy", () => {
+    expect(d.about).not.toMatch(/A4|per sheet|pieces fit/i);
+    expect(d.includes.join(" ")).not.toMatch(/A4|per sheet|pieces fit/i);
+    const quote = quoteOrder(d, { selected: base(d), quantity: 100, size: "5 × 7 cm" });
+    expect(quote.lines.map((line) => line.label).join(" ")).not.toMatch(/A4|per sheet|pieces fit/i);
+    const message = buildOrderMessage({ service: "Stickers & Product Labels", detail: d, state: { selected: base(d), quantity: 100, size: "5 × 7 cm" } });
+    expect(message).not.toMatch(/A4|per sheet|pieces fit|KES\s*30\b/i);
+  });
   it("has no fixed price", () => expect(quoteOrder(d, { selected: base(d), quantity: 100 }).total).toBe(0));
   it("sends size and finishing in the order", () => {
     const msg = buildOrderMessage({ service: "Stickers & Product Labels", detail: d, state: { selected: { ...base(d), Finishing: "Gloss" }, quantity: 100, size: "5 × 7 cm" } });
