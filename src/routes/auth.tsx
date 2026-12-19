@@ -17,6 +17,7 @@ function AuthPage() {
   const [mode, setMode] = useState<AuthMode>("in");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [ageGuardianConfirmed, setAgeGuardianConfirmed] = useState(false);
   const navigate = useNavigate();
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -24,6 +25,10 @@ function AuthPage() {
     const fd = new FormData(e.currentTarget);
     const email = String(fd.get("email")).trim().toLowerCase();
     const password = String(fd.get("password") || "");
+    if (mode === "up" && !ageGuardianConfirmed) {
+      toast.error("Please confirm you are 18 or older, or that you are a parent/guardian submitting this account request.");
+      return;
+    }
     setLoading(true);
     try {
       if (mode === "forgot") {
@@ -44,7 +49,10 @@ function AuthPage() {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: `${window.location.origin}/admin` },
+          options: {
+            emailRedirectTo: `${window.location.origin}/admin`,
+            data: { age_guardian_confirmed_at: new Date().toISOString() },
+          },
         });
         if (error) { toast.error(error.message); return; }
         if (data.session) await navigate({ to: "/admin" });
@@ -119,6 +127,7 @@ function AuthPage() {
                   </button>
                 </div>
               )}
+              {mode === "up" && <label className="flex cursor-pointer items-start gap-2 rounded-2xl border border-black/10 bg-white px-4 py-3 text-xs leading-relaxed text-[#34404A] dark:border-border dark:bg-background dark:text-muted-foreground"><input type="checkbox" required checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I confirm I am 18 or older, or I am the parent/guardian submitting this team account request and consenting to the processing needed to create and manage it.</span></label>}
               {mode === "in" && <div className="flex justify-end px-2"><button type="button" onClick={() => setMode("forgot")} className="text-xs font-semibold text-[#168AC5] hover:underline">Forgot Password?</button></div>}
               <button type="submit" disabled={loading} className="mt-1 inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#4AB1EC] px-6 text-sm font-extrabold text-black shadow-[0_10px_22px_rgba(74,177,236,0.24)] transition hover:-translate-y-0.5 hover:bg-[#35A5E4] hover:shadow-md disabled:translate-y-0 disabled:opacity-60">
                 {loading ? "Please wait…" : mode === "in" ? "Login" : mode === "up" ? "Create Account" : "Continue"}
