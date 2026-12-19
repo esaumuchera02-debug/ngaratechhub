@@ -61,6 +61,7 @@ function ShopPage() {
   const [inStockOnly, setInStockOnly] = useState(false);
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
+  const invalidPriceRange = minPrice.trim() !== "" && maxPrice.trim() !== "" && Number(minPrice) > Number(maxPrice);
   const [searchFocused, setSearchFocused] = useState(false);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
@@ -71,6 +72,7 @@ function ShopPage() {
   const navigate = useNavigate();
 
   const filtered = useMemo(() => {
+    if (invalidPriceRange) return [];
     const s = q.trim().toLowerCase();
     const matches = data.filter((p) => {
       const name = p.name.toLowerCase();
@@ -93,7 +95,7 @@ function ShopPage() {
       if (sort === "name-az") return a.name.localeCompare(b.name);
       return 0;
     });
-  }, [data, q, cat, sort, phoneFilter, deviceBrand, modelFilter, inStockOnly, minPrice, maxPrice]);
+  }, [data, q, cat, sort, phoneFilter, deviceBrand, modelFilter, inStockOnly, minPrice, maxPrice, invalidPriceRange]);
 
   const toggleCompare = (product: Product) => setCompareIds((current) => current.includes(product.id) ? current.filter((id) => id !== product.id) : current.length < 3 ? [...current, product.id] : current);
 
@@ -151,7 +153,7 @@ function ShopPage() {
           {deviceBrand !== "All brands" && deviceModels.length === 0 && <p className="mt-3 text-xs text-muted-foreground">We haven’t configured exact models for this brand yet. Ask us to confirm compatibility before ordering.</p>}
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p className="text-[11px] text-muted-foreground">{modelFilter !== "All models" ? `Showing catalogue items listed for ${modelFilter}.` : deviceBrand !== "All brands" ? `Choose a model to narrow results for ${deviceBrand}.` : "Model choices come from products configured by our shop team."}</p><button type="button" onClick={() => { setDeviceBrand("All brands"); setModelFilter("All models"); }} className="text-xs font-bold text-primary underline underline-offset-2">Reset device</button></div>
         </div>
-        <div className="mt-4"><p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Find accessories for your device</p><div className="flex gap-2 overflow-x-auto pb-1">{availablePhoneFilters.filter((v) => v !== "All phones").map((v) => <button key={v} type="button" onClick={() => setPhoneFilter(phoneFilter === v ? "All phones" : v as (typeof PHONE_FILTERS)[number])} aria-pressed={phoneFilter === v} className={"shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition " + (phoneFilter === v ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary/50")}>{v}</button>)}</div></div>
+        <div className="mt-4"><p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Find accessories for your device</p><div className="flex gap-2 overflow-x-auto pb-1">{availablePhoneFilters.filter((v) => v !== "All phones").map((v) => <button key={v} type="button" onClick={() => { setPhoneFilter(phoneFilter === v ? "All phones" : v as (typeof PHONE_FILTERS)[number]); setDeviceBrand("All brands"); setModelFilter("All models"); }} aria-pressed={phoneFilter === v} className={"shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition " + (phoneFilter === v ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary/50")}>{v}</button>)}</div></div>
         <div className="mt-4 flex flex-col gap-3 rounded-xl border bg-secondary/30 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
           <div className="flex min-w-0 items-center gap-2"><SlidersHorizontal className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Refine</span></div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -161,6 +163,7 @@ function ShopPage() {
               <label className="text-[11px] font-medium text-muted-foreground">Max KES<input aria-label="Maximum price in KES" type="number" min="0" inputMode="numeric" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder="Any" className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm text-foreground sm:w-24" /></label>
             </div>
           </div>
+          {invalidPriceRange && <p role="alert" className="mt-3 text-xs font-semibold text-destructive">Minimum price cannot be higher than maximum price. Adjust either amount to see matching products.</p>}
         </div>
 
         {(cat !== "All" || phoneFilter !== "All phones" || deviceBrand !== "All brands" || modelFilter !== "All models" || inStockOnly || minPrice.trim() || maxPrice.trim() || q.trim()) && <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-xs font-semibold text-muted-foreground">Active:</span>{q.trim() && <button onClick={() => setQ("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{q} ×</button>}{cat !== "All" && <button onClick={() => chooseCategory("All")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{cat} ×</button>}{phoneFilter !== "All phones" && <button onClick={() => setPhoneFilter("All phones")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{phoneFilter} ×</button>}{deviceBrand !== "All brands" && <button onClick={() => { setDeviceBrand("All brands"); setModelFilter("All models"); }} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{deviceBrand} ×</button>}{modelFilter !== "All models" && <button onClick={() => setModelFilter("All models")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{modelFilter} ×</button>}{inStockOnly && <button onClick={() => setInStockOnly(false)} className="rounded-full bg-secondary px-2.5 py-1 text-xs">In stock ×</button>}{minPrice.trim() && <button onClick={() => setMinPrice("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">Min KES {minPrice} ×</button>}{maxPrice.trim() && <button onClick={() => setMaxPrice("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">Max KES {maxPrice} ×</button>}<button onClick={resetFilters} className="px-2 py-1 text-xs font-bold text-primary underline underline-offset-2">Clear all</button></div>}
