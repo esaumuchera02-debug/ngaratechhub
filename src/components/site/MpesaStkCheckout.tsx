@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { initiateMpesaCheckout, retryMpesaOrderPayment, getMpesaOrderStatus, sendCheckoutEmailCode, verifyCheckoutEmailCode, authorizeLoyaltyRedemption } from "@/lib/mpesa.functions";
 import type { CartItem } from "@/lib/cart";
+import { cartWhatsAppMessage } from "@/lib/cart";
 import { formatKES, waLink } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
@@ -144,7 +145,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     <section className="mt-4 rounded-xl border bg-card p-4" aria-label="Online checkout availability">
       <h3 className="font-semibold">{mixedCart ? "Please separate printing and accessories" : "Online checkout unavailable for this cart"}</h3>
       <p className="mt-1 text-sm text-muted-foreground">{mixedCart ? "Printing jobs and phone accessories must be checked out separately so each order is priced and recorded correctly. Your cart is saved; remove one category and complete its checkout first." : "At least one item needs a price or specification confirmation before online payment. Your cart is still saved. Send the full cart to our team and we’ll confirm the details before you pay."}</p>
-      <a href={waLink("Hello Ngara Tech Hub, I need help completing this cart. Please confirm the prices and specifications for my items.")} target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">Continue with WhatsApp order</a>
+      {!mixedCart && items.filter((item) => item.price == null || item.pending?.length || (item.id.startsWith("svc-") && !item.printOrder)).map((item) => <p key={item.id} className="mt-2 text-xs text-muted-foreground"><strong className="text-foreground">{item.name}:</strong> {item.pending?.join(", ") || "The printing specifications or price need confirmation."}</p>)}
+      <a href={waLink(cartWhatsAppMessage(items))} target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">Continue with WhatsApp order</a>
     </section>
   );
 
