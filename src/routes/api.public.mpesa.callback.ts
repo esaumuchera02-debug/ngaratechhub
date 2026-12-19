@@ -15,10 +15,15 @@ async function sendConfirmedPaymentReceipt(supabaseAdmin: any, payment: {
       .select("id,customer_name,customer_email,customer_phone,amount_kes,items,fulfilment_method,delivery_address,delivery_fee_kes,discount_kes").eq("id", payment.order_id).maybeSingle();
     if (error) throw new Error("Could not load order details for receipt.");
     if (!order?.customer_email || !payment.mpesa_receipt_number) return;
-    const { data: splitAllocations, error: allocationError } = await (supabaseAdmin as any).from("walk_in_payment_allocations")
-      .select("payment_method,amount_kes,payment_reference,status").eq("order_id", payment.order_id).order("created_at", { ascending: true });
-    if (allocationError) throw new Error("Could not load split payment allocations for receipt.");
-    const isSplit = Array.isArray(splitAllocations) && splitAllocations.length > 0;
+    const isWalkIn = Array.isArray(order.items) && order.items.some((item: any) => String(item?.sale_type ?? "").startsWith("walk_in"));
+    let splitAllocations: any[] = [];
+    if (isWalkIn) {
+      const { data, error: allocationError } = await (supabaseAdmin as any).from("walk_in_payment_allocations")
+        .select("payment_method,amount_kes,payment_reference,status").eq("order_id", payment.order_id).order("created_at", { ascending: true });
+      if (allocationError) throw new Error("Could not load split payment allocations for receipt.");
+      splitAllocations = data ?? [];
+    }
+    const isSplit = splitAllocations.length > 0;
     const [{ sendTemplateEmail }, { createDocumentUrl }] = await Promise.all([
       import("@/lib/email-templates/send-email"),
       import("@/lib/documents/order-pdf.server"),
@@ -55,11 +60,14 @@ async function confirmOrderPayment(supabaseAdmin: any, args: {
   p_order_id: string; p_payment_id: string; p_receipt: string | null;
   p_transaction_date: string | null; p_result_code: number; p_result_description: string;
 }) {
-  const { data: splitAllocation, error: allocationError } = await (supabaseAdmin as any).from("walk_in_payment_allocations")
-    .select("id").eq("order_id", args.p_order_id).eq("payment_method", "mpesa").maybeSingle();
-  if (allocationError) throw new Error("Could not inspect walk-in payment allocations.");
-  if (splitAllocation) {
-    return supabaseAdmin.rpc("confirm_walk_in_split_payment", args);
+  const { data: order, error: orderError } = await supabaseAdmin.from("orders").select("items").eq("id", args.p_order_id).maybeSingle();
+  if (orderError || !order) throw new Error("Could not inspect the order before confirming payment.");
+  const isWalkIn = Array.isArray(order.items) && order.items.some((item: any) => String(item?.sale_type ?? "").startsWith("walk_in"));
+  if (isWalkIn) {
+    const { data: splitAllocation, error: allocationError } = await (supabaseAdmin as any).from("walk_in_payment_allocations")
+      .select("id").eq("order_id", args.p_order_id).eq("payment_method", "mpesa").maybeSingle();
+    if (allocationError) throw new Error("Could not inspect walk-in payment allocations.");
+    if (splitAllocation) return supabaseAdmin.rpc("confirm_walk_in_split_payment", args);
   }
   return supabaseAdmin.rpc("confirm_mpesa_order_payment", args);
 }
