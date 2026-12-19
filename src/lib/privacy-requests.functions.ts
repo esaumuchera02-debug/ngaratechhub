@@ -380,6 +380,7 @@ export const previewPrivacyDeletion = createServerFn({ method: "POST" })
       exclusions: [
         "Paid orders, invoices, receipts, M-PESA transaction references and tax evidence must be reviewed for statutory retention; this preview does not authorise deleting them.",
         "Print artwork files and third-party processor copies require a separate storage/provider review.",
+        "Phone-only loyalty, abandoned-cart and preference records are shown separately and must be manually identity-reviewed before anonymisation can proceed; the current automated action will stop rather than silently leave them behind.",
         "Counts are record matches, not a deletion action. No data has been changed.",
       ],
     };
