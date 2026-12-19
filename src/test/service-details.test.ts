@@ -245,7 +245,7 @@ describe("stickers are priced by size and finishing", () => {
     const quote = quoteOrder(d, { selected: base(d), quantity: 100, size: "5 × 7 cm" });
     expect(quote.lines.map((line) => line.label).join(" ")).not.toMatch(/A4|per sheet|pieces fit/i);
     const message = buildOrderMessage({ service: "Stickers & Product Labels", detail: d, state: { selected: base(d), quantity: 100, size: "5 × 7 cm" } });
-    expect(message).not.toMatch(/A4|per sheet|pieces fit|KES 30/i);
+    expect(message).not.toMatch(/A4|per sheet|pieces fit|KES\s*30\b/i);
   });
   it("has no fixed price", () => expect(quoteOrder(d, { selected: base(d), quantity: 100 }).total).toBe(0));
   it("sends size and finishing in the order", () => {
