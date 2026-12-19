@@ -61,4 +61,17 @@ select
     when to_regclass('public.privacy_requests') is null then false
     else not has_table_privilege('anon', 'public.privacy_requests', 'select')
       and not has_table_privilege('authenticated', 'public.privacy_requests', 'select')
-  end as privacy_requests_not_directly_readable_by_clients;
+  end as privacy_requests_not_directly_readable_by_clients,
+  coalesce((
+    select c.relrowsecurity
+    from pg_class c
+    where c.oid = to_regclass('public.privacy_request_actions')
+  ), false) as privacy_action_audit_rls_enabled,
+  case
+    when to_regclass('public.privacy_request_actions') is null then false
+    else not has_table_privilege('anon', 'public.privacy_request_actions', 'select')
+      and not has_table_privilege('authenticated', 'public.privacy_request_actions', 'select')
+  end as privacy_action_audit_not_directly_readable,
+  not has_table_privilege('anon', 'public.product_reviews', 'insert')
+    and not has_table_privilege('authenticated', 'public.product_reviews', 'insert')
+    as public_review_insert_revoked;
