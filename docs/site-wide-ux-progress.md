@@ -22,7 +22,7 @@ This tracker is the working record for the site-wide UX modernisation requested 
 | Printing order method labels | [PR #299](https://github.com/esaumuchera02-debug/ngaratechhub/pull/299) | Code submitted; CI passed |
 | Customer account mobile tabs | [PR #300](https://github.com/esaumuchera02-debug/ngaratechhub/pull/300) | Code submitted; CI passed; visual preview still required |
 | Product quick-view accessibility | [PR #301](https://github.com/esaumuchera02-debug/ngaratechhub/pull/301) | Code submitted; CI passed |
-| WhatsApp cart total clarity | [PR #303](https://github.com/esaumuchera02-debug/ngaratechhub/pull/303) | Code submitted; CI queued at last check |
+| WhatsApp cart total clarity | [PR #303](https://github.com/esaumuchera02-debug/ngaratechhub/pull/303) | Code submitted; CI lint, tests and production build passed |
 | Homepage payment-method accuracy | [PR #304](https://github.com/esaumuchera02-debug/ngaratechhub/pull/304) | Code submitted; CI queued at last check |
 
 ## Phases and remaining work
