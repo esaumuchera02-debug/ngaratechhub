@@ -424,9 +424,8 @@ export const executePrivacyRequestAnonymisation = createServerFn({ method: "POST
     if (user.phone && user.phone_confirmed_at) {
       try { verifiedPhone = normalizeKenyanPhone(user.phone); } catch { verifiedPhone = null; }
     }
-    // The SQL action currently matches these tables by email. Do not let the
-    // request be marked complete while phone-only personal records would be
-    // silently left behind; require an administrator to resolve them first.
+    // Phone-only loyalty, cart and preference records remain fail-closed until manually resolved.
+    // Referral attribution is separately anonymised using the verified phone in the SQL action.
     if (verifiedPhone) {
       const phoneOnlyChecks = await Promise.all([
         db.from("loyalty_points_ledger").select("id", { count: "exact", head: true }).eq("customer_phone", verifiedPhone).is("customer_email", null),
