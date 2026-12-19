@@ -124,7 +124,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   "Bulk Photocopying": {
     about: "High-volume photocopying for notes, past papers, handouts, forms and office documents — large runs handled in one visit. Priced the same as bulk printing.",
     unit: "copy", units: "copies",
-    price: 4,
+    price: 2,
     options: [{ label: "Copy colour", choices: [{ label: "Black & white", price: 4 }, { label: "Colour", price: 10 }] }, SIDES],
     quantities: [200, 250, 500, 1000],
     includes: ["Large runs of notes, handouts and forms", "Single or double-sided", "Students, offices, churches and schools"],
