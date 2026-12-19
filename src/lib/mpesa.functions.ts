@@ -24,6 +24,7 @@ const checkoutInput = z.object({
   customerName: z.string().trim().min(1).max(100),
   customerEmail: z.string().trim().email().max(255),
   privacyTermsAccepted: z.literal(true),
+  ageGuardianConfirmed: z.literal(true),
   etimsRequested: z.boolean().default(false),
   companyName: z.string().trim().min(1).max(160).optional(),
   kraPin: z.string().trim().toUpperCase().regex(/^[A-Z]\d{9}[A-Z]$/).optional(),
