@@ -324,6 +324,7 @@ function CustomerAccountPage() {
       } else {
         setPortal(null);
         setSessionEmail(null);
+        setSessionPhone(null);
         setPrivacyRequests([]);
         setLoading(false);
       }
@@ -404,6 +405,7 @@ function CustomerAccountPage() {
       if (sessionError) throw sessionError;
       if (!sessionData.session) throw new Error("Your number was verified, but we couldn't open your rewards. Please try signing in again.");
       await loadPortal(sessionData.session.access_token);
+      setAccountTab("rewards");
       toast.success("Your mobile number is verified. Your Ngara Rewards balance is ready.");
     } catch (cause) {
       toast.error(cause instanceof Error ? cause.message : "That verification code could not be confirmed.");
