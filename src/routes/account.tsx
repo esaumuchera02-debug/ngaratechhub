@@ -12,6 +12,7 @@ import { applyReferralCode, getMyReferralCode } from "@/lib/customer-referrals.f
 import { getMyWhatsAppConsent, saveMyWhatsAppConsent } from "@/lib/customer-whatsapp-consent.functions";
 import { getMyPrivacyRequests, submitPrivacyRequest } from "@/lib/privacy-requests.functions";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
+import shopfront from "@/assets/shopfront.jpg.asset.json";
 
 type PortalData = Awaited<ReturnType<typeof getCustomerPortalData>>;
 type PortalOrder = PortalData["orders"][number];
@@ -506,10 +507,10 @@ function CustomerAccountPage() {
       )}
 
       {!sessionEmail && !loading && (
-        <div className="mx-auto mt-3 grid w-full max-w-6xl items-stretch gap-5 md:mt-8 md:grid-cols-[0.92fr_1.08fr]">
-          <div className="account-login-visual relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[2rem] md:min-h-[640px] border border-border/70 bg-black p-8 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)] md:flex lg:p-10">
+        <div className="mx-auto mt-3 grid w-full max-w-7xl items-stretch gap-5 md:mt-8 md:grid-cols-[1.04fr_0.96fr] md:gap-7">
+          <div className="account-login-visual relative hidden min-h-[680px] flex-col justify-between overflow-hidden rounded-[2rem] border border-black/10 bg-black p-8 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)] md:flex lg:p-10">
             <img
-              src="https://images.unsplash.com/photo-1523726491678-bf852e717f6a?auto=format&fit=crop&w=1400&q=85"
+              src={shopfront.url}
               alt="Creative workspace with professional design and print materials"
               className="absolute inset-0 h-full w-full object-cover opacity-65"
             />
@@ -530,7 +531,7 @@ function CustomerAccountPage() {
               </div>
             </div>
           </div>
-          <div className="account-login-card min-w-0 overflow-hidden rounded-[2rem] border border-border/70 bg-card shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)]">
+          <div className="account-login-card min-w-0 overflow-hidden rounded-[2rem] border border-black/5 bg-[#F7F9FB] text-[#101820] shadow-[0_24px_80px_-32px_rgba(15,23,42,0.18)] dark:bg-card dark:text-foreground">
             <div className="flex flex-col px-5 pb-6 pt-6 sm:px-10 sm:pb-8 sm:pt-8">
               <div className="mb-5 flex items-center justify-between">
                 <Link to="/" aria-label="Ngara Tech Hub home" className="inline-flex items-center gap-3">
@@ -555,20 +556,20 @@ function CustomerAccountPage() {
                   <label className="relative block">
                     <span className="sr-only">Full name</span>
                     <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"><Package className="h-[18px] w-[18px]" /></span>
-                    <input type="text" required autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Full name" className="h-12 w-full rounded-xl border border-border bg-muted/50 pl-12 pr-5 text-sm outline-none transition focus:border-primary/50 focus:bg-background focus:ring-4 focus:ring-primary/10" />
+                    <input type="text" required autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Full name" className="h-14 w-full rounded-full border border-transparent bg-white pl-12 pr-5 text-sm text-[#20262D] shadow-[0_5px_18px_rgba(16,24,40,0.06)] outline-none transition placeholder:text-[#69727C] focus:border-[#4AB1EC] focus:bg-white focus:ring-4 focus:ring-[#4AB1EC]/20" />
                   </label>
                 )}
                 <label className="relative block">
                   <span className="sr-only">Email address</span>
                   <Mail className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-                  <input id="account-email" type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Email address" className="h-12 w-full rounded-xl border border-border bg-muted/50 pl-12 pr-5 text-sm outline-none transition focus:border-primary/50 focus:bg-background focus:ring-4 focus:ring-primary/10" />
+                  <input id="account-email" type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Email address" className="h-14 w-full rounded-full border border-transparent bg-white pl-12 pr-5 text-sm text-[#20262D] shadow-[0_5px_18px_rgba(16,24,40,0.06)] outline-none transition placeholder:text-[#69727C] focus:border-[#4AB1EC] focus:bg-white focus:ring-4 focus:ring-[#4AB1EC]/20" />
                 </label>
                 {(authMode === "password" || authMode === "signup") && (
                   <>
                     <label className="relative block">
                       <span className="sr-only">Password</span>
                       <ShieldCheck className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-                      <input id="account-password" type={showPassword ? "text" : "password"} required minLength={8} autoComplete={authMode === "signup" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Password (at least 8 characters)" className="h-12 w-full rounded-xl border border-border bg-muted/50 pl-12 pr-12 text-sm outline-none transition focus:border-primary/50 focus:bg-background focus:ring-4 focus:ring-primary/10" />
+                      <input id="account-password" type={showPassword ? "text" : "password"} required minLength={8} autoComplete={authMode === "signup" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Password (at least 8 characters)" className="h-14 w-full rounded-full border border-transparent bg-white pl-12 pr-12 text-sm text-[#20262D] shadow-[0_5px_18px_rgba(16,24,40,0.06)] outline-none transition placeholder:text-[#69727C] focus:border-[#4AB1EC] focus:bg-white focus:ring-4 focus:ring-[#4AB1EC]/20" />
                       <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">{showPassword ? <EyeOff size={19} /> : <Eye size={19} />}</button>
                     </label>
                     {authMode === "signup" && (
@@ -581,7 +582,7 @@ function CustomerAccountPage() {
                   </>
                 )}
                 {authMode === "otp" && otpSent && (
-                  <input id="account-otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit email code" className="h-12 w-full rounded-xl border border-border bg-muted/50 px-5 text-center text-sm tracking-[0.3em] outline-none focus:border-primary/50 focus:ring-4 focus:ring-primary/10" />
+                  <input id="account-otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit email code" className="h-14 w-full rounded-full border border-transparent bg-white px-5 text-center text-sm tracking-[0.3em] text-[#20262D] shadow-[0_5px_18px_rgba(16,24,40,0.06)] outline-none focus:border-[#4AB1EC] focus:ring-4 focus:ring-[#4AB1EC]/20" />
                 )}
                 {verificationPending && authMode === "password" && (
                   <div className="mx-auto mt-5 max-w-md rounded-xl border border-primary/20 bg-primary/5 p-4 text-center">
@@ -592,10 +593,10 @@ function CustomerAccountPage() {
                 )}
                 {authMode === "password" && (
                   <div className="flex items-center justify-end px-1">
-                    <button type="button" onClick={() => setAuthMode("forgot")} className="text-xs font-bold text-primary hover:underline">Forgot password?</button>
+                    <button type="button" onClick={() => setAuthMode("forgot")} className="text-xs font-bold text-[#168AC5] hover:underline">Forgot password?</button>
                   </div>
                 )}
-                <button type="submit" disabled={sending} className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-bold text-primary-foreground shadow-sm transition hover:-translate-y-0.5 hover:opacity-90 hover:shadow-md disabled:translate-y-0 disabled:opacity-60">
+                <button type="submit" disabled={sending} className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#4AB1EC] px-6 text-sm font-extrabold text-black shadow-[0_10px_22px_rgba(74,177,236,0.24)] transition hover:-translate-y-0.5 hover:bg-[#35A5E4] hover:shadow-md disabled:translate-y-0 disabled:opacity-60">
                   {sending ? "Please wait…" : authMode === "signup" ? "Create Account" : authMode === "forgot" ? "Send Reset Link" : authMode === "otp" ? (otpSent ? "Verify Code & Sign In" : "Send One-Time Code") : authMode === "magic" ? "Email Me a Sign-in Link" : "Login"}
                   {!sending && <ShieldCheck size={17} />}
                 </button>
@@ -617,10 +618,10 @@ function CustomerAccountPage() {
               {authMode === "password" && (
                 <>
                   <p className="order-3 mt-5 text-center text-sm text-muted-foreground">Don't have an account?{" "}
-                    <button type="button" onClick={() => { setAuthMode("signup"); setPassword(""); setConfirmPassword(""); setVerificationPending(false); }} className="font-extrabold text-primary hover:underline">Sign up here</button>
+                    <button type="button" onClick={() => { setAuthMode("signup"); setPassword(""); setConfirmPassword(""); setVerificationPending(false); }} className="font-extrabold text-[#168AC5] hover:underline">Sign up here</button>
                   </p>
                   <div className="order-4 mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
-                    <button type="button" onClick={() => setAuthMode("magic")} className="font-semibold hover:text-primary">Email sign-in link</button>
+                    <button type="button" onClick={() => setAuthMode("magic")} className="font-semibold hover:text-[#168AC5]">Email sign-in link</button>
                     <button type="button" onClick={() => { setAuthMode("otp"); setOtpSent(false); setOtp(""); }} className="font-semibold hover:text-primary">One-time code</button>
                   </div>
                 </>
