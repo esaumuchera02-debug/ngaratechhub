@@ -60,10 +60,25 @@ export const authorizeLoyaltyRedemption = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: authResult, error } = await context.supabase.auth.getUser();
     const user = authResult?.user;
-    if (error || !user || !user.phone_confirmed_at || !user.phone) {
+    if (error || !user) {
       throw new Error("Sign in to your customer account and verify your mobile number before redeeming Ngara Rewards.");
     }
-    const verifiedPhone = normalizeKenyanPhone(user.phone);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: manualVerification, error: manualVerificationError } = await (supabaseAdmin as any)
+      .from("customer_phone_verifications")
+      .select("phone")
+      .eq("user_id", user.id)
+      .eq("status", "verified")
+      .order("verified_at", { ascending: false })
+      .limit(1).maybeSingle();
+    if (manualVerificationError && manualVerificationError.code !== "42P01") {
+      throw new Error("We couldn't confirm your verified mobile number. Please try again.");
+    }
+    const accountPhone = manualVerification?.phone ?? (user.phone_confirmed_at ? user.phone : null);
+    if (!accountPhone) {
+      throw new Error("Verify your mobile number through your Ngara Tech Hub account before redeeming Ngara Rewards.");
+    }
+    const verifiedPhone = normalizeKenyanPhone(accountPhone);
     if (normalizeKenyanPhone(data.phone) !== verifiedPhone) {
       throw new Error("Ngara Rewards can only be redeemed when the M-PESA number matches the verified mobile number on your account.");
     }

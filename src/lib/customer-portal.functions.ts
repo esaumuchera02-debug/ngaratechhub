@@ -25,17 +25,29 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
     const { data: authResult, error: authError } = await context.supabase.auth.getUser();
     const user = authResult?.user;
     const email = user?.email?.trim().toLowerCase() ?? null;
-    const rawPhone = user?.phone_confirmed_at ? user.phone : null;
+    const verifiedEmail = email && user?.email_confirmed_at ? email : null;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let rawPhone: string | null = user?.phone_confirmed_at ? user.phone : null;
+    if (user) {
+      const { data: manualVerification, error: manualVerificationError } = await (supabaseAdmin as any)
+        .from("customer_phone_verifications")
+        .select("phone")
+        .eq("user_id", user.id)
+        .eq("status", "verified")
+        .order("verified_at", { ascending: false })
+        .limit(1).maybeSingle();
+      if (!manualVerificationError && manualVerification?.phone) rawPhone = manualVerification.phone;
+      else if (manualVerificationError && manualVerificationError.code !== "42P01") {
+        console.error("[CUSTOMER PORTAL] Manual phone verification lookup failed", { code: manualVerificationError.code });
+      }
+    }
     let phone: string | null = null;
     if (typeof rawPhone === "string" && rawPhone.trim()) {
       try { phone = normalizeKenyanPhone(rawPhone); } catch { phone = null; }
     }
-    const verifiedEmail = email && user?.email_confirmed_at ? email : null;
     if (authError || !user || (!verifiedEmail && !phone)) {
       throw new Error("Please verify your account details before opening your orders.");
     }
-
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     // Rewards can be attached to either verified account identifier.
     // Query both independently, then deduplicate by ledger row ID so entries
     // containing both email and phone are counted exactly once.

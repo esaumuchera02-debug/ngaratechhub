@@ -21,6 +21,7 @@ import { privatePageHead } from "@/lib/seo";
 import { productImageRequestUrl, productImageStoragePath } from "@/lib/product-image-path";
 import { ProductBundlesAdmin } from "@/components/site/ProductBundlesAdmin";
 import { AdminReferralPanel } from "@/components/site/AdminReferralPanel";
+import { AdminPhoneVerificationsPanel } from "@/components/site/AdminPhoneVerificationsPanel";
 import { AdminWhatsAppFollowupPanel } from "@/components/site/AdminWhatsAppFollowupPanel";
 import { AdminPrivacyRequestsPanel } from "@/components/site/AdminPrivacyRequestsPanel";
 import { Bell, ChevronDown } from "lucide-react";
@@ -1001,6 +1002,7 @@ function Admin() {
       ) : tab === "loyalty" ? (
         <section className="mt-8 space-y-5">
           <div><h2 className="text-xl font-bold">Ngara Rewards</h2><p className="mt-1 text-sm text-muted-foreground">Customer loyalty balances from the private points ledger. 10 points = KES 1 redemption value; customers earn 1 point for every KES 100 spent on paid orders.</p></div>
+          <AdminPhoneVerificationsPanel />
           <AdminReferralPanel />
           <AdminWhatsAppFollowupPanel />
           {(() => {
