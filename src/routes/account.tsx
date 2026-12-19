@@ -210,8 +210,9 @@ function CustomerAccountPage() {
     const phone = "+" + normalizeKenyanPhone(accountPhone);
     const message = `Hello Ngara Tech Hub, please verify my customer account mobile number ${phone}. Verification code: ${phoneVerificationCode}`;
     const url = "https://wa.me/254769705399?text=" + encodeURIComponent(message);
-    window.open(url, "_blank", "noopener,noreferrer");
-    setPhoneVerificationSent(true);
+    const opened = window.open(url, "_blank", "noopener,noreferrer");
+    if (opened) setPhoneVerificationSent(true);
+    else toast.error("WhatsApp could not be opened. Allow pop-ups or copy the message into WhatsApp manually.");
   };
   const [shopFilter, setShopFilter] = useState<"all" | "active" | "ready" | "completed">("all");
 
@@ -256,6 +257,7 @@ function CustomerAccountPage() {
         setPhoneVerificationRequestId(verification?.status === "pending" ? verification.id : null);
         setPhoneVerificationExpiresAt(verification?.status === "pending" ? verification.expires_at : null);
         setPhoneVerificationCode("");
+        if (verification?.status === "pending") setAccountPhone("+" + verification.phone);
       } catch (verificationError) {
         console.warn("[CUSTOMER PORTAL] WhatsApp phone verification status unavailable", verificationError);
       }
@@ -745,7 +747,7 @@ function CustomerAccountPage() {
             <div className="mb-6 rounded-xl border bg-card p-4">
               <p className="eyebrow">ACCOUNT SECURITY</p>
               <h2 className="mt-1 text-lg font-extrabold">Verify your mobile number</h2>
-              <p className="mt-1 text-sm text-muted-foreground">A verified mobile number protects your Ngara Rewards balance and referral rewards. Use the same number at M-PESA checkout.</p>
+              <p className="mt-1 text-sm text-muted-foreground">A verified mobile number protects your Ngara Rewards balance and referral rewards. Use the same number at M-PESA checkout. Our staff will confirm the code and check that your WhatsApp message comes from that same number.</p>
               {portal.phone && portal.phone === accountPhone.replace(/^\+/, "") && !referralNeedsVerification ? (
                 <p className="mt-3 inline-flex items-center gap-2 rounded-lg bg-emerald-500/10 px-3 py-2 text-sm font-semibold text-emerald-700"><ShieldCheck className="h-4 w-4" /> {accountPhone} · Verified</p>
               ) : (
