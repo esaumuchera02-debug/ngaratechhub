@@ -40,6 +40,9 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const [deliveryZone, setDeliveryZone] = useState("");
   const [deliveryFeeAcknowledged, setDeliveryFeeAcknowledged] = useState(false);
   const [privacyTermsAccepted, setPrivacyTermsAccepted] = useState(false);
+  const [etimsRequested, setEtimsRequested] = useState(false);
+  const [etimsCompanyName, setEtimsCompanyName] = useState("");
+  const [etimsKraPin, setEtimsKraPin] = useState("");
   const deliveryAddress = deliveryStreet.trim();
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
@@ -163,6 +166,10 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     if ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) { setMessage("Verify your email to use Ngara Rewards or claim the first-order discount."); return; }
     if (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5)) {
       setMessage("Choose a delivery area and enter a complete delivery address.");
+      return;
+    }
+    if (etimsRequested && (!etimsCompanyName.trim() || !/^[A-Z]\d{9}[A-Z]$/.test(etimsKraPin.trim().toUpperCase()))) {
+      setMessage("Enter the company name and a valid KRA PIN to request an eTIMS invoice.");
       return;
     }
     if (!privacyTermsAccepted) {
@@ -439,10 +446,31 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               </div>
             </div>
             {fulfilment === "delivery" && !qualifiesForFreeNairobiDelivery && <label className="flex cursor-pointer items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-relaxed"><input type="checkbox" checked={deliveryFeeAcknowledged} onChange={(event) => setDeliveryFeeAcknowledged(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I understand the M-PESA amount above covers products only. The delivery fee is separate, will be confirmed with me before dispatch, and is paid to the rider only after I agree to the fee.</span></label>}
+            <section className="space-y-3 rounded-md border p-3">
+              <div>
+                <h4 className="text-sm font-semibold">Need a tax invoice? <span className="font-normal text-muted-foreground">(optional)</span></h4>
+                <p className="mt-1 text-xs text-muted-foreground">Add business details for an eTIMS invoice.</p>
+              </div>
+              <label className="flex cursor-pointer items-start gap-3">
+                <input type="checkbox" checked={etimsRequested} onChange={(event) => setEtimsRequested(event.target.checked)} className="mt-1 h-4 w-4 accent-primary" />
+                <span><span className="block text-sm font-semibold">I need an eTIMS receipt</span><span className="mt-1 block text-xs text-muted-foreground">Request a KRA-compliant electronic tax invoice for this order. We’ll confirm availability before processing. This website does not automatically fiscalise invoices.</span></span>
+              </label>
+              {etimsRequested && <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid gap-1.5">
+                  <Label htmlFor="checkout-etims-company">Company name</Label>
+                  <Input id="checkout-etims-company" value={etimsCompanyName} onChange={(event) => setEtimsCompanyName(event.target.value)} maxLength={160} required placeholder="Enter the company name for the eTIMS invoice" />
+                </div>
+                <div className="grid gap-1.5">
+                  <Label htmlFor="checkout-etims-pin">KRA PIN</Label>
+                  <Input id="checkout-etims-pin" value={etimsKraPin} onChange={(event) => setEtimsKraPin(event.target.value.toUpperCase().replace(/\s/g, ""))} maxLength={11} required placeholder="Enter the KRA PIN for the eTIMS invoice" />
+                  <p className="text-xs text-muted-foreground">Format: A123456789Z</p>
+                </div>
+              </div>}
+            </section>
             <label className="flex cursor-pointer items-start gap-2 rounded-md border p-3 text-xs leading-relaxed"><input type="checkbox" required checked={privacyTermsAccepted} onChange={(event) => setPrivacyTermsAccepted(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I have read and agree to the <a href="https://muchera.co.ke/privacy" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">Privacy Policy</a>, <a href="https://muchera.co.ke/terms" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">Terms of Service</a>, and <a href="https://muchera.co.ke/refunds" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">Returns &amp; Refunds Policy</a>.</span></label>
           </section>
           {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
-          <Button type="submit" disabled={busy || !privacyTermsAccepted || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5 || (!qualifiesForFreeNairobiDelivery && !deliveryFeeAcknowledged)))} className="h-12 w-full bg-green-600 text-white hover:bg-green-700">
+          <Button type="submit" disabled={busy || !privacyTermsAccepted || (etimsRequested && (!etimsCompanyName.trim() || !/^[A-Z]\d{9}[A-Z]$/.test(etimsKraPin.trim().toUpperCase()))) || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5 || (!qualifiesForFreeNairobiDelivery && !deliveryFeeAcknowledged)))} className="h-12 w-full bg-green-600 text-white hover:bg-green-700">
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Smartphone className="mr-2 h-4 w-4" />}
             {busy ? "Sending STK Push…" : redeemLoyalty || (requestFirstOrderDiscount && !emailVerified) ? "Continue to M-PESA payment" : "Pay " + formatKES(estimatedAmountAfterFirstOrderDiscount) + " via M-PESA STK"}
           </Button>
