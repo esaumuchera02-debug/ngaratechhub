@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { createPrintUploadSession, submitPrintOrder } from "@/lib/print-orders.functions";
+import { waLink } from "@/lib/business";
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = new Set(["pdf", "jpg", "jpeg", "png", "doc", "docx", "xlsx"]);
@@ -13,6 +14,7 @@ const MAX_FILES = 5;
 
 export function PrintOrderForm({ service }: { service: string }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -101,7 +103,7 @@ export function PrintOrderForm({ service }: { service: string }) {
         <h2 className="display mt-2 text-2xl md:text-3xl">Submit your {service.toLowerCase()} job</h2>
         <p className="mt-2 text-sm text-muted-foreground">Tell us what you need and attach your document or artwork. We'll review the job, confirm the final quotation and email you a private order-tracking link. Submitting this request does not start production or charge you.</p>
       </div>
-      <form onSubmit={submit} className="mt-6 grid gap-4" noValidate>
+      <form ref={formRef} onSubmit={submit} className="mt-6 grid gap-4" noValidate>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="grid gap-1.5"><Label htmlFor="print-name">Full name</Label><Input id="print-name" name="name" required maxLength={100} autoComplete="name" /></div>
           <div className="grid gap-1.5"><Label htmlFor="print-phone">Phone / WhatsApp</Label><Input id="print-phone" name="phone" type="tel" required maxLength={20} autoComplete="tel" /></div>
@@ -118,7 +120,7 @@ export function PrintOrderForm({ service }: { service: string }) {
         </div>
         <label className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><input type="checkbox" required checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I confirm I am 18 or older, or I am the parent/guardian submitting this print request and consenting to the processing of the information and files needed for this job.</span></label>
         {error && <p role="alert" aria-live="assertive" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
-        <Button type="submit" size="lg" disabled={busy} className="w-full sm:w-auto">{busy ? <><Loader2 className="h-4 w-4 animate-spin" />Uploading & submitting…</> : "Submit print order request"}</Button>
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap"><Button type="submit" size="lg" disabled={busy} className="w-full sm:w-auto">{busy ? <><Loader2 className="h-4 w-4 animate-spin" />Uploading & submitting…</> : "Submit print order request"}</Button><Button type="button" variant="outline" size="lg" disabled={busy} className="w-full sm:w-auto" onClick={() => { const form = formRef.current; if (!form) return; const values = new FormData(form); const requirements = String(values.get("details") ?? "").trim(); const fullName = String(values.get("name") ?? "").trim(); const phone = String(values.get("phone") ?? "").trim(); const email = String(values.get("email") ?? "").trim(); const fileNames = files.map((file) => file.name); const message = ["Hello Ngara Tech Hub, I would like to discuss a printing job.", `Service: ${service}`, fullName ? `Name: ${fullName}` : "", phone ? `Phone: ${phone}` : "", email ? `Email: ${email}` : "", requirements ? `Job requirements: ${requirements}` : "", fileNames.length ? `Files I will attach in this WhatsApp chat: ${fileNames.join(", ")}` : "I will send my files in this WhatsApp chat.", "Please confirm the final price and specifications before I pay."].filter(Boolean).join("\n"); window.open(waLink(message), "_blank", "noopener,noreferrer"); }}>Order via WhatsApp</Button></div>
         <p className="text-xs text-muted-foreground">Your uploaded files are stored privately. Only authorised Ngara Tech Hub administrators can access them.</p>
       </form>
     </section>
