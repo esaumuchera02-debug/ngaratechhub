@@ -156,7 +156,7 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
       c += text(328, 423, 7, `Reference: ${invoiceNumber}  |  Help: +254 769 705 399`, GREY);
     } else {
       c += text(328, 530, 16, "PAID IN FULL", BLUE, true);
-      const method = order.payment_method === "cash" ? "Cash" : order.payment_method === "direct_till" ? "M-PESA Till 3393370" : payment?.mpesa_receipt_number ? "M-PESA STK Push" : "M-PESA / recorded payment";
+      const method = order.payment_method === "cash" ? "Cash" : order.payment_method === "direct_till" ? "M-PESA Till 3393370" : order.payment_method === "split" ? "M-PESA + Cash" : payment?.mpesa_receipt_number ? "M-PESA STK Push" : "M-PESA / recorded payment";
       c += text(328, 509, 8, `Method: ${method}`, BLACK, true);
       const receiptRef = payment?.mpesa_receipt_number || order.payment_reference || "Verified";
       c += text(328, 493, 8, `Receipt / reference: ${receiptRef}`.slice(0, 48), GREY);
@@ -245,7 +245,7 @@ function buildThermalPage(order: PdfOrder, payment: PdfPayment, loyalty?: PdfLoy
   if (Number(order.discount_kes || 0) > 0) put(`Discount: -${money(Number(order.discount_kes))}`, 8, false, 80);
   put(`TOTAL PAID: ${money(order.amount_kes)}`, 11, true, 55);
   rule();
-  const method = payment.payment_method === "cash" ? "CASH" : payment.payment_method === "direct_till" ? "DIRECT TILL 3393370" : "M-PESA";
+  const method = payment.payment_method === "cash" ? "CASH" : payment.payment_method === "direct_till" ? "DIRECT TILL 3393370" : payment.payment_method === "split" ? "M-PESA + CASH" : "M-PESA";
   put(`Payment: ${method}`, 8, true);
   const reference = payment.mpesa_receipt_number || payment.payment_reference;
   if (reference) put(`Ref: ${reference}`, 8);
