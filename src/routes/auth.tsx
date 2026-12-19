@@ -5,7 +5,6 @@ import { Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, ArrowLeft } from "lucide-r
 import { supabase } from "@/integrations/supabase/client";
 import { privatePageHead } from "@/lib/seo";
 import { Logo } from "@/components/site/Logo";
-import shopfront from "@/assets/shopfront.jpg.asset.json";
 
 export const Route = createFileRoute("/auth")({
   head: () => privatePageHead("/auth", "Admin sign in — Ngara Tech Hub", "Sign in to manage Ngara Tech Hub products and customer enquiries."),
@@ -60,7 +59,7 @@ function AuthPage() {
     <section className="relative isolate min-h-[calc(100svh-7rem)] overflow-hidden bg-[#F4F7F9] px-4 py-8 sm:py-12 dark:bg-background">
       <div className="mx-auto grid min-h-[min(760px,calc(100svh-10rem))] w-full max-w-7xl items-stretch gap-6 md:grid-cols-[1.04fr_0.96fr] md:gap-8">
         <div className="relative hidden min-h-[650px] flex-col justify-between overflow-hidden rounded-[2rem] bg-black p-8 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)] md:flex lg:p-10">
-          <img src={shopfront.url} alt="Ngara Tech Hub shopfront" className="absolute inset-0 h-full w-full object-cover opacity-70" />
+          <img src="/images/ngara-welcome-photo.jpg" alt="Ngara Tech Hub" className="absolute inset-0 h-full w-full object-cover opacity-70" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/20 to-black/85" />
           <div className="relative z-10 flex items-center justify-between text-white">
             <Logo />
