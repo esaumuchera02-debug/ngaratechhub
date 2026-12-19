@@ -83,7 +83,7 @@ function Index() {
             <div className="mt-6 flex flex-wrap gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border bg-background/80 px-3 py-2 text-xs font-semibold"><span className="h-1.5 w-1.5 rounded-full bg-brand" /> Most small prints while you wait</span>
               <span className="inline-flex items-center gap-1.5 rounded-full border bg-background/80 px-3 py-2 text-xs font-semibold"><span className="h-1.5 w-1.5 rounded-full bg-brand" /> Bulk discounts</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border bg-background/80 px-3 py-2 text-xs font-semibold"><span className="h-1.5 w-1.5 rounded-full bg-brand" /> M-PESA · Card · Cash</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border bg-background/80 px-3 py-2 text-xs font-semibold"><span className="h-1.5 w-1.5 rounded-full bg-brand" /> M-PESA online · Cash / Till in-store</span>
             </div>
           </div>
         </div>
