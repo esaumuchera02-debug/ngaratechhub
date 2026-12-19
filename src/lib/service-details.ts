@@ -233,14 +233,14 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     printJob: true,
   },
   "Stickers & Product Labels": {
-    about: "Custom-cut stickers and product labels from KES 3 per piece. Pricing is based on how many pieces fit on an A4 sticker sheet (KES 30 per sheet), with a KES 3 minimum per piece. Larger sizes cost more; material and finishing may affect the final quote.",
+    about: "Custom-cut stickers and product labels from KES 3 per piece. Larger sizes cost more; material and finishing may affect the final quote.",
     price: 3, unit: "piece", units: "pieces",
     options: [
       { label: "Type", choices: [{ label: "Stickers" }, { label: "Product labels" }, { label: "Water bottle labels" }] },
       { label: "Finishing", choices: [{ label: "Matte" }, { label: "Gloss" }, { label: "Water-resistant" }, { label: "Not sure — advise me" }] },
     ],
     quantities: [50, 100, 250, 500, 1000],
-    includes: ["KES 30 per A4 sticker sheet", "KES 3 minimum selling price per sticker", "Per-piece price depends on how many stickers fit on A4; material and finishing may affect the final quote", "Water-resistant options for bottles"],
+    includes: ["KES 3 minimum selling price per sticker", "Larger sticker sizes cost more", "Water-resistant options for bottles"],
     printJob: true,
     customSize: true,
   },
@@ -385,9 +385,7 @@ export function quoteOrder(d: ServiceDetail, s: OrderState): Quote {
   const quantityLabel = `${q.toLocaleString("en-KE")} ${d.documents ? "printed sides" : q === 1 ? d.unit : d.units}`;
   const stickerLayout = d.customSize ? stickerPricing(s.size) : undefined;
   lines.push({ label: unit !== undefined ? `${quantityLabel} × ${fmt(unit)}` : quantityLabel, amount: unit !== undefined ? unit * q : undefined });
-  if (stickerLayout && stickerLayout.piecesPerSheet > 0 && unit !== undefined) {
-    lines.push({ label: `A4 layout: ${stickerLayout.piecesPerSheet} ${stickerLayout.piecesPerSheet === 1 ? "piece" : "pieces"} per sheet · KES ${STICKER_A4_SHEET_PRICE} per sheet · KES ${STICKER_MINIMUM_UNIT_PRICE} minimum per piece`, amount: 0 });
-  }
+  // A4 sheet-layout details stay internal and are not shown in the customer quote.
 
   if (d.binding && s.binding && s.binding !== d.binding[0]?.label) {
     const b = d.binding.find((x) => x.label === s.binding);
@@ -420,7 +418,7 @@ export function orderDetails(d: ServiceDetail, s: OrderState): string[] {
   if (d.customSize) {
     out.unshift(`Size: ${s.size?.trim() || "not sure — please advise"}`);
     const pricing = stickerPricing(s.size);
-    if (pricing.piecesPerSheet && pricing.unitPrice !== undefined) out.push(`Sticker sheet calculation: ${pricing.piecesPerSheet} per A4 sheet at KES ${STICKER_A4_SHEET_PRICE} per sheet; KES ${pricing.unitPrice.toFixed(2)} per piece (KES ${STICKER_MINIMUM_UNIT_PRICE} minimum)`);
+    // Keep the internal A4 sheet-layout calculation out of the customer-facing WhatsApp message.
   }
   if (d.binding && s.binding && s.binding !== d.binding[0]?.label) out.push(`Binding: ${s.binding} (${Math.max(1, s.boundCopies ?? 1)} bound ${(s.boundCopies ?? 1) === 1 ? "copy" : "copies"})`);
   if (d.laminate && s.laminate) out.push(`Lamination: ${d.laminate.label} × ${laminatedSheets(s).toLocaleString("en-KE")} ${laminatedSheets(s) === 1 ? "sheet" : "sheets"}`);
