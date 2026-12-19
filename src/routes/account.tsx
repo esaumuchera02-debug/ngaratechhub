@@ -117,6 +117,11 @@ function CustomerAccountPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [sessionEmail, setSessionEmail] = useState<string | null>(null);
+  const [sessionPhone, setSessionPhone] = useState<string | null>(null);
+  const [rewardsPhone, setRewardsPhone] = useState("");
+  const [rewardsOtp, setRewardsOtp] = useState("");
+  const [rewardsOtpSent, setRewardsOtpSent] = useState(false);
+  const [rewardsOtpBusy, setRewardsOtpBusy] = useState(false);
   const [portal, setPortal] = useState<PortalData | null>(null);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
@@ -221,6 +226,7 @@ function CustomerAccountPage() {
       const { data: authData } = await supabase.auth.getUser();
       if (authData.user) {
         setSessionEmail(authData.user.email ?? null);
+        setSessionPhone(authData.user.phone ?? null);
         const { data: isAdmin, error: roleError } = await supabase.rpc("has_role", {
           _user_id: authData.user.id,
           _role: "admin",
@@ -243,6 +249,7 @@ function CustomerAccountPage() {
       });
       setPortal(result);
       setSessionEmail(result.email);
+      setSessionPhone(result.phone ? `+${result.phone}` : null);
       const privacyResult = await privacyRequestsPromise;
       if ("requests" in privacyResult) {
         setPrivacyRequests(privacyResult.requests);
@@ -317,6 +324,7 @@ function CustomerAccountPage() {
       } else {
         setPortal(null);
         setSessionEmail(null);
+        setSessionPhone(null);
         setPrivacyRequests([]);
         setLoading(false);
       }
@@ -360,6 +368,58 @@ function CustomerAccountPage() {
       void supabase.removeChannel(channel);
     };
   }, [sessionEmail]);
+
+  const sendRewardsOtp = async () => {
+    setRewardsOtpBusy(true);
+    try {
+      const phone = `+${normalizeKenyanPhone(rewardsPhone)}`;
+      const { error: otpError } = await supabase.auth.signInWithOtp({
+        phone,
+        options: {
+          shouldCreateUser: true,
+          data: {
+            age_guardian_confirmation: true,
+            age_guardian_confirmation_version: "2026-12-14",
+            age_guardian_confirmed_at: new Date().toISOString(),
+          },
+        },
+      });
+      if (otpError) throw otpError;
+      setRewardsPhone(phone);
+      setRewardsOtp("");
+      setRewardsOtpSent(true);
+      toast.success("SMS code sent. Enter it to securely view the rewards linked to this number.");
+    } catch (cause) {
+      toast.error(cause instanceof Error ? cause.message : "We couldn't send your rewards verification code.");
+    } finally {
+      setRewardsOtpBusy(false);
+    }
+  };
+
+  const verifyRewardsOtp = async () => {
+    setRewardsOtpBusy(true);
+    try {
+      const phone = `+${normalizeKenyanPhone(rewardsPhone)}`;
+      const { error: verifyError } = await supabase.auth.verifyOtp({
+        phone,
+        token: rewardsOtp.trim(),
+        type: "sms",
+      });
+      if (verifyError) throw verifyError;
+      setRewardsOtpSent(false);
+      setRewardsOtp("");
+      const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (!sessionData.session) throw new Error("Your number was verified, but we couldn't open your rewards. Please try signing in again.");
+      await loadPortal(sessionData.session.access_token);
+      setAccountTab("rewards");
+      toast.success("Your mobile number is verified. Your Ngara Rewards balance is ready.");
+    } catch (cause) {
+      toast.error(cause instanceof Error ? cause.message : "That verification code could not be confirmed.");
+    } finally {
+      setRewardsOtpBusy(false);
+    }
+  };
 
   const handleAuth = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -493,19 +553,67 @@ function CustomerAccountPage() {
   const signOut = async () => {
     const { error: signOutError } = await supabase.auth.signOut();
     if (signOutError) toast.error("Unable to sign out. Please try again.");
-    else { setPortal(null); setSessionEmail(null); }
+    else { setPortal(null); setSessionEmail(null); setSessionPhone(null); }
   };
 
   return (
     <section className="account-portal container-site w-full min-w-0 max-w-7xl overflow-x-clip py-5 text-foreground sm:py-8 lg:py-10">
-      {(sessionEmail || loading) && (
+      {(sessionEmail || sessionPhone || loading) && (
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div><p className="eyebrow">CUSTOMER SELF-SERVICE</p><h1 className="display mt-2 text-3xl text-foreground md:text-4xl">Your account</h1><p className="mt-2 max-w-2xl text-sm text-muted-foreground">Track print jobs, view shop orders and access your documents in one place.</p></div>
-          {sessionEmail && <button type="button" onClick={() => void signOut()} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"><LogOut className="h-4 w-4" /> Sign out</button>}
+          {(sessionEmail || sessionPhone) && <button type="button" onClick={() => void signOut()} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"><LogOut className="h-4 w-4" /> Sign out</button>}
         </div>
       )}
 
-      {!sessionEmail && !loading && (
+      {!sessionEmail && !sessionPhone && !loading && (
+        <>
+        <section aria-labelledby="phone-rewards-title" className="mx-auto mb-5 w-full max-w-3xl rounded-2xl border border-primary/20 bg-card p-5 shadow-sm sm:p-7">
+          <div className="flex items-start gap-3">
+            <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Gift className="h-5 w-5" /></div>
+            <div className="min-w-0">
+              <p className="eyebrow">NGARA REWARDS · PHONE FIRST</p>
+              <h2 id="phone-rewards-title" className="mt-1 text-xl font-extrabold">Check your points with your M-PESA number</h2>
+              <p className="mt-1 text-sm leading-6 text-muted-foreground">No email, password or separate account form needed. Verify your mobile number by SMS to see the rewards already earned on it.</p>
+            </div>
+          </div>
+          <label className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-muted-foreground">
+            <input type="checkbox" checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" />
+            <span>I confirm I am 18 or older, or I am the parent/guardian consenting to the processing of the account holder's information. <a href="/privacy" className="font-semibold underline">Privacy Policy</a>.</span>
+          </label>
+          <div className="mt-5 grid gap-3 sm:grid-cols-[1fr_auto]">
+            <label className="block text-sm font-semibold">
+              Kenyan mobile number
+              <input type="tel" inputMode="tel" autoComplete="tel" value={rewardsPhone}
+                onChange={(event) => setRewardsPhone(event.target.value)}
+                disabled={rewardsOtpBusy || rewardsOtpSent} placeholder="0712 345 678" aria-label="M-PESA mobile number"
+                className="mt-1.5 h-12 w-full rounded-xl border border-border bg-background px-3 text-base font-normal text-foreground outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10 disabled:opacity-70" />
+            </label>
+            {!rewardsOtpSent ? (
+              <button type="button" onClick={() => void sendRewardsOtp()} disabled={rewardsOtpBusy || rewardsPhone.trim().length < 9 || !ageGuardianConfirmed}
+                className="mt-auto inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+                {rewardsOtpBusy ? "Sending code…" : "Send SMS code"}
+              </button>
+            ) : (
+              <label className="block text-sm font-semibold">
+                6-digit SMS code
+                <input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={rewardsOtp}
+                  onChange={(event) => setRewardsOtp(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                  placeholder="Enter code" className="mt-1.5 h-12 w-full rounded-xl border border-border bg-background px-3 text-center text-base tracking-[0.3em] text-foreground outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10" />
+              </label>
+            )}
+          </div>
+          {rewardsOtpSent && (
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <button type="button" onClick={() => void verifyRewardsOtp()} disabled={rewardsOtpBusy || rewardsOtp.length !== 6}
+                className="inline-flex h-11 items-center justify-center rounded-xl bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50">
+                {rewardsOtpBusy ? "Verifying…" : "Verify & view my points"}
+              </button>
+              <button type="button" onClick={() => { setRewardsOtpSent(false); setRewardsOtp(""); }} disabled={rewardsOtpBusy}
+                className="h-11 px-2 text-sm font-semibold text-muted-foreground underline underline-offset-4 hover:text-foreground disabled:opacity-50">Change number</button>
+            </div>
+          )}
+          <p className="mt-3 text-xs leading-5 text-muted-foreground">Your balance is only shown after SMS verification. Standard SMS charges may apply. By continuing, you ask us to verify this number for access to its Ngara Rewards balance.</p>
+        </section>
         <div className="mx-auto mt-3 grid w-full max-w-7xl items-stretch gap-5 md:mt-8 md:grid-cols-[1.04fr_0.96fr] md:gap-7">
           <div className="account-login-visual relative hidden min-h-[680px] flex-col justify-between overflow-hidden rounded-[2rem] border border-black/10 bg-black p-8 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)] md:flex lg:p-10">
             <img
@@ -639,6 +747,7 @@ function CustomerAccountPage() {
           </div>
           <p className="mt-5 text-center text-xs text-muted-foreground md:col-span-2">Secure customer and staff access · Ngara Tech Hub, Nairobi</p>
         </div>
+        </>
       )}
 
       {loading && <div role="status" aria-live="polite" className="mt-6 flex min-h-36 flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card/90 px-5 py-8 text-center text-sm text-muted-foreground shadow-sm sm:mt-8"><RefreshCw className="h-6 w-6 animate-spin text-[#29AEEF]" /><span className="font-medium text-foreground">Loading your account…</span><span className="text-xs">Your orders, print jobs and rewards will appear here.</span></div>}
@@ -683,7 +792,7 @@ function CustomerAccountPage() {
               <section id="account-overview" className="flex min-w-0 items-center justify-between gap-3 rounded-xl border bg-card px-3 py-2.5 sm:px-4">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-black text-primary">{(sessionEmail.split("@")[0]?.slice(0, 2) || "C").toUpperCase()}</div>
-                  <div className="min-w-0"><p className="truncate text-sm font-bold">{sessionEmail}</p><p className="text-[11px] text-emerald-700 dark:text-emerald-400">Verified customer</p></div>
+                  <div className="min-w-0"><p className="truncate text-sm font-bold">{portal.email ?? portal.phone ?? sessionPhone ?? sessionEmail}</p><p className="text-[11px] text-emerald-700 dark:text-emerald-400">{portal.phone && !portal.email ? "Verified mobile number" : "Verified customer"}</p></div>
                 </div>
                 {portal.loyalty.available && <div className="shrink-0 rounded-lg bg-primary/5 px-2.5 py-1.5 text-right"><p className="text-[10px] font-semibold text-muted-foreground">Rewards</p><p className="text-sm font-extrabold text-primary">{portal.loyalty.balance.toLocaleString("en-KE")} pts</p></div>}
               </section>
