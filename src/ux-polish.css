@@ -140,3 +140,39 @@ main :where(button, a) { text-underline-offset: .2em; }
 }
 .skip-link:focus { transform: translateY(0); }
 @media (prefers-reduced-motion: reduce) { .skip-link { transition: none; } }
+
+
+/* Site-wide interaction polish: clearer feedback without changing the brand palette. */
+:where(button, a, [role="button"], input, select, textarea) {
+  scroll-margin-block: 6rem;
+}
+:where(button, [role="button"]):disabled,
+:where(button, [role="button"])[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+:where(input, select, textarea):disabled {
+  cursor: not-allowed;
+  opacity: .68;
+}
+:where(a, button, [role="button"]) {
+  -webkit-touch-callout: none;
+}
+:where(.site-header a, .site-header button):focus-visible {
+  border-radius: .5rem;
+}
+.mobile-nav-link {
+  border-radius: .65rem;
+  padding-inline: .75rem;
+}
+.mobile-nav-link[data-status="active"] {
+  background: color-mix(in srgb, var(--brand) 10%, transparent);
+  color: var(--foreground);
+}
+@media (hover: hover) and (pointer: fine) {
+  .mobile-nav-link:hover {
+    background: color-mix(in srgb, var(--brand) 8%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cart-count-bump { animation: none !important; }
+}
