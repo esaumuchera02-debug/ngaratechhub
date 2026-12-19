@@ -49,13 +49,15 @@ These are token-level spot checks, not proof that every rendered state meets WCA
 
 ## Database migrations that must be applied before deploying these features
 
-Apply in order using the project's approved Supabase migration process / SQL editor:
+Apply in order using the project's approved Supabase migration process / SQL editor, after checking the live migration history so no migration is applied twice:
 
-1. `drizzle/migrations/0043_privacy_requests.sql`
-2. `drizzle/migrations/0044_product_review_server_intake.sql`
-3. `drizzle/migrations/0045_minor_guardian_attestation.sql`
+1. `drizzle/migrations/0043_privacy_requests.sql` — creates the restricted data-subject request table and indexes.
+2. `drizzle/migrations/0044_product_review_server_intake.sql` — removes direct public INSERT rights on product reviews; review submissions must use the server-side rate-limit and purchase-verification path.
+3. `drizzle/migrations/0045_minor_guardian_attestation.sql` — adds minimal guardian-attestation timestamps to enquiries, orders, reviews and welcome-offer signups.
+4. `drizzle/migrations/0046_privacy_data_exports.sql` — adds private export metadata and the non-public `privacy-data-exports` storage bucket.
+5. `drizzle/migrations/0047_privacy_anonymisation_action.sql` — creates the restricted anonymisation audit table and the admin-only anonymisation RPC.
 
-Migration 0044 removes direct public INSERT rights on product reviews. The application review form now submits through the server-side rate-limit and verification path. Migration 0045 adds minimal guardian-attestation timestamps to enquiries, orders, reviews and welcome-offer signups. Do not deploy the corresponding UI before the schema is applied.
+Migrations 0046 and 0047 are required for the secure customer data-download and deletion-anonymisation workflows described above. Do not deploy those corresponding UI/server functions until the matching migrations are confirmed in the production database. The repository files alone do not prove that any migration has been applied.
 
 ## Owner / legal evidence still required
 
