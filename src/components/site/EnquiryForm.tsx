@@ -52,7 +52,7 @@ export function EnquiryForm({
     try {
       const companyName = String(new FormData(form).get("companyName") ?? "").trim();
       const kraPin = String(new FormData(form).get("kraPin") ?? "").trim().toUpperCase();
-      if (etimsRequested && (!companyName || !/^[A-Z]\\d{9}[A-Z]$/.test(kraPin))) {
+      if (etimsRequested && (!companyName || !/^[A-Z]\d{9}[A-Z]$/.test(kraPin))) {
         setSubmitError("Enter the company name and a valid KRA PIN to request an eTIMS invoice.");
         return;
       }
@@ -109,7 +109,7 @@ export function EnquiryForm({
         </label>
         {etimsRequested && <div className="grid gap-3 sm:grid-cols-2">
           <div className="grid gap-1.5"><Label htmlFor="enquiry-company-name">Company name</Label><Input id="enquiry-company-name" name="companyName" required maxLength={160} placeholder="Enter the company name for the eTIMS invoice" /></div>
-          <div className="grid gap-1.5"><Label htmlFor="enquiry-kra-pin">KRA PIN</Label><Input id="enquiry-kra-pin" name="kraPin" required maxLength={11} placeholder="Enter the KRA PIN for the eTIMS invoice" onChange={(event) => { event.target.value = event.target.value.toUpperCase().replace(/\\s/g, ""); }} /><p className="text-xs text-muted-foreground">Format: A123456789Z</p></div>
+          <div className="grid gap-1.5"><Label htmlFor="enquiry-kra-pin">KRA PIN</Label><Input id="enquiry-kra-pin" name="kraPin" required maxLength={11} placeholder="Enter the KRA PIN for the eTIMS invoice" onChange={(event) => { event.target.value = event.target.value.toUpperCase().replace(/\s/g, ""); }} /><p className="text-xs text-muted-foreground">Format: A123456789Z</p></div>
         </div>}
       </section>
       <div className="grid gap-1.5">
