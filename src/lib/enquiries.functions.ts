@@ -49,7 +49,7 @@ export const submitEnquiry = createServerFn({ method: "POST" })
       try {
         const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
         await sendTemplateEmail("admin_enquiry_notification", adminEmail, {
-          templateData: { customerName: data.name, phone: data.phone, customerEmail: data.email || null, enquiryId: enquiry.id, kind: data.kind, service: data.service || null, message: data.message },
+          templateData: { customerName: data.name, phone: data.phone, customerEmail: data.email || null, enquiryId: enquiry.id, kind: data.kind, service: data.service || null, message: data.message, etimsRequested: data.etimsRequested, companyName: data.etimsRequested ? data.companyName : null },
           idempotencyKey: `admin-enquiry:${enquiry.id}`,
         });
       } catch (error) {
