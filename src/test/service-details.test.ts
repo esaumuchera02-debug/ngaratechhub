@@ -105,8 +105,10 @@ describe("owner-supplied printing prices (KES)", () => {
   });
   it("other cards still show their starting price", () => expect(cardPrice(get("Business Cards"))).toBe(10));
   it("posters have no invented price", () => expect(unitPrice(get("Posters & Flyers"), { Type: "Posters" })).toBeUndefined());
-  it("services without a supplied price show none", () => {
-    for (const s of ["Stickers & Product Labels", "Election & Campaign Printing", "Corporate Printing & Branding", "Phone Accessories"]) {
+  it("stickers show the confirmed KES 3 minimum while unpriced services show none", () => {
+    expect(startingPrice(get("Stickers & Product Labels"))).toBe(3);
+    expect(cardPrice(get("Stickers & Product Labels"))).toBe(3);
+    for (const s of ["Election & Campaign Printing", "Corporate Printing & Branding", "Phone Accessories"]) {
       expect(startingPrice(get(s))).toBeUndefined();
     }
   });
