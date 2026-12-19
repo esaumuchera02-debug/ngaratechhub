@@ -66,7 +66,7 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
         .order("created_at", { ascending: false }).limit(10000)] : []),
       ...(phone ? [supabaseAdmin.from("loyalty_points_ledger")
         .select("id,points,reason,created_at,order_id")
-        .eq("customer_phone", phone)
+        .in("customer_phone", phoneLookupValues)
         .order("created_at", { ascending: false }).limit(10000)] : []),
     ];
     const loyaltyResults = await Promise.all(loyaltyQueries);
