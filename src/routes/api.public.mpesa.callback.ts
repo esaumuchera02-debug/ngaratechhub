@@ -47,6 +47,19 @@ async function sendConfirmedPaymentReceipt(supabaseAdmin: any, payment: {
   }
 }
 
+async function confirmOrderPayment(supabaseAdmin: any, args: {
+  p_order_id: string; p_payment_id: string; p_receipt: string | null;
+  p_transaction_date: string | null; p_result_code: number; p_result_description: string;
+}) {
+  const { data: splitAllocation, error: allocationError } = await supabaseAdmin.from("walk_in_payment_allocations")
+    .select("id").eq("order_id", args.p_order_id).eq("payment_method", "mpesa").maybeSingle();
+  if (allocationError) throw new Error("Could not inspect walk-in payment allocations.");
+  if (splitAllocation) {
+    return supabaseAdmin.rpc("confirm_walk_in_split_payment", args);
+  }
+  return supabaseAdmin.rpc("confirm_mpesa_order_payment", args);
+}
+
 export const Route = createFileRoute("/api/public/mpesa/callback")({
   server: {
     handlers: {
@@ -194,7 +207,7 @@ export const Route = createFileRoute("/api/public/mpesa/callback")({
             }
             let orderIsPaid = currentOrder.status === "paid";
             if (currentOrder.status === "pending_payment") {
-              const { data: confirmed, error: confirmationError } = await (supabaseAdmin as any).rpc("confirm_mpesa_order_payment", {
+              const { data: confirmed, error: confirmationError } = await confirmOrderPayment(supabaseAdmin, {
                 p_order_id: payment.order_id,
                 p_payment_id: payment.id,
                 p_receipt: receiptPayment.mpesa_receipt_number,
