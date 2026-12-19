@@ -82,20 +82,19 @@ export function MobileActionBar() {
 
 export function AnnouncementBar() {
   return (
-    <>
-    <div className="min-h-10 bg-primary text-primary-foreground">
-      <div className="container-site flex min-h-10 flex-nowrap items-center justify-center gap-2 overflow-hidden py-2 text-center text-[11px] font-medium sm:text-sm">
-        <OpenStatus /><span aria-hidden className="hidden opacity-50 sm:inline">·</span><span className="hidden sm:inline">Ngara, Nairobi</span><span aria-hidden className="opacity-50">·</span>
-        <a href={waLink("Hello Ngara Tech Hub!")} target="_blank" rel="noreferrer" className="whitespace-nowrap underline-offset-2 hover:underline"><span className="hidden sm:inline">WhatsApp </span>+254 769 705 399</a>
-        <span aria-hidden className="hidden opacity-50 sm:inline">·</span><span className="hidden sm:inline">Printing, photocopying &amp; phone accessories</span>
-        <span className="hidden font-extrabold text-primary-foreground lg:inline">· Free Nairobi delivery over KES 10,000</span>
+    <div className="min-h-10 border-b border-primary-foreground/10 bg-primary text-primary-foreground">
+      <div className="container-site flex min-h-10 flex-wrap items-center justify-center gap-x-2 gap-y-1 px-3 py-2 text-center text-[11px] font-medium sm:text-sm">
+        <OpenStatus />
+        <span aria-hidden className="hidden opacity-50 sm:inline">·</span>
+        <span className="hidden sm:inline">Ngara, Nairobi</span>
+        <span aria-hidden className="opacity-50">·</span>
+        <a href={waLink("Hello Ngara Tech Hub!")} target="_blank" rel="noreferrer" className="whitespace-nowrap underline-offset-2 hover:underline">
+          <span className="hidden sm:inline">WhatsApp </span>+254 769 705 399
+        </a>
+        <span aria-hidden className="hidden opacity-50 sm:inline">·</span>
+        <span className="hidden sm:inline">Printing, photocopying &amp; phone accessories</span>
+        <span aria-hidden className="hidden font-extrabold lg:inline">· Free Nairobi delivery over KES 10,000</span>
       </div>
     </div>
-    <div className="border-b border-border/60 bg-secondary text-secondary-foreground">
-      <div className="container-site flex min-h-8 items-center justify-center px-3 py-1.5 text-center text-[10px] font-medium sm:text-xs">
-        <span>Need it today? Ask us to confirm same-day studio pickup or CBD courier availability · M-PESA accepted.</span>
-      </div>
-    </div>
-    </>
   );
 }
