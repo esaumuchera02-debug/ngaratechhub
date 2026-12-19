@@ -32,7 +32,9 @@ async function sendConfirmedPaymentReceipt(supabaseAdmin: any, payment: {
       templateData: {
         name: order.customer_name,
         orderId: order.id,
-        amountKes: payment.amount_kes,
+        amountKes: isSplit ? Number(order.amount_kes) : payment.amount_kes,
+        paymentMethod: isSplit ? "split" : "mpesa",
+        paymentAllocations: isSplit ? splitAllocations : undefined,
         receiptNumber: payment.mpesa_receipt_number,
         receiptPdfUrl: createDocumentUrl({ type: "receipt", orderId: order.id, paymentId: payment.id }),
         transactionDate: payment.transaction_date,
