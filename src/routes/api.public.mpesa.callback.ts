@@ -51,7 +51,7 @@ async function confirmOrderPayment(supabaseAdmin: any, args: {
   p_order_id: string; p_payment_id: string; p_receipt: string | null;
   p_transaction_date: string | null; p_result_code: number; p_result_description: string;
 }) {
-  const { data: splitAllocation, error: allocationError } = await supabaseAdmin.from("walk_in_payment_allocations")
+  const { data: splitAllocation, error: allocationError } = await (supabaseAdmin as any).from("walk_in_payment_allocations")
     .select("id").eq("order_id", args.p_order_id).eq("payment_method", "mpesa").maybeSingle();
   if (allocationError) throw new Error("Could not inspect walk-in payment allocations.");
   if (splitAllocation) {
