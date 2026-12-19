@@ -21,9 +21,9 @@ This tracker is the working record for the site-wide UX modernisation requested 
 | Customer sign-in photography | [PR #298](https://github.com/esaumuchera02-debug/ngaratechhub/pull/298) | Code submitted; CI passed; visual preview still required |
 | Printing order method labels | [PR #299](https://github.com/esaumuchera02-debug/ngaratechhub/pull/299) | Code submitted; CI passed |
 | Customer account mobile tabs | [PR #300](https://github.com/esaumuchera02-debug/ngaratechhub/pull/300) | Code submitted; CI passed; visual preview still required |
-| Product quick-view accessibility | [PR #301](https://github.com/esaumuchera02-debug/ngaratechhub/pull/301) | Code submitted; CI passed |
+| Product quick-view accessibility | [PR #301](https://github.com/esaumuchera02-debug/ngaratechhub/pull/301) | Code submitted; CI passed |\n| Customer account phone-format lookups | [PR #307](https://github.com/esaumuchera02-debug/ngaratechhub/pull/307) | Code submitted; CI lint, tests and production build passed; real account verification still required |
 | WhatsApp cart total clarity | [PR #303](https://github.com/esaumuchera02-debug/ngaratechhub/pull/303) | Code submitted; CI lint, tests and production build passed |
-| Homepage payment-method accuracy | [PR #304](https://github.com/esaumuchera02-debug/ngaratechhub/pull/304) | Code submitted; CI queued at last check |
+| Homepage payment-method accuracy | [PR #304](https://github.com/esaumuchera02-debug/ngaratechhub/pull/304) | Code submitted; CI lint, tests and production build passed |
 
 ## Phases and remaining work
 
@@ -71,7 +71,7 @@ This tracker is the working record for the site-wide UX modernisation requested 
 - [x] Restore the approved colour sign-in photograph by correcting the opacity/grayscale/overlay styles.
 - [x] Move sticky mobile account tabs below the global sticky header.
 - [ ] Verify logged-in and logged-out sign-in states on desktop and mobile.
-- [ ] Verify order/print progress, invoices, rewards, referral, phone verification and privacy export.
+- [ ] Verify order/print progress, invoices, rewards, referral, phone verification and privacy export.\n- [x] Extend loyalty and shop-order phone lookup to common Kenyan number formats to match older records (PR #307; CI passed).
 - [ ] Verify dark-mode contrast throughout the portal.
 
 ### Phase 7 — Admin workspace
@@ -82,7 +82,7 @@ This tracker is the working record for the site-wide UX modernisation requested 
 
 ### Phase 8 — Final quality and regression
 - [x] CI lint, tests and production build passed for PRs #295–#300.
-- [x] PR #301 CI lint, tests and production build passed.
+- [x] PR #301 CI lint, tests and production build passed.\n- [x] PR #303, #304 and #307 CI lint, tests and production build passed.
 - [ ] Run visual browser checks for desktop, tablet and mobile.
 - [ ] Run full customer journey regression after the reviewed PRs are integrated.
 - [ ] Confirm SEO routes, metadata, sitemap, payment security and admin privacy remain intact.
