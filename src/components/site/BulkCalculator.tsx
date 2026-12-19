@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Copy, MessageCircle, Minus, Plus, RotateCcw, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy, MessageCircle, Minus, Plus, RotateCcw, ShoppingCart, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { bulkEstimate, bulkPageCount, bulkQuote, type BulkJob } from "@/lib/bulk-calculator";
@@ -7,6 +7,7 @@ import { bulkCalculatorRates as rates, bulkRate } from "@/lib/bulk-prices";
 import { waLink } from "@/lib/business";
 import { PrintFinishPreview } from "@/components/site/PrintFinishPreview";
 import { BulkVolumeTiers } from "@/components/site/BulkVolumeTiers";
+import { useCart } from "@/lib/cart";
 
 const initialJob: BulkJob = { documents: [{ pages: 200, copies: 1 }], colour: "bw", paper: "white80", binding: "none" };
 const steps = ["Pages & copies", "Customize finish", "Your price"];
@@ -17,6 +18,7 @@ function Option({ selected, title, detail, onClick }: { selected: boolean; title
   </Button>;
 }
 export function BulkCalculator({ service = "Bulk Printing" }: { service?: string }) {
+  const cart = useCart();
   const [job, setJobState] = useState<BulkJob>(initialJob);
   const [step, setStep] = useState(0);
   const [reached, setReached] = useState(0);
@@ -29,6 +31,20 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
   const go = (next: number) => { setStep(next); setReached(prev => Math.max(prev, next)); };
   const setJob = (next: BulkJob | ((previous: BulkJob) => BulkJob)) => { setJobState(next); setCopied(null); setCopyError(""); };
   const changeDocument = (index: number, key: "pages" | "copies", value: number) => setJob(prev => ({ ...prev, documents: prev.documents.map((d, i) => i === index ? { ...d, [key]: value } : d) }));
+  const addBulkToCart = (sides: 1 | 2) => {
+    const estimate = bulkEstimate(job, sides, service);
+    if (!estimate || !estimate.bindingAllowed || pageCount === null) return;
+    const sideLabel = sides === 1 ? "Single-sided" : "Double-sided";
+    cart.add({
+      id: `svc-bulk-${service.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now()}`,
+      name: `${service} — ${pageCount.toLocaleString("en-KE")} pages`,
+      price: estimate.total,
+      details: [`Colour: ${job.colour === "colour" ? "Colour" : "Black & white"}`, `Paper: ${rates.papers[job.paper].name}`, `Sides: ${sideLabel}`, `Binding: ${rates.bindings[job.binding].name}`, ...job.documents.map((doc, i) => `Document ${i + 1}: ${doc.pages} pages × ${doc.copies} copies`)],
+      lines: [{ label: "Printing", amount: estimate.printing }, { label: "Binding", amount: estimate.binding }],
+      printOrder: { serviceKey: service, state: { selected: { [isPhotocopy ? "Copy colour" : "Print colour"]: job.colour === "colour" ? "Colour" : "Black & white", "Print sides": sideLabel }, quantity: pageCount, documents: job.documents, binding: rates.bindings[job.binding].name }, bulkJob: { ...job, sides: sides === 1 ? "single" : "double" } },
+    });
+    window.location.assign("/cart");
+  };
   const copy = async (sides: 1 | 2) => {
     const quote = bulkQuote(job, sides, service);
     if (!quote) return;
@@ -100,7 +116,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
               <p className="my-4 text-3xl font-semibold text-brand">{money(estimate.total)}</p>
               <dl className="space-y-3 text-sm">{([["Per page", money(estimate.perPage)], ["Printing", money(estimate.printing)], ["Binding", money(estimate.binding)], ["Sheets", estimate.sheets.toLocaleString("en-KE")]] as const).map(([term, value]) => <div key={term} className="flex justify-between gap-3"><dt className="text-muted-foreground">{term}</dt><dd>{value}</dd></div>)}</dl>
               {sides === 2 && bulkEstimate(job, 1, service)?.bindingAllowed && bulkEstimate(job, 1, service)!.total > estimate.total && <p className="mt-4 text-sm font-semibold text-brand">Saves {money(bulkEstimate(job, 1, service)!.total - estimate.total)}</p>}
-              <div className="mt-5 space-y-2"><Button variant="default" className="h-auto min-h-12 w-full whitespace-normal" asChild><a href={waLink(quote ?? "")} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4 shrink-0" />Order on WhatsApp</a></Button>
+              <div className="mt-5 space-y-2"><Button variant="default" className="h-auto min-h-12 w-full whitespace-normal" onClick={() => addBulkToCart(sides)} disabled={!estimate.bindingAllowed}><ShoppingCart className="h-4 w-4 shrink-0" />Add to cart · Pay online</Button><Button variant="outline" className="h-auto min-h-12 w-full whitespace-normal" asChild><a href={waLink(quote ?? "")} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4 shrink-0" />Order on WhatsApp</a></Button>
                 <Button variant="outline" className="h-auto min-h-12 w-full whitespace-normal" asChild><a href={waLink(quote ?? "")} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4 shrink-0" />Share quotation via WhatsApp</a></Button>
                 <Button variant="ghost" className="w-full" onClick={() => copy(sides)}>{copied === sides ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copied === sides ? "Quote copied" : `Copy formal ${label.toLowerCase()} quote`}</Button></div>
             </> : <p className="mt-4 text-sm text-muted-foreground">Too long for tape binding. Maximum 200 sheets per document. Choose double-sided or another binding.</p>}</article>;

@@ -5,8 +5,10 @@ import { z } from "zod";
 import { normalizeKenyanPhone } from "./mpesa";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { SERVICE_DETAILS, quoteOrder, type OrderState } from "@/lib/service-details";
+import { bulkEstimate, type BulkJob } from "@/lib/bulk-calculator";
 
-const printOrderSchema = z.object({ serviceKey: z.string().trim().min(1).max(80), state: z.object({ selected: z.record(z.string(), z.string().max(120)).default({}), quantity: z.number().int().min(1).max(100000), turnaround: z.enum(["rush", "express", "standard"]).optional(), zone: z.string().max(40).optional(), date: z.string().max(10).optional(), artwork: z.enum(["ready", "later", "design"]).optional(), fileName: z.string().max(255).optional(), binding: z.string().max(100).optional(), boundCopies: z.number().int().min(1).max(10000).optional(), notes: z.string().max(500).optional(), size: z.string().max(80).optional(), laminate: z.boolean().optional(), laminatedSheets: z.number().int().min(1).max(100000).optional(), documents: z.array(z.object({ pages: z.number().int().min(1).max(100000), copies: z.number().int().min(1).max(10000) })).max(100).optional() }) });
+const bulkJobSchema = z.object({ documents: z.array(z.object({ pages: z.number().int().min(1).max(100000), copies: z.number().int().min(1).max(10000) })).min(1).max(100), colour: z.enum(["bw", "colour"]), paper: z.enum(["white80", "cream80", "white100", "glossy150"]), binding: z.enum(["none", "tape", "thread", "spiral"]), sides: z.enum(["single", "double"]) });
+const printOrderSchema = z.object({ serviceKey: z.string().trim().min(1).max(80), bulkJob: bulkJobSchema.optional(), state: z.object({ selected: z.record(z.string(), z.string().max(120)).default({}), quantity: z.number().int().min(1).max(100000), turnaround: z.enum(["rush", "express", "standard"]).optional(), zone: z.string().max(40).optional(), date: z.string().max(10).optional(), artwork: z.enum(["ready", "later", "design"]).optional(), fileName: z.string().max(255).optional(), binding: z.string().max(100).optional(), boundCopies: z.number().int().min(1).max(10000).optional(), notes: z.string().max(500).optional(), size: z.string().max(80).optional(), laminate: z.boolean().optional(), laminatedSheets: z.number().int().min(1).max(100000).optional(), documents: z.array(z.object({ pages: z.number().int().min(1).max(100000), copies: z.number().int().min(1).max(10000) })).max(100).optional() }) });
 const itemSchema = z.array(z.object({ id: z.string().trim().min(1).max(120), qty: z.number().int().min(1).max(50), phoneModel: z.string().trim().max(100).optional().default(""), colour: z.string().trim().max(60).optional().default(""), printOrder: printOrderSchema.optional() })).min(1).max(30);
 const fulfilmentSchema = z.enum(["pickup", "delivery"]);
 const checkoutInput = z.object({
@@ -363,6 +365,14 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     const byId = new Map(products.map((product) => [product.id, product]));
     const snapshot = data.items.map((item) => {
       if (item.printOrder) {
+        if (item.printOrder.bulkJob) {
+          const serviceKey = item.printOrder.serviceKey;
+          if (serviceKey !== "Bulk Printing" && serviceKey !== "Bulk Photocopying") throw new Error("Bulk calculator pricing is only valid for bulk printing and photocopying.");
+          const bulk = item.printOrder.bulkJob;
+          const estimate = bulkEstimate(bulk as BulkJob, bulk.sides === "single" ? 1 : 2, serviceKey);
+          if (!estimate || !estimate.bindingAllowed || !Number.isSafeInteger(estimate.total) || estimate.total <= 0) throw new Error("This bulk job needs more pages or a different binding before online payment. Please review the calculator or use WhatsApp for a quote.");
+          return { service_key: serviceKey, name: serviceKey, unit_price_kes: estimate.total, quantity: item.qty, print_details: { ...bulk, sides: bulk.sides }, price_lines: [{ label: "Printing", amount: estimate.printing }, { label: "Binding", amount: estimate.binding }] };
+        }
         const detail = SERVICE_DETAILS[item.printOrder.serviceKey];
         if (!detail || !detail.printJob) throw new Error("This printing service is not available for online checkout.");
         const printState = item.printOrder.state as OrderState;
