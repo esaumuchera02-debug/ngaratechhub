@@ -46,7 +46,7 @@ type PdfOrder = {
   company_name?: string | null; kra_pin?: string | null; billing_contact_person?: string | null;
   billing_email?: string | null; billing_address?: string | null;
 };
-type PdfPayment = { amount_kes: number; mpesa_receipt_number?: string | null; transaction_date?: string | null; payment_method?: string | null; payment_reference?: string | null };
+type PdfPayment = { amount_kes: number; mpesa_receipt_number?: string | null; transaction_date?: string | null; payment_method?: string | null; payment_reference?: string | null; allocations?: Array<{ payment_method: string; amount_kes: number; payment_reference?: string | null; status: string }> };
 type PdfLoyalty = { pointsEarned: number; pointsRedeemed: number; previousBalance: number; newBalance: number };
 const BLUE = "0.22 0.71 1";
 const BLACK = "0 0 0";
@@ -115,10 +115,17 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
     c += rect(42, 540, 528, 48, BLACK);
     c += text(56, 569, 9, "AMOUNT RECEIVED", "0.7 0.75 0.8", true);
     c += text(56, 548, 20, money(payment.amount_kes), BLUE, true);
-    c += text(325, 557, 10, `${payment.payment_method === "cash" ? "CASH" : payment.payment_method === "direct_till" ? "DIRECT TILL 3393370" : "M-PESA"}: ${payment.mpesa_receipt_number || payment.payment_reference || "Verified"}`, "1 1 1", true);
+    c += text(325, 557, 10, `${payment.payment_method === "cash" ? "CASH" : payment.payment_method === "direct_till" ? "DIRECT TILL 3393370" : payment.payment_method === "split" ? "M-PESA + CASH" : "M-PESA"}: ${payment.mpesa_receipt_number || payment.payment_reference || "Verified"}`, "1 1 1", true);
     if (payment.mpesa_receipt_number) c += text(42, 520, 10, `Safaricom receipt: ${payment.mpesa_receipt_number}`, GREY);
+    if (payment.allocations?.length) {
+      payment.allocations.slice(0, 2).forEach((allocation, index) => {
+        const method = allocation.payment_method === "cash" ? "Cash" : "M-PESA STK";
+        const ref = allocation.payment_reference ? " · " + allocation.payment_reference : "";
+        c += text(42, 505 - index * 12, 8, method + ": " + money(allocation.amount_kes) + ref, GREY);
+      });
+    }
   }
-  const startY = kind === "receipt" ? 494 : 572;
+  const startY = kind === "receipt" ? (payment?.allocations?.length ? 470 : 494) : 572;
   c += text(42, startY, 10, "BILL TO", BLUE, true);
   c += text(42, startY - 18, 11, order.customer_name || "Walk-in Customer", BLACK, true);
   c += text(42, startY - 34, 9, order.customer_phone || "", GREY);
@@ -242,6 +249,13 @@ function buildThermalPage(order: PdfOrder, payment: PdfPayment, loyalty?: PdfLoy
   put(`Payment: ${method}`, 8, true);
   const reference = payment.mpesa_receipt_number || payment.payment_reference;
   if (reference) put(`Ref: ${reference}`, 8);
+  if (payment.allocations?.length) {
+    for (const allocation of payment.allocations) {
+      const methodLabel = allocation.payment_method === "cash" ? "Cash" : "M-PESA STK";
+      put(methodLabel + ": " + money(allocation.amount_kes) + (allocation.payment_reference ? " (" + allocation.payment_reference + ")" : ""), 7);
+    }
+    put("BALANCE DUE: KES 0.00", 8, true);
+  }
   if (loyalty && (loyalty.pointsEarned > 0 || loyalty.pointsRedeemed > 0 || loyalty.newBalance > 0)) {
     rule();
     put("NGARA REWARDS", 9, true);
