@@ -233,14 +233,14 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     printJob: true,
   },
   "Stickers & Product Labels": {
-    about: "Custom-cut stickers and product labels from KES 3 per piece. The price increases with the sticker size, material and finishing.",
+    about: "Custom-cut stickers and product labels from KES 3 per piece. Pricing is based on how many pieces fit on an A4 sticker sheet (KES 30 per sheet), with a KES 3 minimum per piece. Larger sizes cost more; material and finishing may affect the final quote.",
     price: 3, unit: "piece", units: "pieces",
     options: [
       { label: "Type", choices: [{ label: "Stickers" }, { label: "Product labels" }, { label: "Water bottle labels" }] },
       { label: "Finishing", choices: [{ label: "Matte" }, { label: "Gloss" }, { label: "Water-resistant" }, { label: "Not sure — advise me" }] },
     ],
     quantities: [50, 100, 250, 500, 1000],
-    includes: ["Starting price: KES 3 per piece for smaller sizes", "Larger sticker sizes cost more; final price depends on dimensions, material and finishing", "Water-resistant options for bottles"],
+    includes: ["KES 30 per A4 sticker sheet", "KES 3 minimum selling price per sticker", "Per-piece price depends on how many stickers fit on A4; material and finishing may affect the final quote", "Water-resistant options for bottles"],
     printJob: true,
     customSize: true,
   },
@@ -310,8 +310,24 @@ export function bulkPrintRate(quantity: number, colour: "Black & white" | "Colou
   return getBulkRate(quantity, colour === "Colour" ? "colour" : "bw", sides === "Double-sided" ? 2 : 1);
 }
 
+/** Sticker production pricing: KES 30 per A4 sheet, with a KES 3 minimum selling price per piece. */
+export const STICKER_A4_SHEET_PRICE = 30;
+export const STICKER_MINIMUM_UNIT_PRICE = 3;
+export function stickerPricing(size?: string): { piecesPerSheet: number; unitPrice?: number } {
+  const match = size?.match(/^\s*(\d+(?:\.\d+)?)\s*[×xX]\s*(\d+(?:\.\d+)?)\s*cm\s*$/);
+  if (!match) return { piecesPerSheet: 0 };
+  const width = Number(match[1]);
+  const height = Number(match[2]);
+  if (!(width > 0 && height > 0)) return { piecesPerSheet: 0 };
+  const normal = Math.floor(21 / width) * Math.floor(29.7 / height);
+  const rotated = Math.floor(21 / height) * Math.floor(29.7 / width);
+  const piecesPerSheet = Math.max(normal, rotated);
+  if (!piecesPerSheet) return { piecesPerSheet: 0 };
+  return { piecesPerSheet, unitPrice: Math.max(STICKER_MINIMUM_UNIT_PRICE, STICKER_A4_SHEET_PRICE / piecesPerSheet) };
+}
 /** Unit price for the current selection: a priced choice wins, else the base price. */
 export function unitPrice(d: ServiceDetail, selected: Record<string, string>): number | undefined {
+  if (d.customSize) return undefined;
   for (const g of d.options) {
     const c = g.choices.find((x) => x.label === selected[g.label]);
     if (c && g.choices.some((x) => x.price !== undefined)) return c.price;
@@ -365,7 +381,7 @@ const fmt = (n: number) => `KES ${n.toLocaleString("en-KE")}`;
 export function quoteOrder(d: ServiceDetail, s: OrderState): Quote {
   const lines: QuoteLine[] = [];
   const q = orderQuantity(d, s);
-  const unit = d.documents ? bulkPrintRate(q, (s.selected["Print colour"] ?? s.selected["Copy colour"] ?? "Black & white") as "Black & white" | "Colour", (s.selected["Print sides"] ?? "Single-sided") as "Single-sided" | "Double-sided") : unitPrice(d, s.selected);
+  const unit = d.documents ? bulkPrintRate(q, (s.selected["Print colour"] ?? s.selected["Copy colour"] ?? "Black & white") as "Black & white" | "Colour", (s.selected["Print sides"] ?? "Single-sided") as "Single-sided" | "Double-sided") : d.customSize ? stickerPricing(s.size).unitPrice : unitPrice(d, s.selected);
   const quantityLabel = `${q.toLocaleString("en-KE")} ${d.documents ? "printed sides" : q === 1 ? d.unit : d.units}`;
   lines.push({ label: unit !== undefined ? `${quantityLabel} × ${fmt(unit)}` : quantityLabel, amount: unit !== undefined ? unit * q : undefined });
 
