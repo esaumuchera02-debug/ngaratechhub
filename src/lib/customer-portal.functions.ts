@@ -59,7 +59,8 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
     // Rewards can be attached to either verified account identifier.
     // Query both independently, then deduplicate by ledger row ID so entries
     // containing both email and phone are counted exactly once.
-    const phoneLookupValues = getKenyanPhoneLookupValues(phone);\n    const loyaltyQueries = [
+    const phoneLookupValues = getKenyanPhoneLookupValues(phone);
+    const loyaltyQueries = [
       ...(verifiedEmail ? [supabaseAdmin.from("loyalty_points_ledger")
         .select("id,points,reason,created_at,order_id")
         .eq("customer_email", verifiedEmail)
