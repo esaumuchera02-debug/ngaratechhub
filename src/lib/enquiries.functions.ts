@@ -18,7 +18,7 @@ const enquiryInput = z.object({
 export const submitEnquiry = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => enquiryInput.parse(input))
   .handler(async ({ data }) => {
-    if (data.etimsRequested && (!data.companyName || !/^[A-Z]\\d{9}[A-Z]$/.test(data.kraPin ?? ""))) {
+    if (data.etimsRequested && (!data.companyName || !/^[A-Z]\d{9}[A-Z]$/.test(data.kraPin ?? ""))) {
       throw new Error("Company name and a valid KRA PIN are required for an eTIMS invoice request.");
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
