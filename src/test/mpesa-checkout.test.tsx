@@ -30,7 +30,8 @@ const checkoutResult = {
 
 async function startPayment() {
   render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
-  fireEvent.click(screen.getByRole("button", { name: "Continue to customer details" }));
+  fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
+  fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
   fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Test Customer" } });
   fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "test@example.com" } });
   fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
@@ -85,13 +86,14 @@ afterEach(() => {
 describe("M-PESA checkout status feedback", () => {
   it("allows delivery checkout without a route quote and charges products only", async () => {
     render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
-    fireEvent.click(screen.getByRole("button", { name: /Delivery/ }));
-    fireEvent.change(screen.getByLabelText("Area / zone *"), { target: { value: "other_nairobi" } });
-    fireEvent.change(screen.getByLabelText("Delivery address *"), { target: { value: "Apt 4, Jade Residency, Parklands" } });
-    fireEvent.click(screen.getByRole("button", { name: "Continue to customer details" }));
     fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Delivery Customer" } });
     fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "delivery@example.com" } });
     fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
+    fireEvent.click(screen.getByRole("button", { name: "Delivery" }));
+    fireEvent.change(screen.getByLabelText("Area / zone *"), { target: { value: "other_nairobi" } });
+    fireEvent.change(screen.getByLabelText("Delivery address *"), { target: { value: "Apt 4, Jade Residency, Parklands" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
     fireEvent.click(screen.getByRole("checkbox", { name: /I have read and agree to the Privacy Policy/ }));
     fireEvent.click(screen.getByRole("checkbox", { name: /I understand the M-PESA amount above covers products only/ }));
     expect(screen.getByText("Quoted separately — not included in M-PESA")).toBeInTheDocument();
