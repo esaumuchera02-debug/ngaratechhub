@@ -3,7 +3,7 @@ import {
   DELIVERY_ZONES, SERVICE_DETAILS, TURNAROUND, buildOrderMessage, cardPrice, quoteOrder, priceList, startingPrice, turnaroundAllowed, unitPrice, bulkPrintRate,
   type ServiceDetail, BULK_MIN_PAGES, documentPages, bulkOrderValid,
 } from "@/lib/service-details";
-import { cartWhatsAppMessage } from "@/lib/cart";
+import { cartWhatsAppMessage, refreshConfiguredPrintItem } from "@/lib/cart";
 import { SHOWCASE, SERVICE_SLUGS } from "@/lib/services";
 
 function get(name: string): ServiceDetail {
@@ -197,6 +197,60 @@ describe("fees the owner has not supplied are never guessed", () => {
     expect(quote.pending).toContain("Tape binding × 4 copies");
     const withTape = Object.entries(SERVICE_DETAILS).filter(([, x]) => x.binding?.some((b) => b.label === "Tape binding")).map(([n]) => n);
     expect(withTape.sort()).toEqual(["Bulk Photocopying", "Bulk Printing", "Document Printing"]);
+  });
+});
+
+
+describe("saved configured printing cart quotes", () => {
+  it("refreshes an old A3 line from the current price source instead of retaining a stale confirmation flag", () => {
+    const detail = get("A3 Printing");
+    const item = {
+      id: "svc-A3 Printing-old",
+      name: "A3 Printing — 1 page",
+      price: null,
+      qty: 1,
+      pending: ["The printing specifications or price need confirmation."],
+      printOrder: {
+        serviceKey: "A3 Printing",
+        state: { selected: base(detail), quantity: 1, turnaround: "standard" as const },
+      },
+    };
+    const refreshed = refreshConfiguredPrintItem(item);
+    expect(refreshed.price).toBe(20);
+    expect(refreshed.pending).toBeUndefined();
+    expect(refreshed.lines?.[0]?.amount).toBe(20);
+  });
+
+  it("keeps configured jobs pending when a required fee is genuinely unpriced", () => {
+    const detail = get("Business Cards");
+    const item = {
+      id: "svc-business-cards-pending",
+      name: "Business Cards — 100 cards",
+      price: null,
+      qty: 1,
+      printOrder: {
+        serviceKey: "Business Cards",
+        state: { selected: base(detail), quantity: 100, turnaround: "standard" as const, zone: "ngara-cbd" },
+      },
+    };
+    const refreshed = refreshConfiguredPrintItem(item);
+    expect(refreshed.price).toBeNull();
+    expect(refreshed.pending).toContain("Delivery — Ngara & Nairobi CBD");
+  });
+
+  it("does not rewrite bulk-calculator lines that use their dedicated structured quote", () => {
+    const item = {
+      id: "svc-bulk-structured",
+      name: "Bulk Printing — 200 pages",
+      price: 800,
+      qty: 1,
+      printOrder: {
+        serviceKey: "Bulk Printing",
+        state: { selected: base(get("Bulk Printing")), quantity: 200, documents: [{ pages: 200, copies: 1 }] },
+        bulkJob: { documents: [{ pages: 200, copies: 1 }], colour: "bw" as const, paper: "white80" as const, binding: "none" as const, sides: "single" as const },
+      },
+    };
+    expect(refreshConfiguredPrintItem(item)).toBe(item);
   });
 });
 
