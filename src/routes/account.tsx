@@ -12,7 +12,6 @@ import { applyReferralCode, getMyReferralCode } from "@/lib/customer-referrals.f
 import { getMyWhatsAppConsent, saveMyWhatsAppConsent } from "@/lib/customer-whatsapp-consent.functions";
 import { getMyPrivacyRequests, submitPrivacyRequest } from "@/lib/privacy-requests.functions";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
-import shopfront from "@/assets/shopfront.jpg.asset.json";
 
 type PortalData = Awaited<ReturnType<typeof getCustomerPortalData>>;
 type PortalOrder = PortalData["orders"][number];
@@ -510,7 +509,7 @@ function CustomerAccountPage() {
         <div className="mx-auto mt-3 grid w-full max-w-7xl items-stretch gap-5 md:mt-8 md:grid-cols-[1.04fr_0.96fr] md:gap-7">
           <div className="account-login-visual relative hidden min-h-[680px] flex-col justify-between overflow-hidden rounded-[2rem] border border-black/10 bg-black p-8 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)] md:flex lg:p-10">
             <img
-              src={shopfront.url}
+              src="/images/ngara-welcome-photo.jpg"
               alt="Creative workspace with professional design and print materials"
               className="absolute inset-0 h-full w-full object-cover opacity-65"
             />
