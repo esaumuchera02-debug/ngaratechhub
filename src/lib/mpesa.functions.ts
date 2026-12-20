@@ -8,7 +8,7 @@ import { SERVICE_DETAILS, quoteOrder, type OrderState } from "@/lib/service-deta
 import { bulkEstimate, type BulkJob } from "@/lib/bulk-calculator";
 
 const bulkJobSchema = z.object({ documents: z.array(z.object({ pages: z.number().int().min(1).max(100000), copies: z.number().int().min(1).max(10000) })).min(1).max(100), colour: z.enum(["bw", "colour"]), paper: z.enum(["white80", "cream80", "white100", "glossy150"]), binding: z.enum(["none", "tape", "thread", "spiral"]), sides: z.enum(["single", "double"]) });
-const printOrderSchema = z.object({ serviceKey: z.string().trim().min(1).max(80), bulkJob: bulkJobSchema.optional(), state: z.object({ selected: z.record(z.string(), z.string().max(120)).default({}), quantity: z.number().int().min(1).max(100000), turnaround: z.enum(["rush", "express", "standard"]).optional(), zone: z.string().max(40).optional(), date: z.string().max(10).optional(), artwork: z.enum(["ready", "later", "design"]).optional(), fileName: z.string().max(255).optional(), binding: z.string().max(100).optional(), boundCopies: z.number().int().min(1).max(10000).optional(), notes: z.string().max(500).optional(), size: z.string().max(80).optional(), laminate: z.boolean().optional(), laminatedSheets: z.number().int().min(1).max(100000).optional(), documents: z.array(z.object({ pages: z.number().int().min(1).max(100000), copies: z.number().int().min(1).max(10000) })).max(100).optional() }) });
+const printOrderSchema = z.object({ serviceKey: z.string().trim().min(1).max(80), bulkJob: bulkJobSchema.optional(), attachments: z.array(z.object({ path: z.string().min(1).max(500), name: z.string().trim().min(1).max(180), size: z.number().int().positive().max(50 * 1024 * 1024), type: z.string().max(120) })).max(5).optional(), uploadFolder: z.string().uuid().optional(), uploadToken: z.string().min(40).max(200).optional(), state: z.object({ selected: z.record(z.string(), z.string().max(120)).default({}), quantity: z.number().int().min(1).max(100000), turnaround: z.enum(["rush", "express", "standard"]).optional(), zone: z.string().max(40).optional(), date: z.string().max(10).optional(), artwork: z.enum(["ready", "later", "design"]).optional(), fileName: z.string().max(255).optional(), binding: z.string().max(100).optional(), boundCopies: z.number().int().min(1).max(10000).optional(), notes: z.string().max(500).optional(), size: z.string().max(80).optional(), laminate: z.boolean().optional(), laminatedSheets: z.number().int().min(1).max(100000).optional(), documents: z.array(z.object({ pages: z.number().int().min(1).max(100000), copies: z.number().int().min(1).max(10000) })).max(100).optional() }) });
 const itemSchema = z.array(z.object({ id: z.string().trim().min(1).max(120), qty: z.number().int().min(1).max(50), clientQuoteKes: z.number().finite().nonnegative().nullable().optional(), phoneModel: z.string().trim().max(100).optional().default(""), colour: z.string().trim().max(60).optional().default(""), printOrder: printOrderSchema.optional() }).superRefine((item, ctx) => {
   if (item.printOrder && !item.id.startsWith("svc-")) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["id"], message: "Printing cart lines must use a service cart ID." });
   if (!item.printOrder && !z.string().uuid().safeParse(item.id).success) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["id"], message: "Product cart lines must use a valid product ID." });
@@ -376,8 +376,58 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       products = verifiedProducts;
     }
     const byId = new Map(products.map((product) => [product.id, product]));
+    const verifyCartPrintAttachments = async (printOrder: z.infer<typeof printOrderSchema>) => {
+      const attachments = printOrder.attachments ?? [];
+      if (!attachments.length) {
+        if (printOrder.uploadFolder || printOrder.uploadToken) throw new Error("The print file upload details are incomplete. Please re-upload your files.");
+        return [];
+      }
+      const folder = printOrder.uploadFolder;
+      const uploadToken = printOrder.uploadToken;
+      const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? "";
+      if (!folder || !uploadToken || !secret) throw new Error("The print file upload session is missing or expired. Please return to the service page and upload your files again.");
+      const [payload, signature] = uploadToken.split(".");
+      if (!payload || !signature) throw new Error("The print file upload session is invalid. Please upload your files again.");
+      const expected = createHmac("sha256", secret).update("print-upload:").update(payload).digest();
+      const supplied = Buffer.from(signature, "base64url");
+      if (supplied.length !== expected.length || !timingSafeEqual(expected, supplied)) throw new Error("The print file upload session is invalid. Please upload your files again.");
+      let claims: { folder?: unknown; exp?: unknown };
+      try {
+        claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { folder?: unknown; exp?: unknown };
+      } catch {
+        throw new Error("The print file upload session is invalid. Please upload your files again.");
+      }
+      const now = Date.now();
+      if (claims.folder !== folder || typeof claims.exp !== "number" || !Number.isSafeInteger(claims.exp) || claims.exp <= now || claims.exp > now + 8 * 24 * 60 * 60 * 1000) {
+        throw new Error("The print file upload session has expired. Please return to the service page and upload your files again.");
+      }
+      const folderPath = `incoming/${folder}`;
+      const seen = new Set<string>();
+      for (const file of attachments) {
+        if (!file.path.startsWith(folderPath + "/") || file.path.split("/").length !== 3 || seen.has(file.path)) {
+          throw new Error("One or more print attachments are invalid. Please upload your files again.");
+        }
+        seen.add(file.path);
+      }
+      const { data: stored, error: storageError } = await supabaseAdmin.storage.from("print-order-files").list(folderPath, { limit: 20 });
+      if (storageError) throw new Error("We couldn't verify your print files. Please try again.");
+      const byName = new Map((stored ?? []).map((entry) => [entry.name, entry]));
+      const freshAfter = now - 8 * 24 * 60 * 60 * 1000;
+      if (attachments.some((file) => {
+        const entry = byName.get(file.path.split("/").pop()!);
+        const metadata = entry?.metadata as { size?: number } | undefined;
+        const createdAt = entry?.created_at ? Date.parse(entry.created_at) : NaN;
+        return !entry || !(createdAt >= freshAfter) || metadata?.size !== file.size;
+      })) throw new Error("One or more uploaded print files could not be verified. Please upload them again.");
+      return attachments.map(({ path, name, size, type }) => ({ path, name, size, type }));
+    };
+    const verifiedPrintAttachments = new Map<string, { path: string; name: string; size: number; type: string }[]>();
+    for (const item of printItems) {
+      if (item.printOrder) verifiedPrintAttachments.set(item.id, await verifyCartPrintAttachments(item.printOrder));
+    }
     const snapshot = data.items.map((item) => {
       if (item.printOrder) {
+        const attachments = verifiedPrintAttachments.get(item.id) ?? [];
         if (item.printOrder.bulkJob) {
           const serviceKey = item.printOrder.serviceKey;
           if (serviceKey !== "Bulk Printing" && serviceKey !== "Bulk Photocopying") throw new Error("Bulk calculator pricing is only valid for bulk printing and photocopying.");
@@ -385,7 +435,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
           const estimate = bulkEstimate(bulk as BulkJob, bulk.sides === "single" ? 1 : 2, serviceKey);
           if (!estimate || !estimate.bindingAllowed || !Number.isSafeInteger(estimate.total) || estimate.total <= 0) throw new Error("This bulk job needs more pages or a different binding before online payment. Please review the calculator or use WhatsApp for a quote.");
           if (item.clientQuoteKes == null || Math.round(item.clientQuoteKes) !== estimate.total) throw new Error("The bulk printing price has changed. Please refresh the calculator and review the updated total before paying.");
-          return { service_key: serviceKey, name: serviceKey, unit_price_kes: estimate.total, quantity: item.qty, print_details: { ...bulk, sides: bulk.sides }, price_lines: [{ label: "Printing", amount: estimate.printing }, { label: "Binding", amount: estimate.binding }] };
+          return { service_key: serviceKey, name: serviceKey, unit_price_kes: estimate.total, quantity: item.qty, print_details: { ...bulk, sides: bulk.sides, ...(attachments.length ? { attachments } : {}) }, price_lines: [{ label: "Printing", amount: estimate.printing }, { label: "Binding", amount: estimate.binding }] };
         }
         const detail = SERVICE_DETAILS[item.printOrder.serviceKey];
         if (!detail || !detail.printJob) throw new Error("This printing service is not available for online checkout.");
@@ -399,7 +449,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         const quote = quoteOrder(detail, printState);
         if (quote.pending.length || quote.lines.some((line) => line.amount === undefined || !Number.isFinite(line.amount)) || !Number.isSafeInteger(Math.round(quote.total)) || quote.total <= 0) throw new Error(item.printOrder.serviceKey + " needs price or specification confirmation before M-PESA payment. Please use WhatsApp to confirm the quote.");
         if (item.clientQuoteKes == null || Math.round(item.clientQuoteKes) !== Math.round(quote.total)) throw new Error("The price for " + item.printOrder.serviceKey + " has changed. Please refresh the service and review the updated total before paying.");
-        return { service_key: item.printOrder.serviceKey, name: item.printOrder.serviceKey, unit_price_kes: Math.round(quote.total), quantity: item.qty, print_details: printState, price_lines: quote.lines };
+        return { service_key: item.printOrder.serviceKey, name: item.printOrder.serviceKey, unit_price_kes: Math.round(quote.total), quantity: item.qty, print_details: { ...printState, ...(attachments.length ? { attachments } : {}) }, price_lines: quote.lines };
       }
       const product = byId.get(item.id);
       if (!product) throw new Error("A cart item could not be verified.");

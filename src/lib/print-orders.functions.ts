@@ -44,7 +44,7 @@ function verifyPrintUploadToken(token: string, folder: string) {
     const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as { folder?: unknown; exp?: unknown };
     return claims.folder === folder && typeof claims.exp === "number" &&
       Number.isSafeInteger(claims.exp) && claims.exp > Date.now() &&
-      claims.exp <= Date.now() + 35 * 60 * 1000;
+      claims.exp <= Date.now() + 8 * 24 * 60 * 60 * 1000;
   } catch { return false; }
 }
 
@@ -52,7 +52,7 @@ export const createPrintUploadSession = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => z.object({}).parse(input))
   .handler(async () => {
     const folder = randomUUID();
-    const expiresAt = Date.now() + 30 * 60 * 1000;
+    const expiresAt = Date.now() + 7 * 24 * 60 * 60 * 1000;
     return { uploadFolder: folder, uploadToken: signPrintUploadToken(folder, expiresAt), expiresAt };
   });
 
