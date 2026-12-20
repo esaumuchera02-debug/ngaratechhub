@@ -12,7 +12,7 @@ import { ProductCard } from "@/components/site/ProductCard";
 import { PhoneBundleCustomizer } from "@/components/site/PhoneBundleCustomizer";
 import { ShopBundles } from "@/components/site/ShopBundles";
 import { SHOP_CATEGORIES, productCategory, productBrand, productCompatibility } from "@/lib/shop-catalogue";
-import { availablePhoneModels, productMatchesSearch } from "@/lib/product-discovery";
+import { productMatchesSearch } from "@/lib/product-discovery";
 import { parseRecentlyViewedProductIds, RECENTLY_VIEWED_PRODUCTS_KEY } from "@/lib/recently-viewed";
 import { productSlug, type Product } from "@/lib/products";
 import { ShopWelcomePopup } from "@/components/site/ShopWelcomePopup";
@@ -51,14 +51,9 @@ function ShopPage() {
   }, []);
   const recentlyViewed = useMemo(() => recentlyViewedIds.map((id) => data.find((item) => item.id === id)).filter((item): item is (typeof data)[number] => Boolean(item?.active)), [data, recentlyViewedIds]);
   const availablePhoneFilters = PHONE_FILTERS.filter((filter) => filter === "All phones" || data.some((p) => filter === "Oraimo" ? productBrand(p) === "Oraimo" : filter === "Other" ? productBrand(p) === "Other" : productCompatibility(p).some((x) => x.toLowerCase() === filter.toLowerCase()) || p.name.toLowerCase().includes(filter.toLowerCase()) || (p.description ?? "").toLowerCase().includes(filter.toLowerCase())));
-  const availableModels = availablePhoneModels(data);
-  const deviceBrands = ["Apple", "Samsung", "Tecno", "Infinix", "itel", "Xiaomi", "Redmi", "Oppo", "Vivo", "Huawei"] as const;
   const [q, setQ] = useState("");
   const [sort, setSort] = useState("newest");
   const [phoneFilter, setPhoneFilter] = useState<(typeof PHONE_FILTERS)[number]>("All phones");
-  const [modelFilter, setModelFilter] = useState("All models");
-  const [deviceBrand, setDeviceBrand] = useState("All brands");
-  const deviceModels = availableModels.filter((model) => deviceBrand === "All brands" || (deviceBrand === "Apple" ? /^(iphone|apple)\b/i.test(model) : model.toLowerCase().startsWith(deviceBrand.toLowerCase())));
   const [inStockOnly, setInStockOnly] = useState(false);
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
@@ -82,12 +77,10 @@ function ShopPage() {
       const textMatches = productMatchesSearch(p, s);
       const brand = productBrand(p);
       const phoneMatches = phoneFilter === "All phones" || (phoneFilter === "Other" ? brand === "Other" : phoneFilter === "Oraimo" ? brand === "Oraimo" : productCompatibility(p).some((x) => x.toLowerCase() === phoneFilter.toLowerCase()) || name.toLowerCase().includes(phoneFilter.toLowerCase()) || desc.toLowerCase().includes(phoneFilter.toLowerCase()));
-      const deviceBrandMatches = deviceBrand === "All brands" || (p.compatible_models ?? []).some((model) => deviceBrand === "Apple" ? /^(iphone|apple)\b/i.test(model) : model.toLowerCase().startsWith(deviceBrand.toLowerCase())) || Object.keys(p.model_colours ?? {}).some((model) => deviceBrand === "Apple" ? /^(iphone|apple)\b/i.test(model) : model.toLowerCase().startsWith(deviceBrand.toLowerCase()));
-      const modelMatches = modelFilter === "All models" || (p.compatible_models ?? []).includes(modelFilter) || Object.prototype.hasOwnProperty.call(p.model_colours ?? {}, modelFilter);
       const price = p.price;
       const minPriceMatches = !minPrice.trim() || (price !== null && price >= Number(minPrice));
       const maxPriceMatches = !maxPrice.trim() || (price !== null && price <= Number(maxPrice));
-      return categoryMatches && textMatches && phoneMatches && deviceBrandMatches && modelMatches && (!inStockOnly || p.in_stock) && minPriceMatches && maxPriceMatches;
+      return categoryMatches && textMatches && phoneMatches && (!inStockOnly || p.in_stock) && minPriceMatches && maxPriceMatches;
     });
     return [...matches].sort((a, b) => {
       if (a.in_stock !== b.in_stock) return a.in_stock ? -1 : 1;
@@ -96,7 +89,7 @@ function ShopPage() {
       if (sort === "name-az") return a.name.localeCompare(b.name);
       return 0;
     });
-  }, [data, q, cat, sort, phoneFilter, deviceBrand, modelFilter, inStockOnly, minPrice, maxPrice, invalidPriceRange]);
+  }, [data, q, cat, sort, phoneFilter, inStockOnly, minPrice, maxPrice, invalidPriceRange]);
 
   const toggleCompare = (product: Product) => setCompareIds((current) => current.includes(product.id) ? current.filter((id) => id !== product.id) : current.length < 3 ? [...current, product.id] : current);
 
@@ -112,12 +105,12 @@ function ShopPage() {
 
       <section aria-labelledby="shop-hero-title" className="relative isolate mb-8 min-h-[520px] overflow-hidden rounded-3xl border bg-slate-950 shadow-sm sm:min-h-[520px]">
         <img
-          src="/images/shop-hero.webp?v=20261220"
+          src={PHOTOS.audioLifestyle}
           alt="Smiling man using a smartphone while wearing white wireless headphones against a light blue background"
-          className="absolute inset-0 h-full w-full rounded-3xl object-cover object-[78%_center] sm:object-[64%_center] sm:object-[68%_center]"
+          className="absolute inset-0 h-full w-full rounded-3xl object-cover object-[68%_center]"
           fetchPriority="high"
         />
-        <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-gradient-to-r from-black/90 via-black/72 to-black/25 sm:from-black/90 sm:via-black/65 sm:to-black/10" />
+        <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-gradient-to-r from-black/75 via-black/50 to-black/5 sm:from-black/80 sm:via-black/45 sm:to-transparent" />
         <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-gradient-to-t from-black/40 via-transparent to-black/5" />
         <div className="relative z-10 flex min-h-[520px] max-w-3xl flex-col justify-center px-5 py-7 sm:min-h-[520px] sm:px-9 sm:py-12 lg:px-12">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/75">NGARA TECH HUB · SHOP ONLINE</p>
@@ -151,28 +144,6 @@ function ShopPage() {
         </div>
 
         <div className="sticky top-[4.25rem] z-30 -mx-5 mt-4 border-y bg-background/95 px-5 py-2 shadow-sm backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:shadow-none"><p className="mb-2 hidden text-[11px] font-bold uppercase tracking-wide text-muted-foreground sm:block">Shop by category</p><div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap">{[{label:"All",value:"All"},{label:"Chargers",value:SHOP_CATEGORIES.find((c) => c.toLowerCase().includes("charger")) ?? "Chargers"},{label:"Screen Protectors",value:SHOP_CATEGORIES.find((c) => c.toLowerCase().includes("screen")) ?? "Screen Protectors"},{label:"Cases",value:SHOP_CATEGORIES.find((c) => c.toLowerCase().includes("case")) ?? "Phone Cases"},{label:"Audio",value:SHOP_CATEGORIES.find((c) => c.toLowerCase().includes("ear")) ?? "Earbuds & Earphones"}].map((item) => <button key={item.label} type="button" onClick={() => chooseCategory(item.value)} aria-pressed={cat === item.value} className={"min-h-10 shrink-0 rounded-full border px-4 text-xs font-bold transition " + (cat === item.value ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground")}>{item.label}</button>)}</div></div>
-        <div id="device-finder" className="mt-5 scroll-mt-28 rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 via-card to-secondary/30 p-4 sm:p-5">
-          <div className="flex items-start gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"><Smartphone className="h-5 w-5" /></span>
-            <div className="min-w-0"><p className="text-sm font-bold">Find accessories for your exact phone</p><p className="mt-1 text-xs leading-5 text-muted-foreground">Choose your phone brand and a model configured in our catalogue. We’ll show products explicitly marked as compatible.</p></div>
-          </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <label className="text-xs font-semibold text-muted-foreground">1. Phone brand
-              <select value={deviceBrand} onChange={(e) => { setDeviceBrand(e.target.value); setModelFilter("All models"); setPhoneFilter("All phones"); }} className="mt-1.5 h-11 w-full rounded-lg border bg-background px-3 text-sm font-medium text-foreground">
-                <option value="All brands">Choose a brand</option>
-                {deviceBrands.filter((brand) => availableModels.some((model) => brand === "Apple" ? /^(iphone|apple)\b/i.test(model) : model.toLowerCase().startsWith(brand.toLowerCase()))).map((brand) => <option key={brand} value={brand}>{brand}</option>)}
-              </select>
-            </label>
-            <label className="text-xs font-semibold text-muted-foreground">2. Exact phone model
-              <select value={modelFilter} onChange={(e) => setModelFilter(e.target.value)} disabled={deviceBrand === "All brands"} className="mt-1.5 h-11 w-full rounded-lg border bg-background px-3 text-sm font-medium text-foreground disabled:opacity-60">
-                <option value="All models">{deviceBrand === "All brands" ? "Choose a brand first" : "All compatible models"}</option>
-                {deviceModels.map((model) => <option key={model} value={model}>{model}</option>)}
-              </select>
-            </label>
-          </div>
-          {deviceBrand !== "All brands" && deviceModels.length === 0 && <p className="mt-3 text-xs text-muted-foreground">We haven’t configured exact models for this brand yet. Ask us to confirm compatibility before ordering.</p>}
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2"><p className="text-[11px] text-muted-foreground">{modelFilter !== "All models" ? `Showing catalogue items listed for ${modelFilter}.` : deviceBrand !== "All brands" ? `Choose a model to narrow results for ${deviceBrand}.` : "Model choices come from products configured by our shop team."}</p><button type="button" onClick={() => { setDeviceBrand("All brands"); setModelFilter("All models"); }} className="text-xs font-bold text-primary underline underline-offset-2">Reset device</button></div>
-        </div>
         <div className="mt-4"><p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Find accessories for your device</p><div className="flex gap-2 overflow-x-auto pb-1">{availablePhoneFilters.filter((v) => v !== "All phones").map((v) => <button key={v} type="button" onClick={() => { setPhoneFilter(phoneFilter === v ? "All phones" : v as (typeof PHONE_FILTERS)[number]); setDeviceBrand("All brands"); setModelFilter("All models"); }} aria-pressed={phoneFilter === v} className={"shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition " + (phoneFilter === v ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary/50")}>{v}</button>)}</div></div>
         <div className="mt-4 flex flex-col gap-3 rounded-xl border bg-secondary/30 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
           <div className="flex min-w-0 items-center gap-2"><SlidersHorizontal className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Refine</span></div>
@@ -186,7 +157,7 @@ function ShopPage() {
           {invalidPriceRange && <p role="alert" className="mt-3 text-xs font-semibold text-destructive">Minimum price cannot be higher than maximum price. Adjust either amount to see matching products.</p>}
         </div>
 
-        {(cat !== "All" || phoneFilter !== "All phones" || deviceBrand !== "All brands" || modelFilter !== "All models" || inStockOnly || minPrice.trim() || maxPrice.trim() || q.trim()) && <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-xs font-semibold text-muted-foreground">Active:</span>{q.trim() && <button onClick={() => setQ("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{q} ×</button>}{cat !== "All" && <button onClick={() => chooseCategory("All")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{cat} ×</button>}{phoneFilter !== "All phones" && <button onClick={() => setPhoneFilter("All phones")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{phoneFilter} ×</button>}{deviceBrand !== "All brands" && <button onClick={() => { setDeviceBrand("All brands"); setModelFilter("All models"); }} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{deviceBrand} ×</button>}{modelFilter !== "All models" && <button onClick={() => setModelFilter("All models")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{modelFilter} ×</button>}{inStockOnly && <button onClick={() => setInStockOnly(false)} className="rounded-full bg-secondary px-2.5 py-1 text-xs">In stock ×</button>}{minPrice.trim() && <button onClick={() => setMinPrice("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">Min KES {minPrice} ×</button>}{maxPrice.trim() && <button onClick={() => setMaxPrice("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">Max KES {maxPrice} ×</button>}<button onClick={resetFilters} className="px-2 py-1 text-xs font-bold text-primary underline underline-offset-2">Clear all</button></div>}
+        {(cat !== "All" || phoneFilter !== "All phones" || inStockOnly || minPrice.trim() || maxPrice.trim() || q.trim()) && <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-xs font-semibold text-muted-foreground">Active:</span>{q.trim() && <button onClick={() => setQ("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{q} ×</button>}{cat !== "All" && <button onClick={() => chooseCategory("All")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{cat} ×</button>}{phoneFilter !== "All phones" && <button onClick={() => setPhoneFilter("All phones")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{phoneFilter} ×</button>}{inStockOnly && <button onClick={() => setInStockOnly(false)} className="rounded-full bg-secondary px-2.5 py-1 text-xs">In stock ×</button>}{minPrice.trim() && <button onClick={() => setMinPrice("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">Min KES {minPrice} ×</button>}{maxPrice.trim() && <button onClick={() => setMaxPrice("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">Max KES {maxPrice} ×</button>}<button onClick={resetFilters} className="px-2 py-1 text-xs font-bold text-primary underline underline-offset-2">Clear all</button></div>}
         {filtered.length === 0 ? (
           <div className="mt-8 rounded-xl border border-dashed bg-card px-6 py-14 text-center">
             <Package className="mx-auto h-9 w-9 text-muted-foreground" />
@@ -195,7 +166,7 @@ function ShopPage() {
             <div className="mt-5 flex flex-wrap justify-center gap-3"><Button variant="outline" onClick={resetFilters}>Clear filters</Button><a href={waLink("Hello, I'm looking for a phone accessory. Could you confirm availability and price?")} target="_blank" rel="noreferrer" className="btn-lift inline-flex items-center gap-2 rounded-md bg-whatsapp px-4 py-2.5 text-sm font-semibold text-whatsapp-foreground"><WhatsAppIcon /> Ask on WhatsApp</a></div>
           </div>
         ) : (
-          <div key={[cat, phoneFilter, deviceBrand, modelFilter, q, sort, inStockOnly, minPrice, maxPrice].join("|")} className="shop-product-grid-enter mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+          <div key={[cat, phoneFilter, q, sort, inStockOnly, minPrice, maxPrice].join("|")} className="shop-product-grid-enter mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
             {filtered.map((p) => <ProductCard key={p.id} p={p} onCompare={toggleCompare} isCompared={compareIds.includes(p.id)} compareDisabled={compareIds.length >= 3} />)}
           </div>
         )}
