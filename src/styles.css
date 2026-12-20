@@ -1325,3 +1325,26 @@ html.dark .account-portal a.bg-primary,
     font-size:20px !important;
   }
 }
+
+
+/* Seasonal Christmas treatment; the date-aware root component enables this
+   only from 20 December 2026 through 3 January 2027 in Nairobi time. */
+.holiday-announcement {
+  display: flex; align-items: center; justify-content: center; gap: 0.7rem;
+  padding: 0.7rem 1rem; color: #fff;
+  background: linear-gradient(105deg, #7f1728, #9f2335 52%, #145b3b);
+  text-align: center; font-size: 0.82rem; line-height: 1.5;
+}
+.holiday-announcement strong { font-weight: 800; }
+.holiday-theme .eyebrow { color: #a3263b; }
+.holiday-theme .display .text-brand { color: #17633f; }
+.holiday-theme .holiday-announcement { box-shadow: 0 2px 12px rgb(20 50 30 / 12%); }
+@media (max-width: 640px) {
+  .holiday-announcement { gap: 0.45rem; padding: 0.65rem 0.75rem; font-size: 0.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .holiday-theme *, .holiday-theme *::before, .holiday-theme *::after {
+    scroll-behavior: auto !important; animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
