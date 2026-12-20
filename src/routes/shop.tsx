@@ -112,9 +112,9 @@ function ShopPage() {
 
       <section aria-labelledby="shop-hero-title" className="relative isolate mb-8 min-h-[520px] overflow-hidden rounded-3xl border bg-slate-950 shadow-sm sm:min-h-[520px]">
         <img
-          src={PHOTOS.audioLifestyle}
-          alt="Smiling Black man enjoying music through over-ear wireless headphones"
-          className="absolute inset-0 h-full w-full rounded-3xl object-cover object-[78%_center] sm:object-[68%_center]"
+          src="/images/shop-hero.webp"
+          alt="Smiling man using a smartphone while wearing white wireless headphones against a light blue background"
+          className="absolute inset-0 h-full w-full rounded-3xl object-cover object-[78%_center] sm:object-[64%_center] sm:object-[68%_center]"
           fetchPriority="high"
         />
         <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-gradient-to-r from-black/90 via-black/72 to-black/25 sm:from-black/90 sm:via-black/65 sm:to-black/10" />
