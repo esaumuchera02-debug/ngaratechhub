@@ -105,12 +105,12 @@ function ShopPage() {
 
       <section aria-labelledby="shop-hero-title" className="relative isolate mb-8 min-h-[520px] overflow-hidden rounded-3xl border bg-slate-950 shadow-sm sm:min-h-[520px]">
         <img
-          src={PHOTOS.audioLifestyle}
-          alt="Smiling man using a smartphone while wearing white wireless headphones against a light blue background"
-          className="absolute inset-0 h-full w-full rounded-3xl object-cover object-[68%_center]"
+          src="/images/shop-hero.webp"
+          alt="Smiling man wearing white wireless headphones and using a turquoise smartphone against a light blue background"
+          className="absolute inset-0 h-full w-full rounded-3xl object-cover object-[62%_center] sm:object-[65%_center]"
           fetchPriority="high"
         />
-        <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-gradient-to-r from-black/45 via-black/20 to-transparent sm:from-black/50 sm:via-black/15 sm:to-transparent" />
+        <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-gradient-to-r from-black/55 via-black/25 to-transparent sm:from-black/55 sm:via-black/20 sm:to-transparent" />
         <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-gradient-to-t from-black/15 via-transparent to-transparent" />
         <div className="relative z-10 flex min-h-[520px] max-w-3xl flex-col justify-center px-5 py-7 sm:min-h-[520px] sm:px-9 sm:py-12 lg:px-12">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/75">NGARA TECH HUB · SHOP ONLINE</p>
