@@ -147,7 +147,7 @@ begin
 
   update public.privacy_requests
   set status = 'completed',
-      admin_notes = concat_ws(E'\\n', nullif(admin_notes, ''), 'Anonymisation completed. Audit action recorded; financial order/payment evidence and print records were retained for separate review.'),
+      admin_notes = concat_ws(' | ', nullif(admin_notes, ''), 'Anonymisation completed. Audit action recorded; financial order/payment evidence and print records were retained for separate review.'),
       updated_at = now(),
       completed_at = now()
   where id = p_request_id;
