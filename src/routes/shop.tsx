@@ -110,8 +110,8 @@ function ShopPage() {
           className="absolute inset-0 h-full w-full rounded-3xl object-cover object-[68%_center]"
           fetchPriority="high"
         />
-        <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-gradient-to-r from-black/75 via-black/50 to-black/5 sm:from-black/80 sm:via-black/45 sm:to-transparent" />
-        <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-gradient-to-t from-black/40 via-transparent to-black/5" />
+        <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-gradient-to-r from-black/45 via-black/20 to-transparent sm:from-black/50 sm:via-black/15 sm:to-transparent" />
+        <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-gradient-to-t from-black/15 via-transparent to-transparent" />
         <div className="relative z-10 flex min-h-[520px] max-w-3xl flex-col justify-center px-5 py-7 sm:min-h-[520px] sm:px-9 sm:py-12 lg:px-12">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/75">NGARA TECH HUB · SHOP ONLINE</p>
           <h1 id="shop-hero-title" className="display mt-2 max-w-[18rem] text-[1.75rem] leading-[1.12] text-white sm:mt-3 sm:max-w-2xl sm:text-4xl sm:leading-tight lg:text-[2.75rem]">Sound, Power &amp; Protection for Your Everyday Devices.</h1>
