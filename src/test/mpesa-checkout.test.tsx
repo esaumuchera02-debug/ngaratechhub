@@ -107,11 +107,11 @@ describe("M-PESA checkout status feedback", () => {
     fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "delivery@example.com" } });
     fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
-    fireEvent.click(screen.getByRole("button", { name: /Delivery Fee confirmed separately/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Rider delivery Fee confirmed separately/ }));
     fireEvent.change(screen.getByLabelText("Area / zone *"), { target: { value: "other_nairobi" } });
     fireEvent.change(screen.getByLabelText("Delivery address *"), { target: { value: "Apt 4, Jade Residency, Parklands" } });
     expect(screen.getByText("Delivery fee confirmed separately")).toBeInTheDocument();
-    expect(screen.getAllByText((_, element) => element?.textContent?.includes("Our team will confirm your delivery fee and timing with you on WhatsApp or by phone before dispatch.") ?? false).some((element) => element.tagName === "P")).toBe(true);
+    expect(screen.getAllByText((_, element) => element?.textContent?.includes("Our team will confirm your delivery fee with you before dispatch. The M-PESA prompt covers your printing order only. Pay the agreed delivery fee directly to the rider on arrival.") ?? false).some((element) => element.tagName === "P")).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
     expect(screen.getByText("Quoted separately — not included in M-PESA")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Pay KES 600 via M-PESA STK" })).toBeEnabled();
