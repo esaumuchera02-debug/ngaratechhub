@@ -202,6 +202,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           customerEmail: email,
           privacyTermsAccepted: true,
           ageGuardianConfirmed: true,
+          etimsRequested,
+          ...(etimsRequested ? { companyName: etimsCompanyName.trim(), kraPin: etimsKraPin.trim().toUpperCase() } : {}),
           requestFirstOrderDiscount,
           pointsToRedeem: redeemLoyalty ? Math.max(0, Math.floor(Number(pointsToRedeem) || 0)) : 0,
           ...(loyaltyAuthorizationToken ? { loyaltyAuthorizationToken } : {}),
