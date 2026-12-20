@@ -63,7 +63,7 @@ This tracker is the working record for the site-wide UX modernisation requested 
 ### Phase 5 — Cart, checkout and payment feedback
 - [x] Refresh stale saved print quotes when the cart is restored.
 - [x] Clarify WhatsApp cart subtotal when any item price/specification is pending (PR #303).
-- [ ] Audit mixed-cart handling, pending specifications, item editing and order summary.\n- [x] Make the priced-only subtotal explicit when cart lines await confirmation (PR #320; CI passed).\n- [x] Align the three checkout section labels with the progress indicator and add regression coverage (PR #321; CI pending).
+- [ ] Audit mixed-cart handling, pending specifications, item editing and order summary.\n- [x] Make the priced-only subtotal explicit when cart lines await confirmation (PR #320; CI passed).\n- [x] Align the three checkout section labels with the progress indicator and add regression coverage (PR #321; initial CI test exposed a whitespace-sensitive assertion; test corrected in commit `42beef2`, awaiting rerun).
 - [ ] Verify M-PESA initiating, pending, success, cancellation, failure, timeout and retry feedback.
 - [ ] Verify delivery/collection, discount and loyalty breakdown without changing payment rules.
 
@@ -82,7 +82,7 @@ This tracker is the working record for the site-wide UX modernisation requested 
 
 ### Phase 8 — Final quality and regression
 - [x] CI lint, tests and production build passed for PRs #295–#300.
-- [x] PR #301 CI lint, tests and production build passed.\n- [x] PR #303, #304, #307, #313 and #320 CI lint, tests and production build passed.\n- [ ] PR #321 CI pending.
+- [x] PR #301 CI lint, tests and production build passed.\n- [x] PR #303, #304, #307, #313 and #320 CI lint, tests and production build passed.\n- [ ] PR #321 initial CI failed on the new test assertion; corrected assertion committed, rerun not yet visible.
 - [ ] Run visual browser checks for desktop, tablet and mobile.
 - [ ] Run full customer journey regression after the reviewed PRs are integrated.
 - [ ] Confirm SEO routes, metadata, sitemap, payment security and admin privacy remain intact.
