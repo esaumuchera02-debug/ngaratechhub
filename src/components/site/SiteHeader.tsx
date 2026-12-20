@@ -83,7 +83,7 @@ export function SiteHeader() {
   return (
     <header className={`site-header glass-bar sticky top-0 z-40 border-b transition-[background-color,box-shadow,border-color] duration-300 ${scrolled ? "site-header-scrolled" : ""}`}>
       <div className="container-site flex h-16 items-center justify-between gap-4">
-        <Logo />
+        <div className="holiday-logo-accent"><Logo /><span aria-hidden="true">✦</span></div>
         <nav className="hidden items-center gap-6 md:flex" aria-label="Main navigation">
           {NAV.map((n) => (
             <Link key={n.to} to={n.to} activeOptions={{ exact: n.to === "/" }}
