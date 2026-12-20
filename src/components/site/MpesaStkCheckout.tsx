@@ -451,14 +451,10 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
                 <strong>{amountNeedsServerValidation ? "Confirmed before M-PESA prompt" : formatKES(estimatedAmountAfterFirstOrderDiscount)}</strong>
               </div>
             </div>
-            <details className="rounded-md border p-3">
+            <details className="rounded-md border p-3" onToggle={(event) => setEtimsRequested(event.currentTarget.open)}>
               <summary className="cursor-pointer list-none text-sm font-semibold [&::-webkit-details-marker]:hidden">Need a corporate eTIMS invoice? <span className="font-normal text-muted-foreground">+</span></summary>
               <div className="mt-3 space-y-3">
                 <p className="text-xs text-muted-foreground">Optional. Add your business details to request an eTIMS invoice. We’ll confirm availability before processing; this website does not automatically fiscalise invoices.</p>
-                <label className="flex cursor-pointer items-start gap-3">
-                  <input type="checkbox" checked={etimsRequested} onChange={(event) => setEtimsRequested(event.target.checked)} className="mt-1 h-4 w-4 accent-primary" />
-                  <span className="text-sm font-semibold">Request an eTIMS invoice</span>
-                </label>
                 {etimsRequested && <div className="grid gap-3 sm:grid-cols-2">
                 <div className="grid gap-1.5">
                   <Label htmlFor="checkout-etims-company">Company name</Label>
