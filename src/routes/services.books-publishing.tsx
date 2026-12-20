@@ -1,8 +1,10 @@
-import { useMemo, useState } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, BookOpen, Check, MessageCircle, ShoppingCart, RotateCcw } from "lucide-react";
-import { useCart } from "@/lib/cart";
+import { useMemo, useRef, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, ArrowRight, BookOpen, Check, MessageCircle, RotateCcw, FileUp, Trash2, CheckCircle2 } from "lucide-react";
 import { BUSINESS, waLink } from "@/lib/business";
+import { supabase } from "@/integrations/supabase/client";
+import { createPrintUploadSession, submitPrintOrder } from "@/lib/print-orders.functions";
+import { toast } from "sonner";
 import { pageHead } from "@/lib/seo";
 
 type BookFormat = "Perfect-bound paperback" | "Hardcover / hard case" | "Wire-O / spiral bound" | "Saddle-stitched booklet";
@@ -38,8 +40,6 @@ function BooksPublishingPage() {
   const [copies, setCopies] = useState("50");
   const [fulfilment, setFulfilment] = useState<"Pickup in Ngara" | "Nairobi delivery">("Pickup in Ngara");
   const [notes, setNotes] = useState("");
-  const cart = useCart();
-  const navigate = useNavigate();
   const pageCount = roundBookPages(Number(pages) || 4);
   const copyCount = Math.max(1, Math.floor(Number(copies) || 1));
   const bindingError = binding === "Saddle-stitched" && pageCount > 120
@@ -62,16 +62,7 @@ function BooksPublishingPage() {
   ].filter(Boolean), [format, size, customWidth, customHeight, pageCount, interior, paper, binding, copyCount, fulfilment, notes]);
   const message = ["Hello Ngara Tech Hub, please quote my book printing order:", ...specs.map((item) => "• " + item), "", "Please confirm the total price, price per book, production lead time and artwork requirements."].join("\n");
 
-  const addToCart = () => {
-    cart.add({
-      id: "svc-books-" + Date.now(),
-      name: "Book printing — " + format,
-      price: null,
-      details: specs,
-      pending: ["Book production rate and binding/finishing costs", "Final delivery fee (if delivery is selected)"],
-    });
-    void navigate({ to: "/cart" });
-  };
+
 
   return (
     <main className="container-site pb-16 pt-6 md:pt-10">
@@ -171,11 +162,12 @@ function BooksPublishingPage() {
               <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Fulfilment</dt><dd className="text-right font-semibold">{fulfilment}</dd></div>
             </dl>
             <div className="mt-4 rounded-lg border bg-card p-3"><p className="text-xs text-muted-foreground">Live pricing</p><p className="mt-1 text-xl font-extrabold">Quote required</p><p className="mt-1 text-xs text-muted-foreground">No unverified prices or hidden assumptions.</p></div>
-            <a href={waLink(message)} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#25D366] px-4 text-sm font-bold text-white hover:opacity-90"><MessageCircle className="h-4 w-4" /> Request quote on WhatsApp</a>
-            <button type="button" onClick={addToCart} className="mt-2 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border bg-background px-4 text-sm font-bold hover:border-primary"><ShoppingCart className="h-4 w-4" /> Add specs to cart</button>
-            <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">Cart items with unconfirmed book pricing cannot trigger M-Pesa payment. We will confirm the final amount before checkout.</p>
+            <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">Submit your configured specifications and artwork for a quotation, or send the same details to WhatsApp.</p>
           </aside>
         </div>
+      </section>
+      <section className="mt-8 rounded-2xl border bg-card p-5 sm:p-7">
+        <BookQuoteSubmission details={specs.join("\n")} message={message} />
       </section>
       <section className="mt-8 grid gap-4 rounded-2xl border bg-card p-5 sm:grid-cols-2 sm:p-7">
         <div><h2 className="font-bold">Pickup from Ngara</h2><p className="mt-1 text-sm text-muted-foreground">Collect completed book orders from {BUSINESS.location}.</p></div>
@@ -186,6 +178,111 @@ function BooksPublishingPage() {
   );
 }
 
+
+function BookQuoteSubmission({ details, message }: { details: string; message: string }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [ageGuardianConfirmed, setAgeGuardianConfirmed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [reference, setReference] = useState<{ reference: string; trackingUrl: string } | null>(null);
+
+  const addFiles = (list: FileList | null) => {
+    setError("");
+    if (!list) return;
+    const next = [...files];
+    for (const file of Array.from(list)) {
+      const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+      if (!["pdf", "jpg", "jpeg", "png", "docx", "ai", "psd"].includes(ext)) { setError(`${file.name}: use PDF, JPG, PNG, DOCX, AI or PSD.`); continue; }
+      if (file.size <= 0 || file.size > 50 * 1024 * 1024) { setError(`${file.name}: each file must be smaller than 50MB.`); continue; }
+      if (next.length >= 5) { setError("You can attach up to 5 files."); break; }
+      if (!next.some((existing) => existing.name === file.name && existing.size === file.size && existing.lastModified === file.lastModified)) next.push(file);
+    }
+    setFiles(next);
+    if (inputRef.current) inputRef.current.value = "";
+  };
+
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (busy) return;
+    setError("");
+    if (!ageGuardianConfirmed) { setError("Please confirm the adult or parent/guardian declaration."); return; }
+    if (!name.trim() || !phone.trim() || !email.trim()) { setError("Complete your name, phone number and email address."); return; }
+    setBusy(true);
+    const uploadedPaths: string[] = [];
+    try {
+      const session = await createPrintUploadSession({ data: {} });
+      const attachments: { path: string; name: string; size: number; type: string }[] = [];
+      const mimeTypes: Record<string, string> = {
+        pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png",
+        docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        ai: "application/postscript", psd: "image/vnd.adobe.photoshop",
+      };
+      for (const file of files) {
+        const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g, "-").slice(-100) || "artwork";
+        const path = `incoming/${session.uploadFolder}/${crypto.randomUUID()}-${safeName}`;
+        const type = file.type || mimeTypes[file.name.split(".").pop()?.toLowerCase() ?? ""] || "application/octet-stream";
+        const { error: uploadError } = await supabase.storage.from("print-order-files").upload(path, file, { contentType: type, upsert: false });
+        if (uploadError) throw new Error(`Could not upload ${file.name}: ${uploadError.message}`);
+        uploadedPaths.push(path);
+        attachments.push({ path, name: file.name, size: file.size, type });
+      }
+      const result = await submitPrintOrder({ data: {
+        name: name.trim(), phone: phone.trim(), email: email.trim(), service: "Books & Publishing",
+        details, attachments, uploadFolder: session.uploadFolder, uploadToken: session.uploadToken, ageGuardianConfirmed: true,
+      } });
+      setReference({ reference: result.reference, trackingUrl: result.trackingUrl });
+      setFiles([]);
+      setName("");
+      setPhone("");
+      setEmail("");
+      setAgeGuardianConfirmed(false);
+      toast.success("Book quotation request submitted.");
+    } catch (cause) {
+      if (uploadedPaths.length) await supabase.storage.from("print-order-files").remove(uploadedPaths);
+      setError(cause instanceof Error ? cause.message : "We couldn't submit your book quotation. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (reference) return <div className="mx-auto max-w-2xl text-center">
+    <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
+    <p className="eyebrow mt-3">Quotation request received</p>
+    <h2 className="display mt-2 text-2xl">Your book specifications and files are with our team.</h2>
+    <p className="mt-2 text-sm text-muted-foreground">Reference: <strong className="text-foreground">{reference.reference}</strong>. Use your private tracking link to follow progress.</p>
+    <a href={reference.trackingUrl} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground">Track quotation request</a>
+  </div>;
+
+  return <div>
+    <p className="eyebrow">One book-order workflow</p>
+    <h2 className="display mt-2 text-2xl">Submit your book for quotation</h2>
+    <p className="mt-2 max-w-3xl text-sm text-muted-foreground">Your format, size, page count, paper, binding, quantity and fulfilment choices are already included. Add your contact details and artwork here—no need to retype the specifications.</p>
+    <form onSubmit={(event) => void submit(event)} className="mt-5 grid gap-4">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <label className="grid gap-1.5 text-sm font-semibold">Full name<input required maxLength={100} autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} className="h-11 rounded-lg border bg-background px-3 font-normal" /></label>
+        <label className="grid gap-1.5 text-sm font-semibold">Phone / WhatsApp<input required type="tel" maxLength={20} autoComplete="tel" value={phone} onChange={(event) => setPhone(event.target.value)} className="h-11 rounded-lg border bg-background px-3 font-normal" /></label>
+        <label className="grid gap-1.5 text-sm font-semibold sm:col-span-2">Email address<input required type="email" maxLength={255} autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} className="h-11 rounded-lg border bg-background px-3 font-normal" /></label>
+      </div>
+      <div className="grid gap-2">
+        <div><p className="text-sm font-semibold">Book files and artwork (optional)</p><p className="mt-1 text-xs text-muted-foreground">Interior manuscript, cover artwork or reference files · PDF, JPG, PNG, DOCX, AI or PSD · up to 5 files · 50MB each.</p></div>
+        <input ref={inputRef} type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.docx,.ai,.psd" className="sr-only" onChange={(event) => addFiles(event.target.files)} />
+        <button type="button" onClick={() => inputRef.current?.click()} className="flex min-h-20 w-full items-center justify-center gap-2 rounded-lg border border-dashed bg-background px-4 py-4 text-sm font-semibold hover:border-primary"><FileUp className="h-5 w-5" />Upload book files</button>
+        {files.length > 0 && <ul className="grid gap-2">{files.map((file, index) => <li key={file.name + file.size + file.lastModified} className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm"><span className="min-w-0 truncate">{file.name} <span className="text-xs text-muted-foreground">· {(file.size / 1024 / 1024).toFixed(1)} MB</span></span><button type="button" aria-label={`Remove ${file.name}`} onClick={() => setFiles((old) => old.filter((_, i) => i !== index))} className="rounded p-1 text-muted-foreground hover:bg-muted"><Trash2 className="h-4 w-4" /></button></li>)}</ul>}
+      </div>
+      <label className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><input type="checkbox" required checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I confirm I am 18 or older, or I am the parent/guardian submitting this request and consenting to processing the information and files needed for this job.</span></label>
+      {error && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" disabled={busy} className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground disabled:opacity-60">{busy ? "Uploading & submitting…" : "Submit for Quotation"}</button>
+        <a href={waLink(message + (files.length ? "\n\nFiles I will attach in this WhatsApp chat: " + files.map((file) => file.name).join(", ") : "\n\nI will attach my book files in this WhatsApp chat."))} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-5 text-sm font-semibold hover:border-primary"><MessageCircle className="h-4 w-4" /> Request Quote on WhatsApp</a>
+      </div>
+      <p className="text-xs text-muted-foreground">Submitting a quotation request does not charge you or start production. Your files are stored privately for authorised staff to review.</p>
+    </form>
+  </div>;
+}
 
 type PreviewView = "isometric" | "spine" | "front";
 
