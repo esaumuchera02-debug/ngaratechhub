@@ -8,7 +8,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import "../ux-polish.css";
@@ -112,12 +112,44 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+
+function HolidayNotice() {
+  const [active, setActive] = useState(false);
+  useEffect(() => {
+    const updateHolidayState = () => {
+      const date = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit",
+      }).format(new Date());
+      const enabled = date >= "2026-12-20" && date < "2027-01-04";
+      setActive(enabled);
+      document.documentElement.classList.toggle("holiday-theme", enabled);
+    };
+    updateHolidayState();
+    const interval = window.setInterval(updateHolidayState, 60_000);
+    return () => {
+      window.clearInterval(interval);
+      document.documentElement.classList.remove("holiday-theme");
+    };
+  }, []);
+  if (!active) return null;
+  return (
+    <div className="holiday-announcement" role="status">
+      <span aria-hidden="true">✦ 🎄 ✦</span>
+      <span><strong>Merry Christmas &amp; Happy Holidays from Ngara Tech Hub!</strong>{" "}
+      We’re taking a short holiday break and will reopen on January 4, 2027.
+      Thank you for your continued support.</span>
+      <span aria-hidden="true">✦</span>
+    </div>
+  );
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
       <CartProvider>
         <a href="#main-content" className="skip-link">Skip to main content</a>
+        <HolidayNotice />
         <AnnouncementBar />
         <SiteHeader />
         <CartDrawer />
