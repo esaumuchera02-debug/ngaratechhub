@@ -33,6 +33,15 @@ export function CartItemList({ items, highlightId, roomy = false }: { items: Car
               </ul>
             )}
 
+            {roomy && i.printOrder?.attachments && i.printOrder.attachments.length > 0 && (
+              <div className="mt-3 rounded-lg border bg-background p-3">
+                <p className="text-xs font-semibold">Attached print files</p>
+                <ul className="mt-2 space-y-1.5 text-xs text-muted-foreground">
+                  {i.printOrder.attachments.map((file) => <li key={file.path} className="flex items-center justify-between gap-3"><span className="min-w-0 truncate">{file.name}</span><span className="shrink-0 tabular-nums">{(file.size / 1024 / 1024).toFixed(1)} MB</span></li>)}
+                </ul>
+              </div>
+            )}
+
             {roomy && i.lines && i.lines.length > 0 && (
               <dl className="mt-3 space-y-1.5 rounded-lg bg-surface px-3.5 py-3 text-sm">
                 {i.lines.map((l) => (
