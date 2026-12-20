@@ -1348,3 +1348,61 @@ html.dark .account-portal a.bg-primary,
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* Lightweight seasonal motion: drifting hero snow and softly twinkling stars. */
+.holiday-announcement > span:first-child,
+.holiday-announcement > span:last-child {
+  display: inline-block;
+  flex: 0 0 auto;
+  animation: holiday-twinkle 2.8s ease-in-out infinite;
+}
+.holiday-announcement > span:last-child { animation-delay: 1.4s; }
+@keyframes holiday-twinkle {
+  0%, 100% { opacity: .65; transform: scale(.92) rotate(-5deg); }
+  50% { opacity: 1; transform: scale(1.12) rotate(5deg); }
+}
+.holiday-theme #main-content > div > section:first-child::before,
+.holiday-theme #main-content > div > section:first-child::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-repeat: repeat;
+  will-change: background-position;
+}
+.holiday-theme #main-content > div > section:first-child::before {
+  opacity: .42;
+  background-image:
+    radial-gradient(2px 2px at 24px 36px, rgb(255 255 255 / 90%) 98%, transparent),
+    radial-gradient(2px 2px at 118px 92px, rgb(255 255 255 / 75%) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 190px 18px, rgb(255 255 255 / 85%) 98%, transparent);
+  background-size: 220px 150px;
+  animation: holiday-snow-drift 16s linear infinite;
+}
+.holiday-theme #main-content > div > section:first-child::after {
+  opacity: .24;
+  background-image:
+    radial-gradient(2.5px 2.5px at 64px 70px, rgb(255 255 255 / 90%) 98%, transparent),
+    radial-gradient(1.5px 1.5px at 168px 128px, rgb(255 255 255 / 80%) 98%, transparent);
+  background-size: 260px 190px;
+  animation: holiday-snow-drift 25s linear infinite reverse;
+}
+.holiday-theme #main-content > div > section:first-child > .container-site {
+  position: relative;
+  z-index: 1;
+}
+@keyframes holiday-snow-drift {
+  from { background-position: 0 -150px; }
+  to { background-position: 40px 300px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .holiday-announcement > span:first-child,
+  .holiday-announcement > span:last-child,
+  .holiday-theme #main-content > div > section:first-child::before,
+  .holiday-theme #main-content > div > section:first-child::after {
+    animation: none !important;
+    will-change: auto;
+  }
+}
