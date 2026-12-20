@@ -28,5 +28,33 @@ export const getAdminShopOrders = createServerFn({ method: "GET" })
       });
       throw new Error("We couldn't load shop orders. Please refresh and try again.");
     }
-    return data ?? [];
+    const orders = data ?? [];
+    if (!orders.length) return orders;
+
+    // Payment receipts live in mpesa_payments, not on the orders row. Attach the
+    // latest successful Safaricom receipt to each order for the admin workspace.
+    const orderIds = orders.map((order) => order.id);
+    const { data: payments, error: paymentsError } = await supabaseAdmin
+      .from("mpesa_payments")
+      .select("order_id,mpesa_receipt_number,status,transaction_date,created_at")
+      .in("order_id", orderIds)
+      .eq("status", "success")
+      .order("created_at", { ascending: false });
+    if (paymentsError) {
+      console.error("[ADMIN] Could not load M-PESA receipt details", {
+        code: paymentsError.code,
+        message: paymentsError.message,
+      });
+      return orders;
+    }
+    const receiptByOrder = new Map<string, string>();
+    for (const payment of payments ?? []) {
+      if (payment.mpesa_receipt_number && !receiptByOrder.has(payment.order_id)) {
+        receiptByOrder.set(payment.order_id, payment.mpesa_receipt_number);
+      }
+    }
+    return orders.map((order) => ({
+      ...order,
+      mpesa_receipt_number: receiptByOrder.get(order.id) ?? null,
+    }));
   });

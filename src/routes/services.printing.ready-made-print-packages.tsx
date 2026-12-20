@@ -1,9 +1,12 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, BriefcaseBusiness, GraduationCap, Megaphone, MessageCircle, Rocket } from "lucide-react";
+import { ArrowLeft, ArrowRight, BriefcaseBusiness, CheckCircle2, FileUp, GraduationCap, Megaphone, MessageCircle, Rocket, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { waLink } from "@/lib/business";
 import { pageHead, SITE_URL, pexelsShare, localBusinessJsonLd } from "@/lib/seo";
+import { supabase } from "@/integrations/supabase/client";
+import { createPrintUploadSession, submitPrintOrder } from "@/lib/print-orders.functions";
+import { toast } from "sonner";
 
 const PACKAGES = [
   { name: "Startup Branding Kit", audience: "For new businesses", description: "Bring your core identity and first customer-facing materials together.", icon: Rocket, includes: ["Business cards", "Letterhead artwork", "Logo or brand artwork consultation", "Social profile artwork"] },
@@ -74,6 +77,15 @@ function ReadyMadePrintPackagesPage() {
   const [quantities, setQuantities] = useState("");
   const [changes, setChanges] = useState("");
   const [deadline, setDeadline] = useState("");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [ageGuardianConfirmed, setAgeGuardianConfirmed] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [submitted, setSubmitted] = useState<{ reference: string; trackingUrl: string } | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
   const message = useMemo(() => [
     "Hello Ngara Tech Hub, I would like a quotation for a ready-made print package.",
     `Package: ${selected}`,
@@ -83,6 +95,61 @@ function ReadyMadePrintPackagesPage() {
     "",
     "Please confirm the item specifications, total price and production turnaround before I place the order.",
   ].filter(Boolean).join("\n"), [selected, quantities, changes, deadline]);
+
+  const addFiles = (list: FileList | null) => {
+    setSubmitError("");
+    if (!list) return;
+    const next = [...files];
+    for (const file of Array.from(list)) {
+      const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+      if (!["pdf", "jpg", "jpeg", "png", "docx", "ai", "psd"].includes(ext)) { setSubmitError(`${file.name}: use PDF, JPG, PNG, DOCX, AI or PSD.`); continue; }
+      if (file.size <= 0 || file.size > 50 * 1024 * 1024) { setSubmitError(`${file.name}: each file must be smaller than 50MB.`); continue; }
+      if (next.length >= 5) { setSubmitError("You can attach up to 5 files."); break; }
+      if (!next.some((existing) => existing.name === file.name && existing.size === file.size && existing.lastModified === file.lastModified)) next.push(file);
+    }
+    setFiles(next);
+    if (fileRef.current) fileRef.current.value = "";
+  };
+
+  const submitQuote = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (submitting) return;
+    setSubmitError("");
+    if (!ageGuardianConfirmed) { setSubmitError("Please confirm the adult or parent/guardian declaration."); return; }
+    if (!name.trim() || !phone.trim() || !email.trim()) { setSubmitError("Complete your name, phone number and email address."); return; }
+    setSubmitting(true);
+    const uploadedPaths: string[] = [];
+    try {
+      const session = await createPrintUploadSession({ data: {} });
+      const attachments: { path: string; name: string; size: number; type: string }[] = [];
+      const mimeTypes: Record<string, string> = {
+        pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png",
+        docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        ai: "application/postscript", psd: "image/vnd.adobe.photoshop",
+      };
+      for (const file of files) {
+        const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g, "-").slice(-100) || "artwork";
+        const path = `incoming/${session.uploadFolder}/${crypto.randomUUID()}-${safeName}`;
+        const type = file.type || mimeTypes[file.name.split(".").pop()?.toLowerCase() ?? ""] || "application/octet-stream";
+        const { error: uploadError } = await supabase.storage.from("print-order-files").upload(path, file, { contentType: type, upsert: false });
+        if (uploadError) throw new Error(`Could not upload ${file.name}: ${uploadError.message}`);
+        uploadedPaths.push(path);
+        attachments.push({ path, name: file.name, size: file.size, type });
+      }
+      const result = await submitPrintOrder({ data: {
+        name: name.trim(), phone: phone.trim(), email: email.trim(), service: "Ready-Made Print Packages",
+        details: message, attachments, uploadFolder: session.uploadFolder, uploadToken: session.uploadToken, ageGuardianConfirmed: true,
+      } });
+      setSubmitted({ reference: result.reference, trackingUrl: result.trackingUrl });
+      setFiles([]);
+      toast.success("Package quotation request submitted.");
+    } catch (cause) {
+      if (uploadedPaths.length) await supabase.storage.from("print-order-files").remove(uploadedPaths);
+      setSubmitError(cause instanceof Error ? cause.message : "We couldn't submit your package quotation. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <main className="container-site pb-16 pt-6 md:pt-10">
@@ -137,24 +204,47 @@ function ReadyMadePrintPackagesPage() {
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">Select a package and tell us what you need changed. Your choices are added to a WhatsApp message so our team can confirm the exact specification and price.</p>
           </div>
           <div className="space-y-4">
-            <label className="block text-sm font-semibold">Package
-              <select value={selected} onChange={(event) => setSelected(event.target.value)} className="mt-2 h-12 w-full rounded-lg border bg-background px-3 font-normal">
-                {PACKAGES.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
-              </select>
-            </label>
-            <label className="block text-sm font-semibold">Quantities (optional)
-              <input value={quantities} onChange={(event) => setQuantities(event.target.value.slice(0, 240))} maxLength={240} placeholder="e.g. 200 cards, 100 flyers" className="mt-2 h-12 w-full rounded-lg border bg-background px-3 font-normal" />
-            </label>
-            <label className="block text-sm font-semibold">Changes or extra items (optional)
-              <textarea value={changes} onChange={(event) => setChanges(event.target.value.slice(0, 1000))} maxLength={1000} rows={4} placeholder="e.g. Change the flyer size, add folders, or use a different paper finish." className="mt-2 w-full rounded-lg border bg-background px-3 py-3 font-normal" />
-            </label>
-            <label className="block text-sm font-semibold">When do you need it? (optional)
-              <input value={deadline} onChange={(event) => setDeadline(event.target.value.slice(0, 120))} maxLength={120} placeholder="e.g. By 20 January" className="mt-2 h-12 w-full rounded-lg border bg-background px-3 font-normal" />
-            </label>
-            <Button asChild className="h-12 w-full bg-whatsapp text-whatsapp-foreground hover:bg-whatsapp/90">
-              <a href={waLink(message)} target="_blank" rel="noreferrer"><MessageCircle className="mr-2 h-4 w-4" /> Send package enquiry on WhatsApp</a>
-            </Button>
-            <p className="text-xs text-muted-foreground">This sends an enquiry only. We will confirm availability, final contents, price and timing before accepting the order.</p>
+            {submitted ? <div className="rounded-xl border bg-card p-5 text-center">
+              <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" />
+              <h3 className="mt-3 font-bold">Quotation request received</h3>
+              <p className="mt-2 text-sm text-muted-foreground">Reference: <strong className="text-foreground">{submitted.reference}</strong>. Your package requirements and files are with our team.</p>
+              <a href={submitted.trackingUrl} className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground">Track quotation request</a>
+            </div> : <form onSubmit={(event) => void submitQuote(event)} className="space-y-4">
+              <label className="block text-sm font-semibold">Package
+                <select value={selected} onChange={(event) => setSelected(event.target.value)} className="mt-2 h-12 w-full rounded-lg border bg-background px-3 font-normal">
+                  {PACKAGES.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
+                </select>
+              </label>
+              <label className="block text-sm font-semibold">Quantities (optional)
+                <input value={quantities} onChange={(event) => setQuantities(event.target.value.slice(0, 240))} maxLength={240} placeholder="e.g. 200 cards, 100 flyers" className="mt-2 h-12 w-full rounded-lg border bg-background px-3 font-normal" />
+              </label>
+              <label className="block text-sm font-semibold">Changes or extra items (optional)
+                <textarea value={changes} onChange={(event) => setChanges(event.target.value.slice(0, 1000))} maxLength={1000} rows={4} placeholder="e.g. Change the flyer size, add folders, or use a different paper finish." className="mt-2 w-full rounded-lg border bg-background px-3 py-3 font-normal" />
+              </label>
+              <label className="block text-sm font-semibold">When do you need it? (optional)
+                <input value={deadline} onChange={(event) => setDeadline(event.target.value.slice(0, 120))} maxLength={120} placeholder="e.g. By 20 January" className="mt-2 h-12 w-full rounded-lg border bg-background px-3 font-normal" />
+              </label>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block text-sm font-semibold">Full name<input required value={name} onChange={(event) => setName(event.target.value)} maxLength={100} autoComplete="name" className="mt-2 h-11 w-full rounded-lg border bg-background px-3 font-normal" /></label>
+                <label className="block text-sm font-semibold">Phone / WhatsApp<input required value={phone} onChange={(event) => setPhone(event.target.value)} maxLength={20} type="tel" autoComplete="tel" className="mt-2 h-11 w-full rounded-lg border bg-background px-3 font-normal" /></label>
+                <label className="block text-sm font-semibold sm:col-span-2">Email address<input required value={email} onChange={(event) => setEmail(event.target.value)} maxLength={255} type="email" autoComplete="email" className="mt-2 h-11 w-full rounded-lg border bg-background px-3 font-normal" /></label>
+              </div>
+              <div className="grid gap-2">
+                <div><p className="text-sm font-semibold">Artwork and reference files (optional)</p><p className="mt-1 text-xs text-muted-foreground">PDF, JPG, PNG, DOCX, AI or PSD · up to 5 files · 50MB each.</p></div>
+                <input ref={fileRef} type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.docx,.ai,.psd" className="sr-only" onChange={(event) => addFiles(event.target.files)} />
+                <button type="button" onClick={() => fileRef.current?.click()} className="flex min-h-16 w-full items-center justify-center gap-2 rounded-lg border border-dashed bg-background px-4 py-3 text-sm font-semibold hover:border-primary"><FileUp className="h-5 w-5" />Attach files</button>
+                {files.length > 0 && <ul className="grid gap-2">{files.map((file, index) => <li key={file.name + file.size + file.lastModified} className="flex items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm"><span className="min-w-0 truncate">{file.name} <span className="text-xs text-muted-foreground">· {(file.size / 1024 / 1024).toFixed(1)} MB</span></span><button type="button" aria-label={`Remove ${file.name}`} onClick={() => setFiles((old) => old.filter((_, i) => i !== index))} className="rounded p-1 text-muted-foreground hover:bg-muted"><Trash2 className="h-4 w-4" /></button></li>)}</ul>}
+              </div>
+              <label className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><input type="checkbox" required checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I confirm I am 18 or older, or I am the parent/guardian submitting this request and consenting to processing the information and files needed for this job.</span></label>
+              {submitError && <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{submitError}</p>}
+              <div className="grid gap-2 sm:grid-cols-2">
+                <Button type="submit" disabled={submitting} className="h-12 w-full">{submitting ? "Uploading & submitting…" : "Submit for Quotation"}</Button>
+                <Button asChild variant="outline" className="h-12 w-full">
+                  <a href={waLink(message + (files.length ? "\n\nFiles I will attach in this WhatsApp chat: " + files.map((file) => file.name).join(", ") : "\n\nI will attach my artwork in this WhatsApp chat."))} target="_blank" rel="noreferrer"><MessageCircle className="mr-2 h-4 w-4" /> Request quote on WhatsApp</a>
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground">Submitting an enquiry does not charge you or start production. Your files are stored privately for authorised staff to review.</p>
+            </form>}
           </div>
         </div>
       </section>
