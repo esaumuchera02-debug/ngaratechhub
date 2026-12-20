@@ -9,7 +9,7 @@ const audCorporate = PHOTOS.audPrintCorporate;
 const audPublic = PHOTOS.audPrintPublic;
 import { AudienceGrid } from "@/components/site/AudienceGrid";
 import { FeatureList } from "@/components/site/FeatureList";
-import { PrintJobBuilder } from "@/components/site/PrintJobBuilder";
+import { BulkCalculator } from "@/components/site/BulkCalculator";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { BUSINESS, waLink } from "@/lib/business";
@@ -162,8 +162,8 @@ function BulkPrintingPage() {
         </div>
       </section>
 
-      <section className="container-site pb-8"><div className="max-w-3xl"><h2 className="display text-3xl md:text-4xl">Get a quote for your exact print job</h2><p className="mt-3 text-muted-foreground">Tell us the number of pages or copies, print type, sides and finishing. Send your file on WhatsApp and our team will confirm the price and pickup time before printing.</p></div></section>
-      <PrintJobBuilder />
+      <section className="container-site pb-8"><div className="max-w-3xl"><h2 className="display text-3xl md:text-4xl">Configure and order your exact print job</h2><p className="mt-3 text-muted-foreground">Choose pages, copies, print type, paper, sides and binding. See your live price, attach your files and continue to secure M-PESA checkout or send the exact specifications on WhatsApp.</p></div></section>
+      <BulkCalculator service="Bulk Printing" />
 
       <section className="container-site pb-20">
         <div className="rounded-lg border bg-card p-8 md:p-10">
