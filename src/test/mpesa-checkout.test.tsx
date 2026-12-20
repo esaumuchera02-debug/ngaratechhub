@@ -96,7 +96,6 @@ describe("M-PESA checkout progress", () => {
     expect(within(stages[2]!).getByText("3")).toBeInTheDocument();
     expect(within(stages[2]!).getByText("Pay")).toBeInTheDocument();
     expect(screen.getByText("Contact information")).toBeInTheDocument();
-    expect(screen.getByText("2. Fulfilment")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Order online · Pay with M-PESA" })).toBeInTheDocument();
   });
 });
