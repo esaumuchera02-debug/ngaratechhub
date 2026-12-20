@@ -96,8 +96,8 @@ describe("M-PESA checkout progress", () => {
     expect(within(stages[2]!).getByText("3")).toBeInTheDocument();
     expect(within(stages[2]!).getByText("Pay")).toBeInTheDocument();
     expect(screen.getByText("Contact information")).toBeInTheDocument();
-    expect(screen.getByText("2. Fulfilment")).toBeInTheDocument();
-    expect(screen.getByText("3. Pay with M-PESA")).toBeInTheDocument();
+    expect(screen.getByText("Fulfilment")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Order online · Pay with M-PESA" })).toBeInTheDocument();
   });
 });
 
@@ -111,9 +111,10 @@ describe("M-PESA checkout status feedback", () => {
     fireEvent.click(screen.getByRole("button", { name: /Delivery Fee confirmed separately/ }));
     fireEvent.change(screen.getByLabelText("Area / zone *"), { target: { value: "other_nairobi" } });
     fireEvent.change(screen.getByLabelText("Delivery address *"), { target: { value: "Apt 4, Jade Residency, Parklands" } });
+    expect(screen.getByText("Delivery fee confirmed separately")).toBeInTheDocument();
+    expect(screen.getByText((_, element) => element?.textContent?.includes("Our team will confirm your delivery fee and timing with you on WhatsApp or by phone before dispatch.") ?? false)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
     expect(screen.getByText("Quoted separately — not included in M-PESA")).toBeInTheDocument();
-    expect(screen.getByText(/Our team will confirm your delivery fee and timing with you on WhatsApp or by phone before dispatch/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Pay KES 600 via M-PESA STK" })).toBeEnabled();
     expect(screen.getByText(/By completing your payment, you agree to our/)).toBeInTheDocument();
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pay KES 600 via M-PESA STK" })); await Promise.resolve(); });
