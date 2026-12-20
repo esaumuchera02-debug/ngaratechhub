@@ -62,15 +62,15 @@ function Index() {
         <div className="container-site flex w-full items-center py-9 sm:py-12 md:min-h-[580px] md:py-14">
           <div className="fade-up w-full max-w-2xl">
             <div className="mb-4 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border bg-background/85 px-3 py-2 text-xs font-semibold shadow-sm">
-              <OpenStatus className="text-foreground" />
-              <span className="text-muted-foreground">· 9:00 AM–7:00 PM · Highlands Plaza, Ngara (Opposite Qwetu)</span>
+              <span className="text-destructive">Holiday closure · Reopening January 4, 2027</span>
+              <span className="text-muted-foreground">· Highlands Plaza, Ngara (Opposite Qwetu)</span>
             </div>
             <p className="eyebrow">Ngara Tech Hub · Ngara, Nairobi</p>
             <h1 className="display mt-3 max-w-2xl text-[2.5rem] leading-[1.05] sm:mt-4 sm:text-5xl md:text-6xl lg:text-7xl">
               Fast Printing. Fair Bulk Rates. Everyday Tech<span className="text-brand">.</span>
             </h1>
             <p className="mt-5 max-w-xl text-base text-muted-foreground sm:mt-6 sm:text-lg">
-              From assignments and business documents to binding, lamination and phone accessories, get what you need at Ngara Tech Hub. Walk in for while-you-wait prints or send your file ahead.
+              We’re taking a short holiday break and will reopen on January 4, 2027. Explore our printing services and phone accessories online, and we’ll be ready to serve you when we return.
             </p>
             <div className="mt-7 grid gap-3 sm:flex sm:flex-wrap">
               <Button asChild size="lg" className="h-12 w-full sm:h-11 sm:w-auto">
