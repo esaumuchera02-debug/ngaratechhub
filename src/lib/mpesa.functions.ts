@@ -427,6 +427,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     }
     const snapshot = data.items.map((item) => {
       if (item.printOrder) {
+        const attachments = verifiedPrintAttachments.get(item.id) ?? [];
         if (item.printOrder.bulkJob) {
           const serviceKey = item.printOrder.serviceKey;
           if (serviceKey !== "Bulk Printing" && serviceKey !== "Bulk Photocopying") throw new Error("Bulk calculator pricing is only valid for bulk printing and photocopying.");
