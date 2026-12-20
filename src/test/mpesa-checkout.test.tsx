@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MpesaStkCheckout } from "@/components/site/MpesaStkCheckout";
 import { CartProvider, type CartItem } from "@/lib/cart";
@@ -87,9 +87,14 @@ describe("M-PESA checkout progress", () => {
   it("keeps the three checkout stages in the same order as their section labels", () => {
     render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
     const progress = screen.getByRole("list", { name: "Checkout progress" });
-    expect(progress).toHaveTextContent("1 Contact");
-    expect(progress).toHaveTextContent("2 Delivery");
-    expect(progress).toHaveTextContent("3 Pay");
+    const stages = within(progress).getAllByRole("listitem");
+    expect(stages).toHaveLength(3);
+    expect(within(stages[0]!).getByText("1")).toBeInTheDocument();
+    expect(within(stages[0]!).getByText("Contact")).toBeInTheDocument();
+    expect(within(stages[1]!).getByText("2")).toBeInTheDocument();
+    expect(within(stages[1]!).getByText("Delivery")).toBeInTheDocument();
+    expect(within(stages[2]!).getByText("3")).toBeInTheDocument();
+    expect(within(stages[2]!).getByText("Pay")).toBeInTheDocument();
     expect(screen.getByText("Contact information")).toBeInTheDocument();
     expect(screen.getByText("2. Fulfilment")).toBeInTheDocument();
     expect(screen.getByText("3. Pay with M-PESA")).toBeInTheDocument();
@@ -103,6 +108,7 @@ describe("M-PESA checkout status feedback", () => {
     fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "delivery@example.com" } });
     fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
+    fireEvent.click(screen.getByRole("button", { name: /Delivery Fee confirmed separately/ }));
     fireEvent.change(screen.getByLabelText("Area / zone *"), { target: { value: "other_nairobi" } });
     fireEvent.change(screen.getByLabelText("Delivery address *"), { target: { value: "Apt 4, Jade Residency, Parklands" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));

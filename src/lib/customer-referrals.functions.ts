@@ -44,6 +44,7 @@ export const getMyReferralCode = createServerFn({ method: "GET" })
     const existing = await referrals.from("customer_referrals")
       .select("referral_code")
       .eq("referrer_phone", identity.phone)
+      .eq("status", "available")
       .is("referred_phone", null)
       .is("referred_email", null)
       // Older deployments may contain duplicate seed rows from before the
@@ -65,6 +66,7 @@ export const getMyReferralCode = createServerFn({ method: "GET" })
       const legacy = await referrals.from("customer_referrals")
         .select("id,referral_code")
         .eq("referrer_email", identity.email)
+        .eq("status", "available")
         .is("referred_email", null).is("referred_phone", null)
         .order("created_at", { ascending: true }).limit(1).maybeSingle();
       if (legacy.error) {
