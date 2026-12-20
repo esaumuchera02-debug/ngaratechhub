@@ -342,7 +342,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               <h3 className="mb-4 text-base font-semibold">Contact information</h3>
               <p className="mb-4 text-xs text-muted-foreground">Have an account? <a href="/account" className="font-semibold underline underline-offset-2">Sign in</a> to fill this in for you.</p>
               <fieldset className="space-y-3 border-0 p-0 sm:rounded-lg sm:border sm:p-3">
-          <legend className="px-1 text-sm font-semibold">2. Contact details</legend>
+          <legend className="px-1 text-sm font-semibold">Contact details</legend>
           <div className="space-y-1.5"><Label htmlFor="mpesa-customer-name">Your name</Label><Input id="mpesa-customer-name" autoComplete="name" value={name} onChange={(event) => setName(event.target.value)} maxLength={100} required className="h-12 px-4" /></div>
           <div className="space-y-1.5"><Label htmlFor="mpesa-customer-email">Email address (for your order invoice and receipt)</Label><Input id="mpesa-customer-email" type="email" autoComplete="email" value={email} onChange={(event) => { setEmail(event.target.value); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setFirstOrderDiscountUnavailable(false); }} maxLength={255} required className="h-12 px-4" /></div>
           <div className="space-y-1.5"><Label htmlFor="mpesa-customer-phone">M-PESA phone number</Label><Input id="mpesa-customer-phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="07XX XXX XXX or +254 7XX XXX XXX" value={phone} onChange={(event) => { setPhone(event.target.value); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setEmailCode(""); setFirstOrderDiscountUnavailable(false); }} required className="h-12 px-4" />{(() => { try { normalizeKenyanPhone(phone); return <p className="flex items-center gap-1 text-xs font-semibold text-green-700 dark:text-emerald-400"><CircleCheck className="h-3.5 w-3.5" /> Safaricom M-PESA number ready</p>; } catch { return phone.trim().length >= 10 ? <p className="text-xs text-destructive">Enter a valid Kenyan number starting 07, 01, 254 or +254.</p> : <p className="text-xs text-muted-foreground">Accepts 07XX, 01XX, 254 or +254 formats.</p>; } })()}</div>
@@ -355,7 +355,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             <section className="rounded-xl border p-4 sm:p-5">
               <h3 className="mb-4 text-base font-semibold">Delivery</h3>
               <fieldset className="space-y-2 border-0 border-t py-3 sm:rounded-lg sm:border sm:p-3">
-            <legend className="px-1 text-sm font-semibold">1. Fulfilment</legend>
+            <legend className="px-1 text-sm font-semibold">2. Fulfilment</legend>
             <p className="text-xs text-muted-foreground">{hasPrinting ? "Printing orders use shop pickup for online payment. Arrange delivery with our team on WhatsApp after the job is confirmed." : "Choose free shop pickup or delivery. Delivery charges are confirmed separately before dispatch."}</p>
             <div className="grid grid-cols-2 gap-2">
               <button type="button" onClick={() => { setFulfilment("pickup"); setMessage(""); }} aria-pressed={fulfilment === "pickup"} className={`rounded-lg border p-3 text-left transition-colors ${fulfilment === "pickup" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
