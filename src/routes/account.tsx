@@ -281,10 +281,17 @@ function CustomerAccountPage() {
             try {
               const applied = await applyReferralCode({ data: { code: incomingCode }, headers: referralHeaders });
               setReferralNotice(applied.message);
+              // A returned result is definitive (applied, already used, invalid,
+              // or not eligible), so it is safe to clear the pending code.
+              window.localStorage.removeItem("nth_referral_code");
             } catch (applyError) {
-              setReferralNotice(applyError instanceof Error ? applyError.message : "Referral could not be applied.");
+              // Keep the code when the request throws: temporary network or
+              // server errors must not silently destroy a customer's referral.
+              setReferralNotice(
+                (applyError instanceof Error ? applyError.message : "Referral could not be applied.") +
+                " Your referral code has been saved so you can retry."
+              );
             }
-            window.localStorage.removeItem("nth_referral_code");
           } else {
             setReferralNotice("Verify the mobile number on your account before applying a referral code.");
             window.localStorage.setItem("nth_referral_code", incomingCode);
