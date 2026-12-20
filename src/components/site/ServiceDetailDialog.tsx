@@ -7,6 +7,8 @@ import {
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { createPrintUploadSession } from "@/lib/print-orders.functions";
 import { BulkDocumentEditor } from "./BulkDocumentEditor";
 import { PrintOptionHelp } from "./PrintOptionHelp";
 import {
@@ -20,7 +22,6 @@ import { useCart } from "@/lib/cart";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { BulkCalculator } from "./BulkCalculator";
 import { BulkScanningCalculator } from "./BulkScanningCalculator";
-import { PrintOrderForm } from "./PrintOrderForm";
 import { BulkSavingsComparison } from "./BulkSavingsComparison";
 import { ServiceLocalFaq } from "./ServiceLocalFaq";
 
@@ -61,7 +62,7 @@ export function ServiceOrderPage({ service }: { service: ShowcaseService }) {
   if (!d) return null;
   if (service.name === "Bulk Printing" || service.name === "Bulk Photocopying") return <><BulkPrintingCalculatorPage service={service} /><ServiceLocalFaq serviceName={service.name} /></>;
   if (service.name === "Bulk Scanning") return <><BulkScanningPage /><ServiceLocalFaq serviceName={service.name} /></>;
-  return <><div className="container-site pb-12"><DetailBody key={service.name} service={service} d={d} onClose={() => {}} page />{service.name !== "Document Printing" && <div className="mt-10"><PrintOrderForm service={service.name} /></div>}</div><ServiceLocalFaq serviceName={service.name} /></>;
+  return <><div className="container-site pb-12"><DetailBody key={service.name} service={service} d={d} onClose={() => {}} page /></div><ServiceLocalFaq serviceName={service.name} /></>;
 }
 
 function BulkPrintingCalculatorPage({ service }: { service: ShowcaseService }) {
@@ -134,7 +135,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
   const [zone, setZone] = useState<string | undefined>();
   const [date, setDate] = useState("");
   const [artwork, setArtwork] = useState<ArtworkMode>("later");
-  const [file, setFile] = useState<{ name: string; size: number } | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const [fileError, setFileError] = useState("");
   const [binding, setBinding] = useState(d.binding?.[0]?.label);
   const [boundCopies, setBoundCopies] = useState(1);
@@ -152,7 +153,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
   const setQ = (n: number) => setQty(Math.min(100000, Math.max(d.minimumQuantity ?? 1, Math.round(n) || d.minimumQuantity || 1)));
   const state = {
     selected, quantity: qty, turnaround, zone, date: zone ? date || undefined : undefined,
-    artwork, fileName: artwork === "ready" ? file?.name : undefined, binding, boundCopies, notes,
+    artwork, fileName: artwork === "ready" && files.length ? files.map((f) => f.name).join(", ") : undefined, binding, boundCopies, notes,
     laminate, laminatedSheets: lamSheets, documents: d.documents ? documents : undefined,
     size: d.customSize && sizeW && sizeH ? `${sizeW} × ${sizeH} cm` : undefined,
   };
@@ -171,33 +172,67 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
     if (rush && turnaround === "rush" && !turnaroundAllowed(rush, id)) setTurnaround("express");
   };
 
-  const onFile = (f: File | undefined) => {
+  const onFiles = (list: FileList | null) => {
     setFileError("");
-    if (!f) return;
-    const ext = f.name.split(".").pop()?.toLowerCase() ?? "";
-    if (!ARTWORK_TYPES.includes(ext)) return setFileError("Please choose a PDF, AI, PSD, JPG or PNG file.");
-    if (f.size > ARTWORK_MAX_BYTES) return setFileError("That file is over 50MB — send it on WhatsApp instead.");
-    setFile({ name: f.name, size: f.size });
-    setArtwork("ready");
+    if (!list) return;
+    const next = [...files];
+    for (const f of Array.from(list)) {
+      const ext = f.name.split(".").pop()?.toLowerCase() ?? "";
+      if (![...ARTWORK_TYPES, "docx"].includes(ext)) { setFileError(`${f.name}: use PDF, JPG, PNG, DOCX, AI or PSD files.`); continue; }
+      if (f.size <= 0 || f.size > ARTWORK_MAX_BYTES) { setFileError(`${f.name}: each file must be smaller than 50MB.`); continue; }
+      if (next.length >= 5) { setFileError("You can attach up to 5 files."); break; }
+      if (!next.some((existing) => existing.name === f.name && existing.size === f.size && existing.lastModified === f.lastModified)) next.push(f);
+    }
+    setFiles(next);
+    if (next.length) setArtwork("ready");
+    if (fileRef.current) fileRef.current.value = "";
   };
 
-  const addToCart = () => {
+  const addToCart = async () => {
     // Guard against double taps adding the same order twice.
     if (addingRef.current || !orderValid) return;
     addingRef.current = true;
     setAdding(true);
-    cart.add({
-      id: `svc-${service.name}-${Date.now()}`,
-      name: `${service.name} — ${qty.toLocaleString("en-KE")} ${d.documents ? "pages" : qty === 1 ? d.unit : d.units}`,
-      price: hasPrice ? quote.total : null,
-      details: orderDetails(d, state),
-      pending: quote.pending.length ? quote.pending : undefined,
-      lines: quote.lines,
-      printOrder: { serviceKey: service.name, state },
-    });
-    onClose();
-    toast.success("Printing order added to cart", { action: { label: "Continue browsing", onClick: () => { void navigate({ to: "/services" }); } } });
-    void navigate({ to: "/cart" });
+    const uploadedPaths: string[] = [];
+    try {
+      let uploaded: { attachments?: { path: string; name: string; size: number; type: string }[]; uploadFolder?: string; uploadToken?: string } = {};
+      if (files.length) {
+        const session = await createPrintUploadSession({ data: {} });
+        const attachments: { path: string; name: string; size: number; type: string }[] = [];
+        for (const f of files) {
+          const safeName = f.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g, "-").slice(-100) || "artwork";
+          const path = `incoming/${session.uploadFolder}/${crypto.randomUUID()}-${safeName}`;
+          const mimeByExtension: Record<string, string> = {
+            pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png",
+            docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            ai: "application/postscript", psd: "image/vnd.adobe.photoshop",
+          };
+          const type = f.type || mimeByExtension[f.name.split(".").pop()?.toLowerCase() ?? ""] || "application/octet-stream";
+          const { error } = await supabase.storage.from("print-order-files").upload(path, f, { contentType: type, upsert: false });
+          if (error) throw new Error(`Could not upload ${f.name}: ${error.message}`);
+          uploadedPaths.push(path);
+          attachments.push({ path, name: f.name, size: f.size, type });
+        }
+        uploaded = { attachments, uploadFolder: session.uploadFolder, uploadToken: session.uploadToken };
+      }
+      cart.add({
+        id: `svc-${service.name}-${Date.now()}`,
+        name: `${service.name} — ${qty.toLocaleString("en-KE")} ${d.documents ? "pages" : qty === 1 ? d.unit : d.units}`,
+        price: hasPrice ? quote.total : null,
+        details: orderDetails(d, state),
+        pending: quote.pending.length ? quote.pending : undefined,
+        lines: quote.lines,
+        printOrder: { serviceKey: service.name, state, ...uploaded },
+      });
+      onClose();
+      toast.success("Printing order added to cart", { action: { label: "Continue browsing", onClick: () => { void navigate({ to: "/services" }); } } });
+      void navigate({ to: "/cart" });
+    } catch (cause) {
+      if (uploadedPaths.length) await supabase.storage.from("print-order-files").remove(uploadedPaths);
+      toast.error(cause instanceof Error ? cause.message : "Could not upload your print files. Please try again.");
+      addingRef.current = false;
+      setAdding(false);
+    }
   };
 
   const choiceBtn = (on: boolean) =>
@@ -435,18 +470,19 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
                     })}
                   </div>
                   {artwork === "ready" && (
-                    <button type="button" onClick={() => fileRef.current?.click()}
-                      className="mt-3 flex w-full items-start gap-3 rounded-xl border border-dashed bg-card px-4 py-4 text-left transition-colors hover:border-brand hover:bg-brand/5">
-                      <FileUp className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
-                      <span className="min-w-0 text-sm">
-                        <span className="block truncate font-semibold">{file ? file.name : "Upload your design"}</span>
-                        <span className="block text-xs text-muted-foreground">
-                          {file ? `${(file.size / 1024 / 1024).toFixed(1)} MB · tap to change. WhatsApp opens without the file — attach it in the chat.` : "PDF, AI, PSD, JPG or PNG, max 50MB. Or send it later on WhatsApp."}
+                    <>
+                      <button type="button" onClick={() => fileRef.current?.click()}
+                        className="mt-3 flex w-full items-start gap-3 rounded-xl border border-dashed bg-card px-4 py-4 text-left transition-colors hover:border-brand hover:bg-brand/5">
+                        <FileUp className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
+                        <span className="min-w-0 text-sm">
+                          <span className="block truncate font-semibold">{files.length ? `Add or change files (${files.length}/5)` : "Upload your photo or document"}</span>
+                          <span className="block text-xs text-muted-foreground">PDF, JPG, PNG, DOCX, AI or PSD · up to 5 files · 50MB each. WhatsApp orders still need files attached in the chat.</span>
                         </span>
-                      </span>
-                    </button>
+                      </button>
+                      {files.length > 0 && <ul aria-label="Selected print files" className="mt-2 space-y-2">{files.map((f, index) => <li key={f.name + f.size + f.lastModified} className="flex items-center justify-between gap-3 rounded-lg border bg-card px-3 py-2 text-sm"><span className="min-w-0 truncate">{f.name} <span className="text-xs text-muted-foreground">· {(f.size / 1024 / 1024).toFixed(1)} MB</span></span><button type="button" aria-label={`Remove ${f.name}`} onClick={() => setFiles((old) => old.filter((_, i) => i !== index))} className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-destructive"><X className="h-4 w-4" /></button></li>)}</ul>}
+                    </>
                   )}
-                  <input ref={fileRef} type="file" accept=".pdf,.ai,.psd,.jpg,.jpeg,.png" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
+                  <input ref={fileRef} type="file" multiple accept=".pdf,.ai,.psd,.jpg,.jpeg,.png,.docx" className="hidden" onChange={(e) => onFiles(e.target.files)} />
                   {fileError && <p className="mt-2 text-xs font-medium text-destructive">{fileError}</p>}
                   {artwork === "design" && (
                     <p className="mt-3 flex items-start gap-2 rounded-lg bg-brand/10 px-3.5 py-2.5 text-xs text-foreground">
