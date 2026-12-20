@@ -122,7 +122,6 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   }, [applyOrderStatus, order, paymentState]);
 
   const merchandiseSubtotal = items.reduce((sum, item) => sum + (item.price ?? 0) * item.qty, 0);
-  const qualifiesForFreeNairobiDelivery = !hasPrinting && merchandiseSubtotal >= 10_000 && ["ngara_cbd", "other_nairobi"].includes(deliveryZone);
   const estimatedFirstOrderDiscountKes =
     requestFirstOrderDiscount && emailVerified && !firstOrderDiscountUnavailable
       ? Math.round(Math.round(merchandiseSubtotal) * 0.05)
@@ -134,6 +133,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const amountNeedsServerValidation =
     redeemLoyalty || (requestFirstOrderDiscount && !emailVerified);
   const hasPrinting = items.some((item) => !!item.printOrder || item.id.startsWith("svc-"));
+  const qualifiesForFreeNairobiDelivery = !hasPrinting && merchandiseSubtotal >= 10_000 && ["ngara_cbd", "other_nairobi"].includes(deliveryZone);
   const hasAccessories = items.some((item) => !item.printOrder && !item.id.startsWith("svc-"));
   const mixedCart = hasPrinting && hasAccessories;
   const eligible = items.length > 0 && !mixedCart && items.every((item) =>
