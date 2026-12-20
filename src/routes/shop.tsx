@@ -107,7 +107,7 @@ function ShopPage() {
         <img
           src={PHOTOS.audioLifestyle}
           alt="Smiling Black man wearing a black coat and over-ear headphones"
-          className="absolute inset-0 h-full w-full rounded-3xl object-cover object-[72%_center] sm:object-[68%_center] lg:object-[72%_center] xl:object-[70%_center]"
+          className="absolute inset-0 h-full w-full rounded-3xl object-cover object-[72%_center] sm:object-[68%_center] lg:object-[72%_22%] xl:object-[70%_18%]"
           fetchPriority="high"
         />
         <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-gradient-to-r from-black/55 via-black/25 to-transparent sm:from-black/55 sm:via-black/20 sm:to-transparent" />
