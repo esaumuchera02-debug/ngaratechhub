@@ -17,6 +17,7 @@ import { parseRecentlyViewedProductIds, RECENTLY_VIEWED_PRODUCTS_KEY } from "@/l
 import { productSlug, type Product } from "@/lib/products";
 import { ShopWelcomePopup } from "@/components/site/ShopWelcomePopup";
 import { TrustHighlights } from "@/components/site/TrustHighlights";
+import { PHOTOS } from "@/lib/photos";
 
 const categoryIcons = {
   Chargers: Zap,
@@ -109,25 +110,45 @@ function ShopPage() {
     <section className="container-site pb-16 pt-8 md:pt-10">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-primary/5 px-3 py-2 text-xs"><span className="font-bold text-primary">FIRST ORDER? SAVE 5% AT CHECKOUT</span><span className="text-muted-foreground">M-PESA · Card · Store pickup · Nairobi delivery</span></div>
 
+      <section aria-labelledby="shop-hero-title" className="relative isolate mb-8 overflow-hidden rounded-3xl border bg-card shadow-sm">
+        <div className="grid min-h-[390px] md:grid-cols-[1.02fr_0.98fr]">
+          <div className="flex flex-col justify-center p-6 sm:p-9 lg:p-12">
+            <p className="eyebrow">NGARA TECH HUB · SHOP ONLINE</p>
+            <h1 id="shop-hero-title" className="display mt-3 max-w-xl text-3xl leading-tight sm:text-4xl lg:text-[2.75rem]">Sound, Power &amp; Protection for Your Everyday Devices.</h1>
+            <p className="mt-4 max-w-lg text-sm leading-6 text-muted-foreground sm:text-base">Discover phone accessories, chargers, cables, headphones and everyday tech essentials. Visit us at Highlands Plaza, Ngara or order for Nairobi delivery.</p>
+            <div className="relative mt-6 max-w-xl">
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+              <Input value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setSearchFocused(true)} onBlur={() => window.setTimeout(() => setSearchFocused(false), 140)} placeholder="Search products, brands or phone models..." aria-label="Search products" className="h-14 rounded-xl pl-12 pr-11 text-sm shadow-sm" />
+              {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"><X className="h-4 w-4" /></button>}
+              {searchFocused && !q && <div className="absolute left-0 right-0 top-full z-40 mt-2 rounded-xl border bg-card p-3 shadow-xl"><p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Popular searches</p><div className="flex flex-wrap gap-2">{["Oraimo charger","iPhone Type-C cable","Samsung screen protector","Wireless earbuds","Fast charger"].map((term) => <button key={term} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => setQ(term)} className="rounded-full border px-2.5 py-1.5 text-xs font-medium hover:border-primary hover:bg-primary/5">{term}</button>)}</div></div>}
+              {searchFocused && q.trim() && <div className="absolute left-0 right-0 top-full z-40 mt-2 max-h-96 overflow-y-auto rounded-xl border bg-card p-2 shadow-xl">{searchSuggestions.length ? <>{searchSuggestions.map((product) => <Link key={product.id} to="/shop/$productId" params={{ productId: productSlug(product) }} onMouseDown={() => setSearchFocused(false)} className="flex items-center gap-3 rounded-lg p-2 hover:bg-secondary"><span className="h-11 w-11 shrink-0 overflow-hidden rounded-md bg-secondary">{product.image_url ? <img src={product.image_url} alt={product.name} className="h-full w-full object-contain" loading="lazy" /> : <Package className="m-3 h-5 w-5 text-muted-foreground" />}</span><span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold">{product.name}</span><span className="block truncate text-[10px] text-muted-foreground">{productBrand(product)} · {productCategory(product)}</span></span><span className="shrink-0 text-xs font-bold tabular-nums">{product.price == null ? "Ask for price" : `KES ${product.price.toLocaleString("en-KE")}`}</span></Link>)}</> : <div className="p-3 text-xs text-muted-foreground">No matching products yet. Try a shorter search.</div>}</div>}
+            </div>
+            <div className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-xs font-medium text-muted-foreground">
+              <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-primary" /> Walk-in pickup · Highlands Plaza</span>
+              <span className="inline-flex items-center gap-1.5"><Zap className="h-4 w-4 text-primary" /> Same-day Nairobi rider delivery</span>
+              <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-primary" /> Secure M-PESA checkout</span>
+            </div>
+          </div>
+          <div className="relative min-h-[260px] overflow-hidden bg-secondary md:min-h-full">
+            <img src={PHOTOS.audioLifestyle} alt="Smiling Black man enjoying music through over-ear wireless headphones" className="absolute inset-0 h-full w-full object-cover object-center" fetchPriority="high" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent md:bg-gradient-to-l md:from-transparent md:via-transparent md:to-black/5" />
+            <div className="absolute bottom-5 left-5 right-5 flex justify-end sm:bottom-7 sm:left-7 sm:right-7">
+              <span className="rounded-full border border-white/30 bg-black/55 px-4 py-2 text-xs font-semibold text-white shadow-lg backdrop-blur-md">Wireless audio for everyday listening</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <div id="catalogue" className="scroll-mt-24 mt-3">
         <div className="flex flex-col gap-4 border-b pb-5 md:flex-row md:items-end md:justify-between">
-          <div><p className="eyebrow">THE CATALOGUE</p><h1 className="display mt-2 text-2xl md:text-3xl">Shop Phone Accessories in Ngara, Nairobi</h1><p className="mt-1 text-sm text-muted-foreground">Shop phone cases, chargers, cables, screen protectors, earbuds and more at Ngara Tech Hub.</p><h2 className="mt-3 text-base font-semibold">{cat === "All" ? "Find your accessory" : cat}</h2><p className="mt-1 text-sm text-muted-foreground">{filtered.length} {filtered.length === 1 ? "product" : "products"} found</p></div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setSearchFocused(true)} onBlur={() => window.setTimeout(() => setSearchFocused(false), 140)} placeholder="Search products, brands or phone models..." aria-label="Search products" className="h-11 pl-9 pr-9" />
-              {searchFocused && !q && <div className="absolute left-0 right-0 top-full z-30 mt-2 rounded-xl border bg-card p-3 shadow-xl"><p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Popular searches</p><div className="flex flex-wrap gap-2">{["Oraimo charger","iPhone Type-C cable","Samsung screen protector","Wireless earbuds","Fast charger"].map((term) => <button key={term} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => setQ(term)} className="rounded-full border px-2.5 py-1.5 text-xs font-medium hover:border-primary hover:bg-primary/5">{term}</button>)}</div><p className="mt-3 text-[10px] text-muted-foreground">Search real products, brands, colours and compatible phone models.</p></div>}
-              {searchFocused && q.trim() && <div className="absolute left-0 right-0 top-full z-30 mt-2 max-h-96 overflow-y-auto rounded-xl border bg-card p-2 shadow-xl">{searchSuggestions.length ? <><p className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">Matching products</p>{searchSuggestions.map((product) => <Link key={product.id} to="/shop/$productId" params={{ productId: productSlug(product) }} onMouseDown={() => setSearchFocused(false)} className="flex items-center gap-3 rounded-lg p-2 hover:bg-secondary"><span className="h-11 w-11 shrink-0 overflow-hidden rounded-md bg-secondary">{product.image_url ? <img src={product.image_url} alt={product.name} className="h-full w-full object-contain" loading="lazy" /> : <Package className="m-3 h-5 w-5 text-muted-foreground" />}</span><span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold">{product.name}</span><span className="block truncate text-[10px] text-muted-foreground">{productBrand(product)} · {productCategory(product)}</span></span><span className="shrink-0 text-xs font-bold tabular-nums">{product.price == null ? "Ask for price" : `KES ${product.price.toLocaleString("en-KE")}`}</span></Link>)}</> : <div className="p-3 text-xs text-muted-foreground">No matching products yet. Try a shorter search or ask us to confirm availability.</div>}</div>}
-              {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"><X className="h-4 w-4" /></button>}
-            </div>
-            <label className="flex h-11 items-center gap-2 rounded-md border bg-card px-3 text-sm">
-              <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
-              <span className="sr-only">Sort products</span>
-              <select value={sort} onChange={(e) => setSort(e.target.value)} className="min-w-0 bg-transparent font-medium text-foreground outline-none">
-                <option value="newest">Recommended</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name-az">Name: A to Z</option>
-              </select>
-            </label>
-          </div>
+          <div><p className="eyebrow">THE CATALOGUE</p><h2 className="display mt-2 text-2xl md:text-3xl">Explore the catalogue</h2><p className="mt-1 text-sm text-muted-foreground">Browse phone cases, chargers, cables, screen protectors, earbuds and more.</p><p className="mt-3 text-sm font-semibold">{cat === "All" ? "Find your accessory" : cat} <span className="font-normal text-muted-foreground">· {filtered.length} {filtered.length === 1 ? "product" : "products"} found</span></p></div>
+          <label className="flex h-11 items-center gap-2 rounded-md border bg-card px-3 text-sm">
+            <ArrowUpDown className="h-4 w-4 text-muted-foreground" />
+            <span className="sr-only">Sort products</span>
+            <select value={sort} onChange={(e) => setSort(e.target.value)} className="min-w-0 bg-transparent font-medium text-foreground outline-none">
+              <option value="newest">Recommended</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option><option value="name-az">Name: A to Z</option>
+            </select>
+          </label>
         </div>
 
         <div className="sticky top-[4.25rem] z-30 -mx-5 mt-4 border-y bg-background/95 px-5 py-2 shadow-sm backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:shadow-none"><p className="mb-2 hidden text-[11px] font-bold uppercase tracking-wide text-muted-foreground sm:block">Shop by category</p><div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap">{[{label:"All",value:"All"},{label:"Chargers",value:SHOP_CATEGORIES.find((c) => c.toLowerCase().includes("charger")) ?? "Chargers"},{label:"Screen Protectors",value:SHOP_CATEGORIES.find((c) => c.toLowerCase().includes("screen")) ?? "Screen Protectors"},{label:"Cases",value:SHOP_CATEGORIES.find((c) => c.toLowerCase().includes("case")) ?? "Phone Cases"},{label:"Audio",value:SHOP_CATEGORIES.find((c) => c.toLowerCase().includes("ear")) ?? "Earbuds & Earphones"}].map((item) => <button key={item.label} type="button" onClick={() => chooseCategory(item.value)} aria-pressed={cat === item.value} className={"min-h-10 shrink-0 rounded-full border px-4 text-xs font-bold transition " + (cat === item.value ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground")}>{item.label}</button>)}</div></div>
