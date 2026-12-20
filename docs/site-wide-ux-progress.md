@@ -21,9 +21,9 @@ This tracker is the working record for the site-wide UX modernisation requested 
 | Customer sign-in photography | [PR #298](https://github.com/esaumuchera02-debug/ngaratechhub/pull/298) | Code submitted; CI passed; visual preview still required |
 | Printing order method labels | [PR #299](https://github.com/esaumuchera02-debug/ngaratechhub/pull/299) | Code submitted; CI passed |
 | Customer account mobile tabs | [PR #300](https://github.com/esaumuchera02-debug/ngaratechhub/pull/300) | Code submitted; CI passed; visual preview still required |
-| Product quick-view accessibility | [PR #301](https://github.com/esaumuchera02-debug/ngaratechhub/pull/301) | Code submitted; CI passed |\n| Customer account phone-format lookups | [PR #307](https://github.com/esaumuchera02-debug/ngaratechhub/pull/307) | Code submitted; CI lint, tests and production build passed; real account verification still required |\n| Referral code retry safety | [PR #313](https://github.com/esaumuchera02-debug/ngaratechhub/pull/313) | Code submitted; CI pending; preserves saved referral code after a thrown application request |
+| Product quick-view accessibility | [PR #301](https://github.com/esaumuchera02-debug/ngaratechhub/pull/301) | Code submitted; CI passed |\n| Customer account phone-format lookups | [PR #307](https://github.com/esaumuchera02-debug/ngaratechhub/pull/307) | Code submitted; CI lint, tests and production build passed; real account verification still required |\n| Referral code retry safety | [PR #313](https://github.com/esaumuchera02-debug/ngaratechhub/pull/313) | Code submitted; CI lint, tests and production build passed; real referral redemption still requires account verification |
 | WhatsApp cart total clarity | [PR #303](https://github.com/esaumuchera02-debug/ngaratechhub/pull/303) | Code submitted; CI lint, tests and production build passed |
-| Homepage payment-method accuracy | [PR #304](https://github.com/esaumuchera02-debug/ngaratechhub/pull/304) | Code submitted; CI lint, tests and production build passed |
+| Homepage payment-method accuracy | [PR #304](https://github.com/esaumuchera02-debug/ngaratechhub/pull/304) | Code submitted; CI lint, tests and production build passed |\n| Cart pending-price subtotal clarity | [PR #320](https://github.com/esaumuchera02-debug/ngaratechhub/pull/320) | Code submitted; CI lint, tests and production build passed |\n| Checkout step numbering | [PR #321](https://github.com/esaumuchera02-debug/ngaratechhub/pull/321) | Code submitted with regression test; CI pending |
 
 ## Phases and remaining work
 
@@ -63,7 +63,7 @@ This tracker is the working record for the site-wide UX modernisation requested 
 ### Phase 5 — Cart, checkout and payment feedback
 - [x] Refresh stale saved print quotes when the cart is restored.
 - [x] Clarify WhatsApp cart subtotal when any item price/specification is pending (PR #303).
-- [ ] Audit mixed-cart handling, pending specifications, item editing and order summary.
+- [ ] Audit mixed-cart handling, pending specifications, item editing and order summary.\n- [x] Make the priced-only subtotal explicit when cart lines await confirmation (PR #320; CI passed).\n- [x] Align the three checkout section labels with the progress indicator and add regression coverage (PR #321; CI pending).
 - [ ] Verify M-PESA initiating, pending, success, cancellation, failure, timeout and retry feedback.
 - [ ] Verify delivery/collection, discount and loyalty breakdown without changing payment rules.
 
@@ -71,7 +71,7 @@ This tracker is the working record for the site-wide UX modernisation requested 
 - [x] Restore the approved colour sign-in photograph by correcting the opacity/grayscale/overlay styles.
 - [x] Move sticky mobile account tabs below the global sticky header.
 - [ ] Verify logged-in and logged-out sign-in states on desktop and mobile.
-- [ ] Verify order/print progress, invoices, rewards, referral, phone verification and privacy export.\n- [x] Extend loyalty and shop-order phone lookup to common Kenyan number formats to match older records (PR #307; CI passed).\n- [x] Preserve a pending referral code when the application request throws so transient failures do not discard it (PR #313; CI pending).
+- [ ] Verify order/print progress, invoices, rewards, referral, phone verification and privacy export.\n- [x] Extend loyalty and shop-order phone lookup to common Kenyan number formats to match older records (PR #307; CI passed).\n- [x] Preserve a pending referral code when the application request throws so transient failures do not discard it (PR #313; CI passed).
 - [ ] Verify dark-mode contrast throughout the portal.
 
 ### Phase 7 — Admin workspace
@@ -82,7 +82,7 @@ This tracker is the working record for the site-wide UX modernisation requested 
 
 ### Phase 8 — Final quality and regression
 - [x] CI lint, tests and production build passed for PRs #295–#300.
-- [x] PR #301 CI lint, tests and production build passed.\n- [x] PR #303, #304 and #307 CI lint, tests and production build passed.
+- [x] PR #301 CI lint, tests and production build passed.\n- [x] PR #303, #304, #307, #313 and #320 CI lint, tests and production build passed.\n- [ ] PR #321 CI pending.
 - [ ] Run visual browser checks for desktop, tablet and mobile.
 - [ ] Run full customer journey regression after the reviewed PRs are integrated.
 - [ ] Confirm SEO routes, metadata, sitemap, payment security and admin privacy remain intact.
