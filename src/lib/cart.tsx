@@ -3,6 +3,7 @@ import { triggerHaptic } from "@/lib/haptics";
 import { orderDetails, quoteOrder, SERVICE_DETAILS, type OrderState } from "@/lib/service-details";
 
 export type CartLine = { label: string; amount?: number | undefined };
+export type CartPrintAttachment = { path: string; name: string; size: number; type: string };
 
 export type CartItem = {
   id: string;
@@ -18,7 +19,14 @@ export type CartItem = {
   /** Price breakdown of one configured order (from quoteOrder), shown on the cart page. */
   lines?: CartLine[] | undefined;
   /** Structured printing selections; server recalculates the quote before accepting payment. */
-  printOrder?: { serviceKey: string; state: OrderState; bulkJob?: { documents: { pages: number; copies: number }[]; colour: "bw" | "colour"; paper: "white80" | "cream80" | "white100" | "glossy150"; binding: "none" | "tape" | "thread" | "spiral"; sides: "single" | "double" } } | undefined;
+  printOrder?: {
+    serviceKey: string;
+    state: OrderState;
+    attachments?: CartPrintAttachment[];
+    uploadFolder?: string;
+    uploadToken?: string;
+    bulkJob?: { documents: { pages: number; copies: number }[]; colour: "bw" | "colour"; paper: "white80" | "cream80" | "white100" | "glossy150"; binding: "none" | "tape" | "thread" | "spiral"; sides: "single" | "double" };
+  } | undefined;
 };
 
 type CartCtx = {
