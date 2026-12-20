@@ -122,7 +122,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   }, [applyOrderStatus, order, paymentState]);
 
   const merchandiseSubtotal = items.reduce((sum, item) => sum + (item.price ?? 0) * item.qty, 0);
-  const qualifiesForFreeNairobiDelivery = merchandiseSubtotal >= 10_000 && ["ngara_cbd", "other_nairobi"].includes(deliveryZone);
+  const qualifiesForFreeNairobiDelivery = !hasPrinting && merchandiseSubtotal >= 10_000 && ["ngara_cbd", "other_nairobi"].includes(deliveryZone);
   const estimatedFirstOrderDiscountKes =
     requestFirstOrderDiscount && emailVerified && !firstOrderDiscountUnavailable
       ? Math.round(Math.round(merchandiseSubtotal) * 0.05)
@@ -139,13 +139,6 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const eligible = items.length > 0 && !mixedCart && items.every((item) =>
     (item.printOrder || cartProductId(item) !== null) && item.price != null && !item.pending?.length
   );
-  useEffect(() => {
-    if (hasPrinting && fulfilment === "delivery") {
-      setFulfilment("pickup");
-      setDeliveryZone("");
-      setDeliveryStreet("");
-    }
-  }, [hasPrinting, fulfilment]);
   if (!eligible) return (
     <section className="mt-4 rounded-xl border bg-card p-4" aria-label="Online checkout availability">
       <h3 className="font-semibold">{mixedCart ? "Please separate printing and accessories" : "Online checkout unavailable for this cart"}</h3>
@@ -261,7 +254,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           <div className="rounded-lg bg-secondary/50 p-3 text-sm">
             {order.discountKes > 0 && <div className="flex justify-between"><span>First-order discount (5%)</span><strong className="text-primary">−{formatKES(order.discountKes)}</strong></div>}
             {order.loyaltyPointsRedeemed > 0 && <div className="flex justify-between"><span>Ngara Rewards ({order.loyaltyPointsRedeemed} points)</span><strong className="text-primary">−{formatKES(Math.floor(order.loyaltyPointsRedeemed / 10))}</strong></div>}
-            {fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery</span><strong>{order.deliveryFeeWaived ? "FREE (Orders over KES 10,000)" : "Confirmed via WhatsApp / Call"}</strong></div>}
+            {fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery</span><strong>{order.deliveryFeeWaived ? "FREE (Orders over KES 10,000)" : hasPrinting ? "Confirmed separately · pay rider on arrival" : "Confirmed via WhatsApp / Call"}</strong></div>}
             <div className="mt-2 flex justify-between border-t pt-2"><span className="font-semibold">Total charged</span><strong>{formatKES(order.amountKes)}</strong></div>
           </div>
           <p className="text-sm" role="status" aria-live="polite">{message}</p>
@@ -342,14 +335,14 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               <h3 className="mb-4 text-base font-semibold">Delivery</h3>
               <fieldset className="space-y-2 border-0 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <legend className="px-1 text-sm font-semibold">2. Fulfilment</legend>
-            <p className="text-xs text-muted-foreground">{hasPrinting ? "Printing orders use shop pickup for online payment. Arrange delivery with our team on WhatsApp after the job is confirmed." : "Choose free shop pickup or delivery. Delivery charges are confirmed separately before dispatch."}</p>
+            <p className="text-xs text-muted-foreground">{hasPrinting ? "Choose free shop pickup or rider delivery. We will confirm the delivery fee with you before dispatch; pay the rider directly on arrival." : "Choose free shop pickup or delivery. Delivery charges are confirmed separately before dispatch."}</p>
             <div className="grid grid-cols-2 gap-2">
               <button type="button" onClick={() => { setFulfilment("pickup"); setMessage(""); }} aria-pressed={fulfilment === "pickup"} className={`rounded-lg border p-3 text-left transition-colors ${fulfilment === "pickup" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
                 <Store className="mb-2 h-5 w-5 text-primary" /><span className="block text-sm font-semibold">Shop pickup</span><span className="mt-1 block text-xs text-muted-foreground">Free</span>
               </button>
-              {!hasPrinting && <button type="button" onClick={() => { setFulfilment("delivery"); setMessage(""); }} aria-pressed={fulfilment === "delivery"} className={`rounded-lg border p-3 text-left transition-colors ${fulfilment === "delivery" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
-                <Truck className="mb-2 h-5 w-5 text-primary" /><span className="block text-sm font-semibold">Delivery</span><span className="mt-1 block text-xs text-muted-foreground">Fee confirmed separately</span>
-              </button>}
+              <button type="button" onClick={() => { setFulfilment("delivery"); setMessage(""); }} aria-pressed={fulfilment === "delivery"} className={`rounded-lg border p-3 text-left transition-colors ${fulfilment === "delivery" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
+                <Truck className="mb-2 h-5 w-5 text-primary" /><span className="block text-sm font-semibold">Rider delivery</span><span className="mt-1 block text-xs text-muted-foreground">Fee confirmed separately</span>
+              </button>
             </div>
           </fieldset>
           {fulfilment === "delivery" && <div className="space-y-3 border-t py-3 sm:rounded-lg sm:border sm:p-3">
@@ -378,7 +371,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             ) : (
               <div className="rounded-md border border-primary/20 bg-primary/5 p-3 text-xs">
                 <p className="font-semibold text-foreground">Delivery fee confirmed separately</p>
-                <p className="mt-1 text-muted-foreground">Our team will confirm your delivery fee and timing with you on WhatsApp or by phone before dispatch. The M-PESA prompt covers your ordered items only. Pay the delivery fee directly to the rider.</p>
+                <p className="mt-1 text-muted-foreground">Our team will confirm your delivery fee with you before dispatch. The M-PESA prompt covers your printing order only. Pay the agreed delivery fee directly to the rider on arrival.</p>
               </div>
             )}
           </div>}
