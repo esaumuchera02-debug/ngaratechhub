@@ -112,7 +112,7 @@ function ShopPage() {
 
       <section aria-labelledby="shop-hero-title" className="relative isolate mb-8 min-h-[520px] overflow-hidden rounded-3xl border bg-slate-950 shadow-sm sm:min-h-[520px]">
         <img
-          src="/images/shop-hero.webp"
+          src="/images/shop-hero.webp?v=20261220"
           alt="Smiling man using a smartphone while wearing white wireless headphones against a light blue background"
           className="absolute inset-0 h-full w-full rounded-3xl object-cover object-[78%_center] sm:object-[64%_center] sm:object-[68%_center]"
           fetchPriority="high"
