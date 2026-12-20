@@ -556,15 +556,23 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
           </p>
         </div>
         <div className="grid grid-cols-2 gap-2 md:flex md:shrink-0">
-          <Button type="button" onClick={addToCart} disabled={adding || !orderValid} aria-busy={adding} aria-label="Order online and continue to cart"
-            className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-70">
-            <ShoppingCart className="h-4 w-4" /> {adding ? "Adding…" : "Order Online"}
-          </Button>
-          <Button asChild disabled={!orderValid} className="h-auto whitespace-normal bg-whatsapp px-3 py-3 text-sm font-semibold text-whatsapp-foreground hover:bg-whatsapp/90 hover:text-whatsapp-foreground">
-          <a href={orderValid ? waLink(message) : undefined} aria-disabled={!orderValid} onClick={(e) => { if (!orderValid) e.preventDefault(); }} tabIndex={orderValid ? 0 : -1} target="_blank" rel="noreferrer">
-            <WhatsAppIcon className="h-4 w-4" /> Order via WhatsApp
-          </a>
-          </Button>
+          {quote.pending.length || !hasPrice ? (
+            <Button asChild disabled={!orderValid} className="h-auto whitespace-normal bg-whatsapp px-3 py-3 text-sm font-semibold text-whatsapp-foreground hover:bg-whatsapp/90 hover:text-whatsapp-foreground">
+              <a href={orderValid ? waLink(message) : undefined} aria-disabled={!orderValid} onClick={(e) => { if (!orderValid) e.preventDefault(); }} tabIndex={orderValid ? 0 : -1} target="_blank" rel="noreferrer">
+                <WhatsAppIcon className="h-4 w-4" /> Request Quote
+              </a>
+            </Button>
+          ) : (
+            <Button type="button" onClick={addToCart} disabled={adding || !orderValid} aria-busy={adding} aria-label="Order online and continue to cart"
+              className="btn-lift inline-flex items-center justify-center gap-2 rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-70">
+              <ShoppingCart className="h-4 w-4" /> {adding ? "Uploading…" : "Order Online"}
+            </Button>
+          )}
+          {!(quote.pending.length || !hasPrice) && <Button asChild disabled={!orderValid} className="h-auto whitespace-normal bg-whatsapp px-3 py-3 text-sm font-semibold text-whatsapp-foreground hover:bg-whatsapp/90 hover:text-whatsapp-foreground">
+            <a href={orderValid ? waLink(message) : undefined} aria-disabled={!orderValid} onClick={(e) => { if (!orderValid) e.preventDefault(); }} tabIndex={orderValid ? 0 : -1} target="_blank" rel="noreferrer">
+              <WhatsAppIcon className="h-4 w-4" /> Order via WhatsApp
+            </a>
+          </Button>}
         </div>
       </div>
 
