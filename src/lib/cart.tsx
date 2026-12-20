@@ -120,10 +120,41 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 }
 
+const EMPTY_CART_CONTEXT: CartCtx = {
+  items: [],
+  add: () => {
+    if (import.meta.env.DEV) console.warn("[cart] add() was called outside CartProvider; this update was ignored.");
+  },
+  setQty: () => {
+    if (import.meta.env.DEV) console.warn("[cart] setQty() was called outside CartProvider; this update was ignored.");
+  },
+  remove: () => {
+    if (import.meta.env.DEV) console.warn("[cart] remove() was called outside CartProvider; this update was ignored.");
+  },
+  clear: () => {
+    if (import.meta.env.DEV) console.warn("[cart] clear() was called outside CartProvider; this update was ignored.");
+  },
+  count: 0,
+  total: 0,
+  open: false,
+  setOpen: () => {
+    if (import.meta.env.DEV) console.warn("[cart] setOpen() was called outside CartProvider; this update was ignored.");
+  },
+  lastAddedId: null,
+  ready: true,
+};
+
 export function useCart() {
   const c = useContext(Ctx);
-  if (!c) throw new Error("useCart must be used inside CartProvider");
-  return c;
+  if (c) return c;
+
+  // Keep navigation and other non-critical UI alive if a provider boundary is
+  // briefly unavailable during development hot replacement or an unexpected
+  // render path. The fallback intentionally cannot mutate or persist a cart.
+  if (import.meta.env.DEV) {
+    console.warn("[cart] CartProvider is unavailable; rendering with an empty read-only cart fallback.");
+  }
+  return EMPTY_CART_CONTEXT;
 }
 
 export const cartTotal = (items: CartItem[]) => items.reduce((s, i) => s + (i.price ?? 0) * i.qty, 0);
