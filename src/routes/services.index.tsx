@@ -16,6 +16,7 @@ import { pageHead, pexelsShare } from "@/lib/seo";
 import { StudentPrintShortcut } from "@/components/site/StudentPrintShortcut";
 import { StudentProjectPackager } from "@/components/site/StudentProjectPackager";
 import { PHOTOS } from "@/lib/photos";
+import { FindUsStrip } from "@/components/site/HomeExtras";
 
 export const Route = createFileRoute("/services/")({
   head: () => {
@@ -90,6 +91,7 @@ function ServicesPage() {
         <ShowcaseGrid search={serviceSearch} onSearchChange={setServiceSearch} />
       </section>
 
+      <FindUsStrip />
       <PrintBundles />
       <PriceList />
       <StudentPrintShortcut />

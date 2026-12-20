@@ -7,6 +7,7 @@ import { BUSINESS, formatKES, waLink } from "@/lib/business";
 import { cardPrice } from "@/lib/service-details";
 import { pageHead, SITE_URL } from "@/lib/seo";
 import { serviceFaqs } from "@/lib/service-faqs";
+import { FindUsStrip } from "@/components/site/HomeExtras";
 
 export const Route = createFileRoute("/services/printing/$slug")({
   loader: ({ params }) => {
@@ -95,6 +96,9 @@ function ServicePage() {
       </Link>
       <div className="mt-4 overflow-visible rounded-xl border bg-card">
         <ServiceOrderPage service={service} />
+      </div>
+      <div className="mt-6">
+        <FindUsStrip />
       </div>
       {service.name === "Lamination" && (
         <>
