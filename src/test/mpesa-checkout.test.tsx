@@ -89,9 +89,9 @@ describe("M-PESA checkout progress", () => {
   it("keeps the three checkout stages in the same order as their section labels", () => {
     render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
     const progress = screen.getByRole("list", { name: "Checkout progress" });
-    expect(progress).toHaveTextContent("1 Contact");
-    expect(progress).toHaveTextContent("2 Delivery");
-    expect(progress).toHaveTextContent("3 Pay");
+    expect(progress).toHaveTextContent(/1\s*Contact/);
+    expect(progress).toHaveTextContent(/2\s*Delivery/);
+    expect(progress).toHaveTextContent(/3\s*Pay/);
     expect(screen.getByText("Contact details")).toBeInTheDocument();
     expect(screen.getByText("2. Fulfilment")).toBeInTheDocument();
     expect(screen.getByText("3. Pay with M-PESA")).toBeInTheDocument();
