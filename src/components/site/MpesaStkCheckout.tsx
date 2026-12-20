@@ -39,9 +39,6 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const [fulfilment, setFulfilment] = useState<Fulfilment>("pickup");
   const [deliveryStreet, setDeliveryStreet] = useState("");
   const [deliveryZone, setDeliveryZone] = useState("");
-  const [deliveryFeeAcknowledged, setDeliveryFeeAcknowledged] = useState(false);
-  const [privacyTermsAccepted, setPrivacyTermsAccepted] = useState(false);
-  const [ageGuardianConfirmed, setAgeGuardianConfirmed] = useState(false);
   const [etimsRequested, setEtimsRequested] = useState(false);
   const [etimsCompanyName, setEtimsCompanyName] = useState("");
   const [etimsKraPin, setEtimsKraPin] = useState("");
@@ -147,7 +144,6 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
       setFulfilment("pickup");
       setDeliveryZone("");
       setDeliveryStreet("");
-      setDeliveryFeeAcknowledged(false);
     }
   }, [hasPrinting, fulfilment]);
   if (!eligible) return (
@@ -186,18 +182,6 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
       setMessage("Enter the company name and a valid KRA PIN to request an eTIMS invoice.");
       return;
     }
-    if (!ageGuardianConfirmed) {
-      setMessage("Please confirm you are 18 or older, or that you are a parent/guardian submitting this order.");
-      return;
-    }
-    if (!privacyTermsAccepted) {
-      setMessage("Please agree to the Privacy Policy, Terms of Service and Returns & Refunds Policy before continuing.");
-      return;
-    }
-    if (fulfilment === "delivery" && !qualifiesForFreeNairobiDelivery && !deliveryFeeAcknowledged) {
-      setMessage("Please confirm that the delivery fee is separate from the M-PESA amount and will be agreed before dispatch.");
-      return;
-    }
     setBusy(true);
     setMessage("");
     try {
@@ -218,6 +202,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           customerEmail: email,
           privacyTermsAccepted: true,
           ageGuardianConfirmed: true,
+          etimsRequested,
+          ...(etimsRequested ? { companyName: etimsCompanyName.trim(), kraPin: etimsKraPin.trim().toUpperCase() } : {}),
           requestFirstOrderDiscount,
           pointsToRedeem: redeemLoyalty ? Math.max(0, Math.floor(Number(pointsToRedeem) || 0)) : 0,
           ...(loyaltyAuthorizationToken ? { loyaltyAuthorizationToken } : {}),
@@ -373,7 +359,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="delivery-zone">Area / zone *</Label>
-              <select id="delivery-zone" value={deliveryZone} onChange={(event) => { setDeliveryZone(event.target.value); setDeliveryFeeAcknowledged(false); }} required className="h-12 w-full rounded-md border border-input bg-background px-4 text-sm">
+              <select id="delivery-zone" value={deliveryZone} onChange={(event) => { setDeliveryZone(event.target.value); }} required className="h-12 w-full rounded-md border border-input bg-background px-4 text-sm">
                 <option value="">Select your delivery area</option>
                 <option value="ngara_cbd">Ngara & Nairobi CBD</option>
                 <option value="other_nairobi">Other Nairobi areas</option>
@@ -382,7 +368,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="delivery-address">Delivery address *</Label>
-              <Input id="delivery-address" autoComplete="street-address" placeholder="Building name, street, house / office number or landmark" value={deliveryStreet} onChange={(event) => { setDeliveryStreet(event.target.value); setDeliveryFeeAcknowledged(false); }} maxLength={250} required className="h-12 px-4" />
+              <Input id="delivery-address" autoComplete="street-address" placeholder="Building name, street, house / office number or landmark" value={deliveryStreet} onChange={(event) => { setDeliveryStreet(event.target.value); }} maxLength={250} required className="h-12 px-4" />
             </div>
             {qualifiesForFreeNairobiDelivery ? (
               <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-3 text-xs">
@@ -465,17 +451,11 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
                 <strong>{amountNeedsServerValidation ? "Confirmed before M-PESA prompt" : formatKES(estimatedAmountAfterFirstOrderDiscount)}</strong>
               </div>
             </div>
-            {fulfilment === "delivery" && !qualifiesForFreeNairobiDelivery && <label className="flex cursor-pointer items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/5 p-3 text-xs leading-relaxed"><input type="checkbox" checked={deliveryFeeAcknowledged} onChange={(event) => setDeliveryFeeAcknowledged(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I understand the M-PESA amount above covers products only. The delivery fee is separate, will be confirmed with me before dispatch, and is paid to the rider only after I agree to the fee.</span></label>}
-            <section className="space-y-3 rounded-md border p-3">
-              <div>
-                <h4 className="text-sm font-semibold">Need a tax invoice? <span className="font-normal text-muted-foreground">(optional)</span></h4>
-                <p className="mt-1 text-xs text-muted-foreground">Add business details for an eTIMS invoice.</p>
-              </div>
-              <label className="flex cursor-pointer items-start gap-3">
-                <input type="checkbox" checked={etimsRequested} onChange={(event) => setEtimsRequested(event.target.checked)} className="mt-1 h-4 w-4 accent-primary" />
-                <span><span className="block text-sm font-semibold">I need an eTIMS receipt</span><span className="mt-1 block text-xs text-muted-foreground">Request a KRA-compliant electronic tax invoice for this order. We’ll confirm availability before processing. This website does not automatically fiscalise invoices.</span></span>
-              </label>
-              {etimsRequested && <div className="grid gap-3 sm:grid-cols-2">
+            <details className="rounded-md border p-3" onToggle={(event) => setEtimsRequested(event.currentTarget.open)}>
+              <summary className="cursor-pointer list-none text-sm font-semibold [&::-webkit-details-marker]:hidden">Need a corporate eTIMS invoice? <span className="font-normal text-muted-foreground">+</span></summary>
+              <div className="mt-3 space-y-3">
+                <p className="text-xs text-muted-foreground">Optional. Add your business details to request an eTIMS invoice. We’ll confirm availability before processing; this website does not automatically fiscalise invoices.</p>
+                {etimsRequested && <div className="grid gap-3 sm:grid-cols-2">
                 <div className="grid gap-1.5">
                   <Label htmlFor="checkout-etims-company">Company name</Label>
                   <Input id="checkout-etims-company" value={etimsCompanyName} onChange={(event) => setEtimsCompanyName(event.target.value)} maxLength={160} required placeholder="Enter the company name for the eTIMS invoice" />
@@ -485,17 +465,17 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
                   <Input id="checkout-etims-pin" value={etimsKraPin} onChange={(event) => setEtimsKraPin(event.target.value.toUpperCase().replace(/\s/g, ""))} maxLength={11} required placeholder="Enter the KRA PIN for the eTIMS invoice" />
                   <p className="text-xs text-muted-foreground">Format: A123456789Z</p>
                 </div>
-              </div>}
-            </section>
-            <label className="flex cursor-pointer items-start gap-2 rounded-md border p-3 text-xs leading-relaxed"><input type="checkbox" required checked={privacyTermsAccepted} onChange={(event) => setPrivacyTermsAccepted(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I have read and agree to the <a href="/privacy" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">Privacy Policy</a>, <a href="/terms" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">Terms of Service</a>, and <a href="/refunds" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2">Returns &amp; Refunds Policy</a>.</span></label>
-            <label className="flex cursor-pointer items-start gap-2 rounded-md border p-3 text-xs leading-relaxed"><input type="checkbox" required checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I confirm I am 18 or older, or I am the parent/guardian submitting this order and consenting to the processing needed to fulfil it.</span></label>
+                </div>}
+              </div>
+            </details>
           </section>
           {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
-          <Button type="submit" disabled={busy || !privacyTermsAccepted || !ageGuardianConfirmed || (etimsRequested && (!etimsCompanyName.trim() || !/^[A-Z]\d{9}[A-Z]$/.test(etimsKraPin.trim().toUpperCase()))) || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5 || (!qualifiesForFreeNairobiDelivery && !deliveryFeeAcknowledged)))} className="h-12 w-full bg-green-600 text-white hover:bg-green-700">
+          <Button type="submit" disabled={busy || (etimsRequested && (!etimsCompanyName.trim() || !/^[A-Z]\d{9}[A-Z]$/.test(etimsKraPin.trim().toUpperCase()))) || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5))} className="h-12 w-full bg-green-600 text-white hover:bg-green-700">
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Smartphone className="mr-2 h-4 w-4" />}
             {busy ? "Sending STK Push…" : redeemLoyalty || (requestFirstOrderDiscount && !emailVerified) ? "Continue to M-PESA payment" : "Pay " + formatKES(estimatedAmountAfterFirstOrderDiscount) + " via M-PESA STK"}
           </Button>
-          <p className="text-xs text-muted-foreground">The server rechecks product prices and stock before requesting payment. For delivery, the exact fee is agreed with you before dispatch and is not part of this M-PESA prompt. You may contact us to cancel before dispatch if you do not accept the quoted delivery fee. By placing the order, you acknowledge our <a href="/terms" className="font-semibold underline">Terms of Service</a> and <a href="/refunds" className="font-semibold underline">Returns &amp; Refunds Policy</a>. Your order is marked paid only after Safaricom verifies the transaction.</p>
+          <p className="text-center text-xs leading-relaxed text-muted-foreground">By completing your payment, you agree to our <a href="/terms" className="font-semibold underline underline-offset-2">Terms of Service</a> and <a href="/privacy" className="font-semibold underline underline-offset-2">Privacy Policy</a>, and confirm you are 18 or older.</p>
+          <p className="text-xs text-muted-foreground">The server rechecks product prices and stock before requesting payment. For delivery, the exact fee is agreed with you before dispatch and is not part of this M-PESA prompt. You may contact us to cancel before dispatch if you do not accept the quoted delivery fee. Your order is marked paid only after Safaricom verifies the transaction.</p>
           
             <Button type="button" variant="outline" onClick={() => setCheckoutStep(2)} className="h-12 w-full">Back to delivery</Button>
           </div>}

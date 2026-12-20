@@ -35,8 +35,6 @@ async function startPayment() {
   fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
   fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
   fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
-  fireEvent.click(screen.getByRole("checkbox", { name: /I have read and agree to the Privacy Policy/ }));
-  fireEvent.click(screen.getByRole("checkbox", { name: /I confirm I am 18 or older/ }));
   fireEvent.click(screen.getByRole("checkbox", { name: /Claim your optional 5% first-order discount/ }));
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Email me a verification code" })); await Promise.resolve(); });
   fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
@@ -92,7 +90,7 @@ describe("M-PESA checkout progress", () => {
     expect(progress).toHaveTextContent("1 Contact");
     expect(progress).toHaveTextContent("2 Delivery");
     expect(progress).toHaveTextContent("3 Pay");
-    expect(screen.getByText("Contact details")).toBeInTheDocument();
+    expect(screen.getByText("Contact information")).toBeInTheDocument();
     expect(screen.getByText("2. Fulfilment")).toBeInTheDocument();
     expect(screen.getByText("3. Pay with M-PESA")).toBeInTheDocument();
   });
@@ -105,14 +103,13 @@ describe("M-PESA checkout status feedback", () => {
     fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "delivery@example.com" } });
     fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
-    fireEvent.click(screen.getByRole("button", { name: /Delivery Fee confirmed separately/ }));
     fireEvent.change(screen.getByLabelText("Area / zone *"), { target: { value: "other_nairobi" } });
     fireEvent.change(screen.getByLabelText("Delivery address *"), { target: { value: "Apt 4, Jade Residency, Parklands" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: /I have read and agree to the Privacy Policy/ }));
-  fireEvent.click(screen.getByRole("checkbox", { name: /I confirm I am 18 or older/ }));
-    fireEvent.click(screen.getByRole("checkbox", { name: /I understand the M-PESA amount above covers products only/ }));
     expect(screen.getByText("Quoted separately — not included in M-PESA")).toBeInTheDocument();
+    expect(screen.getByText(/Our team will confirm your delivery fee and timing with you on WhatsApp or by phone before dispatch/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay KES 600 via M-PESA STK" })).toBeEnabled();
+    expect(screen.getByText(/By completing your payment, you agree to our/)).toBeInTheDocument();
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pay KES 600 via M-PESA STK" })); await Promise.resolve(); });
     expect(mocks.initiate).toHaveBeenCalledWith({
       data: {
@@ -120,6 +117,7 @@ describe("M-PESA checkout status feedback", () => {
         customerEmail: "delivery@example.com",
         privacyTermsAccepted: true,
         ageGuardianConfirmed: true,
+        etimsRequested: false,
         requestFirstOrderDiscount: false,
         pointsToRedeem: 0,
         phone: "0712345678",
