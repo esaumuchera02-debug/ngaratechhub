@@ -429,6 +429,9 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       if (item.printOrder) {
         const attachments = verifiedPrintAttachments.get(item.id) ?? [];
         if (item.printOrder.bulkJob) {
+          if (!attachments.length && item.printOrder.state.artwork !== "design") {
+            throw new Error("Please attach your print artwork or choose design assistance before M-PESA checkout.");
+          }
           const serviceKey = item.printOrder.serviceKey;
           if (serviceKey !== "Bulk Printing" && serviceKey !== "Bulk Photocopying") throw new Error("Bulk calculator pricing is only valid for bulk printing and photocopying.");
           const bulk = item.printOrder.bulkJob;
@@ -440,6 +443,9 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         const detail = SERVICE_DETAILS[item.printOrder.serviceKey];
         if (!detail || !detail.printJob) throw new Error("This printing service is not available for online checkout.");
         const printState = item.printOrder.state as OrderState;
+        if (!attachments.length && printState.artwork !== "design") {
+          throw new Error("Please attach your print artwork or choose design assistance before M-PESA checkout.");
+        }
         const invalidSelection = detail.options.some((group) => {
           const selected = printState.selected?.[group.label];
           return !selected || !group.choices.some((choice) => choice.label === selected);
