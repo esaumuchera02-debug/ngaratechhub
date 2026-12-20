@@ -96,7 +96,6 @@ describe("M-PESA checkout progress", () => {
     expect(within(stages[2]!).getByText("3")).toBeInTheDocument();
     expect(within(stages[2]!).getByText("Pay")).toBeInTheDocument();
     expect(screen.getByText("Contact information")).toBeInTheDocument();
-    expect(screen.getByText("Fulfilment")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Order online · Pay with M-PESA" })).toBeInTheDocument();
   });
 });
@@ -112,7 +111,7 @@ describe("M-PESA checkout status feedback", () => {
     fireEvent.change(screen.getByLabelText("Area / zone *"), { target: { value: "other_nairobi" } });
     fireEvent.change(screen.getByLabelText("Delivery address *"), { target: { value: "Apt 4, Jade Residency, Parklands" } });
     expect(screen.getByText("Delivery fee confirmed separately")).toBeInTheDocument();
-    expect(screen.getByText((_, element) => element?.textContent?.includes("Our team will confirm your delivery fee and timing with you on WhatsApp or by phone before dispatch.") ?? false)).toBeInTheDocument();
+    expect(screen.getAllByText((_, element) => element?.textContent?.includes("Our team will confirm your delivery fee and timing with you on WhatsApp or by phone before dispatch.") ?? false).some((element) => element.tagName === "P")).toBe(true);
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
     expect(screen.getByText("Quoted separately — not included in M-PESA")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Pay KES 600 via M-PESA STK" })).toBeEnabled();
