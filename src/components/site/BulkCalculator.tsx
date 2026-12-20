@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Check, Copy, MessageCircle, Minus, Plus, RotateCcw, ShoppingCart, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy, FileUp, MessageCircle, Minus, Plus, RotateCcw, ShoppingCart, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { bulkEstimate, bulkPageCount, bulkQuote, type BulkJob } from "@/lib/bulk-calculator";
@@ -9,6 +9,9 @@ import { waLink } from "@/lib/business";
 import { PrintFinishPreview } from "@/components/site/PrintFinishPreview";
 import { BulkVolumeTiers } from "@/components/site/BulkVolumeTiers";
 import { useCart } from "@/lib/cart";
+import { supabase } from "@/integrations/supabase/client";
+import { createPrintUploadSession } from "@/lib/print-orders.functions";
+import { toast } from "sonner";
 
 const initialJob: BulkJob = { documents: [{ pages: 200, copies: 1 }], colour: "bw", paper: "white80", binding: "none" };
 const steps = ["Pages & copies", "Customize finish", "Your price"];
@@ -26,6 +29,10 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
   const [reached, setReached] = useState(0);
   const [copied, setCopied] = useState<number | null>(null);
   const [copyError, setCopyError] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [fileError, setFileError] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const isPhotocopy = service === "Bulk Photocopying";
   const unitLabel = isPhotocopy ? "copies" : "printed pages";
   const result = bulkEstimate(job, 1, service);
@@ -33,19 +40,56 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
   const go = (next: number) => { setStep(next); setReached(prev => Math.max(prev, next)); };
   const setJob = (next: BulkJob | ((previous: BulkJob) => BulkJob)) => { setJobState(next); setCopied(null); setCopyError(""); };
   const changeDocument = (index: number, key: "pages" | "copies", value: number) => setJob(prev => ({ ...prev, documents: prev.documents.map((d, i) => i === index ? { ...d, [key]: value } : d) }));
-  const addBulkToCart = (sides: 1 | 2) => {
+  const addBulkToCart = async (sides: 1 | 2) => {
     const estimate = bulkEstimate(job, sides, service);
-    if (!estimate || !estimate.bindingAllowed || pageCount === null) return;
+    if (!estimate || !estimate.bindingAllowed || pageCount === null || uploading) return;
     const sideLabel = sides === 1 ? "Single-sided" : "Double-sided";
-    cart.add({
-      id: `svc-bulk-${service.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now()}`,
-      name: `${service} — ${pageCount.toLocaleString("en-KE")} pages`,
-      price: estimate.total,
-      details: [`Colour: ${job.colour === "colour" ? "Colour" : "Black & white"}`, `Paper: ${rates.papers[job.paper].name}`, `Sides: ${sideLabel}`, `Binding: ${rates.bindings[job.binding].name}`, ...job.documents.map((doc, i) => `Document ${i + 1}: ${doc.pages} pages × ${doc.copies} copies`)],
-      lines: [{ label: "Printing", amount: estimate.printing }, { label: "Binding", amount: estimate.binding }],
-      printOrder: { serviceKey: service, state: { selected: { [isPhotocopy ? "Copy colour" : "Print colour"]: job.colour === "colour" ? "Colour" : "Black & white", "Print sides": sideLabel }, quantity: pageCount, documents: job.documents, binding: rates.bindings[job.binding].name }, bulkJob: { ...job, sides: sides === 1 ? "single" : "double" } },
-    });
-    void navigate({ to: "/cart" });
+    const uploadedPaths: string[] = [];
+    setUploading(true);
+    try {
+      let uploadData: { attachments?: { path: string; name: string; size: number; type: string }[]; uploadFolder?: string; uploadToken?: string } = {};
+      if (files.length) {
+        const session = await createPrintUploadSession({ data: {} });
+        const attachments: { path: string; name: string; size: number; type: string }[] = [];
+        for (const file of files) {
+          const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g, "-").slice(-100) || "artwork";
+          const path = `incoming/${session.uploadFolder}/${crypto.randomUUID()}-${safeName}`;
+          const mimeTypes: Record<string, string> = { pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
+          const type = file.type || mimeTypes[file.name.split(".").pop()?.toLowerCase() ?? ""] || "application/octet-stream";
+          const { error } = await supabase.storage.from("print-order-files").upload(path, file, { contentType: type, upsert: false });
+          if (error) throw new Error(`Could not upload ${file.name}: ${error.message}`);
+          uploadedPaths.push(path);
+          attachments.push({ path, name: file.name, size: file.size, type });
+        }
+        uploadData = { attachments, uploadFolder: session.uploadFolder, uploadToken: session.uploadToken };
+      }
+      cart.add({
+        id: `svc-bulk-${service.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now()}`,
+        name: `${service} — ${pageCount.toLocaleString("en-KE")} pages`,
+        price: estimate.total,
+        details: [`Colour: ${job.colour === "colour" ? "Colour" : "Black & white"}`, `Paper: ${rates.papers[job.paper].name}`, `Sides: ${sideLabel}`, `Binding: ${rates.bindings[job.binding].name}`, ...job.documents.map((doc, i) => `Document ${i + 1}: ${doc.pages} pages × ${doc.copies} copies`)],
+        lines: [{ label: "Printing", amount: estimate.printing }, { label: "Binding", amount: estimate.binding }],
+        printOrder: { serviceKey: service, state: { selected: { [isPhotocopy ? "Copy colour" : "Print colour"]: job.colour === "colour" ? "Colour" : "Black & white", "Print sides": sideLabel }, quantity: pageCount, documents: job.documents, binding: rates.bindings[job.binding].name }, bulkJob: { ...job, sides: sides === 1 ? "single" : "double" }, ...uploadData },
+      });
+      void navigate({ to: "/cart" });
+    } catch (cause) {
+      if (uploadedPaths.length) await supabase.storage.from("print-order-files").remove(uploadedPaths);
+      toast.error(cause instanceof Error ? cause.message : "Could not upload your print files. Please try again.");
+    } finally { setUploading(false); }
+  };
+  const addFiles = (list: FileList | null) => {
+    setFileError("");
+    if (!list) return;
+    const next = [...files];
+    for (const file of Array.from(list)) {
+      const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+      if (!["pdf", "jpg", "jpeg", "png", "docx"].includes(ext)) { setFileError(`${file.name}: use PDF, JPG, PNG or DOCX.`); continue; }
+      if (file.size <= 0 || file.size > 50 * 1024 * 1024) { setFileError(`${file.name}: each file must be smaller than 50MB.`); continue; }
+      if (next.length >= 5) { setFileError("You can attach up to 5 files."); break; }
+      if (!next.some((existing) => existing.name === file.name && existing.size === file.size && existing.lastModified === file.lastModified)) next.push(file);
+    }
+    setFiles(next);
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
   const copy = async (sides: 1 | 2) => {
     const quote = bulkQuote(job, sides, service);
@@ -104,6 +148,12 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         <aside className="hidden min-w-0 lg:sticky lg:top-24 lg:block"><PrintFinishPreview size="A4" paper={rates.papers[job.paper].name} finish={rates.bindings[job.binding].name} sides="Single-sided reference; double-sided uses fewer sheets" printedSides={pageCount ?? 0} physicalSheets={pageCount ?? 0} documents={job.documents.length} type={job.colour === "bw" ? "Black & white" : "Full colour"} /></aside></div>}
       
       {step === 2 && <div className="space-y-5"><h3 className="text-lg font-semibold">Your price</h3>
+        <div className="rounded-xl border border-dashed border-border bg-background p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold">Upload your documents (optional)</p><p className="mt-1 text-xs text-muted-foreground">PDF, JPG, PNG or DOCX · up to 5 files · 50MB each</p></div><Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}><FileUp className="h-4 w-4" />Choose files</Button></div>
+          <input ref={fileInputRef} type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.docx" className="hidden" onChange={(event) => addFiles(event.target.files)} />
+          {files.length > 0 && <ul className="mt-3 space-y-2">{files.map((file, index) => <li key={file.name + file.size + file.lastModified} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-xs"><span className="min-w-0 truncate">{file.name} · {(file.size / 1024 / 1024).toFixed(1)} MB</span><Button type="button" variant="ghost" size="icon" aria-label={`Remove ${file.name}`} onClick={() => setFiles((old) => old.filter((_, i) => i !== index))}><X className="h-4 w-4" /></Button></li>)}</ul>}
+          {fileError && <p role="alert" className="mt-2 text-xs text-destructive">{fileError}</p>}
+        </div>
         <div className="rounded-xl border border-border bg-background p-4 sm:p-5"><p className="text-sm font-semibold">Order setup</p><dl className="mt-3 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
           <div><dt className="text-muted-foreground">Colour</dt><dd className="font-semibold">{job.colour === "bw" ? "Black & white" : "Full colour"}</dd></div><div><dt className="text-muted-foreground">Paper</dt><dd className="font-semibold">{rates.papers[job.paper].name}</dd></div><div><dt className="text-muted-foreground">Binding</dt><dd className="font-semibold">{rates.bindings[job.binding].name}</dd></div><div><dt className="text-muted-foreground">Volume</dt><dd className="font-semibold">{pageCount?.toLocaleString("en-KE") ?? "—"} pages</dd></div>
         </dl></div>
@@ -118,8 +168,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
               <p className="my-4 text-3xl font-semibold text-brand">{money(estimate.total)}</p>
               <dl className="space-y-3 text-sm">{([["Per page", money(estimate.perPage)], ["Printing", money(estimate.printing)], ["Binding", money(estimate.binding)], ["Sheets", estimate.sheets.toLocaleString("en-KE")]] as const).map(([term, value]) => <div key={term} className="flex justify-between gap-3"><dt className="text-muted-foreground">{term}</dt><dd>{value}</dd></div>)}</dl>
               {sides === 2 && bulkEstimate(job, 1, service)?.bindingAllowed && bulkEstimate(job, 1, service)!.total > estimate.total && <p className="mt-4 text-sm font-semibold text-brand">Saves {money(bulkEstimate(job, 1, service)!.total - estimate.total)}</p>}
-              <div className="mt-5 space-y-2"><Button variant="default" className="h-auto min-h-12 w-full whitespace-normal" onClick={() => addBulkToCart(sides)} disabled={!estimate.bindingAllowed}><ShoppingCart className="h-4 w-4 shrink-0" />Add to cart · Pay online</Button><Button variant="outline" className="h-auto min-h-12 w-full whitespace-normal" asChild><a href={waLink(quote ?? "")} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4 shrink-0" />Order on WhatsApp</a></Button>
-                <Button variant="outline" className="h-auto min-h-12 w-full whitespace-normal" asChild><a href={waLink(quote ?? "")} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4 shrink-0" />Share quotation via WhatsApp</a></Button>
+              <div className="mt-5 space-y-2"><Button variant="default" className="h-auto min-h-12 w-full whitespace-normal" onClick={() => void addBulkToCart(sides)} disabled={!estimate.bindingAllowed || uploading}><ShoppingCart className="h-4 w-4 shrink-0" />{uploading ? "Uploading files…" : "Add to cart · Pay online"}</Button><Button variant="outline" className="h-auto min-h-12 w-full whitespace-normal" asChild><a href={waLink(quote ?? "")} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4 shrink-0" />Order on WhatsApp</a></Button>
                 <Button variant="ghost" className="w-full" onClick={() => copy(sides)}>{copied === sides ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copied === sides ? "Quote copied" : `Copy formal ${label.toLowerCase()} quote`}</Button></div>
             </> : <p className="mt-4 text-sm text-muted-foreground">Too long for tape binding. Maximum 200 sheets per document. Choose double-sided or another binding.</p>}</article>;
         })}</div>
