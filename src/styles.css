@@ -1415,3 +1415,22 @@ html.dark .account-portal a.bg-primary,
     animation: none !important;
   }
 }
+
+/* Keep the fairy-light trim on the sticky navigation on reopening day too. */
+.holiday-theme .site-header { position: sticky; }
+.holiday-theme .site-header::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: 7px; pointer-events: none;
+  background:
+    radial-gradient(circle at 6% 3px, #ffe58a 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 18% 3px, #9de7ff 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 30% 3px, #ff9eaa 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 42% 3px, #a7f0b5 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 54% 3px, #ffe58a 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 66% 3px, #9de7ff 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 78% 3px, #ff9eaa 0 2.5px, transparent 3.5px),
+    radial-gradient(circle at 90% 3px, #a7f0b5 0 2.5px, transparent 3.5px);
+  animation: holiday-lights 2.8s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .holiday-theme .site-header::before { animation: none !important; }
+}
