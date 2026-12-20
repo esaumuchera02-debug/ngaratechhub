@@ -366,7 +366,6 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     const productItems = data.items.filter((item) => !item.printOrder);
     if (printItems.length > 0 && productItems.length > 0) throw new Error("Please check out printing jobs and phone accessories separately.");
     if (printItems.length > 0 && (data.pointsToRedeem > 0 || data.requestFirstOrderDiscount)) throw new Error("Ngara Rewards and the first-order shop discount apply to eligible phone-accessory orders, not printing jobs. Continue without those offers.");
-    if (printItems.length > 0 && data.fulfilmentMethod === "delivery") throw new Error("Printing delivery fees need to be confirmed separately. Choose shop pickup or send this order via WhatsApp.");
     const ids = [...new Set(productItems.map((item) => item.id))];
     let products: Array<{ id: string; name: string; category: string | null; price: number | null; in_stock: boolean; active: boolean; compatible_models: unknown; available_colours: unknown }> = [];
     if (ids.length) {
@@ -483,7 +482,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       // Delivery remains excluded from the M-PESA prompt. For qualifying Nairobi
       // orders, persist the free-delivery entitlement so it cannot be inferred from
       // client-side cart values or accidentally applied to outside-Nairobi addresses.
-      deliveryFeeWaived = subtotal >= FREE_NAIROBI_DELIVERY_THRESHOLD_KES &&
+      deliveryFeeWaived = printItems.length === 0 && subtotal >= FREE_NAIROBI_DELIVERY_THRESHOLD_KES &&
         ["ngara_cbd", "other_nairobi"].includes(data.deliveryZone);
       deliveryFeeKes = 0;
       distanceKm = null;
