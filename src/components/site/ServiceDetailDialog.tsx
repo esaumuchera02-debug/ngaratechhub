@@ -153,7 +153,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
   const setQ = (n: number) => setQty(Math.min(100000, Math.max(d.minimumQuantity ?? 1, Math.round(n) || d.minimumQuantity || 1)));
   const state = {
     selected, quantity: qty, turnaround, zone, date: zone ? date || undefined : undefined,
-    artwork, fileName: artwork === "ready" && files.length ? files.map((f) => f.name).join(", ") : undefined, binding, boundCopies, notes,
+    artwork, fileName: artwork === "ready" && files.length ? files.map((f) => f.name).join(", ").slice(0, 255) : undefined, binding, boundCopies, notes,
     laminate, laminatedSheets: lamSheets, documents: d.documents ? documents : undefined,
     size: d.customSize && sizeW && sizeH ? `${sizeW} × ${sizeH} cm` : undefined,
   };
@@ -461,7 +461,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
                     ] as const).map((o) => {
                       const on = artwork === o.id;
                       return (
-                        <button key={o.id} type="button" aria-pressed={on} onClick={() => setArtwork(o.id)} className={choiceBtn(on)}>
+                        <button key={o.id} type="button" aria-pressed={on} onClick={() => { setArtwork(o.id); if (o.id !== "ready") setFiles([]); }} className={choiceBtn(on)}>
                           <span className="block pr-5">{o.label}</span>
                           <span className="mt-0.5 block text-xs font-normal text-muted-foreground">{o.sub}</span>
                           {on && <Check className="absolute right-2.5 top-2.5 h-4 w-4 text-brand" />}
@@ -557,7 +557,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
         </div>
         <div className="grid grid-cols-2 gap-2 md:flex md:shrink-0">
           {quote.pending.length || !hasPrice ? (
-            <Button asChild disabled={!orderValid} className="h-auto whitespace-normal bg-whatsapp px-3 py-3 text-sm font-semibold text-whatsapp-foreground hover:bg-whatsapp/90 hover:text-whatsapp-foreground">
+            <Button asChild disabled={!orderValid} className="col-span-2 h-auto whitespace-normal bg-whatsapp px-3 py-3 text-sm font-semibold text-whatsapp-foreground hover:bg-whatsapp/90 hover:text-whatsapp-foreground">
               <a href={orderValid ? waLink(message) : undefined} aria-disabled={!orderValid} onClick={(e) => { if (!orderValid) e.preventDefault(); }} tabIndex={orderValid ? 0 : -1} target="_blank" rel="noreferrer">
                 <WhatsAppIcon className="h-4 w-4" /> Request Quote
               </a>
