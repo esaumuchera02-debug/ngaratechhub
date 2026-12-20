@@ -107,7 +107,7 @@ function ShopPage() {
         <img
           src="/images/shop-hero.webp"
           alt="Smiling man wearing white wireless headphones and using a turquoise smartphone against a light blue background"
-          className="absolute inset-0 h-full w-full rounded-3xl object-cover object-[62%_center] sm:object-[65%_center]"
+          className="absolute inset-0 h-full w-full rounded-3xl object-cover object-[72%_center] sm:object-[68%_center] lg:object-[65%_center]"
           fetchPriority="high"
         />
         <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-gradient-to-r from-black/55 via-black/25 to-transparent sm:from-black/55 sm:via-black/20 sm:to-transparent" />
