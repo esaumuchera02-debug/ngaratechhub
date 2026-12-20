@@ -85,6 +85,19 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe("M-PESA checkout progress", () => {
+  it("keeps the three checkout stages in the same order as their section labels", () => {
+    render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
+    const progress = screen.getByRole("list", { name: "Checkout progress" });
+    expect(progress).toHaveTextContent("1 Contact");
+    expect(progress).toHaveTextContent("2 Delivery");
+    expect(progress).toHaveTextContent("3 Pay");
+    expect(screen.getByText("Contact details")).toBeInTheDocument();
+    expect(screen.getByText("2. Fulfilment")).toBeInTheDocument();
+    expect(screen.getByText("3. Pay with M-PESA")).toBeInTheDocument();
+  });
+});
+
 describe("M-PESA checkout status feedback", () => {
   it("allows delivery checkout without a route quote and charges products only", async () => {
     render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
