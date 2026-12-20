@@ -110,27 +110,27 @@ function ShopPage() {
     <section className="container-site pb-16 pt-8 md:pt-10">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-primary/5 px-3 py-2 text-xs"><span className="font-bold text-primary">FIRST ORDER? SAVE 5% AT CHECKOUT</span><span className="text-muted-foreground">M-PESA · Card · Store pickup · Nairobi delivery</span></div>
 
-      <section aria-labelledby="shop-hero-title" className="relative isolate mb-8 min-h-[560px] overflow-visible rounded-3xl border bg-slate-950 shadow-sm sm:min-h-[520px]">
+      <section aria-labelledby="shop-hero-title" className="relative isolate mb-8 min-h-[520px] overflow-hidden rounded-3xl border bg-slate-950 shadow-sm sm:min-h-[520px]">
         <img
           src={PHOTOS.audioLifestyle}
           alt="Smiling Black man enjoying music through over-ear wireless headphones"
-          className="absolute inset-0 h-full w-full rounded-3xl object-cover object-[68%_center]"
+          className="absolute inset-0 h-full w-full rounded-3xl object-cover object-[78%_center] sm:object-[68%_center]"
           fetchPriority="high"
         />
-        <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-gradient-to-r from-black/90 via-black/70 to-black/15 sm:from-black/90 sm:via-black/65 sm:to-black/10" />
-        <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-gradient-to-t from-black/35 via-transparent to-black/10" />
-        <div className="relative z-10 flex min-h-[560px] max-w-3xl flex-col justify-center px-5 py-10 sm:min-h-[520px] sm:px-9 sm:py-12 lg:px-12">
+        <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-gradient-to-r from-black/90 via-black/72 to-black/25 sm:from-black/90 sm:via-black/65 sm:to-black/10" />
+        <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-gradient-to-t from-black/40 via-transparent to-black/5" />
+        <div className="relative z-10 flex min-h-[520px] max-w-3xl flex-col justify-center px-5 py-7 sm:min-h-[520px] sm:px-9 sm:py-12 lg:px-12">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/75">NGARA TECH HUB · SHOP ONLINE</p>
-          <h1 id="shop-hero-title" className="display mt-3 max-w-2xl text-3xl leading-tight text-white sm:text-4xl lg:text-[2.75rem]">Sound, Power &amp; Protection for Your Everyday Devices.</h1>
-          <p className="mt-4 max-w-xl text-sm leading-6 text-white/85 sm:text-base">Discover phone accessories, chargers, cables, headphones and everyday tech essentials. Visit us at Highlands Plaza, Ngara or order for Nairobi delivery.</p>
-          <div className="relative mt-6 w-full max-w-xl">
+          <h1 id="shop-hero-title" className="display mt-2 max-w-[18rem] text-[1.75rem] leading-[1.12] text-white sm:mt-3 sm:max-w-2xl sm:text-4xl sm:leading-tight lg:text-[2.75rem]">Sound, Power &amp; Protection for Your Everyday Devices.</h1>
+          <p className="mt-3 max-w-[19rem] text-[13px] leading-5 text-white/90 sm:mt-4 sm:max-w-xl sm:text-base sm:leading-6">Discover phone accessories, chargers, cables, headphones and everyday tech essentials. Visit us at Highlands Plaza, Ngara or order for Nairobi delivery.</p>
+          <div className="relative mt-5 w-full max-w-xl sm:mt-6">
             <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setSearchFocused(true)} onBlur={() => window.setTimeout(() => setSearchFocused(false), 140)} placeholder="Search products, brands or phone models..." aria-label="Search products" className="h-14 rounded-xl border-white bg-white pl-12 pr-11 text-sm text-slate-900 shadow-xl placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-white" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} onFocus={() => setSearchFocused(true)} onBlur={() => window.setTimeout(() => setSearchFocused(false), 140)} placeholder="Search products, brands or phone models..." aria-label="Search products" className="h-12 rounded-xl border-white bg-white pl-12 pr-11 text-sm text-slate-900 shadow-xl placeholder:text-slate-500 focus-visible:ring-2 focus-visible:ring-white sm:h-14" />
             {q && <button type="button" onClick={() => setQ("")} aria-label="Clear search" className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-900"><X className="h-4 w-4" /></button>}
             {searchFocused && !q && <div className="absolute left-0 right-0 top-full z-40 mt-2 rounded-xl border bg-card p-3 text-card-foreground shadow-xl"><p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Popular searches</p><div className="flex flex-wrap gap-2">{["Oraimo charger","iPhone Type-C cable","Samsung screen protector","Wireless earbuds","Fast charger"].map((term) => <button key={term} type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => setQ(term)} className="rounded-full border px-2.5 py-1.5 text-xs font-medium hover:border-primary hover:bg-primary/5">{term}</button>)}</div></div>}
             {searchFocused && q.trim() && <div className="absolute left-0 right-0 top-full z-40 mt-2 max-h-96 overflow-y-auto rounded-xl border bg-card p-2 text-card-foreground shadow-xl">{searchSuggestions.length ? <>{searchSuggestions.map((product) => <Link key={product.id} to="/shop/$productId" params={{ productId: productSlug(product) }} onMouseDown={() => setSearchFocused(false)} className="flex items-center gap-3 rounded-lg p-2 hover:bg-secondary"><span className="h-11 w-11 shrink-0 overflow-hidden rounded-md bg-secondary">{product.image_url ? <img src={product.image_url} alt={product.name} className="h-full w-full object-contain" loading="lazy" /> : <Package className="m-3 h-5 w-5 text-muted-foreground" />}</span><span className="min-w-0 flex-1"><span className="block truncate text-xs font-semibold">{product.name}</span><span className="block truncate text-[10px] text-muted-foreground">{productBrand(product)} · {productCategory(product)}</span></span><span className="shrink-0 text-xs font-bold tabular-nums">{product.price == null ? "Ask for price" : `KES ${product.price.toLocaleString("en-KE")}`}</span></Link>)}</> : <div className="p-3 text-xs text-muted-foreground">No matching products yet. Try a shorter search.</div>}</div>}
           </div>
-          <div className="mt-5 flex max-w-2xl flex-wrap gap-x-4 gap-y-2 text-xs font-semibold text-white/90">
+          <div className="mt-4 flex max-w-[21rem] flex-wrap gap-x-3 gap-y-2 text-[11px] font-semibold leading-4 text-white sm:mt-5 sm:max-w-2xl sm:gap-x-4 sm:text-xs sm:leading-normal">
             <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-white" /> Walk-in pickup · Highlands Plaza</span>
             <span className="inline-flex items-center gap-1.5"><Zap className="h-4 w-4 text-white" /> Same-day Nairobi rider delivery</span>
             <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-white" /> Secure M-PESA checkout</span>
