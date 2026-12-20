@@ -141,6 +141,7 @@ function BooksPublishingPage() {
                 <div className="mt-4 grid gap-2 sm:grid-cols-2"><div className="rounded-lg bg-card p-3"><p className="text-xs text-muted-foreground">Price per book</p><p className="mt-1 font-bold">Quote required</p></div><div className="rounded-lg bg-card p-3"><p className="text-xs text-muted-foreground">Total for {copyCount.toLocaleString("en-KE")} copies</p><p className="mt-1 font-bold">Quote required</p></div></div>
                 <p className="mt-3 text-xs leading-relaxed text-muted-foreground">We are not displaying estimated prices until the current paper, print and binding rate card is confirmed. Your specifications will be sent together so we can return an accurate per-book and total price.</p>
               </div>
+              <div className="mt-6"><BookQuoteSubmission details={specs.join("\n")} message={message} /></div>
             </div>}
 
             <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t pt-5">
@@ -165,9 +166,6 @@ function BooksPublishingPage() {
             <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">Submit your configured specifications and artwork for a quotation, or send the same details to WhatsApp.</p>
           </aside>
         </div>
-      </section>
-      <section className="mt-8 rounded-2xl border bg-card p-5 sm:p-7">
-        <BookQuoteSubmission details={specs.join("\n")} message={message} />
       </section>
       <section className="mt-8 grid gap-4 rounded-2xl border bg-card p-5 sm:grid-cols-2 sm:p-7">
         <div><h2 className="font-bold">Pickup from Ngara</h2><p className="mt-1 text-sm text-muted-foreground">Collect completed book orders from {BUSINESS.location}.</p></div>
