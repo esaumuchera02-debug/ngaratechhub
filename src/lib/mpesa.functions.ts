@@ -438,7 +438,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
           const estimate = bulkEstimate(bulk as BulkJob, bulk.sides === "single" ? 1 : 2, serviceKey);
           if (!estimate || !estimate.bindingAllowed || !Number.isSafeInteger(estimate.total) || estimate.total <= 0) throw new Error("This bulk job needs more pages or a different binding before online payment. Please review the calculator or use WhatsApp for a quote.");
           if (item.clientQuoteKes == null || Math.round(item.clientQuoteKes) !== estimate.total) throw new Error("The bulk printing price has changed. Please refresh the calculator and review the updated total before paying.");
-          return { service_key: serviceKey, name: serviceKey, unit_price_kes: estimate.total, quantity: item.qty, print_details: { ...bulk, sides: bulk.sides, ...(attachments.length ? { attachments } : {}) }, price_lines: [{ label: "Printing", amount: estimate.printing }, { label: "Binding", amount: estimate.binding }] };
+          return { service_key: serviceKey, name: serviceKey, unit_price_kes: estimate.total, quantity: item.qty, print_details: { ...bulk, sides: bulk.sides, ...(item.printOrder.state.artwork ? { artwork: item.printOrder.state.artwork } : {}), ...(attachments.length ? { attachments } : {}) }, price_lines: [{ label: "Printing", amount: estimate.printing }, { label: "Binding", amount: estimate.binding }] };
         }
         const detail = SERVICE_DETAILS[item.printOrder.serviceKey];
         if (!detail || !detail.printJob) throw new Error("This printing service is not available for online checkout.");
