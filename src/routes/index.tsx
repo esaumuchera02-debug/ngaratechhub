@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, FileText, GraduationCap, Palette, Wallet } from "lucide-react";
 import { PHOTOS } from "@/lib/photos";
@@ -50,6 +51,16 @@ function HomeError() {
 
 function Index() {
   const { data: products } = useSuspenseQuery(productsQuery);
+  const [holidayClosed, setHolidayClosed] = useState(false);
+  useEffect(() => {
+    const updateClosure = () => {
+      const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+      setHolidayClosed(date >= "2026-12-20" && date < "2027-01-04");
+    };
+    updateClosure();
+    const interval = window.setInterval(updateClosure, 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
   const flowRef = useFlowReveal<HTMLDivElement>();
   return (
     <div ref={flowRef}>
@@ -62,7 +73,7 @@ function Index() {
         <div className="container-site flex w-full items-center py-9 sm:py-12 md:min-h-[580px] md:py-14">
           <div className="fade-up w-full max-w-2xl">
             <div className="mb-4 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border bg-background/85 px-3 py-2 text-xs font-semibold shadow-sm">
-              <span className="text-destructive">Holiday closure · Reopening January 4, 2027</span>
+              {holidayClosed ? <span className="holiday-badge text-destructive">Holiday closure · Reopening January 4, 2027</span> : <OpenStatus />}
               <span className="text-muted-foreground">· Highlands Plaza, Ngara (Opposite Qwetu)</span>
             </div>
             <p className="eyebrow">Ngara Tech Hub · Ngara, Nairobi</p>
@@ -70,7 +81,7 @@ function Index() {
               Fast Printing. Fair Bulk Rates. Everyday Tech<span className="text-brand">.</span>
             </h1>
             <p className="mt-5 max-w-xl text-base text-muted-foreground sm:mt-6 sm:text-lg">
-              We’re taking a short holiday break and will reopen on January 4, 2027. Explore our printing services and phone accessories online, and we’ll be ready to serve you when we return.
+              {holidayClosed ? "We’re taking a short holiday break and will reopen on January 4, 2027. Explore our printing services and phone accessories online, and we’ll be ready to serve you when we return." : "Printing, photocopying and phone accessories in Ngara, Nairobi. Visit us at Highlands Plaza or explore our services and shop online."}
             </p>
             <div className="mt-7 grid gap-3 sm:flex sm:flex-wrap">
               <Button asChild size="lg" className="h-12 w-full sm:h-11 sm:w-auto">
