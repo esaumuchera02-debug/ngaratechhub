@@ -120,9 +120,10 @@ function HolidayNotice() {
       const date = new Intl.DateTimeFormat("en-CA", {
         timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit",
       }).format(new Date());
-      const enabled = date >= "2026-12-20" && date < "2027-01-04";
-      setActive(enabled);
-      document.documentElement.classList.toggle("holiday-theme", enabled);
+      const themeEnabled = date >= "2026-12-20" && date <= "2027-01-04";
+      const closureActive = date >= "2026-12-20" && date < "2027-01-04";
+      setActive(closureActive);
+      document.documentElement.classList.toggle("holiday-theme", themeEnabled);
     };
     updateHolidayState();
     const interval = window.setInterval(updateHolidayState, 60_000);
@@ -134,11 +135,11 @@ function HolidayNotice() {
   if (!active) return null;
   return (
     <div className="holiday-announcement" role="status">
-      <span aria-hidden="true">✦ 🎄 ✦</span>
+      <span className="holiday-sparkles" aria-hidden="true">✦ 🎄 ✦</span>
       <span><strong>Merry Christmas &amp; Happy Holidays from Ngara Tech Hub!</strong>{" "}
       We’re taking a short holiday break and will reopen on January 4, 2027.
       Thank you for your continued support.</span>
-      <span aria-hidden="true">✦</span>
+      <span className="holiday-sparkles" aria-hidden="true">✦</span>
     </div>
   );
 }
