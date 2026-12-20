@@ -108,7 +108,7 @@ function CartPage() {
             </ul>
             <dl className="mt-2 space-y-2 border-t pt-3 text-sm">
               <div className="flex justify-between gap-3">
-                <dt className="text-muted-foreground">Subtotal</dt>
+                <dt className="text-muted-foreground">{pending ? "Priced items subtotal" : "Subtotal"}</dt>
                 <dd className="font-medium">{formatKES(total)}</dd>
               </div>
               <div className="flex justify-between gap-3">
@@ -118,8 +118,8 @@ function CartPage() {
             </dl>
             <div className="mt-3 flex items-end justify-between gap-3 rounded-lg bg-surface px-4 py-3">
               <div>
-                <p className="font-semibold">{pending ? "Estimated total" : "Total"}</p>
-                <p className="text-xs text-muted-foreground">{pending ? "Some prices need confirmation from our team" : "Final price confirmed before payment"}</p>
+                <p className="font-semibold">{pending ? "Estimated priced subtotal" : "Total"}</p>
+                <p className="text-xs text-muted-foreground">{pending ? "Excludes items awaiting price or specification confirmation; final total is confirmed by our team." : "Final price confirmed before payment"}</p>
               </div>
               <p className="whitespace-nowrap text-2xl font-extrabold tracking-tight">{formatKES(total)}</p>
             </div>
@@ -132,7 +132,7 @@ function CartPage() {
               <div className="min-w-0">
                 <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Items subtotal</p>
                 <p className="truncate text-lg font-extrabold tabular-nums">{formatKES(total)}</p>
-                <p className="text-[10px] text-muted-foreground">{pending ? "Estimated · confirm price" : "Delivery added if selected"}</p>
+                <p className="text-[10px] text-muted-foreground">{pending ? "Priced items only · TBC items excluded" : "Delivery added if selected"}</p>
               </div>
               <a href="#online-checkout" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#29AEEF] px-4 text-sm font-extrabold text-[#050505] shadow-sm hover:bg-[#1D9BD8]"><ArrowRight className="h-4 w-4" /> Proceed to Checkout</a>
             </div>
