@@ -23,7 +23,7 @@ This tracker is the working record for the site-wide UX modernisation requested 
 | Customer account mobile tabs | [PR #300](https://github.com/esaumuchera02-debug/ngaratechhub/pull/300) | Code submitted; CI passed; visual preview still required |
 | Product quick-view accessibility | [PR #301](https://github.com/esaumuchera02-debug/ngaratechhub/pull/301) | Code submitted; CI passed |\n| Customer account phone-format lookups | [PR #307](https://github.com/esaumuchera02-debug/ngaratechhub/pull/307) | Code submitted; CI lint, tests and production build passed; real account verification still required |\n| Referral code retry safety | [PR #313](https://github.com/esaumuchera02-debug/ngaratechhub/pull/313) | Code submitted; CI lint, tests and production build passed; real referral redemption still requires account verification |
 | WhatsApp cart total clarity | [PR #303](https://github.com/esaumuchera02-debug/ngaratechhub/pull/303) | Code submitted; CI lint, tests and production build passed |
-| Homepage payment-method accuracy | [PR #304](https://github.com/esaumuchera02-debug/ngaratechhub/pull/304) | Code submitted; CI lint, tests and production build passed |\n| Cart pending-price subtotal clarity | [PR #320](https://github.com/esaumuchera02-debug/ngaratechhub/pull/320) | Code submitted; CI lint, tests and production build passed |\n| Checkout step numbering | [PR #321](https://github.com/esaumuchera02-debug/ngaratechhub/pull/321) | Code submitted with regression test; CI pending |
+| Homepage payment-method accuracy | [PR #304](https://github.com/esaumuchera02-debug/ngaratechhub/pull/304) | Code submitted; CI lint, tests and production build passed |\n| Cart pending-price subtotal clarity | [PR #320](https://github.com/esaumuchera02-debug/ngaratechhub/pull/320) | Code submitted; CI lint, tests and production build passed |\n| Admin print-order theme consistency | [PR #324](https://github.com/esaumuchera02-debug/ngaratechhub/pull/324) | Open; CI running; manual light/dark browser check still required |\n| Checkout step numbering | [PR #321](https://github.com/esaumuchera02-debug/ngaratechhub/pull/321) | Merged; CI failed on whitespace-sensitive assertion. Current test source uses stage-scoped assertions; passing CI confirmation still required |
 
 ## Phases and remaining work
 
@@ -76,13 +76,13 @@ This tracker is the working record for the site-wide UX modernisation requested 
 
 ### Phase 7 — Admin workspace
 - [x] Inspect the admin shell, navigation, analytics, notifications, orders, print jobs, POS and privacy panels.
-- [ ] Complete mobile/tablet usability review of POS, order management and print-job management.
+- [ ] Complete mobile/tablet usability review of POS, order management and print-job management.\n- [x] Replace non-brand hardcoded coral/blue print-order accents with existing semantic theme tokens (PR #324; CI pending).
 - [ ] Check empty/loading/error states and ensure no admin-only controls appear publicly.
 - [ ] Preserve the existing no-logo admin design preference and all role checks.
 
 ### Phase 8 — Final quality and regression
 - [x] CI lint, tests and production build passed for PRs #295–#300.
-- [x] PR #301 CI lint, tests and production build passed.\n- [x] PR #303, #304, #307, #313 and #320 CI lint, tests and production build passed.\n- [ ] PR #321 initial CI failed on the new test assertion; corrected assertion committed, rerun not yet visible.
+- [x] PR #301 CI lint, tests and production build passed.\n- [x] PR #303, #304, #307, #313 and #320 CI lint, tests and production build passed.\n- [ ] PR #321 is merged, but its initial CI run failed on the whitespace-sensitive assertion; verify the updated assertion with a passing CI run.\n- [ ] PR #324 CI and manual admin light/dark visual checks.
 - [ ] Run visual browser checks for desktop, tablet and mobile.
 - [ ] Run full customer journey regression after the reviewed PRs are integrated.
 - [ ] Confirm SEO routes, metadata, sitemap, payment security and admin privacy remain intact.
