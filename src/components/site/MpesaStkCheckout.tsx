@@ -469,6 +469,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
                   <Input id="checkout-etims-pin" value={etimsKraPin} onChange={(event) => setEtimsKraPin(event.target.value.toUpperCase().replace(/\s/g, ""))} maxLength={11} required placeholder="Enter the KRA PIN for the eTIMS invoice" />
                   <p className="text-xs text-muted-foreground">Format: A123456789Z</p>
                 </div>
+                </div>}
               </div>
             </details>
           </section>
