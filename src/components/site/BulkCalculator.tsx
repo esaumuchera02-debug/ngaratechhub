@@ -30,6 +30,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
   const [copied, setCopied] = useState<number | null>(null);
   const [copyError, setCopyError] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  const [designAssistance, setDesignAssistance] = useState(false);
   const [fileError, setFileError] = useState("");
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -43,6 +44,11 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
   const addBulkToCart = async (sides: 1 | 2) => {
     const estimate = bulkEstimate(job, sides, service);
     if (!estimate || !estimate.bindingAllowed || pageCount === null || uploading) return;
+    if (!files.length && !designAssistance) {
+      setFileError("Please attach your document or choose “I need design assistance” before online checkout.");
+      document.getElementById("bulk-artwork-upload")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     const sideLabel = sides === 1 ? "Single-sided" : "Double-sided";
     const uploadedPaths: string[] = [];
     setUploading(true);
@@ -69,7 +75,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         price: estimate.total,
         details: [`Colour: ${job.colour === "colour" ? "Colour" : "Black & white"}`, `Paper: ${rates.papers[job.paper].name}`, `Sides: ${sideLabel}`, `Binding: ${rates.bindings[job.binding].name}`, ...job.documents.map((doc, i) => `Document ${i + 1}: ${doc.pages} pages × ${doc.copies} copies`)],
         lines: [{ label: "Printing", amount: estimate.printing }, { label: "Binding", amount: estimate.binding }],
-        printOrder: { serviceKey: service, state: { selected: { [isPhotocopy ? "Copy colour" : "Print colour"]: job.colour === "colour" ? "Colour" : "Black & white", "Print sides": sideLabel }, quantity: pageCount, documents: job.documents, binding: rates.bindings[job.binding].name }, bulkJob: { ...job, sides: sides === 1 ? "single" : "double" }, ...uploadData },
+        printOrder: { serviceKey: service, state: { selected: { [isPhotocopy ? "Copy colour" : "Print colour"]: job.colour === "colour" ? "Colour" : "Black & white", "Print sides": sideLabel }, quantity: pageCount, documents: job.documents, binding: rates.bindings[job.binding].name, artwork: designAssistance ? "design" : "ready" }, bulkJob: { ...job, sides: sides === 1 ? "single" : "double" }, ...uploadData },
       });
       void navigate({ to: "/cart" });
     } catch (cause) {
@@ -148,10 +154,12 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         <aside className="hidden min-w-0 lg:sticky lg:top-24 lg:block"><PrintFinishPreview size="A4" paper={rates.papers[job.paper].name} finish={rates.bindings[job.binding].name} sides="Single-sided reference; double-sided uses fewer sheets" printedSides={pageCount ?? 0} physicalSheets={pageCount ?? 0} documents={job.documents.length} type={job.colour === "bw" ? "Black & white" : "Full colour"} /></aside></div>}
       
       {step === 2 && <div className="space-y-5"><h3 className="text-lg font-semibold">Your price</h3>
-        <div className="rounded-xl border border-dashed border-border bg-background p-4">
-          <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold">Upload your documents (optional)</p><p className="mt-1 text-xs text-muted-foreground">PDF, JPG, PNG or DOCX · up to 5 files · 50MB each</p></div><Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}><FileUp className="h-4 w-4" />Choose files</Button></div>
+        <div id="bulk-artwork-upload" className={`rounded-xl border border-dashed bg-background p-4 ${fileError && !files.length && !designAssistance ? "border-destructive ring-1 ring-destructive" : "border-border"}`}>
+          <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold">Upload your documents</p><p className="mt-1 text-xs text-muted-foreground">Required for M-PESA checkout · PDF, JPG, PNG or DOCX · up to 5 files · 50MB each</p></div><Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}><FileUp className="h-4 w-4" />Choose files</Button></div>
           <input ref={fileInputRef} type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.docx" className="hidden" onChange={(event) => addFiles(event.target.files)} />
           {files.length > 0 && <ul className="mt-3 space-y-2">{files.map((file, index) => <li key={file.name + file.size + file.lastModified} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-xs"><span className="min-w-0 truncate">{file.name} · {(file.size / 1024 / 1024).toFixed(1)} MB</span><Button type="button" variant="ghost" size="icon" aria-label={`Remove ${file.name}`} onClick={() => setFiles((old) => old.filter((_, i) => i !== index))}><X className="h-4 w-4" /></Button></li>)}</ul>}
+          <Button type="button" variant={designAssistance ? "default" : "outline"} className="mt-3" onClick={() => { setDesignAssistance((value) => !value); setFileError(""); }}>{designAssistance ? "Design assistance selected" : "I need design assistance"}</Button>
+          {designAssistance && <p className="mt-2 text-xs text-muted-foreground">Our team will contact you to confirm the design brief and any design fee before production.</p>}
           {fileError && <p role="alert" className="mt-2 text-xs text-destructive">{fileError}</p>}
         </div>
         <div className="rounded-xl border border-border bg-background p-4 sm:p-5"><p className="text-sm font-semibold">Order setup</p><dl className="mt-3 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">

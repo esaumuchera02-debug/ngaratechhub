@@ -134,7 +134,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
   const [deliveryOpen, setDeliveryOpen] = useState(false);
   const [zone, setZone] = useState<string | undefined>();
   const [date, setDate] = useState("");
-  const [artwork, setArtwork] = useState<ArtworkMode>("later");
+  const [artwork, setArtwork] = useState<ArtworkMode>("ready");
   const [files, setFiles] = useState<File[]>([]);
   const [fileError, setFileError] = useState("");
   const [binding, setBinding] = useState(d.binding?.[0]?.label);
@@ -191,6 +191,12 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
   const addToCart = async () => {
     // Guard against double taps adding the same order twice.
     if (addingRef.current || !orderValid) return;
+    if (artwork !== "design" && (artwork !== "ready" || files.length === 0)) {
+      setArtwork("ready");
+      setFileError("Please attach your document or photo to continue to checkout, or choose “I need design assistance”.");
+      document.getElementById("print-artwork-upload")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     addingRef.current = true;
     setAdding(true);
     const uploadedPaths: string[] = [];
@@ -452,7 +458,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
                   </div>
                 </Section>
 
-                <Section title="Your file or design" hint="Optional">
+                <Section title="Your file or design" hint="Required for online checkout · optional for WhatsApp">
                   <div className="grid gap-2 sm:grid-cols-3">
                     {([
                       { id: "later", label: "Send it on WhatsApp", sub: "Easiest from your phone" },
@@ -471,8 +477,8 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
                   </div>
                   {artwork === "ready" && (
                     <>
-                      <button type="button" onClick={() => fileRef.current?.click()}
-                        className="mt-3 flex w-full items-start gap-3 rounded-xl border border-dashed bg-card px-4 py-4 text-left transition-colors hover:border-brand hover:bg-brand/5">
+                      <button id="print-artwork-upload" type="button" onClick={() => fileRef.current?.click()}
+                        className={`mt-3 flex w-full items-start gap-3 rounded-xl border border-dashed bg-card px-4 py-4 text-left transition-colors hover:border-brand hover:bg-brand/5 ${fileError && files.length === 0 ? "border-destructive bg-destructive/5 ring-1 ring-destructive" : ""}`}>
                         <FileUp className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
                         <span className="min-w-0 text-sm">
                           <span className="block truncate font-semibold">{files.length ? `Add or change files (${files.length}/5)` : "Upload your photo or document"}</span>
