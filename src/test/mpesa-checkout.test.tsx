@@ -242,6 +242,7 @@ describe("M-PESA checkout status feedback", () => {
     expect(screen.getByText(/You've unlocked free Nairobi delivery!/)).toBeInTheDocument();
     expect(screen.getByText(/No delivery fee will be charged/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
+    fireEvent.click(screen.getByLabelText(/Check my eligibility and apply the first-print discount/));
     expect(screen.getByText("FREE (over KES 3,000 · within 10 km)")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Pay KES 2,750 via M-PESA STK" })).toBeEnabled();
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pay KES 2,750 via M-PESA STK" })); await Promise.resolve(); });
@@ -267,6 +268,7 @@ describe("M-PESA checkout status feedback", () => {
     expect(screen.queryByText(/You've unlocked free Nairobi delivery!/)).not.toBeInTheDocument();
     expect(screen.getByText(/Delivery to Roysambu · 12 km: KES 465/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
+    fireEvent.click(screen.getByLabelText(/Check my eligibility and apply the first-print discount/));
     expect(screen.getByText("KES 465")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Pay KES 3,215 via M-PESA STK" })).toBeEnabled();
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pay KES 3,215 via M-PESA STK" })); await Promise.resolve(); });
@@ -293,6 +295,7 @@ describe("M-PESA checkout status feedback", () => {
     fireEvent.change(screen.getByLabelText("Preferred SACCO / matatu service *"), { target: { value: "Super Metro" } });
     expect(screen.getByText(/Matatu Stage Parcel: KES 200/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
+    fireEvent.click(screen.getByLabelText(/Check my eligibility and apply the first-print discount/));
     expect(screen.getByRole("button", { name: "Pay KES 2,950 via M-PESA STK" })).toBeEnabled();
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pay KES 2,950 via M-PESA STK" })); await Promise.resolve(); });
     expect(mocks.initiate).toHaveBeenCalledWith({ data: expect.objectContaining({
