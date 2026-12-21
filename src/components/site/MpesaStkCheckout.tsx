@@ -489,7 +489,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             </details>
           </section>
           {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
-          <Button type="submit" disabled={busy || (etimsRequested && (!etimsCompanyName.trim() || !/^[A-Z]\d{9}[A-Z]$/.test(etimsKraPin.trim().toUpperCase()))) || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5))} className="h-12 w-full bg-green-600 text-white hover:bg-green-700">
+          <Button type="submit" disabled={busy || (etimsRequested && (!etimsCompanyName.trim() || !/^[A-Z]\d{9}[A-Z]$/.test(etimsKraPin.trim().toUpperCase()))) || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || !deliveryComplete} className="h-12 w-full bg-green-600 text-white hover:bg-green-700">
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Smartphone className="mr-2 h-4 w-4" />}
             {busy ? "Sending STK Push…" : redeemLoyalty || (requestFirstOrderDiscount && !emailVerified) ? "Continue to M-PESA payment" : "Pay " + formatKES(estimatedAmountAfterFirstOrderDiscount) + " via M-PESA STK"}
           </Button>
