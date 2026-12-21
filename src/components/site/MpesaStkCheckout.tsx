@@ -149,16 +149,14 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     Math.round(merchandiseSubtotal) - estimatedFirstOrderDiscountKes +
       (fulfilment === "delivery" && !qualifiesForFreeNairobiDelivery ? (calculateDeliveryFee(deliveryZone)?.feeKes ?? 0) : 0),
   );
-  const hasAccessories = items.some((item) => !item.printOrder && !item.id.startsWith("svc-"));
-  const mixedCart = hasPrinting && hasAccessories;
-  const eligible = items.length > 0 && !mixedCart && items.every((item) =>
+  const eligible = items.length > 0 && items.every((item) =>
     (item.printOrder || cartProductId(item) !== null) && item.price != null && !item.pending?.length
   );
   if (!eligible) return (
     <section className="mt-4 rounded-xl border bg-card p-4" aria-label="Online checkout availability">
-      <h3 className="font-semibold">{mixedCart ? "Please separate printing and accessories" : "Online checkout unavailable for this cart"}</h3>
-      <p className="mt-1 text-sm text-muted-foreground">{mixedCart ? "Printing jobs and phone accessories must be checked out separately so each order is priced and recorded correctly. Your cart is saved; remove one category and complete its checkout first." : "At least one item needs a price or specification confirmation before online payment. Your cart is still saved. Send the full cart to our team and we’ll confirm the details before you pay."}</p>
-      {!mixedCart && items.filter((item) => item.price == null || item.pending?.length || (item.id.startsWith("svc-") && !item.printOrder)).map((item) => <p key={item.id} className="mt-2 text-xs text-muted-foreground"><strong className="text-foreground">{item.name}:</strong> {item.pending?.join(", ") || "The printing specifications or price need confirmation."}</p>)}
+      <h3 className="font-semibold">Online checkout unavailable for this cart</h3>
+      <p className="mt-1 text-sm text-muted-foreground">At least one item needs a price or specification confirmation before online payment. Your cart is still saved. Send the full cart to our team and we’ll confirm the details before you pay.</p>
+      {items.filter((item) => item.price == null || item.pending?.length || (item.id.startsWith("svc-") && !item.printOrder)).map((item) => <p key={item.id} className="mt-2 text-xs text-muted-foreground"><strong className="text-foreground">{item.name}:</strong> {item.pending?.join(", ") || "The printing specifications or price need confirmation."}</p>)}
       <a href={waLink(cartWhatsAppMessage(items))} target="_blank" rel="noreferrer" className="mt-4 inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-primary/30 bg-primary/5 px-4 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">Continue with WhatsApp order</a>
     </section>
   );
