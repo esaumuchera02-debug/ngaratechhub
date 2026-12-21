@@ -129,13 +129,13 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
   const [quantity, setQty] = useState<number>(Math.max(d.quantities[0] ?? 1, d.minimumQuantity ?? 1));
   const [documents, setDocuments] = useState<BulkDocument[]>([{ pages: 1, copies: 1 }]);
   const qty = d.documents ? documentPages(documents) : quantity;
-  const orderValid = (d.documents ? bulkOrderValid(documents) : true) && qty >= (d.minimumQuantity ?? 1) && (zone !== "outside-nairobi" || (deliveryTown.trim().length >= 2 && deliveryCourier.trim().length >= 2));
   const [turnaround, setTurnaround] = useState<TurnaroundId>("standard");
   const [deliveryOpen, setDeliveryOpen] = useState(false);
   const [zone, setZone] = useState<string | undefined>();
   const [date, setDate] = useState("");
   const [deliveryTown, setDeliveryTown] = useState("");
   const [deliveryCourier, setDeliveryCourier] = useState("");
+  const orderValid = (d.documents ? bulkOrderValid(documents) : true) && qty >= (d.minimumQuantity ?? 1) && (zone !== "outside-nairobi" || (deliveryTown.trim().length >= 2 && deliveryCourier.trim().length >= 2));
   const [artwork, setArtwork] = useState<ArtworkMode>("ready");
   const [files, setFiles] = useState<File[]>([]);
   const [fileError, setFileError] = useState("");
