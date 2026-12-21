@@ -91,7 +91,7 @@ describe("mixed printing and shop carts", () => {
         name: "Flyers",
         price: 500,
         qty: 1,
-        printOrder: { serviceKey: "Flyers", state: { selected: {}, quantity: 100 } as any },
+        printOrder: { serviceKey: "Posters & Flyers", state: { selected: {}, quantity: 100 } as any },
       },
       {
         id: "123e4567-e89b-42d3-a456-426614174099",
