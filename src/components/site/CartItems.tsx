@@ -48,7 +48,8 @@ export function CartItemList({ items, highlightId, roomy = false }: { items: Car
         return (
           <li
             key={i.id}
-            className={roomy ? `max-h-[1000px] rounded-xl border bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-[max-height,opacity,transform,padding,margin] duration-200 ease-out motion-reduce:transition-none sm:p-5 lg:p-6 ${removingIds.includes(i.id) ? "max-h-0 -translate-x-2 scale-[0.98] overflow-hidden !m-0 !border-0 !p-0 opacity-0" : "opacity-100"} ${isNew ? "border-brand ring-1 ring-brand" : ""}` : "py-4"}
+            className={roomy ? `overflow-hidden rounded-xl border bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-[max-height,opacity,transform,padding,margin] duration-200 ease-out motion-reduce:transition-none sm:p-5 lg:p-6 ${removingIds.includes(i.id) ? "-translate-x-2 scale-[0.98] !m-0 !border-0 !p-0 opacity-0" : "opacity-100"} ${isNew ? "border-brand ring-1 ring-brand" : ""}` : "py-4"}
+            style={roomy ? { maxHeight: removingIds.includes(i.id) ? 0 : 1000 } : undefined}
           >
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
