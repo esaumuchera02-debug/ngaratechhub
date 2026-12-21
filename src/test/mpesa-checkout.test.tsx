@@ -135,6 +135,29 @@ describe("M-PESA checkout status feedback", () => {
     });
   });
 
+  it("collects a destination town and parcel office for outside-Nairobi delivery", async () => {
+    render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
+    fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Upcountry Customer" } });
+    fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "upcountry@example.com" } });
+    fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
+    fireEvent.click(screen.getByRole("button", { name: /Rider delivery Area-based rates/ }));
+    fireEvent.change(screen.getByLabelText("Area / zone *"), { target: { value: "outside-nairobi" } });
+    expect(screen.getByText(/Upcountry parcels are sent from Nairobi via courier or bus parcel service/i)).toBeInTheDocument();
+    expect(screen.queryByLabelText("Delivery address *")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Continue to payment" })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Destination town / city *"), { target: { value: "Eldoret" } });
+    fireEvent.change(screen.getByLabelText("Preferred courier / parcel office *"), { target: { value: "Fargo Courier — Eldoret office" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
+    expect(screen.getByText(/Destination: Eldoret · Parcel office: Fargo Courier — Eldoret office/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay KES 1,000 via M-PESA STK" })).toBeEnabled();
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pay KES 1,000 via M-PESA STK" })); await Promise.resolve(); });
+    expect(mocks.initiate).toHaveBeenCalledWith({ data: expect.objectContaining({
+      fulfilmentMethod: "delivery", deliveryZone: "outside-nairobi", deliveryTown: "Eldoret",
+      deliveryCourier: "Fargo Courier — Eldoret office", deliveryAddress: "",
+    }) });
+  });
+
   it("automatically checks the matching CheckoutRequestID and shows a verified payment", async () => {
     mocks.status.mockResolvedValue({ status: "paid", amountKes: 600 });
     await startPayment();
