@@ -19,7 +19,7 @@ export function CartItemList({ items, highlightId, roomy = false }: { items: Car
                 {isNew && <span className="mb-1.5 inline-flex rounded-full bg-brand/10 px-2 py-0.5 text-[11px] font-bold text-brand">Just added</span>}
                 <p className={`font-semibold leading-snug ${roomy ? "text-base lg:text-lg" : "truncate text-sm"}`}>{i.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {i.price == null && i.details ? "Price confirmed on WhatsApp" : `${formatKES(i.price)}${i.details ? " per order" : " each"}`}
+                  {i.price == null ? "Price to be confirmed before payment" : `${formatKES(i.price)}${i.details ? " per order" : " each"}`}
                 </p>
               </div>
               <button onClick={() => remove(i.id)} aria-label={`Remove ${i.name}`} className="rounded-md p-1.5 text-muted-foreground transition-all duration-200 hover:bg-secondary hover:text-destructive active:scale-90">
@@ -62,7 +62,7 @@ export function CartItemList({ items, highlightId, roomy = false }: { items: Car
                 <span className="w-8 text-center text-sm font-semibold" aria-label={`Quantity of ${i.name}`}>{i.qty}</span>
                 <button className="rounded-r-lg p-2.5 transition-colors duration-200 hover:bg-secondary active:scale-90 lg:p-3" onClick={() => setQty(i.id, i.qty + 1)} aria-label={`Increase quantity of ${i.name}`}><Plus className="h-3.5 w-3.5" /></button>
               </div>
-              <p className="text-sm font-extrabold tabular-nums lg:text-base">{i.price == null ? "On WhatsApp" : formatKES(i.price * i.qty)}</p>
+              <p className="text-sm font-extrabold tabular-nums lg:text-base">{i.price == null ? "Quote needed" : formatKES(i.price * i.qty)}</p>
             </div>
           </li>
         );

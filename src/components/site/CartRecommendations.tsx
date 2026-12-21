@@ -3,6 +3,7 @@ import { useId } from "react";
 import { Link } from "@tanstack/react-router";
 import { useCart } from "@/lib/cart";
 import { getFreeDeliveryEligibleSubtotal } from "@/components/site/FreeDeliveryProgress";
+import { FREE_NAIROBI_DELIVERY_THRESHOLD_KES } from "@/lib/delivery-rates";
 import { getFrequentlyBoughtTogether } from "@/lib/shop-growth.functions";
 import { formatKES } from "@/lib/business";
 import { productSlug } from "@/lib/products";
@@ -15,7 +16,7 @@ export function CartRecommendations() {
   const { items, add } = useCart();
   const productIds = [...new Set(items.map((item) => item.productId).filter((id): id is string => Boolean(id)))];
   const eligibleSubtotal = getFreeDeliveryEligibleSubtotal(items);
-  const remainingForFreeDelivery = Math.max(0, 10_000 - eligibleSubtotal);
+  const remainingForFreeDelivery = Math.max(0, FREE_NAIROBI_DELIVERY_THRESHOLD_KES - eligibleSubtotal);
   const { data = [] } = useQuery({
     queryKey: ["cart-companion-recommendations", productIds],
     enabled: productIds.length > 0,
