@@ -12,12 +12,8 @@ export const ONLINE_PRINTING_ELIGIBLE_SERVICES = new Set([
   "Stickers & Product Labels",
   "Water Bottle Labels",
   "Banners",
-  "Envelopes",
   "Certificates",
   "Letterheads",
-  "Brochures",
-  "Corporate Printing & Branding",
-  "Election & Campaign Printing",
 ]);
 
 export function isOnlinePrintingDiscountEligible(serviceKey: string | null | undefined): boolean {
