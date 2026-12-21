@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateDeliveryFee, DELIVERY_AREAS } from "@/lib/delivery-rates";
+import { calculateDeliveryFee, DELIVERY_AREAS, FREE_NAIROBI_DELIVERY_THRESHOLD_KES, qualifiesForFreeNairobiDelivery } from "@/lib/delivery-rates";
 
 describe("estate-based delivery rates from Highlands Plaza, Ngara", () => {
   it.each([
@@ -18,6 +18,23 @@ describe("estate-based delivery rates from Highlands Plaza, Ngara", () => {
   it("contains each listed estate and landmark as a selectable destination", () => {
     expect(DELIVERY_AREAS.length).toBe(32);
     expect(DELIVERY_AREAS.every((area) => area.id && area.label)).toBe(true);
+  });
+  it("uses a KES 3,000 free-delivery threshold", () => {
+    expect(FREE_NAIROBI_DELIVERY_THRESHOLD_KES).toBe(3000);
+    expect(qualifiesForFreeNairobiDelivery("ngara", 2999)).toBe(false);
+    expect(qualifiesForFreeNairobiDelivery("ngara", 3000)).toBe(true);
+    expect(qualifiesForFreeNairobiDelivery("westlands", 3500)).toBe(true);
+    expect(qualifiesForFreeNairobiDelivery("lavington", 5000)).toBe(true);
+  });
+  it.each(["roysambu", "kasarani", "kahawa-wendani", "embakasi", "utawala", "langata", "karen", "ruiru", "rongai", "syokimau", "outside-nairobi"] as const)(
+    "does not waive delivery to destinations over 10 km: %s", (area) => {
+      expect(qualifiesForFreeNairobiDelivery(area, 10000)).toBe(false);
+      expect(calculateDeliveryFee(area)?.feeKes).toBeGreaterThan(0);
+    },
+  );
+  it("keeps standard delivery charges for destinations at or below the threshold amount", () => {
+    expect(qualifiesForFreeNairobiDelivery("parklands", 2999)).toBe(false);
+    expect(calculateDeliveryFee("parklands")?.feeKes).toBe(150);
   });
   it("rejects unknown destination IDs", () => {
     expect(calculateDeliveryFee("unknown-estate")).toBeUndefined();

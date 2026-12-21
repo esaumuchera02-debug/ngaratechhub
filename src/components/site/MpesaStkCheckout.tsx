@@ -10,7 +10,7 @@ import { cartWhatsAppMessage } from "@/lib/cart";
 import { formatKES, waLink } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
-import { DELIVERY_AREAS, calculateDeliveryFee, getDeliveryArea } from "@/lib/delivery-rates";
+import { DELIVERY_AREAS, calculateDeliveryFee, getDeliveryArea, qualifiesForFreeNairobiDelivery } from "@/lib/delivery-rates";
 import { supabase } from "@/integrations/supabase/client";
 import { onlinePrintingDiscountForCart } from "@/lib/online-printing-offer";
 
@@ -143,13 +143,13 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const estimatedPrintingDiscountKes = onlinePrintingDiscountForCart(items);
   const amountNeedsServerValidation =
     redeemLoyalty || (requestFirstOrderDiscount && !emailVerified);
-  const qualifiesForFreeNairobiDelivery = !hasPrinting && merchandiseSubtotal >= 10_000 && getDeliveryArea(deliveryZone)?.nairobi === true;
+  const qualifiesForFreeNairobiDeliveryForCart = qualifiesForFreeNairobiDelivery(deliveryZone, merchandiseSubtotal);
   const selectedDeliveryRate = calculateDeliveryFee(deliveryZone);
   const selectedDeliveryArea = getDeliveryArea(deliveryZone);
   const estimatedAmountAfterFirstOrderDiscount = Math.max(
     0,
     Math.round(merchandiseSubtotal) - estimatedFirstOrderDiscountKes - estimatedPrintingDiscountKes +
-      (fulfilment === "delivery" && !qualifiesForFreeNairobiDelivery ? (calculateDeliveryFee(deliveryZone)?.feeKes ?? 0) : 0),
+      (fulfilment === "delivery" && !qualifiesForFreeNairobiDeliveryForCart ? (calculateDeliveryFee(deliveryZone)?.feeKes ?? 0) : 0),
   );
   const eligible = items.length > 0 && items.every((item) =>
     (item.printOrder || cartProductId(item) !== null) && item.price != null && !item.pending?.length
@@ -269,7 +269,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           <div className="rounded-lg bg-secondary/50 p-3 text-sm">
             {order.onlinePrintingDiscountKes > 0 && <div className="flex justify-between text-emerald-700 dark:text-emerald-400"><span>Online order discount (10%)</span><strong>−{formatKES(order.onlinePrintingDiscountKes)}</strong></div>}{order.discountKes > 0 && <div className="flex justify-between"><span>First-order / rewards discount</span><strong className="text-primary">−{formatKES(order.discountKes)}</strong></div>}
             {order.loyaltyPointsRedeemed > 0 && <div className="flex justify-between"><span>Ngara Rewards ({order.loyaltyPointsRedeemed} points)</span><strong className="text-primary">−{formatKES(Math.floor(order.loyaltyPointsRedeemed / 10))}</strong></div>}
-            {fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery</span><strong>{order.deliveryFeeWaived ? "FREE (Orders over KES 10,000)" : formatKES(order.deliveryFeeKes)}</strong></div>}
+            {fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery</span><strong>{order.deliveryFeeWaived ? "FREE (over KES 3,000 · within 10 km)" : formatKES(order.deliveryFeeKes)}</strong></div>}
             <div className="mt-2 flex justify-between border-t pt-2"><span className="font-semibold">Total charged</span><strong>{formatKES(order.amountKes)}</strong></div>
           </div>
           <p className="text-sm" role="status" aria-live="polite">{message}</p>
@@ -396,15 +396,15 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
                 </div>
               )}
             </div>
-            {qualifiesForFreeNairobiDelivery ? (
+            {qualifiesForFreeNairobiDeliveryForCart ? (
               <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-3 text-xs">
                 <p className="font-semibold text-emerald-700 dark:text-emerald-400">You've unlocked free Nairobi delivery!</p>
-                <p className="mt-1 text-muted-foreground">Your eligible items subtotal is at least KES 10,000. Confirm your Nairobi delivery address so our team can arrange dispatch. No delivery fee will be charged.</p>
+                <p className="mt-1 text-muted-foreground">Your combined printing and shop subtotal is at least KES 3,000 and this destination is within 10 km of Highlands Plaza, Ngara. No delivery fee will be charged.</p>
               </div>
             ) : selectedDeliveryRate && selectedDeliveryArea ? (
               <div className="rounded-md border border-primary/20 bg-primary/5 p-3 text-xs">
                 <p className="font-semibold text-foreground">Delivery to {selectedDeliveryArea.label}{selectedDeliveryRate.distanceKm !== null ? " · " + selectedDeliveryRate.distanceKm + " km" : ""}: {formatKES(selectedDeliveryRate.feeKes)}</p>
-                <p className="mt-1 text-muted-foreground">The delivery fee is included in your M-PESA total. Enter the specific building, apartment or place above. Add a short direction if it helps the rider find you.</p>
+                <p className="mt-1 text-muted-foreground">The standard delivery fee applies to destinations beyond 10 km or outside Nairobi. Enter the specific building, apartment or place above. Add a short direction if it helps the rider find you.</p>
               </div>
             ) : null}
           </div>}
@@ -455,7 +455,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               {estimatedPrintingDiscountKes > 0 && <div className="flex justify-between font-semibold text-emerald-700 dark:text-emerald-400"><span>Online order discount (10%)</span><strong>−{formatKES(estimatedPrintingDiscountKes)}</strong></div>}{estimatedFirstOrderDiscountKes > 0 && <div className="flex justify-between text-primary"><span>Estimated first-order discount (5%)</span><strong>−{formatKES(estimatedFirstOrderDiscountKes)}</strong></div>}
               {requestFirstOrderDiscount && !emailVerified && <p className="text-xs text-muted-foreground">Your 5% offer will be calculated after email verification.</p>}{hasPrinting && <p className="text-xs text-muted-foreground">10% discount applies automatically to eligible retail marketing prints only. Bulk printing and photocopying keep their existing volume rates.</p>}
               {redeemLoyalty && <p className="text-xs text-muted-foreground">Your rewards balance and final redemption will be checked securely before the M-PESA prompt.</p>}
-              {fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery{selectedDeliveryArea ? " · " + selectedDeliveryArea.label : ""}</span><strong>{qualifiesForFreeNairobiDelivery ? "FREE (Orders over KES 10,000)" : selectedDeliveryRate ? formatKES(selectedDeliveryRate.feeKes) : "Select an area"}</strong></div>}
+              {fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery{selectedDeliveryArea ? " · " + selectedDeliveryArea.label : ""}</span><strong>{qualifiesForFreeNairobiDeliveryForCart ? "FREE (over KES 3,000 · within 10 km)" : selectedDeliveryRate ? formatKES(selectedDeliveryRate.feeKes) : "Select an area"}</strong></div>}
               <div className="flex justify-between border-t pt-2 font-semibold">
                 <span>{amountNeedsServerValidation ? "Amount to pay" : estimatedFirstOrderDiscountKes > 0 ? "Estimated amount to pay" : "Amount to pay now"}</span>
                 <strong>{amountNeedsServerValidation ? "Confirmed before M-PESA prompt" : formatKES(estimatedAmountAfterFirstOrderDiscount)}</strong>
