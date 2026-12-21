@@ -362,7 +362,7 @@ export type OrderState = {
   laminate?: boolean | undefined;
   /** Sticker lamination finish; charged per A4 production sheet. */
   stickerLamination?: "None" | "Matte" | "Glossy" | undefined;
-  /** Sheets to laminate; defaults to the order quantity. */
+  /** Sticker lamination finish; charged per individual sticker. */
   laminatedSheets?: number | undefined;
   /** Bulk jobs: each document's pages per copy and number of copies. */
   documents?: BulkDocument[] | undefined;
