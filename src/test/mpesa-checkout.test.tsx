@@ -44,7 +44,7 @@ async function startPayment() {
     data: { email: "test@example.com", phone: "0712345678", sessionId: "123e4567-e89b-42d3-a456-426614174002" },
   });
   expect(mocks.verifyCode).toHaveBeenCalledWith({
-    data: { email: "test@example.com", phone: "0712345678", sessionId: "123e4567-e89b-42d3-a456-426614174002", code: "123456" },
+    data: { email: "test@example.com", phone: "0712345678", sessionId: "123e4567-e89b-42d3-a456-426614174002", code: "123456", offerType: "shop" },
   });
   expect(mocks.initiate).toHaveBeenCalledWith(
     expect.objectContaining({
