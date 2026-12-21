@@ -135,6 +135,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   }, [applyOrderStatus, order, paymentState]);
 
   const merchandiseSubtotal = items.reduce((sum, item) => sum + (item.price ?? 0) * item.qty, 0);
+  const hasPrinting = items.some((item) => !!item.printOrder || item.id.startsWith("svc-"));
   const estimatedFirstOrderDiscountKes =
     !hasPrinting && requestFirstOrderDiscount && emailVerified && !firstOrderDiscountUnavailable
       ? Math.round(Math.round(merchandiseSubtotal) * 0.05)
@@ -142,7 +143,6 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const estimatedPrintingDiscountKes = onlinePrintingDiscountForCart(items);
   const amountNeedsServerValidation =
     redeemLoyalty || (requestFirstOrderDiscount && !emailVerified);
-  const hasPrinting = items.some((item) => !!item.printOrder || item.id.startsWith("svc-"));
   const qualifiesForFreeNairobiDelivery = !hasPrinting && merchandiseSubtotal >= 10_000 && getDeliveryArea(deliveryZone)?.nairobi === true;
   const selectedDeliveryRate = calculateDeliveryFee(deliveryZone);
   const selectedDeliveryArea = getDeliveryArea(deliveryZone);
@@ -451,7 +451,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           <section className="space-y-2 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <h4 className="text-sm font-semibold">3. Pay with M-PESA</h4>
             <div className="space-y-1 text-sm">
-              <div className="flex justify-between"><span>"Items subtotal"</span><strong>{formatKES(merchandiseSubtotal)}</strong></div>
+              <div className="flex justify-between"><span>Items subtotal</span><strong>{formatKES(merchandiseSubtotal)}</strong></div>
               {estimatedPrintingDiscountKes > 0 && <div className="flex justify-between font-semibold text-emerald-700 dark:text-emerald-400"><span>Online order discount (10%)</span><strong>−{formatKES(estimatedPrintingDiscountKes)}</strong></div>}{estimatedFirstOrderDiscountKes > 0 && <div className="flex justify-between text-primary"><span>Estimated first-order discount (5%)</span><strong>−{formatKES(estimatedFirstOrderDiscountKes)}</strong></div>}
               {requestFirstOrderDiscount && !emailVerified && <p className="text-xs text-muted-foreground">Your 5% offer will be calculated after email verification.</p>}{hasPrinting && <p className="text-xs text-muted-foreground">10% discount applies automatically to eligible retail marketing prints only. Bulk printing and photocopying keep their existing volume rates.</p>}
               {redeemLoyalty && <p className="text-xs text-muted-foreground">Your rewards balance and final redemption will be checked securely before the M-PESA prompt.</p>}
