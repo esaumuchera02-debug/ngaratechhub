@@ -88,10 +88,6 @@ function CartPage() {
             <CartItemList items={items} highlightId={lastAddedId} roomy />
             <div className="mt-4"><FreeDeliveryProgress items={items} compact /></div>
             <CartRecommendations />
-            <div id="online-checkout" ref={checkoutRef} className="mt-6 scroll-mt-24 rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
-              <MpesaStkCheckout items={items} />
-              <div className="mt-4 border-t pt-4"><TrustBadges compact /></div>
-            </div>
             <button onClick={clear} className="mt-3 w-full rounded-md py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive lg:hidden">Clear cart</button>
           </div>
 
@@ -118,6 +114,10 @@ function CartPage() {
             {printingDiscount > 0 && <p className="mt-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">Your first eligible online print order could save {formatKES(printingDiscount)} after email verification.</p>}
             {eligibleOrderSubtotal > 0 && <p className="mt-2 text-xs font-medium text-muted-foreground">You'll earn <span className="font-bold text-foreground">{rewardPointsOnPayment} Ngara Rewards points</span> on payment.</p>}
           </aside>
+          <div className="lg:col-span-2"><div id="online-checkout" ref={checkoutRef} className="mt-6 scroll-mt-24 rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
+              <MpesaStkCheckout items={items} />
+              <div className="mt-4 border-t pt-4"><TrustBadges compact /></div>
+            </div></div>
           {!checkoutVisible && <div className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-lg backdrop-blur sm:hidden">
             <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
               <div className="min-w-0">
