@@ -138,7 +138,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const amountNeedsServerValidation =
     redeemLoyalty || (requestFirstOrderDiscount && !emailVerified);
   const hasPrinting = items.some((item) => !!item.printOrder || item.id.startsWith("svc-"));
-  const qualifiesForFreeNairobiDelivery = !hasPrinting && merchandiseSubtotal >= 10_000 && getDeliveryArea(deliveryZone)?.nairobi === true;
+  const qualifiesForFreeNairobiDelivery = merchandiseSubtotal >= 10_000 && getDeliveryArea(deliveryZone)?.nairobi === true;
   const selectedDeliveryRate = calculateDeliveryFee(deliveryZone);
   const selectedDeliveryArea = getDeliveryArea(deliveryZone);
   const estimatedAmountAfterFirstOrderDiscount = Math.max(
