@@ -181,11 +181,11 @@ describe("fees the owner has not supplied are never guessed", () => {
     const d = get("Business Cards");
     expect(quoteOrder(d, { selected: base(d), quantity: 100, artwork: "ready" }).lines.map((l) => l.label)).not.toContain("Designing fee");
   });
-  it("delivery fees are pending", () => {
+  it("delivery fees use the configured Ngara estate rate", () => {
     const d = get("Business Cards");
     const quote = quoteOrder(d, { selected: base(d), quantity: 100, zone: "ngara" });
-    expect(quote.total).toBe(1000);
-    expect(quote.pending[0]).toMatch(/Delivery/);
+    expect(quote.total).toBe(1150);
+    expect(quote.pending).toEqual([]);
   });
   it("tape binding is pending and only offered on bulk and document printing", () => {
     const d = get("Bulk Printing");
@@ -218,7 +218,7 @@ describe("saved configured printing cart quotes", () => {
     expect(refreshed.lines?.[0]?.amount).toBe(20);
   });
 
-  it("keeps configured jobs pending when a required fee is genuinely unpriced", () => {
+  it("includes the configured estate delivery fee in saved printing cart quotes", () => {
     const detail = get("Business Cards");
     const item = {
       id: "svc-business-cards-pending",
@@ -231,8 +231,9 @@ describe("saved configured printing cart quotes", () => {
       },
     };
     const refreshed = refreshConfiguredPrintItem(item);
-    expect(refreshed.price).toBeNull();
-    expect(refreshed.pending).toContain("Delivery — Ngara & Nairobi CBD · same-day rider");
+    expect(refreshed.price).toBe(1150);
+    expect(refreshed.pending).toBeUndefined();
+    expect(refreshed.lines?.some((line) => line.label.includes("Delivery — Ngara"))).toBe(true);
   });
 
   it("does not rewrite bulk-calculator lines that use their dedicated structured quote", () => {
