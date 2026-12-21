@@ -101,13 +101,13 @@ describe("M-PESA checkout progress", () => {
 });
 
 describe("M-PESA checkout status feedback", () => {
-  it("allows delivery checkout without a route quote and charges products only", async () => {
+  it("includes the selected estate delivery fee in the STK amount", async () => {
     render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
     fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Delivery Customer" } });
     fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "delivery@example.com" } });
     fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
-    fireEvent.click(screen.getByRole("button", { name: /Rider delivery Fee confirmed separately/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Rider delivery Area-based rates/ }));
     fireEvent.change(screen.getByLabelText("Area / zone *"), { target: { value: "westlands" } });
     fireEvent.change(screen.getByLabelText("Delivery address *"), { target: { value: "Apt 4, Jade Residency, Parklands" } });
     expect(screen.getByText(/Delivery to Westlands · 5 km: KES 220/)).toBeInTheDocument();
@@ -116,7 +116,7 @@ describe("M-PESA checkout status feedback", () => {
     expect(screen.getByText("KES 220")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Pay KES 820 via M-PESA STK" })).toBeEnabled();
     expect(screen.getByText(/By completing your payment, you agree to our/)).toBeInTheDocument();
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pay KES 600 via M-PESA STK" })); await Promise.resolve(); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pay KES 820 via M-PESA STK" })); await Promise.resolve(); });
     expect(mocks.initiate).toHaveBeenCalledWith({
       data: {
         customerName: "Delivery Customer",
