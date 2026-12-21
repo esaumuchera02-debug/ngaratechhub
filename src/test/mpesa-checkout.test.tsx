@@ -251,7 +251,7 @@ describe("M-PESA checkout status feedback", () => {
     expect(screen.getByText(/Matatu Stage Parcel: KES 200/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
     expect(screen.getByRole("button", { name: "Pay KES 2,950 via M-PESA STK" })).toBeEnabled();
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pay KES 2,700 via M-PESA STK" })); await Promise.resolve(); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pay KES 2,950 via M-PESA STK" })); await Promise.resolve(); });
     expect(mocks.initiate).toHaveBeenCalledWith({ data: expect.objectContaining({
       fulfilmentMethod: "delivery", deliveryZone: "ruiru", deliveryMethod: "matatu_parcel",
       parcelDestination: "Ruiru Town — Super Metro Stage", parcelService: "Super Metro",
