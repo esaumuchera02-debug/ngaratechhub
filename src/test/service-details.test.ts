@@ -171,11 +171,17 @@ describe("turnaround options", () => {
 });
 
 describe("fees the owner has not supplied are never guessed", () => {
-  it("designing fee is pending and not added to the total", () => {
-    const d = get("Posters & Flyers");
-    const quote = quoteOrder(d, { selected: { ...base(d), Type: "Flyers" }, quantity: 100, artwork: "design" });
-    expect(quote.total).toBe(2000);
-    expect(quote.pending).toContain("Designing fee");
+  it("adds the KES 500 starting design fee to eligible custom-artwork services", () => {
+    const services = ["Business Cards", "Posters & Flyers", "Letterheads", "Certificates", "Stickers & Product Labels", "Envelopes", "Brochures", "Books & Publishing"];
+    for (const name of services) {
+      const d = get(name);
+      expect(d.designFee).toBe(500);
+      const quote = quoteOrder(d, { selected: base(d), quantity: 1, artwork: "design", size: d.customSize ? "5 × 7 cm" : undefined });
+      expect(quote.lines.some((line) => line.label === "Designing fee" && line.amount === 500)).toBe(true);
+      expect(quote.pending).not.toContain("Designing fee");
+    }
+    const flyers = quoteOrder(get("Posters & Flyers"), { selected: { ...base(get("Posters & Flyers")), Type: "Flyers" }, quantity: 100, artwork: "design" });
+    expect(flyers.total).toBe(2500);
   });
   it("no designing fee when the customer has artwork", () => {
     const d = get("Business Cards");
@@ -258,8 +264,8 @@ describe("WhatsApp order message", () => {
     expect(msg).toContain("Print sides: Double-sided");
     expect(msg).toContain("Quantity: 100 cards");
     expect(msg).toContain("Turnaround: Standard — Same-day or next-day · usually within 24 hours (no extra)");
-    expect(msg).toContain("Estimated total: KES 1,000");
-    expect(msg).toContain("To confirm: Designing fee");
+    expect(msg).toContain("Estimated total: KES 1,500");
+    expect(msg).toContain("Designing fee: KES 500");
   });
   it("prices black & white photocopies at KES 10 each", () => {
     const d = get("Photocopying");
