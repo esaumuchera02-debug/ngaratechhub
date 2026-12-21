@@ -25,7 +25,8 @@ const ONLINE_PRINT_DISCOUNT_CAP_KES = 500;
 const fulfilmentSchema = z.enum(["pickup", "delivery"]);
 const deliveryMethodSchema = z.enum(["doorstep_rider", "matatu_parcel"]);
 const checkoutInput = z.object({
-  requestFirstOrderDiscount: z.boolean().default(false),
+  requestShopFirstOrderDiscount: z.boolean().default(false),
+  requestPrintFirstOrderDiscount: z.boolean().default(false),
   pointsToRedeem: z.number().int().min(0).max(250000).default(0),
   loyaltyAuthorizationToken: z.string().min(20).max(2000).optional(),
   verificationToken: z.string().min(20).max(2000).optional(),
@@ -198,7 +199,6 @@ export const verifyCheckoutEmailCode = createServerFn({ method: "POST" })
     phone: z.string().trim().min(10).max(16),
     sessionId: z.string().uuid(),
     code: z.string().regex(/^\d{6}$/),
-    offerType: z.enum(["shop", "print"]),
   }).parse(input))
   .handler(async ({ data }) => {
     const email = normalizeCheckoutEmail(data.email);
@@ -221,14 +221,13 @@ export const verifyCheckoutEmailCode = createServerFn({ method: "POST" })
       }
       throw new Error("That verification code is incorrect. Please try again.");
     }
-    // Only query the promotion the customer is actually claiming. A failure
-    // in the unrelated offer's eligibility query must never block this checkout.
-    const firstOrderDiscountEligible = data.offerType === "shop"
-      ? !(await hasPreviousPaidOrder(supabaseAdmin, email, phone))
-      : true;
-    const firstPrintOrderDiscountEligible = data.offerType === "print"
-      ? !(await hasPreviousPaidPrintOrder(supabaseAdmin, email, phone))
-      : true;
+    // One verified email + M-PESA check returns eligibility for both independent offers.
+    const [hasPreviousShopOrder, hasPreviousPrintOrder] = await Promise.all([
+      hasPreviousPaidOrder(supabaseAdmin, email, phone),
+      hasPreviousPaidPrintOrder(supabaseAdmin, email, phone),
+    ]);
+    const firstOrderDiscountEligible = !hasPreviousShopOrder;
+    const firstPrintOrderDiscountEligible = !hasPreviousPrintOrder;
     const { data: consumedCode } = await (supabaseAdmin as any).from("checkout_email_verifications")
       .delete().eq("email", email).eq("session_hash", sessionHash).eq("code_hash", record.code_hash)
       .select("email").maybeSingle();
@@ -363,7 +362,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       throw new Error("Verify ownership of this mobile number in your signed-in customer account before redeeming Ngara Rewards.");
     }
     const email = normalizeCheckoutEmail(data.customerEmail);
-    const needsEmailVerification = data.requestFirstOrderDiscount || data.pointsToRedeem > 0;
+    const needsEmailVerification = data.requestShopFirstOrderDiscount || data.requestPrintFirstOrderDiscount || data.pointsToRedeem > 0;
     const sessionHash = needsEmailVerification && data.sessionId
       ? checkoutSessionHash(data.sessionId)
       : "";
@@ -397,7 +396,6 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
 
     const printItems = data.items.filter((item) => !!item.printOrder);
     const productItems = data.items.filter((item) => !item.printOrder);
-    if (printItems.length > 0 && data.requestFirstOrderDiscount) throw new Error("The first-order shop discount is not available on orders containing printing. The online printing discount is applied automatically to eligible print items.");
     const ids = [...new Set(productItems.map((item) => item.id))];
     let products: Array<{ id: string; name: string; category: string | null; price: number | null; in_stock: boolean; active: boolean; compatible_models: unknown; available_colours: unknown }> = [];
     if (ids.length) {
@@ -541,21 +539,14 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         deliveryFeeKes = deliveryFeeWaived ? 0 : deliveryRate.feeKes;
       }
     }
-    // Printing gets a one-time 10% first-online-print-order offer; accessory-only
-    // orders retain the separate 5% first-shop-order offer. Match both contacts.
+    // Recheck each opted-in offer against paid history on the server.
+    // Mixed carts can claim both, each discount applying only to its own items.
     const hasPrintingOrder = printItems.length > 0;
-    const returningCustomer = data.requestFirstOrderDiscount && !hasPrintingOrder
-      ? await hasPreviousPaidOrder(supabaseAdmin, email, phone)
-      : true;
-    const returningPrintCustomer = data.requestFirstOrderDiscount && hasPrintingOrder
-      ? await hasPreviousPaidPrintOrder(supabaseAdmin, email, phone)
-      : true;
-    let discountKes = data.requestFirstOrderDiscount && !hasPrintingOrder && !returningCustomer
-      ? Math.round(Math.round(subtotal) * ONLINE_DISCOUNT_RATE)
-      : 0;
-    onlinePrintingDiscountKes = data.requestFirstOrderDiscount && hasPrintingOrder && !returningPrintCustomer
-      ? Math.min(ONLINE_PRINT_DISCOUNT_CAP_KES, Math.round(eligibleRetailPrintingSubtotal * ONLINE_PRINT_DISCOUNT_RATE))
-      : 0;
+    const returningCustomer = data.requestShopFirstOrderDiscount ? await hasPreviousPaidOrder(supabaseAdmin, email, phone) : true;
+    const returningPrintCustomer = data.requestPrintFirstOrderDiscount ? await hasPreviousPaidPrintOrder(supabaseAdmin, email, phone) : true;
+    const eligibleShopSubtotal = snapshot.reduce((sum, item) => "service_key" in item ? sum : sum + Math.round(item.unit_price_kes * 100) / 100 * item.quantity, 0);
+    let discountKes = data.requestShopFirstOrderDiscount && !returningCustomer ? Math.round(Math.round(eligibleShopSubtotal) * ONLINE_DISCOUNT_RATE) : 0;
+    onlinePrintingDiscountKes = data.requestPrintFirstOrderDiscount && hasPrintingOrder && !returningPrintCustomer ? Math.min(ONLINE_PRINT_DISCOUNT_CAP_KES, Math.round(eligibleRetailPrintingSubtotal * ONLINE_PRINT_DISCOUNT_RATE)) : 0;
     let amountKes = Math.round(subtotal) - discountKes - onlinePrintingDiscountKes + deliveryFeeKes;
     if (!Number.isSafeInteger(amountKes) || amountKes < 1 || amountKes > 250000) {
       throw new Error("The order total is outside the supported M-PESA payment range.");
