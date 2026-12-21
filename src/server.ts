@@ -46,7 +46,7 @@ function withSecurityHeaders(response: Response, request: Request): Response {
   // bootstrap and third-party asset origins have a nonce/allowlist migration.
   headers.set("Content-Security-Policy", "frame-ancestors 'self'; object-src 'none'; base-uri 'self'");
   if (new URL(request.url).protocol === "https:") {
-    headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    headers.set("Strict-Transport-Security", "max-age=31536000");
   }
   return new Response(response.body, {
     status: response.status,
