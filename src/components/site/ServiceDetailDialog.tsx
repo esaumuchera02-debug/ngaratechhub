@@ -464,7 +464,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
                       <span className="min-w-0 flex-1">
                         <span className="font-semibold">Delivery zone & fee</span>
                         <span className="block truncate text-xs text-muted-foreground">
-                          {zone ? [selectedDeliveryZone?.label, selectedDeliveryZone?.distanceKm ? selectedDeliveryZone.distanceKm + " km" : undefined, formatKES(isMatatuParcel ? MATATU_PARCEL_DELIVERY_FEE_KES : selectedDeliveryZone?.fee ?? 0), isMatatuParcel ? "Matatu Stage Parcel" : "Doorstep Rider"].filter(Boolean).join(" · ") : "Pick up at our Ngara shop"}
+                          {zone ? [selectedDeliveryZone?.label, selectedDeliveryZone?.distanceKm ? selectedDeliveryZone.distanceKm + " km" : undefined, formatKES(isMatatuParcel ? MATATU_PARCEL_DELIVERY_FEE_KES : selectedDeliveryZone?.fee ?? 0), isMatatuParcel ? "Matatu Stage Parcel" : zone === "outside-nairobi" ? "Upcountry Courier" : "Doorstep Rider"].filter(Boolean).join(" · ") : "Pick up at our Ngara shop"}
                         </span>
                       </span>
                       <ChevronDown className={`h-4 w-4 shrink-0 transition-transform duration-300 ${deliveryOpen ? "rotate-180" : ""}`} />
