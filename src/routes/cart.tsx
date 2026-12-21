@@ -65,6 +65,17 @@ function CartPage() {
 
       {ready && <div className="mt-5"><FreeDeliveryProgress items={items} /></div>}
 
+      <div className="mt-5 flex flex-col gap-3 rounded-xl border border-primary/20 bg-primary/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <span aria-hidden="true" className="mt-0.5 text-xl">📦</span>
+          <div>
+            <p className="text-sm font-semibold">Already placed an order or want live updates?</p>
+            <p className="mt-1 text-xs text-muted-foreground">Log in to track preparation and delivery, download receipts, check print job status, and view your Ngara Rewards points.</p>
+          </div>
+        </div>
+        <Link to="/account" className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-md border border-primary/30 px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/10">Track orders &amp; rewards</Link>
+      </div>
+
       {!ready ? (
         <div className="mt-8 grid min-h-[min(560px,65vh)] gap-6 lg:grid-cols-[1fr_420px] lg:items-start" aria-label="Loading cart" aria-busy="true"><div className="space-y-4"><div className="h-7 w-40 animate-pulse rounded bg-surface" /><div className="h-28 animate-pulse rounded-xl bg-surface" /><div className="h-28 animate-pulse rounded-xl bg-surface" /></div><div className="h-[min(560px,65vh)] animate-pulse rounded-xl bg-surface" /></div>
       ) : items.length === 0 ? (

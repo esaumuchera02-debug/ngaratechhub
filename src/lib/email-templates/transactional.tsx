@@ -229,6 +229,11 @@ export function PaymentReceiptEmail({ name, orderId, amountKes, receiptNumber, t
     {items.length ? <ItemsTable items={items} /> : null}
     {items.length ? <Totals subtotal={subtotal} discountKes={discountKes} deliveryFeeKes={deliveryFeeKes} total={amountKes} paid /> : <Totals total={amountKes} paid />}
     <PdfDownloadLink href={receiptPdfUrl} label="DOWNLOAD PAYMENT RECEIPT PDF" />
+    <Section style={{ marginTop: "20px", border: `1px solid ${BORDER}`, borderRadius: "9px", padding: "16px" }}>
+      <Text style={{ ...copy, fontWeight: 700, margin: "0 0 7px" }}>Want to track your order?</Text>
+      <Text style={{ ...muted, margin: "0 0 12px" }}>Follow preparation and delivery updates, view print job status, and access your receipts in your Ngara Tech Hub account.</Text>
+      <a href="https://www.ngaratech.co.ke/account" style={{ display: "block", backgroundColor: BLUE, borderRadius: "7px", color: BLACK, fontSize: "13px", fontWeight: 700, padding: "13px 18px", textAlign: "center", textDecoration: "none" }}>TRACK YOUR ORDER</a>
+    </Section>
   </Layout>
 }
 
