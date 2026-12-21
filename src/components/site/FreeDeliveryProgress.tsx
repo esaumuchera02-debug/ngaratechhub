@@ -44,7 +44,7 @@ export function FreeDeliveryProgress({ items, compact = false }: { items: CartIt
         {!compact && <strong className="shrink-0 tabular-nums">{Math.round(progress)}%</strong>}
       </div>
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Free delivery progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
-        <div className={`h-full rounded-full transition-[width] duration-500 ease-out ${remaining === 0 ? "bg-emerald-500" : "bg-primary"}`} style={{ width: `${progress}%` }} />
+        <div className={`h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none ${remaining === 0 ? "bg-emerald-500" : "bg-primary"}`} style={{ width: `${progress}%` }} />
       </div>
       {!compact && (remaining === 0 ? (
         <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400"><CheckCircle2 className="h-4 w-4" /> Your cart meets the free-delivery threshold.</p>
