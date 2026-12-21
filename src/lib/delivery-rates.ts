@@ -34,12 +34,19 @@ export const DELIVERY_AREAS: DeliveryArea[] = [
   { id: "syokimau", label: "Syokimau", distanceKm: 22, nairobi: true },
   { id: "outside-nairobi", label: "Outside Nairobi (upcountry courier)", distanceKm: 0, nairobi: false },
 ];
+export const FREE_NAIROBI_DELIVERY_THRESHOLD_KES = 3_000;
+export const FREE_NAIROBI_DELIVERY_MAX_DISTANCE_KM = 10;
 export const OUTSIDE_NAIROBI_DELIVERY_FEE_KES = 400;
 export const DELIVERY_BASE_FEE_KES = 150;
 export const DELIVERY_BASE_DISTANCE_KM = 3;
 export const DELIVERY_PER_KM_KES = 35;
 export function getDeliveryArea(areaId: string | undefined) {
   return DELIVERY_AREAS.find((area) => area.id === areaId);
+}
+export function qualifiesForFreeNairobiDelivery(areaId: string | undefined, subtotalKes: number): boolean {
+  const area = getDeliveryArea(areaId);
+  return !!area && area.nairobi && area.distanceKm <= FREE_NAIROBI_DELIVERY_MAX_DISTANCE_KM &&
+    Number.isFinite(subtotalKes) && subtotalKes >= FREE_NAIROBI_DELIVERY_THRESHOLD_KES;
 }
 export function calculateDeliveryFee(areaId: string): { feeKes: number; distanceKm: number | null; area: DeliveryArea } | undefined {
   const area = getDeliveryArea(areaId);
