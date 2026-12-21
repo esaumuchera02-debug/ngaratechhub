@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { THERMAL_LOGO } from "./receipt-logo";
+import { getDeliveryArea } from "@/lib/delivery-rates";
 
 const SITE_ORIGIN = "https://www.ngaratech.co.ke";
 type DocumentClaims = { type: "invoice" | "receipt"; orderId: string; paymentId?: string; paper?: "a4" | "thermal"; exp: number };
@@ -40,7 +41,7 @@ export function verifyDocumentToken(token: string): DocumentClaims | null {
 type PdfOrder = {
   id: string; customer_name: string; customer_email?: string | null; customer_phone?: string | null;
   amount_kes: number; items?: Array<{ name: string; quantity: number; unit_price_kes: number; phone_model?: string; colour?: string; sale_type?: string }>;
-  fulfilment_method?: string | null; delivery_address?: string | null; delivery_fee_kes?: number | null;
+  fulfilment_method?: string | null; delivery_address?: string | null; delivery_zone?: string | null; delivery_distance_km?: number | null; delivery_fee_kes?: number | null;
   discount_kes?: number | null; created_at?: string | null; status?: string | null; paid_at?: string | null;
   payment_method?: string | null; payment_reference?: string | null;
   company_name?: string | null; kra_pin?: string | null; billing_contact_person?: string | null;
@@ -192,7 +193,7 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
   c += text(360, y, 9, `Subtotal: ${money(subtotal)}`, GREY);
   y -= 16;
   if (Number(order.discount_kes || 0) > 0) { c += text(360, y, 9, `Discount: -${money(Number(order.discount_kes))}`, GREY); y -= 16; }
-  if (Number(order.delivery_fee_kes || 0) > 0) { c += text(360, y, 9, `Delivery: ${money(Number(order.delivery_fee_kes))}`, GREY); y -= 16; }
+  if (Number(order.delivery_fee_kes || 0) > 0) { const area = getDeliveryArea(order.delivery_zone || ""); const label = area ? "Delivery: " + area.label + (order.delivery_distance_km ? " (" + order.delivery_distance_km + " km)" : "") + " — " + money(Number(order.delivery_fee_kes)) : "Delivery: " + money(Number(order.delivery_fee_kes)); c += text(360, y, 9, label, GREY); y -= 16; }
   c += rect(350, y - 20, 220, 42, BLACK);
   c += text(362, y + 5, 9, kind === "receipt" ? "AMOUNT PAID" : isPendingInvoice ? "AMOUNT DUE" : "INVOICE TOTAL", "1 1 1", true);
   c += text(455, y - 11, 14, money(kind === "receipt" ? order.amount_kes : order.amount_kes), BLUE, true);
