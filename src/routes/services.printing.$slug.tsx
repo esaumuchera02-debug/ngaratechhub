@@ -95,6 +95,7 @@ function ServicePage() {
       <Link to="/services" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
         <ArrowLeft className="h-4 w-4" /> Back to Printing
       </Link>
+      <div className="mt-4"><OnlinePrintingOffer /></div>
       <div className="mt-4 overflow-visible rounded-xl border bg-card">
         <ServiceOrderPage service={service} />
       </div>
