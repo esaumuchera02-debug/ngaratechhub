@@ -310,13 +310,13 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
               </Section>
             )}
             {d.customSize && (
-              <Section title="Lamination" hint="Optional · charged per A4 sheet">
+              <Section title="Lamination" hint="Optional · charged per sticker">
                 <div className="grid grid-cols-3 gap-2">
                   {(["None", "Matte", "Glossy"] as const).map((finish) => {
                     const on = stickerLamination === finish;
                     return <button key={finish} type="button" aria-pressed={on} onClick={() => setStickerLamination(finish)} className={choiceBtn(on)}>
                       <span className="block pr-4">{finish === "None" ? "No lamination" : finish}</span>
-                      {finish !== "None" && <span className="mt-1 block text-xs text-muted-foreground">+KES {STICKER_LAMINATION_FEE} / sheet</span>}
+                      {finish !== "None" && <span className="mt-1 block text-xs text-muted-foreground">+KES {STICKER_LAMINATION_FEE} / sticker</span>}
                       {on && <Check className="absolute right-2.5 top-2.5 h-4 w-4 text-brand" />}
                     </button>;
                   })}
