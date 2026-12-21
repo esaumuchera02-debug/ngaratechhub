@@ -462,7 +462,13 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           </div>}
           {hasPrinting && <div className="rounded-lg border border-emerald-300/70 bg-emerald-50 p-3 text-sm text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-100">
             <p className="font-semibold">First-time online print order? Enjoy 10% off (up to KES 500) when you pay via M-PESA.</p>
-            <p className="mt-1 text-xs">We check your verified email and M-PESA number against previous paid online print orders. The offer is confirmed before the payment prompt.</p>
+            <label className="mt-2 flex cursor-pointer items-start gap-2 text-xs font-medium">
+              <input type="checkbox" checked={requestFirstOrderDiscount} disabled={firstOrderDiscountUnavailable}
+                onChange={(event) => { setRequestFirstOrderDiscount(event.target.checked); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setEmailCode(""); setMessage(""); }}
+                className="mt-0.5 h-4 w-4 accent-emerald-700" />
+              <span>Check my eligibility and apply the first-print discount (email verification required).</span>
+            </label>
+            <p className="mt-1 text-xs">We match your verified email and M-PESA number against previous paid online print orders. You can continue at the regular price if you skip the offer.</p>
             {firstOrderDiscountUnavailable && <p className="mt-2 text-xs font-medium">This first-print offer has already been used for this email or phone number.</p>}
           </div>}
           <div className="space-y-3 border-t border-primary/20 bg-primary/[0.035] py-3 sm:rounded-lg sm:border sm:p-3">
