@@ -66,7 +66,7 @@ export function itemValue(d: ServiceDetail, s: OrderState): number | undefined {
   if (d.customSize) {
     const sticker = stickerPricing(s.size, quantity);
     if (!sticker.piecesPerSheet) return undefined;
-    return sticker.sheets * (STICKER_A4_SHEET_PRICE + (s.stickerLamination && s.stickerLamination !== "None" ? STICKER_LAMINATION_FEE : 0));
+    return sticker.sheets * STICKER_A4_SHEET_PRICE + (s.stickerLamination && s.stickerLamination !== "None" ? quantity * STICKER_LAMINATION_FEE : 0);
   }
   const unit = d.documents ? bulkPrintRate(quantity, (s.selected["Print colour"] ?? s.selected["Copy colour"] ?? "Black & white") as "Black & white" | "Colour", (s.selected["Print sides"] ?? "Single-sided") as "Single-sided" | "Double-sided") : unitPrice(d, s.selected);
   if (unit === undefined) return undefined;
@@ -398,7 +398,7 @@ export function quoteOrder(d: ServiceDetail, s: OrderState): Quote {
     } else {
       lines.push({ label: `TicTac sticker paper — ${sticker.sheets} A4 ${sticker.sheets === 1 ? "sheet" : "sheets"} × ${fmt(STICKER_A4_SHEET_PRICE)}`, amount: sticker.sheets * STICKER_A4_SHEET_PRICE });
       if (s.stickerLamination && s.stickerLamination !== "None") {
-        lines.push({ label: `${s.stickerLamination} lamination — ${sticker.sheets} A4 ${sticker.sheets === 1 ? "sheet" : "sheets"} × ${fmt(STICKER_LAMINATION_FEE)}`, amount: sticker.sheets * STICKER_LAMINATION_FEE });
+        lines.push({ label: `${s.stickerLamination} lamination — ${q.toLocaleString("en-KE")} ${q === 1 ? "sticker" : "stickers"} × ${fmt(STICKER_LAMINATION_FEE)}`, amount: q * STICKER_LAMINATION_FEE });
       }
     }
   } else {
