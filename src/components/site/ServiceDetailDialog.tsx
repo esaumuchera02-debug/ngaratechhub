@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
-  ArrowLeft, ArrowRight, CalendarDays, Check, ChevronDown, Clock, FileUp, MapPin, Minus, Palette, Plus,
+  ArrowLeft, ArrowRight, CalendarDays, Check, ChevronDown, FileUp, MapPin, Minus, Palette, Plus,
   ShoppingCart, Smartphone, Truck, X, Zap,
 } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -38,7 +38,7 @@ export function ServiceDetailDialog({ service, onClose }: { service: ShowcaseSer
   );
 }
 
-const ICON = { rush: Zap, express: Clock, standard: Truck } as const;
+const ICON = { rush: Zap, standard: Truck } as const;
 const isoDay = (offset: number) => {
   const t = new Date(Date.now() + offset * 86400000);
   return t.toISOString().slice(0, 10);
@@ -161,7 +161,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
   const quote = quoteOrder(d, state);
   const value = itemValue(d, state);
   const message = buildOrderMessage({ service: service.name, detail: d, state });
-  const t = TURNAROUND.find((x) => x.id === turnaround) ?? { days: 3, time: "3 days" };
+  const t = TURNAROUND.find((x) => x.id === turnaround) ?? { days: 0, time: "Same-day or next-day · usually within 24 hours" };
   const rush = TURNAROUND.find((x) => x.id === "rush");
   const rushFee = rush ? turnaroundFee(rush, value) : undefined;
   const rushLabel = rushFee !== undefined ? `+${formatKES(rushFee)}` : rush ? turnaroundRule(rush) : "confirmed on WhatsApp";
@@ -170,7 +170,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
 
   const pickZone = (id: string | undefined) => {
     setZone(id);
-    if (rush && turnaround === "rush" && !turnaroundAllowed(rush, id)) setTurnaround("express");
+    if (rush && turnaround === "rush" && !turnaroundAllowed(rush, id)) setTurnaround("standard");
   };
 
   const onFiles = (list: FileList | null) => {
@@ -413,7 +413,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
             {d.printJob && (
               <>
                 <Section title="Turnaround" hint="How fast we produce it">
-                  <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Turnaround">
+                  <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Turnaround">
                     {TURNAROUND.map((o) => {
                       const on = turnaround === o.id;
                       const allowed = turnaroundAllowed(o, zone);
@@ -421,7 +421,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
                       return (
                         <button key={o.id} type="button" role="radio" aria-checked={on} disabled={!allowed} onClick={() => setTurnaround(o.id)}
                           className={`relative flex flex-col rounded-xl border p-2.5 text-left transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 sm:p-3.5 ${on ? "border-foreground bg-card shadow-md ring-1 ring-foreground" : "bg-card hover:border-foreground/30"}`}>
-                          <span className={`inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${o.id === "rush" ? "bg-primary text-primary-foreground" : o.id === "express" ? "bg-brand/15 text-brand" : "bg-whatsapp/15 text-whatsapp"}`}>
+                          <span className={`inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${o.id === "rush" ? "bg-primary text-primary-foreground" : "bg-whatsapp/15 text-whatsapp"}`}>
                             {o.label}
                           </span>
                           <span className={`absolute right-2.5 top-2.5 flex h-4 w-4 items-center justify-center rounded-full border sm:h-5 sm:w-5 ${on ? "border-foreground bg-foreground text-background" : ""}`}>
@@ -547,7 +547,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
               {d.printJob && (
                 <p className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
                   <Truck className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>Ready in <b className="text-foreground">{t.time}</b>{turnaround !== "rush" && <> · Need it faster? <b className="text-foreground">Rush</b>: 24 hrs in Nairobi ({rushLabel})</>}</span>
+                  <span>Production: <b className="text-foreground">{t.time}</b>{turnaround !== "rush" && <> · Priority <b className="text-foreground">Rush</b>: same-day within 4 hours in Nairobi ({rushLabel})</>} Delivery time is separate.</span>
                 </p>
               )}
             </section>
