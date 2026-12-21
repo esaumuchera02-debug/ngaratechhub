@@ -234,7 +234,10 @@ export const verifyCheckoutEmailCode = createServerFn({ method: "POST" })
       }
       throw new Error("That verification code is incorrect. Please try again.");
     }
-    const [firstOrderDiscountEligible, firstPrintOrderDiscountEligible] = await Promise.all([\n      hasPreviousPaidOrder(supabaseAdmin, email, phone).then((previous) => !previous),\n      hasPreviousPaidPrintOrder(supabaseAdmin, email, phone).then((previous) => !previous),\n    ]);
+    const [firstOrderDiscountEligible, firstPrintOrderDiscountEligible] = await Promise.all([
+      hasPreviousPaidOrder(supabaseAdmin, email, phone).then((previous) => !previous),
+      hasPreviousPaidPrintOrder(supabaseAdmin, email, phone).then((previous) => !previous),
+    ]);
     const { data: consumedCode } = await (supabaseAdmin as any).from("checkout_email_verifications")
       .delete().eq("email", email).eq("session_hash", sessionHash).eq("code_hash", record.code_hash)
       .select("email").maybeSingle();
