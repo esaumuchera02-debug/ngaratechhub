@@ -463,7 +463,7 @@ export function orderDetails(d: ServiceDetail, s: OrderState): string[] {
     const t = TURNAROUND.find((x) => x.id === (s.turnaround ?? "standard"));
     if (t) { const f = turnaroundFee(t, itemValue(d, s)); out.push(`Turnaround: ${t.label} — ${t.time}${t.rate === 0 ? " (no extra)" : f !== undefined ? ` (+${fmt(f)})` : " (charge confirmed on WhatsApp)"}`); }
     const z = DELIVERY_ZONES.find((x) => x.id === s.zone);
-    out.push(z ? `Delivery: ${z.label}${s.date ? ` on ${s.date}` : ""} · ${s.deliveryMethod === "matatu_parcel" ? `Matatu Stage Parcel (${fmt(MATATU_PARCEL_DELIVERY_FEE_KES)})` : `Direct Doorstep Rider (${fmt(z.fee ?? 0)})`}` : "Delivery: I'll pick up at the shop in Ngara");
+    out.push(z ? `Delivery: ${z.label}${s.date ? ` on ${s.date}` : ""} · ${s.deliveryMethod === "matatu_parcel" ? `Matatu Stage Parcel (${fmt(MATATU_PARCEL_DELIVERY_FEE_KES)})` : z.id === "outside-nairobi" ? `Upcountry Courier (${fmt(z.fee ?? 0)})` : `Direct Doorstep Rider (${fmt(z.fee ?? 0)})`}` : "Delivery: I'll pick up at the shop in Ngara");
     if (s.deliveryMethod === "matatu_parcel") {
       if (s.parcelDestination?.trim()) out.push(`Matatu parcel destination / stage: ${s.parcelDestination.trim()}`);
       if (s.parcelService?.trim()) out.push(`Preferred SACCO / matatu service: ${s.parcelService.trim()}`);
