@@ -245,7 +245,8 @@ function buildThermalPage(order: PdfOrder, payment: PdfPayment, loyalty?: PdfLoy
   const subtotal = items.reduce((sum, item) => sum + Number(item.unit_price_kes) * Number(item.quantity), 0);
   put(`Subtotal: ${money(subtotal)}`, 8, false, 80);
   if (Number(order.delivery_fee_kes || 0) > 0) { const area = getDeliveryArea(order.delivery_zone || ""); put("Delivery: " + (area ? area.label + (order.delivery_distance_km ? " (" + order.delivery_distance_km + " km)" : "") + " — " : "") + money(Number(order.delivery_fee_kes)), 8, false, 80); }
-  if (Number(order.online_printing_discount_kes || 0) > 0) put(`Online order discount (10%): -${money(Number(order.online_printing_discount_kes))}`, 8, true, 80);\n  if (Number(order.discount_kes || 0) > 0) put(`Discount: -${money(Number(order.discount_kes))}`, 8, false, 80);
+  if (Number(order.online_printing_discount_kes || 0) > 0) put(`Online order discount (10%): -${money(Number(order.online_printing_discount_kes))}`, 8, true, 80);
+  if (Number(order.discount_kes || 0) > 0) put(`Discount: -${money(Number(order.discount_kes))}`, 8, false, 80);
   put(`TOTAL PAID: ${money(order.amount_kes)}`, 11, true, 55);
   rule();
   const method = payment.payment_method === "cash" ? "CASH" : payment.payment_method === "direct_till" ? "DIRECT TILL 3393370" : payment.payment_method === "split" ? "M-PESA + CASH" : "M-PESA";
