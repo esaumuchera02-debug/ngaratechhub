@@ -417,7 +417,6 @@ export function quoteOrder(d: ServiceDetail, s: OrderState): Quote {
     const t = TURNAROUND.find((x) => x.id === (s.turnaround ?? "standard"));
     if (t && t.rate > 0) lines.push({ label: `${t.label} turnaround (${t.time})`, amount: turnaroundFee(t, itemValue(d, s)) });
     const z = DELIVERY_ZONES.find((x) => x.id === s.zone);
-    if (z) lines.push({ label: `Delivery — ${z.label}`, amount: z.fee });
   }
   return {
     lines,
