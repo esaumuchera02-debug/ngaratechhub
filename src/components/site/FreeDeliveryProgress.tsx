@@ -70,7 +70,7 @@ export function FreeDeliveryProgress({ items }: { items: CartItem[] }) {
               <div key={product.id} className="flex min-w-0 items-center justify-between gap-2 rounded-lg border bg-background/70 p-2">
                 <div className="min-w-0">
                   <p className="line-clamp-2 text-xs font-semibold">{product.name}</p>
-                  <p className="mt-0.5 text-[11px] text-muted-foreground">{formatKES(product.price)}</p>
+                  <p className="mt-0.5 text-[11px] text-muted-foreground">{formatKES(product.price!)}</p>
                 </div>
                 <button type="button" aria-label={`Add ${product.name} to cart`} onClick={() => {
                   add({ id: product.id, productId: product.id, name: product.name, price: product.price!, details: [] });
