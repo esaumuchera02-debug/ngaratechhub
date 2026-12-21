@@ -8,6 +8,8 @@ export function BulkVolumeTiers({ quantity }: { quantity: number }) {
   const tiers = bulkCalculatorRates.tiers;
   const activeIndex = tiers.findIndex((tier) => quantity >= tier.min && quantity <= tier.max);
 
+  const activeTier = tiers[activeIndex];
+
   return (
     <section aria-labelledby="bulk-volume-tiers-title" className="rounded-xl border border-border bg-card p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -15,7 +17,7 @@ export function BulkVolumeTiers({ quantity }: { quantity: number }) {
           <h4 id="bulk-volume-tiers-title" className="text-sm font-bold">Bulk price tiers</h4>
           <p className="mt-1 text-xs text-muted-foreground">Your rate is based on the total number of printed pages or photocopies.</p>
         </div>
-        {activeIndex >= 0 && <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">Your tier: {tiers[activeIndex].min.toLocaleString("en-KE")}+ pages</span>}
+        {activeTier && <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">Your tier: {activeTier.min.toLocaleString("en-KE")}+ pages</span>}
       </div>
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
         {tiers.map((tier, index) => {

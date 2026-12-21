@@ -52,7 +52,7 @@ export function AdminPhoneVerificationsPanel() {
         : requests.isError ? <p className="mt-4 text-sm text-destructive">Pending phone verifications could not be loaded. Refresh to try again.</p>
         : requests.data?.length ? (
           <div className="mt-4 space-y-3">
-            {requests.data.map((request) => (
+            {requests.data.map((request: PendingRequest) => (
               <article key={request.id} className="rounded-lg border p-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-semibold">+{request.phone}</p>

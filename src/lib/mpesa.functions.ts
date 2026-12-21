@@ -134,33 +134,16 @@ export const sendCheckoutEmailCode = createServerFn({ method: "POST" })
     sessionId: z.string().uuid(),
   }).parse(input))
   .handler(async ({ data }) => {
-    // A low per-IP cap blocks legitimate shoppers sharing mobile-carrier, office or home Wi-Fi NAT.\n    // Keep the stricter per-email limit below (3/hour) as the primary OTP abuse control.\n    await enforcePublicRateLimit("checkout_email_otp_ip", 15, 3600);
+    // Scope request limits to the requesting checkout, never an unverified
+    // recipient address: another visitor must not consume that customer's allowance.
     const email = normalizeCheckoutEmail(data.email);
     const phone = normalizeKenyanPhone(data.phone);
     const sessionHash = checkoutSessionHash(data.sessionId);
     await enforcePublicRateLimitForKey("checkout_email_otp_session", sessionHash, 3, 3600);
-    const emailHash = createHash("sha256").update(verificationSecret()).update(":").update(email).digest("hex");
     const [{ supabaseAdmin }, { sendTemplateEmail }] = await Promise.all([
       import("@/integrations/supabase/client.server"),
       import("@/lib/email-templates/send-email"),
     ]);
-    const { data: rateAllowed, error: rateError } = await (supabaseAdmin as any).rpc("consume_public_rate_limit", {
-      p_scope: "checkout_email_otp_email", p_key_hash: emailHash, p_limit: 3, p_window_seconds: 3600,
-    });
-    if (rateError) {
-      // Keep infrastructure failures distinct from a genuine per-email limit. A failed
-      // rate-limit RPC must fail closed, but should not falsely tell every shopper that
-      // their individual email has exceeded its allowance.
-      console.error("[CHECKOUT] Email OTP rate-limit check failed", {
-        code: rateError.code ?? "unknown",
-        message: rateError.message ?? "Rate-limit RPC unavailable",
-      });
-      throw new Error("Email verification is temporarily unavailable. Please try again shortly.");
-    }
-    if (rateAllowed !== true) {
-      throw new Error("Too many verification requests for this email. Please try again later.");
-    }
-
     const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
     const codeHash = createHash("sha256").update(verificationSecret()).update(":").update(email).update(":").update(phone).update(":").update(sessionHash).update(":").update(code).digest("hex");
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000).toISOString();
@@ -179,10 +162,11 @@ export const sendCheckoutEmailCode = createServerFn({ method: "POST" })
       throw new Error("A verification code was sent recently. A code is already active for this checkout session. Use it or wait for its 10-minute expiry before requesting another.");
     }
     try {
-      await sendTemplateEmail("checkout_email_verification", email, {
+      const result = await sendTemplateEmail("checkout_email_verification", email, {
         templateData: { code, expiresMinutes: 10 },
         idempotencyKey: `checkout-email-code:${email}:${codeHash}`,
       });
+      if (!result.sent) throw new Error("Verification email was not delivered.");
     } catch (error) {
       await (supabaseAdmin as any).from("checkout_email_verifications").delete().eq("email", email).eq("session_hash", sessionHash).eq("code_hash", codeHash);
       console.error("[CHECKOUT] Verification email could not be sent", error instanceof Error ? error.message : "Unknown error");

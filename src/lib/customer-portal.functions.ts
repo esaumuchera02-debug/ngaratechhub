@@ -35,7 +35,7 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
     const email = user?.email?.trim().toLowerCase() ?? null;
     const verifiedEmail = email && user?.email_confirmed_at ? email : null;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    let rawPhone: string | null = user?.phone_confirmed_at ? user.phone : null;
+    let rawPhone: string | null = user?.phone_confirmed_at ? user.phone ?? null : null;
     if (user) {
       const { data: manualVerification, error: manualVerificationError } = await (supabaseAdmin as any)
         .from("customer_phone_verifications")

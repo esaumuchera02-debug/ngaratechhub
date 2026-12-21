@@ -1,5 +1,12 @@
 # Roadmap
 
+## Selected security fixes
+
+- [x] Isolate checkout email request allowances by checkout session instead of recipient email
+- [ ] Restrict verification emails to an authenticated, verified customer address — awaiting approval because guest offers would require sign-in
+- [ ] Restrict counter receipt emails to the saved sale address — awaiting approval because first-time email capture after payment would be removed
+- [x] Run focused security tests and update the fixed finding; leave the two approval-dependent findings active
+
 ## Current bug-fix pass
 
 - [ ] Fix the admin privacy deletion-preview type error and verify the production typecheck

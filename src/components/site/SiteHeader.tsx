@@ -39,9 +39,9 @@ export function SiteHeader() {
   }, []);
 
   const quickLinks = [
-    { label: "Ready-Made Print Packages", keywords: "bundles startup branding marketing corporate student print", to: "/services/printing/ready-made-print-packages" },
+    { label: "Ready-Made Print Packages", keywords: "bundles startup branding marketing corporate student print", to: "/services/printing/$slug", params: { slug: "ready-made-print-packages" } },
     { label: "All Printing Services", keywords: "printing photocopying scanning services", to: "/services" },
-    { label: "Bulk Printing Calculator", keywords: "bulk pages price calculator", to: "/services/printing/bulk-printing" },
+    { label: "Bulk Printing Calculator", keywords: "bulk pages price calculator", to: "/services/printing/$slug", params: { slug: "bulk-printing" } },
     { label: "Shop Phone Accessories", keywords: "shop chargers cases cables earbuds", to: "/shop" },
     { label: "Contact Ngara Tech Hub", keywords: "contact location directions whatsapp", to: "/contact" },
   ] as const;
@@ -134,7 +134,7 @@ export function SiteHeader() {
           <CommandEmpty>No matching pages found.</CommandEmpty>
           <CommandGroup heading="Quick links">
             {quickLinks.map((item) => (
-              <CommandItem key={item.to} value={item.label + " " + item.keywords} onSelect={() => { setSearchOpen(false); void navigate({ to: item.to }); }}>
+              <CommandItem key={item.label} value={item.label + " " + item.keywords} onSelect={() => { setSearchOpen(false); void navigate("params" in item ? { to: item.to, params: item.params } : { to: item.to }); }}>
                 <Search className="h-4 w-4" /> {item.label}
                 {item.label === "Ready-Made Print Packages" && <CommandShortcut>New</CommandShortcut>}
               </CommandItem>

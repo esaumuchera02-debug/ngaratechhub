@@ -173,7 +173,7 @@ function BulkPrintingPage() {
               <h3 className="font-bold group-hover:text-brand">Photocopying in Ngara</h3>
               <p className="mt-1 text-sm text-muted-foreground">Quick, clean copies in single or bulk runs.</p>
             </Link>
-            <Link to="/services/printing/lamination" className="group rounded-md border bg-background p-5 transition-colors hover:border-brand">
+            <Link to="/services/printing/$slug" params={{ slug: "lamination" }} className="group rounded-md border bg-background p-5 transition-colors hover:border-brand">
               <h3 className="font-bold group-hover:text-brand">Add lamination to your print job</h3>
               <p className="mt-1 text-sm text-muted-foreground">Protect report covers, certificates and A3 plans. ID KES 50 · A4 KES 70 · A3 KES 100.</p>
             </Link>
