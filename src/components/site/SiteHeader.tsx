@@ -15,7 +15,7 @@ const NAV = [
   { to: "/shop", label: "Shop" },
   { to: "/about", label: "About Us" },
   { to: "/contact", label: "Contact" },
-  { to: "/account", label: "My Orders" },
+  { to: "/account", label: "Track Order" },
 ] as const;
 
 export function SiteHeader() {
@@ -95,7 +95,7 @@ export function SiteHeader() {
         <div className="flex shrink-0 items-center gap-2">
           <button type="button" onClick={() => setSearchOpen(true)} aria-label="Search services and pages" title="Search (Ctrl+K / ⌘K)" className="inline-flex h-10 w-10 items-center justify-center rounded-md transition-colors hover:bg-secondary active:scale-95"><Search className="h-5 w-5" /></button>
           <ThemeToggle />
-          <Link to="/account" aria-label="My Account / Orders" title="My Orders & Files"
+          <Link to="/account" aria-label="Track Order / My Account" title="Track your order and manage your account"
             className="relative inline-flex h-10 w-10 items-center justify-center rounded-md transition-colors duration-200 hover:bg-secondary active:scale-95">
             <User className="h-5 w-5" />
             {signedIn && <span aria-label="Signed in" className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-background" />}
