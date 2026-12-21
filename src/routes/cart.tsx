@@ -9,6 +9,7 @@ import { TrustBadges } from "@/components/site/TrustBadges";
 import { MpesaStkCheckout } from "@/components/site/MpesaStkCheckout";
 import { CartRecommendations } from "@/components/site/CartRecommendations";
 import { FreeDeliveryProgress } from "@/components/site/FreeDeliveryProgress";
+import { onlinePrintingDiscountForCart } from "@/lib/online-printing-offer";
 
 export const Route = createFileRoute("/cart")({
   head: () => {
@@ -29,6 +30,7 @@ function CartPage() {
   const { items, total, clear, lastAddedId, ready } = useCart();
   const toShop = !!lastAddedId && !lastAddedId.startsWith("svc-");
   const pending = items.some((i) => i.price == null || i.pending?.length);
+  const printingDiscount = onlinePrintingDiscountForCart(items);
   const eligibleProductSubtotal = items.filter((item) => item.productId || !item.id.startsWith("svc-")).reduce((sum, item) => sum + (item.price ?? 0) * item.qty, 0);
   const rewardPointsOnPayment = Math.floor(eligibleProductSubtotal / 100);
   const nextRewardMilestone = (Math.floor(eligibleProductSubtotal / 100) + 1) * 100;
@@ -118,7 +120,7 @@ function CartPage() {
             </dl>
             <div className="mt-3 flex items-end justify-between gap-3 rounded-lg bg-surface px-4 py-3">
               <div>
-                <p className="font-semibold">{pending ? "Estimated priced subtotal" : "Total"}</p>
+                <p className="font-semibold">{pending ? "Estimated priced subtotal" : "Total before delivery"}</p>
                 <p className="text-xs text-muted-foreground">{pending ? "Excludes items awaiting price or specification confirmation; final total is confirmed by our team." : "Final price confirmed before payment"}</p>
               </div>
               <p className="whitespace-nowrap text-2xl font-extrabold tracking-tight">{formatKES(total)}</p>
