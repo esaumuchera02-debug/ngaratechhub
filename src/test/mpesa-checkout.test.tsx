@@ -145,7 +145,8 @@ describe("first online print order incentive at M-PESA checkout", () => {
     fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
-    expect(screen.getByText(/First-time online print order\? Enjoy 10% off/)).toBeInTheDocument();
+    expect(screen.getByText("Your first-order savings")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /Claim 10% off printing/ })).toBeInTheDocument();
     expect(screen.getByText("Use my Ngara Rewards points")).toBeInTheDocument();
     expect(screen.queryByText("−KES 100")).not.toBeInTheDocument();
   });
