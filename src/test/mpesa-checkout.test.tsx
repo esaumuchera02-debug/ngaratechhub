@@ -139,7 +139,35 @@ describe("first online print order incentive at M-PESA checkout", () => {
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
     expect(screen.getByText("First online print order discount (10%)")).toBeInTheDocument();
     expect(screen.getByText("−KES 100")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Pay KES 900 via M-PESA STK" })).toBeEnabled();
+    const payButton = screen.getByRole("button", { name: "Pay KES 900 via M-PESA STK" });
+    expect(payButton).toBeEnabled();
+    await act(async () => { fireEvent.click(payButton); await Promise.resolve(); });
+    expect(mocks.initiate).toHaveBeenCalledWith(expect.objectContaining({
+      data: expect.objectContaining({
+        requestFirstOrderDiscount: true,
+        verificationToken: "verified-token-for-test",
+        phone: "0712345678",
+      }),
+    }));
+  });
+
+  it("does not offer the first-print discount when this email or phone already has a paid online print order", async () => {
+    mocks.verifyCode.mockResolvedValueOnce({
+      verificationToken: "verified-token-for-test",
+      firstOrderDiscountEligible: false,
+      firstPrintOrderDiscountEligible: false,
+    });
+    render(<CartProvider><MpesaStkCheckout items={printItems} /></CartProvider>);
+    fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Returning Print Customer" } });
+    fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "returning@example.com" } });
+    fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Email me a verification code" })); await Promise.resolve(); });
+    fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
+    expect(screen.getByText(/already used a paid online print order offer/i)).toBeInTheDocument();
+    expect(screen.queryByText("−KES 100")).not.toBeInTheDocument();
   });
 });
 
