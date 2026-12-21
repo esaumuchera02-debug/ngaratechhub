@@ -197,6 +197,20 @@ describe("first online print order incentive at M-PESA checkout", () => {
   });
 });
 
+describe("discount and rewards verification separation", () => {
+  it("keeps the email OTP prompt hidden when only rewards redemption is selected", () => {
+    render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
+    fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Rewards Customer" } });
+    fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "rewards@example.com" } });
+    fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Use my Ngara Rewards points/ }));
+    expect(screen.queryByText("Verify your email to claim your discounts")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Email me a verification code" })).not.toBeInTheDocument();
+  });
+});
+
 describe("M-PESA checkout progress", () => {
   it("keeps the three checkout stages in the same order as their section labels", () => {
     render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
