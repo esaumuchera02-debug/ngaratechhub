@@ -1,5 +1,4 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, FileText, GraduationCap, Palette, Wallet } from "lucide-react";
 import { PHOTOS } from "@/lib/photos";
