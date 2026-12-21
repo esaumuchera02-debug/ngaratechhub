@@ -335,7 +335,7 @@ function serviceTurnaround(name: string): string | undefined {
   if (name === "Books & Publishing") return "Custom quote · 2–5 days";
   if (name === "Bulk Scanning") return "Confirm turnaround on WhatsApp";
   if (name === "Phone Accessories") return undefined;
-  return "Standard 1–3 days · Rush 24h available";
+  return "Standard same-day / next-day · Rush within 4 hrs";
 }
 
 function ShowcaseCard({ s }: { s: ShowcaseService }) {
@@ -565,7 +565,7 @@ function PriceList() {
             </li>
           ); })}
         </ul>
-        <p className="mt-4 text-xs text-muted-foreground">Rush (24 hrs) and Express (2 days) cost extra; Standard (3 days) is free. Final price is confirmed before we print.</p>
+        <p className="mt-4 text-xs text-muted-foreground">Standard production is usually same-day or next-day (within 24 hours). Rush priority is same-day within 4 hours in Nairobi and costs +30% (minimum KES 300). Nairobi rider delivery is subject to availability; upcountry courier transit is usually 2–3 days after dispatch.</p>
       </div>
     </section>
   );
