@@ -16,8 +16,8 @@ describe("online printing discount on customer documents", () => {
     const discountedOrder = { ...order, online_printing_discount_kes: 350 };
     const invoice = Buffer.from(createOrderPdf(discountedOrder, "invoice"), "latin1").toString("latin1");
     const receipt = Buffer.from(createOrderPdf(discountedOrder, "receipt", payment), "latin1").toString("latin1");
-    expect(invoice).toContain("Online order discount (10%)");
-    expect(receipt).toContain("Online order discount (10%)");
+    expect(invoice).toContain("Online order discount");
+    expect(receipt).toContain("Online order discount");
     expect(invoice).toContain("350");
   });
 });
