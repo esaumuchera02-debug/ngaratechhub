@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
-import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Smartphone, CircleCheck, Store, Truck, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -328,9 +327,9 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               <p className="mt-1 text-sm text-muted-foreground">{customerSignedIn
                 ? "You're signed in. View live preparation and dispatch updates, print job status, and download your official receipt in your account."
                 : "Sign in or create an account using the email and phone number you entered at checkout. If your order is not visible, contact us and we'll help you find it."}</p>
-              <Link to="/account" className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+              <a href="/account" className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
                 Track Order in My Account
-              </Link>
+              </a>
             </section>
             <Button type="button" onClick={clear} className="w-full">Clear paid cart</Button>
           </>}
