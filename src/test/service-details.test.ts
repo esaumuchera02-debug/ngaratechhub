@@ -300,15 +300,15 @@ describe("stickers use TicTac A4 sheet pricing and optional lamination", () => {
     expect(quote.lines[0]?.label).toContain("4 A4 sheets");
     expect(quote.lines[0]?.amount).toBe(72);
   });
-  it("adds KES 1 per A4 sheet for matte or glossy lamination", () => {
+  it("adds KES 1 per sticker for matte or glossy lamination", () => {
     for (const finish of ["Matte", "Glossy"] as const) {
       const quote = quoteOrder(d, { selected: base(d), quantity: 50, size: "5 × 7 cm", stickerLamination: finish });
-      expect(quote.total).toBe(76);
-      expect(quote.lines[1]?.amount).toBe(4);
+      expect(quote.total).toBe(122);
+      expect(quote.lines[1]?.amount).toBe(50);
       const message = buildOrderMessage({ service: "Stickers & Product Labels", detail: d, state: { selected: base(d), quantity: 50, size: "5 × 7 cm", stickerLamination: finish } });
       expect(message).toContain("Material: TicTac sticker paper");
       expect(message).toContain(`Lamination: ${finish}`);
-      expect(message).toContain("Estimated total: KES 76");
+      expect(message).toContain("Estimated total: KES 122");
     }
   });
   it("charges no lamination when none is selected", () => {
