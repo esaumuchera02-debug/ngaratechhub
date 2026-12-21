@@ -293,11 +293,14 @@ export type Database = {
           attachments: NonNullable<Json>
           collection_reminder_48h_sent_at: string | null
           collection_reminder_sent_at: string | null
+          company_name: string | null
           created_at: string
           deposit_kes: number
           email: string | null
+          etims_requested: boolean
           id: string
           kind: string
+          kra_pin: string | null
           message: string
           name: string
           phone: string
@@ -316,11 +319,14 @@ export type Database = {
           attachments?: NonNullable<Json>
           collection_reminder_48h_sent_at?: string | null
           collection_reminder_sent_at?: string | null
+          company_name?: string | null
           created_at?: string
           deposit_kes?: number
           email?: string | null
+          etims_requested?: boolean
           id?: string
           kind?: string
+          kra_pin?: string | null
           message: string
           name: string
           phone: string
@@ -338,11 +344,14 @@ export type Database = {
           attachments?: NonNullable<Json>
           collection_reminder_48h_sent_at?: string | null
           collection_reminder_sent_at?: string | null
+          company_name?: string | null
           created_at?: string
           deposit_kes?: number
           email?: string | null
+          etims_requested?: boolean
           id?: string
           kind?: string
+          kra_pin?: string | null
           message?: string
           name?: string
           phone?: string
@@ -476,8 +485,10 @@ export type Database = {
           delivery_address: string | null
           delivery_distance_km: number | null
           delivery_fee_kes: number
+          delivery_fee_waived: boolean
           delivery_zone: string | null
           discount_kes: number
+          etims_requested: boolean
           fulfilment_method: string
           id: string
           items: NonNullable<Json>
@@ -486,6 +497,9 @@ export type Database = {
           paid_at: string | null
           payment_method: string | null
           payment_reference: string | null
+          payment_retry_count: number
+          payment_retry_last_at: string | null
+          payment_retry_token_hash: string | null
           ready_for_collection_at: string | null
           refund_reference: string | null
           refund_status: string | null
@@ -513,8 +527,10 @@ export type Database = {
           delivery_address?: string | null
           delivery_distance_km?: number | null
           delivery_fee_kes?: number
+          delivery_fee_waived?: boolean
           delivery_zone?: string | null
           discount_kes?: number
+          etims_requested?: boolean
           fulfilment_method?: string
           id?: string
           items: NonNullable<Json>
@@ -523,6 +539,9 @@ export type Database = {
           paid_at?: string | null
           payment_method?: string | null
           payment_reference?: string | null
+          payment_retry_count?: number
+          payment_retry_last_at?: string | null
+          payment_retry_token_hash?: string | null
           ready_for_collection_at?: string | null
           refund_reference?: string | null
           refund_status?: string | null
@@ -549,8 +568,10 @@ export type Database = {
           delivery_address?: string | null
           delivery_distance_km?: number | null
           delivery_fee_kes?: number
+          delivery_fee_waived?: boolean
           delivery_zone?: string | null
           discount_kes?: number
+          etims_requested?: boolean
           fulfilment_method?: string
           id?: string
           items?: NonNullable<Json>
@@ -559,6 +580,9 @@ export type Database = {
           paid_at?: string | null
           payment_method?: string | null
           payment_reference?: string | null
+          payment_retry_count?: number
+          payment_retry_last_at?: string | null
+          payment_retry_token_hash?: string | null
           ready_for_collection_at?: string | null
           refund_reference?: string | null
           refund_status?: string | null
@@ -847,6 +871,58 @@ export type Database = {
         }
         Relationships: []
       }
+      walk_in_payment_allocations: {
+        Row: {
+          amount_kes: number
+          created_at: string
+          id: string
+          mpesa_payment_id: string | null
+          order_id: string
+          payment_method: string
+          payment_reference: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_kes: number
+          created_at?: string
+          id?: string
+          mpesa_payment_id?: string | null
+          order_id: string
+          payment_method: string
+          payment_reference?: string | null
+          status: string
+          updated_at?: string
+        }
+        Update: {
+          amount_kes?: number
+          created_at?: string
+          id?: string
+          mpesa_payment_id?: string | null
+          order_id?: string
+          payment_method?: string
+          payment_reference?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "walk_in_payment_allocations_mpesa_payment_id_fkey"
+            columns: ["mpesa_payment_id"]
+            isOneToOne: false
+            referencedRelation: "mpesa_payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "walk_in_payment_allocations_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       welcome_offer_signups: {
         Row: {
           age_guardian_confirmed_at: string | null
@@ -897,6 +973,17 @@ export type Database = {
         }
         Returns: boolean
       }
+      confirm_walk_in_split_payment: {
+        Args: {
+          p_order_id: string
+          p_payment_id: string
+          p_receipt: string
+          p_result_code: number
+          p_result_description: string
+          p_transaction_date: string
+        }
+        Returns: boolean
+      }
       consume_public_rate_limit: {
         Args: {
           p_key_hash: string
@@ -912,6 +999,7 @@ export type Database = {
           p_confirmation: string
           p_request_id: string
           p_verified_email: string
+          p_verified_phone: string
         }
         Returns: Json
       }
