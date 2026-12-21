@@ -73,7 +73,7 @@ beforeEach(() => {
   mocks.initiate.mockReset().mockResolvedValue(checkoutResult);
   mocks.retry.mockReset().mockResolvedValue({ ...checkoutResult, checkoutRequestId: "ws_CO_RETRY_456" });
   mocks.sendCode.mockReset().mockResolvedValue({ sent: true });
-  mocks.verifyCode.mockReset().mockResolvedValue({ verificationToken: "verified-token-for-test", firstOrderDiscountEligible: true });
+  mocks.verifyCode.mockReset().mockResolvedValue({ verificationToken: "verified-token-for-test", firstOrderDiscountEligible: true, firstPrintOrderDiscountEligible: true });
   mocks.status.mockReset();
   vi.useFakeTimers();
 });
@@ -106,25 +106,40 @@ describe("mixed printing and shop carts", () => {
   });
 });
 
-describe("printing incentives at M-PESA checkout", () => {
-  it("shows the capped online print discount and enables rewards for printing carts", () => {
-    const printItems: CartItem[] = [{
-      id: "svc-flyers-discount-test",
-      name: "Posters & Flyers",
-      price: 1000,
-      qty: 1,
-      printOrder: { serviceKey: "Posters & Flyers", state: { selected: {}, quantity: 100 } as any },
-    }];
+describe("first online print order incentive at M-PESA checkout", () => {
+  const printItems: CartItem[] = [{
+    id: "svc-flyers-discount-test",
+    name: "Posters & Flyers",
+    price: 1000,
+    qty: 1,
+    printOrder: { serviceKey: "Posters & Flyers", state: { selected: {}, quantity: 100 } as any },
+  }];
+
+  it("shows the first-time offer and keeps the discount pending until email and phone are verified", () => {
     render(<CartProvider><MpesaStkCheckout items={printItems} /></CartProvider>);
     fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Print Customer" } });
     fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "print@example.com" } });
     fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
-    expect(screen.getByText("Online order discount (10%)")).toBeInTheDocument();
-    expect(screen.getByText("−KES 100")).toBeInTheDocument();
+    expect(screen.getByText(/First-time online print order\? Enjoy 10% off/)).toBeInTheDocument();
     expect(screen.getByText("Use my Ngara Rewards points")).toBeInTheDocument();
-    expect(screen.queryByText(/Claim your optional 5% first-order shop discount/)).not.toBeInTheDocument();
+    expect(screen.queryByText("−KES 100")).not.toBeInTheDocument();
+  });
+
+  it("applies the eligible 10% first-print estimate after verified email and phone eligibility", async () => {
+    render(<CartProvider><MpesaStkCheckout items={printItems} /></CartProvider>);
+    fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Print Customer" } });
+    fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "print@example.com" } });
+    fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Email me a verification code" })); await Promise.resolve(); });
+    fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
+    expect(screen.getByText("First online print order discount (10%)")).toBeInTheDocument();
+    expect(screen.getByText("−KES 100")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay KES 900 via M-PESA STK" })).toBeEnabled();
   });
 });
 
