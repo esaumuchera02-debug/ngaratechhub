@@ -612,7 +612,8 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     if (orderError?.code === "23505" && (discountKes > 0 || onlinePrintingDiscountKes > 0)) {
       console.info("[CHECKOUT] Concurrent first-order discount claim detected; continuing at regular price.");
       discountKes = 0;
-      amountKes = Math.round(subtotal) - onlinePrintingDiscountKes + deliveryFeeKes;
+      onlinePrintingDiscountKes = 0;
+      amountKes = Math.round(subtotal) + deliveryFeeKes;
       order = null;
       ({ data: order, error: orderError } = await supabaseAdmin.from("orders")
         .insert({ ...orderPayload, amount_kes: amountKes, discount_kes: 0, welcome_discount_kes: 0, online_printing_discount_kes: 0 } as any).select("id").single());
