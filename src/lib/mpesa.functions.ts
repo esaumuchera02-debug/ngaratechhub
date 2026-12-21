@@ -505,7 +505,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       if (!selectedArea || !deliveryRate) throw new Error("Select a valid delivery estate or area.");
       distanceKm = deliveryRate.distanceKm;
       if (data.deliveryMethod === "matatu_parcel") {
-        if (data.deliveryZone === "outside-nairobi") throw new Error("Matatu Stage Parcel is available for Nairobi and satellite-town destinations. Choose the standard courier route for upcountry delivery.");
+        if (data.deliveryZone === "outside-nairobi" || deliveryRate.distanceKm === null || deliveryRate.distanceKm <= 10) throw new Error("Matatu Stage Parcel is available only for outer Nairobi and satellite-town destinations more than 10 km from Ngara. Choose Direct Doorstep Rider for closer areas.");
         const destination = data.parcelDestination.trim();
         const service = data.parcelService.trim();
         if (destination.length < 2 || service.length < 2) throw new Error("Enter the destination town or stage and preferred SACCO / matatu service.");
