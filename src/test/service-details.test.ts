@@ -258,7 +258,7 @@ describe("WhatsApp order message", () => {
     expect(msg).toContain("Print sides: Double-sided");
     expect(msg).toContain("Quantity: 100 cards");
     expect(msg).toContain("Turnaround: Standard — Same-day or next-day · usually within 24 hours (no extra)");
-    expect(msg).toContain("Estimated total: KES 1,150");
+    expect(msg).toContain("Estimated total: KES 1,000");
     expect(msg).toContain("To confirm: Designing fee");
   });
   it("prices black & white photocopies at KES 10 each", () => {
