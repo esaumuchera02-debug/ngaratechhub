@@ -338,6 +338,8 @@ describe("M-PESA checkout status feedback", () => {
     });
     expect(screen.getByText("Payment confirmed by Safaricom. Thank you — your order is paid.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Clear paid cart" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Track Order in My Account" })).toHaveAttribute("href", "/account");
+    expect(screen.getByText(/Sign in or create an account using the email and phone number you entered at checkout/)).toBeInTheDocument();
   });
 
   it("shows cancellation feedback and stops automatic checks", async () => {
