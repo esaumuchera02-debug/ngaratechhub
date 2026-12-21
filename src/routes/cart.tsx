@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, RotateCcw, ShoppingBag, ArrowRight } from "lucide-react";
+import { toast } from "sonner";
 import { readOrderHistory, reorderItems, useCart, type PastOrder } from "@/lib/cart";
 import { formatKES } from "@/lib/business";
 import { pageHead } from "@/lib/seo";
@@ -27,7 +28,7 @@ function ContinueShopping({ toShop = false }: { toShop?: boolean }) {
 }
 
 function CartPage() {
-  const { items, total, clear, lastAddedId, ready } = useCart();
+  const { items, total, clear, add, lastAddedId, ready } = useCart();
   const toShop = !!lastAddedId && !lastAddedId.startsWith("svc-");
   const pending = items.some((i) => i.price == null || i.pending?.length);
   const printingDiscount = onlinePrintingDiscountForCart(items);
@@ -38,6 +39,19 @@ function CartPage() {
   const nextRewardMilestone = (Math.floor(estimatedRewardSpend / 100) + 1) * 100;
   const checkoutRef = useRef<HTMLDivElement>(null);
   const [checkoutVisible, setCheckoutVisible] = useState(false);
+
+  const clearCartWithUndo = () => {
+    if (!items.length) return;
+    const snapshot = items.map((item) => ({ ...item }));
+    clear();
+    toast("Cart cleared", {
+      action: {
+        label: "Undo",
+        onClick: () => snapshot.forEach(({ qty, ...item }) => add(item, qty)),
+      },
+      duration: 7000,
+    });
+  };
 
   useEffect(() => {
     const target = checkoutRef.current;
@@ -83,12 +97,12 @@ function CartPage() {
                 <h2 className="text-lg font-bold tracking-tight">Items in your cart</h2>
                 <p className="mt-0.5 text-sm text-muted-foreground">Make any changes before checkout.</p>
               </div>
-              <button onClick={clear} className="hidden rounded-md px-3 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive lg:inline-flex">Clear cart</button>
+              <button type="button" onClick={clearCartWithUndo} className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive motion-reduce:transition-none lg:inline-flex">Clear cart</button>
             </div>
             <CartItemList items={items} highlightId={lastAddedId} roomy />
             <div className="mt-4"><FreeDeliveryProgress items={items} compact /></div>
             <CartRecommendations />
-            <button onClick={clear} className="mt-3 w-full rounded-md py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive lg:hidden">Clear cart</button>
+            <button type="button" onClick={clearCartWithUndo} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-md py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive motion-reduce:transition-none lg:hidden">Clear cart</button>
           </div>
 
           <aside className="rounded-2xl border bg-card p-4 shadow-sm sm:p-5 lg:sticky lg:top-24 lg:self-start" aria-label="Order summary">
