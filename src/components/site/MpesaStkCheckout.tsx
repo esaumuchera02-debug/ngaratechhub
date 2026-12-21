@@ -43,13 +43,16 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const initialPrintDelivery = items.find((item) => item.printOrder?.state.zone);
   const [fulfilment, setFulfilment] = useState<Fulfilment>(() => initialPrintDelivery ? "delivery" : "pickup");
   const [deliveryStreet, setDeliveryStreet] = useState("");
+  const [deliveryDirections, setDeliveryDirections] = useState("");
   const [deliveryZone, setDeliveryZone] = useState(() => initialPrintDelivery?.printOrder?.state.zone ?? "");
   const [deliveryTown, setDeliveryTown] = useState(() => initialPrintDelivery?.printOrder?.state.deliveryTown ?? "");
   const [deliveryCourier, setDeliveryCourier] = useState(() => initialPrintDelivery?.printOrder?.state.deliveryCourier ?? "");
   const [etimsRequested, setEtimsRequested] = useState(false);
   const [etimsCompanyName, setEtimsCompanyName] = useState("");
   const [etimsKraPin, setEtimsKraPin] = useState("");
-  const deliveryAddress = deliveryStreet.trim();
+  const deliveryAddress = deliveryStreet.trim()
+    ? `Specific place: ${deliveryStreet.trim()}${deliveryDirections.trim() ? `; Extra directions: ${deliveryDirections.trim()}` : ""}`
+    : "";
   const isUpcountryDelivery = deliveryZone === "outside-nairobi";
   const deliveryComplete = fulfilment !== "delivery" || (!!deliveryZone && (isUpcountryDelivery ? deliveryTown.trim().length >= 2 && deliveryCourier.trim().length >= 2 : deliveryAddress.length >= 5));
   const [busy, setBusy] = useState(false);
@@ -360,7 +363,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           {fulfilment === "delivery" && <div className="space-y-3 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <div>
               <p className="flex items-center text-sm font-semibold"><MapPin className="mr-1 h-4 w-4" /> Delivery location</p>
-              <p className="mt-1 text-xs text-muted-foreground">{isUpcountryDelivery ? "Upcountry parcels are sent from Nairobi via courier or bus parcel service. Provide your destination town and preferred parcel pickup point." : "Choose the delivery area and provide the building, street, house or office number, or a nearby landmark."}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{isUpcountryDelivery ? "Upcountry parcels are sent from Nairobi via courier or bus parcel service. Provide your destination town and preferred parcel pickup point." : "Choose your area, then enter the specific building, apartment or place. Extra directions are optional."}</p>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="delivery-zone">Area / zone *</Label>
@@ -383,8 +386,13 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
                 </>
               ) : (
                 <div className="space-y-1.5">
-                  <Label htmlFor="delivery-address">Delivery address *</Label>
-                  <Input id="delivery-address" autoComplete="street-address" placeholder="Building name, street, house / office number or landmark" value={deliveryStreet} onChange={(event) => { setDeliveryStreet(event.target.value); }} maxLength={250} required className="h-12 px-4" />
+                  <Label htmlFor="delivery-address">Specific place / apartment *</Label>
+                  <Input id="delivery-address" autoComplete="street-address" placeholder="e.g. Diamond Plaza, Block B, Apt 12" value={deliveryStreet} onChange={(event) => { setDeliveryStreet(event.target.value); }} maxLength={140} required className="h-12 px-4" />
+                  <p className="text-xs text-muted-foreground">Enter the building, estate, apartment, office or exact street location — not just the broad area.</p>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="delivery-directions">Extra directions (optional)</Label>
+                    <Input id="delivery-directions" placeholder="e.g. Opposite MP Shah Hospital, use Gate B" value={deliveryDirections} onChange={(event) => setDeliveryDirections(event.target.value)} maxLength={50} className="h-12 px-4" />
+                  </div>
                 </div>
               )}
             </div>
@@ -396,7 +404,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             ) : selectedDeliveryRate && selectedDeliveryArea ? (
               <div className="rounded-md border border-primary/20 bg-primary/5 p-3 text-xs">
                 <p className="font-semibold text-foreground">Delivery to {selectedDeliveryArea.label}{selectedDeliveryRate.distanceKm !== null ? " · " + selectedDeliveryRate.distanceKm + " km" : ""}: {formatKES(selectedDeliveryRate.feeKes)}</p>
-                <p className="mt-1 text-muted-foreground">The delivery fee is included in your M-PESA total. Enter your exact building, floor, street or nearby landmark above.</p>
+                <p className="mt-1 text-muted-foreground">The delivery fee is included in your M-PESA total. Enter the specific building, apartment or place above. Add a short direction if it helps the rider find you.</p>
               </div>
             ) : null}
           </div>}
@@ -413,7 +421,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               <span className="font-semibold">{fulfilment === "pickup" ? "Shop pickup" : isUpcountryDelivery ? "Outside Nairobi · courier / bus parcel" : "Rider delivery"}</span>
               <button type="button" onClick={() => setCheckoutStep(2)} className="text-xs font-semibold text-primary">Change</button>
             </div>
-            {fulfilment === "delivery" && <p className="rounded-lg border bg-muted/30 p-3 text-xs text-muted-foreground">{isUpcountryDelivery ? `Destination: ${deliveryTown.trim()} · Parcel office: ${deliveryCourier.trim()}` : `Delivery address: ${deliveryAddress}`}</p>}
+            {fulfilment === "delivery" && <p className="rounded-lg border bg-muted/30 p-3 text-xs text-muted-foreground">{isUpcountryDelivery ? `Destination: ${deliveryTown.trim()} · Parcel office: ${deliveryCourier.trim()}` : `Delivery location: ${deliveryAddress}`}</p>}
             {!hasPrinting && <div className="space-y-3 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <label className="flex cursor-pointer items-start gap-3">
               <input
