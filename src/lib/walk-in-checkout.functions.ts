@@ -327,7 +327,6 @@ export const emailWalkInReceipt = createServerFn({ method: "POST" })
   .middleware([forwardSupabaseAuth, requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({
     orderId: z.string().uuid(),
-    email: z.string().trim().email().max(254),
   }).parse(input))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
@@ -342,27 +341,9 @@ export const emailWalkInReceipt = createServerFn({ method: "POST" })
     if (!["paid", "processing", "ready_for_collection", "completed"].includes(order.status)) {
       throw new Error("A receipt can only be emailed after payment is confirmed.");
     }
-    // The first-time recipient capture and its audit record are committed atomically
-    // by a database function. Once set, the recipient cannot be changed by this action.
-    const requestedEmail = data.email.toLowerCase();
-    const savedEmail = order.customer_email?.trim().toLowerCase() || null;
-    if (savedEmail && savedEmail !== requestedEmail) {
-      throw new Error("This receipt can only be emailed to the address permanently saved on the sale.");
-    }
-    if (!savedEmail) {
-      const { data: locked, error: lockError } = await (supabaseAdmin as any).rpc("lock_walk_in_receipt_email", {
-        p_order_id: order.id,
-        p_actor_user_id: context.userId,
-        p_recipient_email: requestedEmail,
-      });
-      if (lockError) throw new Error("Could not securely save and audit the customer's receipt email address.");
-      if (locked !== true) {
-        const { data: latestOrder, error: reloadError } = await supabaseAdmin.from("orders")
-          .select("customer_email").eq("id", order.id).maybeSingle();
-        if (reloadError || latestOrder?.customer_email?.trim().toLowerCase() !== requestedEmail) {
-          throw new Error("This receipt can only be emailed to the address permanently saved on the sale.");
-        }
-      }
+    const savedEmail = order.customer_email?.trim().toLowerCase();
+    if (!savedEmail || !z.string().email().safeParse(savedEmail).success) {
+      throw new Error("No customer email was saved on this sale. Use the printed receipt instead.");
     }
     const { data: payments } = await supabaseAdmin.from("mpesa_payments")
       .select("id,status,mpesa_receipt_number,transaction_date")
@@ -372,7 +353,7 @@ export const emailWalkInReceipt = createServerFn({ method: "POST" })
     const { createDocumentUrl } = await import("@/lib/documents/order-pdf.server");
     const receiptPdfUrl = createDocumentUrl({ type: "receipt", orderId: order.id, ...(payment?.status === "success" ? { paymentId: payment.id } : {}), paper: "a4" });
     const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
-    const result = await sendTemplateEmail("payment_receipt", data.email.toLowerCase(), {
+    const result = await sendTemplateEmail("payment_receipt", savedEmail, {
       templateData: {
         name: order.customer_name || "Walk-in Customer",
         orderId: order.id,
@@ -381,14 +362,14 @@ export const emailWalkInReceipt = createServerFn({ method: "POST" })
         paymentMethod: order.payment_method || 'cash',
         transactionDate: payment?.transaction_date || order.paid_at,
         phone: order.customer_phone,
-        email: data.email.toLowerCase(),
+        email: savedEmail,
         items: order.items,
         fulfilmentMethod: "pickup",
         discountKes: Number(order.discount_kes || 0),
         receiptPdfUrl,
       },
-      idempotencyKey: `walkin-receipt-email:${order.id}:${data.email.toLowerCase()}`,
+      idempotencyKey: `walkin-receipt-email:${order.id}:${savedEmail}`,
     });
     if (!result.sent) throw new Error("The receipt email could not be sent. Please try again.");
-    return { sent: true, email: data.email.toLowerCase() };
+    return { sent: true, email: savedEmail };
   });

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Smartphone, CircleCheck, Store, Truck, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +23,8 @@ const cartProductId = (item: CartItem) => item.productId ?? item.id.match(PRODUC
 
 export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const { clear } = useCart();
+  const sendEmailCode = useServerFn(sendCheckoutEmailCode);
+  const verifyEmailCode = useServerFn(verifyCheckoutEmailCode);
   const [checkoutStep, setCheckoutStep] = useState<1 | 2 | 3>(1);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -152,14 +155,14 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     if (emailRequestInFlight.current) return;
     emailRequestInFlight.current = true;
     setVerifyingEmail(true); setMessage("");
-    try { await sendCheckoutEmailCode({ data: { email, phone, sessionId: checkoutSessionId } }); setEmailCodeSent(true); setEmailVerified(false); setVerificationToken(""); setMessage("Verification code sent. Check your inbox and spam folder."); }
+    try { await sendEmailCode({ data: { email, phone, sessionId: checkoutSessionId } }); setEmailCodeSent(true); setEmailVerified(false); setVerificationToken(""); setMessage("Verification code sent. Check your inbox and spam folder."); }
     catch (error) { setMessage(error instanceof Error ? error.message : "Could not send verification code."); }
     finally { emailRequestInFlight.current = false; setVerifyingEmail(false); }
   };
 
   const confirmEmailCode = async () => {
     setVerifyingEmail(true); setMessage("");
-    try { const result = await verifyCheckoutEmailCode({ data: { email, phone, sessionId: checkoutSessionId, code: emailCode } }); setVerificationToken(result.verificationToken); setEmailVerified(true); setFirstOrderDiscountUnavailable(!result.firstOrderDiscountEligible); if (!result.firstOrderDiscountEligible) { setRequestFirstOrderDiscount(false); setMessage(""); } else { setMessage("Email verified. Your 5% first-order offer is available."); } }
+    try { const result = await verifyEmailCode({ data: { email, phone, sessionId: checkoutSessionId, code: emailCode } }); setVerificationToken(result.verificationToken); setEmailVerified(true); setFirstOrderDiscountUnavailable(!result.firstOrderDiscountEligible); if (!result.firstOrderDiscountEligible) { setRequestFirstOrderDiscount(false); setMessage(""); } else { setMessage("Email verified. Your 5% first-order offer is available."); } }
     catch (error) { setMessage(error instanceof Error ? error.message : "Could not verify email."); }
     finally { setVerifyingEmail(false); }
   };
@@ -421,7 +424,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
                   <Button type="button" onClick={() => void confirmEmailCode()} disabled={verifyingEmail || emailCode.length !== 6}>Verify</Button>
                 </div>}
               </>}
-              <p className="text-xs text-muted-foreground">The code expires after 10 minutes and is linked to your email and M-PESA number.</p>
+              <p className="text-xs text-muted-foreground">Sign in and use your verified account email for this order. Codes expire after 10 minutes. Guest purchases remain available without rewards or the first-order offer.</p>
             </div>}
           </div>}
           {!hasPrinting && <div className="space-y-3 border-t border-primary/20 bg-primary/[0.035] py-3 sm:rounded-lg sm:border sm:p-3">

@@ -368,11 +368,9 @@ function Admin() {
 
   async function emailWalkInSaleReceipt() {
     if (!walkInCounterOrderId) return;
-    const email = walkInBillingEmail.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { toast.error("Enter a valid customer email address."); return; }
     setWalkInEmailSending(true);
     try {
-      const result = await sendWalkInReceiptEmail({ data: { orderId: walkInCounterOrderId, email } });
+      const result = await sendWalkInReceiptEmail({ data: { orderId: walkInCounterOrderId } });
       toast.success(`Receipt sent to ${result.email}`);
       await counterStatus.refetch();
       await qc.invalidateQueries({ queryKey: ["admin-orders"] });
@@ -669,8 +667,8 @@ function Admin() {
                       window.open(`https://wa.me/${String(counterStatus.data.customer_phone).replace(/\D/g, "")}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
                     }}>Send Receipt via WhatsApp</Button>}
                     {counterStatus.data.paid && <div className="flex w-full flex-wrap items-end gap-2 rounded-lg border bg-muted/20 p-3">
-                      <div className="grid min-w-0 flex-1 gap-1"><Label htmlFor="walkin-receipt-email">Email receipt to customer</Label><Input id="walkin-receipt-email" type="email" autoComplete="email" maxLength={254} value={walkInBillingEmail || counterStatus.data.customer_email || counterStatus.data.billing_email || ""} onChange={(event) => setWalkInBillingEmail(event.target.value)} placeholder="client@example.com" /></div>
-                      <Button type="button" disabled={walkInEmailSending} onClick={() => void emailWalkInSaleReceipt()}>{walkInEmailSending ? "Sending…" : "✉ Email Receipt"}</Button>
+                      <div className="grid min-w-0 flex-1 gap-1"><Label htmlFor="walkin-receipt-email">Email receipt to customer</Label><Input id="walkin-receipt-email" type="email" autoComplete="email" maxLength={254} value={counterStatus.data.customer_email || ""} readOnly placeholder="No email saved on this sale" /></div>
+                      <Button type="button" disabled={walkInEmailSending || !counterStatus.data.customer_email} onClick={() => void emailWalkInSaleReceipt()}>{walkInEmailSending ? "Sending…" : "✉ Email Receipt"}</Button>
                     </div>}
                   </div>
                   <Button type="button" className="w-full sm:w-auto" onClick={resetWalkInCounter}>Next Customer</Button>
