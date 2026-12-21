@@ -10,7 +10,7 @@ export const Route = createFileRoute("/api/public/documents/$token")({
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
           const { data: order, error } = await supabaseAdmin.from("orders")
-            .select("id,customer_name,customer_email,customer_phone,amount_kes,items,fulfilment_method,delivery_address,delivery_zone,delivery_distance_km,delivery_fee_kes,discount_kes,online_printing_discount_kes,created_at,status,paid_at,payment_method,payment_reference,company_name,kra_pin,billing_contact_person,billing_email,billing_address")
+            .select("id,customer_name,customer_email,customer_phone,amount_kes,items,fulfilment_method,delivery_method,parcel_destination,parcel_service,delivery_address,delivery_zone,delivery_distance_km,delivery_fee_kes,discount_kes,online_printing_discount_kes,created_at,status,paid_at,payment_method,payment_reference,company_name,kra_pin,billing_contact_person,billing_email,billing_address")
             .eq("id", claims.orderId).maybeSingle();
           if (error || !order) return new Response("Document not found.", { status: 404 });
 
