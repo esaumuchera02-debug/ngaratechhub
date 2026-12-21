@@ -32,7 +32,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [checkoutSessionId, setCheckoutSessionId] = useState("");
-  const [requestFirstOrderDiscount, setRequestFirstOrderDiscount] = useState(() => items.some((item) => !!item.printOrder || item.id.startsWith("svc-")));
+  // Discounts are opt-in: never make email verification a prerequisite for ordinary guest checkout.
+  const [requestFirstOrderDiscount, setRequestFirstOrderDiscount] = useState(false);
   const [firstOrderDiscountUnavailable, setFirstOrderDiscountUnavailable] = useState(false);
   const [redeemLoyalty, setRedeemLoyalty] = useState(false);
   const [pointsToRedeem, setPointsToRedeem] = useState("0");
