@@ -30,7 +30,7 @@ describe("estate-based delivery rates from Highlands Plaza, Ngara", () => {
     expect(qualifiesForFreeNairobiDelivery("westlands", 3500)).toBe(true);
     expect(qualifiesForFreeNairobiDelivery("lavington", 5000)).toBe(true);
   });
-  it.each(["roysambu", "kasarani", "kahawa-wendani", "embakasi", "utawala", "langata", "karen", "ruiru", "rongai", "syokimau", "outside-nairobi"] as const)(
+  it.each(["roysambu", "kasarani", "kahawa-wendani", "embakasi", "utawala", "langata", "karen", "ruiru", "rongai", "syokimau", "kitengela", "outside-nairobi"] as const)(
     "does not waive delivery to destinations over 10 km: %s", (area) => {
       expect(qualifiesForFreeNairobiDelivery(area, 10000)).toBe(false);
       expect(calculateDeliveryFee(area)?.feeKes).toBeGreaterThan(0);
