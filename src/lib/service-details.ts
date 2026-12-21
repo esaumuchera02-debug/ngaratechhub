@@ -4,7 +4,7 @@
 // Other unpriced fees remain undefined and show "confirmed on WhatsApp".
 
 import { bulkRate as getBulkRate } from "./bulk-prices";
-import { DELIVERY_AREAS, calculateDeliveryFee } from "./delivery-rates";
+import { DELIVERY_AREAS, calculateDeliveryFee, MATATU_PARCEL_DELIVERY_FEE_KES } from "./delivery-rates";
 
 export type Choice = { label: string; price?: number };
 export type OptionGroup = { label: string; choices: Choice[] };
@@ -463,7 +463,11 @@ export function orderDetails(d: ServiceDetail, s: OrderState): string[] {
     const t = TURNAROUND.find((x) => x.id === (s.turnaround ?? "standard"));
     if (t) { const f = turnaroundFee(t, itemValue(d, s)); out.push(`Turnaround: ${t.label} — ${t.time}${t.rate === 0 ? " (no extra)" : f !== undefined ? ` (+${fmt(f)})` : " (charge confirmed on WhatsApp)"}`); }
     const z = DELIVERY_ZONES.find((x) => x.id === s.zone);
-    out.push(z ? `Delivery: ${z.label}${s.date ? ` on ${s.date}` : ""}` : "Delivery: I'll pick up at the shop in Ngara");
+    out.push(z ? `Delivery: ${z.label}${s.date ? ` on ${s.date}` : ""} · ${s.deliveryMethod === "matatu_parcel" ? `Matatu Stage Parcel (${fmt(MATATU_PARCEL_DELIVERY_FEE_KES)})` : `Direct Doorstep Rider (${fmt(z.fee ?? 0)})`}` : "Delivery: I'll pick up at the shop in Ngara");
+    if (s.deliveryMethod === "matatu_parcel") {
+      if (s.parcelDestination?.trim()) out.push(`Matatu parcel destination / stage: ${s.parcelDestination.trim()}`);
+      if (s.parcelService?.trim()) out.push(`Preferred SACCO / matatu service: ${s.parcelService.trim()}`);
+    }
     if (z?.id === "outside-nairobi") {
       if (s.deliveryTown?.trim()) out.push(`Destination town: ${s.deliveryTown.trim()}`);
       if (s.deliveryCourier?.trim()) out.push(`Preferred courier / parcel office: ${s.deliveryCourier.trim()}`);
