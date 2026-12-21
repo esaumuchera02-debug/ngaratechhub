@@ -27,16 +27,23 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
+import { Route as ServicesAcademicPrintingNgaraRouteImport } from './routes/services.academic-printing-ngara'
+import { Route as ServicesBooksPublishingRouteImport } from './routes/services.books-publishing'
 import { Route as ServicesBulkPrintingNgaraRouteImport } from './routes/services.bulk-printing-ngara'
 import { Route as ServicesPhotocopyingNgaraRouteImport } from './routes/services.photocopying-ngara'
 import { Route as ShopProductIdRouteImport } from './routes/shop_.$productId'
 import { Route as AuthenticatedAdminPrivacyRequestsRouteImport } from './routes/_authenticated/admin_.privacy-requests'
+import { Route as ApiAccountPrintFilesRouteImport } from './routes/api.account.print-files'
+import { Route as ApiAccountPrivacyExportRouteImport } from './routes/api.account.privacy-export'
 import { Route as ApiAdminEnquiryFilesRouteImport } from './routes/api.admin.enquiry-files'
 import { Route as ApiAdminPrintFilesRouteImport } from './routes/api.admin.print-files'
 import { Route as ApiCronCollectionRemindersRouteImport } from './routes/api.cron.collection-reminders'
+import { Route as ApiPublicGoogleLocalInventoryDottsvRouteImport } from './routes/api.public.google-local-inventory[.]tsv'
+import { Route as ApiPublicGoogleProductsFeedDottsvRouteImport } from './routes/api.public.google-products-feed[.]tsv'
 import { Route as ApiPublicProductImageRouteImport } from './routes/api.public.product-image'
 import { Route as PrintTrackTokenRouteImport } from './routes/print.track.$token'
 import { Route as ServicesPrintingSlugRouteImport } from './routes/services.printing.$slug'
+import { Route as ServicesPrintingReadyMadePrintPackagesRouteImport } from './routes/services.printing.ready-made-print-packages'
 import { Route as ApiPublicDocumentsTokenRouteImport } from './routes/api.public.documents.$token'
 import { Route as ApiPublicMpesaCallbackRouteImport } from './routes/api.public.mpesa.callback'
 import { Route as LovableEmailAuthPreviewRouteImport } from './routes/lovable/email/auth/preview'
@@ -133,6 +140,17 @@ const ServicesIndexRoute = ServicesIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ServicesRoute,
 } as any)
+const ServicesAcademicPrintingNgaraRoute =
+  ServicesAcademicPrintingNgaraRouteImport.update({
+    id: '/academic-printing-ngara',
+    path: '/academic-printing-ngara',
+    getParentRoute: () => ServicesRoute,
+  } as any)
+const ServicesBooksPublishingRoute = ServicesBooksPublishingRouteImport.update({
+  id: '/books-publishing',
+  path: '/books-publishing',
+  getParentRoute: () => ServicesRoute,
+} as any)
 const ServicesBulkPrintingNgaraRoute =
   ServicesBulkPrintingNgaraRouteImport.update({
     id: '/bulk-printing-ngara',
@@ -156,6 +174,16 @@ const AuthenticatedAdminPrivacyRequestsRoute =
     path: '/admin/privacy-requests',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiAccountPrintFilesRoute = ApiAccountPrintFilesRouteImport.update({
+  id: '/api/account/print-files',
+  path: '/api/account/print-files',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAccountPrivacyExportRoute = ApiAccountPrivacyExportRouteImport.update({
+  id: '/api/account/privacy-export',
+  path: '/api/account/privacy-export',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAdminEnquiryFilesRoute = ApiAdminEnquiryFilesRouteImport.update({
   id: '/api/admin/enquiry-files',
   path: '/api/admin/enquiry-files',
@@ -170,6 +198,18 @@ const ApiCronCollectionRemindersRoute =
   ApiCronCollectionRemindersRouteImport.update({
     id: '/api/cron/collection-reminders',
     path: '/api/cron/collection-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicGoogleLocalInventoryDottsvRoute =
+  ApiPublicGoogleLocalInventoryDottsvRouteImport.update({
+    id: '/api/public/google-local-inventory.tsv',
+    path: '/api/public/google-local-inventory.tsv',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicGoogleProductsFeedDottsvRoute =
+  ApiPublicGoogleProductsFeedDottsvRouteImport.update({
+    id: '/api/public/google-products-feed.tsv',
+    path: '/api/public/google-products-feed.tsv',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicProductImageRoute = ApiPublicProductImageRouteImport.update({
@@ -187,6 +227,12 @@ const ServicesPrintingSlugRoute = ServicesPrintingSlugRouteImport.update({
   path: '/printing/$slug',
   getParentRoute: () => ServicesRoute,
 } as any)
+const ServicesPrintingReadyMadePrintPackagesRoute =
+  ServicesPrintingReadyMadePrintPackagesRouteImport.update({
+    id: '/printing/ready-made-print-packages',
+    path: '/printing/ready-made-print-packages',
+    getParentRoute: () => ServicesRoute,
+  } as any)
 const ApiPublicDocumentsTokenRoute = ApiPublicDocumentsTokenRouteImport.update({
   id: '/api/public/documents/$token',
   path: '/api/public/documents/$token',
@@ -231,17 +277,24 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/services/academic-printing-ngara': typeof ServicesAcademicPrintingNgaraRoute
+  '/services/books-publishing': typeof ServicesBooksPublishingRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
   '/shop/$productId': typeof ShopProductIdRoute
   '/services/': typeof ServicesIndexRoute
   '/admin/privacy-requests': typeof AuthenticatedAdminPrivacyRequestsRoute
+  '/api/account/print-files': typeof ApiAccountPrintFilesRoute
+  '/api/account/privacy-export': typeof ApiAccountPrivacyExportRoute
   '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
   '/api/admin/print-files': typeof ApiAdminPrintFilesRoute
   '/api/cron/collection-reminders': typeof ApiCronCollectionRemindersRoute
+  '/api/public/google-local-inventory.tsv': typeof ApiPublicGoogleLocalInventoryDottsvRoute
+  '/api/public/google-products-feed.tsv': typeof ApiPublicGoogleProductsFeedDottsvRoute
   '/api/public/product-image': typeof ApiPublicProductImageRoute
   '/print/track/$token': typeof PrintTrackTokenRoute
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
+  '/services/printing/ready-made-print-packages': typeof ServicesPrintingReadyMadePrintPackagesRoute
   '/api/public/documents/$token': typeof ApiPublicDocumentsTokenRoute
   '/api/public/mpesa/callback': typeof ApiPublicMpesaCallbackRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -264,17 +317,24 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/services/academic-printing-ngara': typeof ServicesAcademicPrintingNgaraRoute
+  '/services/books-publishing': typeof ServicesBooksPublishingRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
   '/shop/$productId': typeof ShopProductIdRoute
   '/services': typeof ServicesIndexRoute
   '/admin/privacy-requests': typeof AuthenticatedAdminPrivacyRequestsRoute
+  '/api/account/print-files': typeof ApiAccountPrintFilesRoute
+  '/api/account/privacy-export': typeof ApiAccountPrivacyExportRoute
   '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
   '/api/admin/print-files': typeof ApiAdminPrintFilesRoute
   '/api/cron/collection-reminders': typeof ApiCronCollectionRemindersRoute
+  '/api/public/google-local-inventory.tsv': typeof ApiPublicGoogleLocalInventoryDottsvRoute
+  '/api/public/google-products-feed.tsv': typeof ApiPublicGoogleProductsFeedDottsvRoute
   '/api/public/product-image': typeof ApiPublicProductImageRoute
   '/print/track/$token': typeof PrintTrackTokenRoute
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
+  '/services/printing/ready-made-print-packages': typeof ServicesPrintingReadyMadePrintPackagesRoute
   '/api/public/documents/$token': typeof ApiPublicDocumentsTokenRoute
   '/api/public/mpesa/callback': typeof ApiPublicMpesaCallbackRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -300,17 +360,24 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/services/academic-printing-ngara': typeof ServicesAcademicPrintingNgaraRoute
+  '/services/books-publishing': typeof ServicesBooksPublishingRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
   '/shop_/$productId': typeof ShopProductIdRoute
   '/services/': typeof ServicesIndexRoute
   '/_authenticated/admin_/privacy-requests': typeof AuthenticatedAdminPrivacyRequestsRoute
+  '/api/account/print-files': typeof ApiAccountPrintFilesRoute
+  '/api/account/privacy-export': typeof ApiAccountPrivacyExportRoute
   '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
   '/api/admin/print-files': typeof ApiAdminPrintFilesRoute
   '/api/cron/collection-reminders': typeof ApiCronCollectionRemindersRoute
+  '/api/public/google-local-inventory.tsv': typeof ApiPublicGoogleLocalInventoryDottsvRoute
+  '/api/public/google-products-feed.tsv': typeof ApiPublicGoogleProductsFeedDottsvRoute
   '/api/public/product-image': typeof ApiPublicProductImageRoute
   '/print/track/$token': typeof PrintTrackTokenRoute
   '/services/printing/$slug': typeof ServicesPrintingSlugRoute
+  '/services/printing/ready-made-print-packages': typeof ServicesPrintingReadyMadePrintPackagesRoute
   '/api/public/documents/$token': typeof ApiPublicDocumentsTokenRoute
   '/api/public/mpesa/callback': typeof ApiPublicMpesaCallbackRoute
   '/lovable/email/auth/preview': typeof LovableEmailAuthPreviewRoute
@@ -336,17 +403,24 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/admin'
+    | '/services/academic-printing-ngara'
+    | '/services/books-publishing'
     | '/services/bulk-printing-ngara'
     | '/services/photocopying-ngara'
     | '/shop/$productId'
     | '/services/'
     | '/admin/privacy-requests'
+    | '/api/account/print-files'
+    | '/api/account/privacy-export'
     | '/api/admin/enquiry-files'
     | '/api/admin/print-files'
     | '/api/cron/collection-reminders'
+    | '/api/public/google-local-inventory.tsv'
+    | '/api/public/google-products-feed.tsv'
     | '/api/public/product-image'
     | '/print/track/$token'
     | '/services/printing/$slug'
+    | '/services/printing/ready-made-print-packages'
     | '/api/public/documents/$token'
     | '/api/public/mpesa/callback'
     | '/lovable/email/auth/preview'
@@ -369,17 +443,24 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/admin'
+    | '/services/academic-printing-ngara'
+    | '/services/books-publishing'
     | '/services/bulk-printing-ngara'
     | '/services/photocopying-ngara'
     | '/shop/$productId'
     | '/services'
     | '/admin/privacy-requests'
+    | '/api/account/print-files'
+    | '/api/account/privacy-export'
     | '/api/admin/enquiry-files'
     | '/api/admin/print-files'
     | '/api/cron/collection-reminders'
+    | '/api/public/google-local-inventory.tsv'
+    | '/api/public/google-products-feed.tsv'
     | '/api/public/product-image'
     | '/print/track/$token'
     | '/services/printing/$slug'
+    | '/services/printing/ready-made-print-packages'
     | '/api/public/documents/$token'
     | '/api/public/mpesa/callback'
     | '/lovable/email/auth/preview'
@@ -404,17 +485,24 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/terms'
     | '/_authenticated/admin'
+    | '/services/academic-printing-ngara'
+    | '/services/books-publishing'
     | '/services/bulk-printing-ngara'
     | '/services/photocopying-ngara'
     | '/shop_/$productId'
     | '/services/'
     | '/_authenticated/admin_/privacy-requests'
+    | '/api/account/print-files'
+    | '/api/account/privacy-export'
     | '/api/admin/enquiry-files'
     | '/api/admin/print-files'
     | '/api/cron/collection-reminders'
+    | '/api/public/google-local-inventory.tsv'
+    | '/api/public/google-products-feed.tsv'
     | '/api/public/product-image'
     | '/print/track/$token'
     | '/services/printing/$slug'
+    | '/services/printing/ready-made-print-packages'
     | '/api/public/documents/$token'
     | '/api/public/mpesa/callback'
     | '/lovable/email/auth/preview'
@@ -440,9 +528,13 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   ShopProductIdRoute: typeof ShopProductIdRoute
+  ApiAccountPrintFilesRoute: typeof ApiAccountPrintFilesRoute
+  ApiAccountPrivacyExportRoute: typeof ApiAccountPrivacyExportRoute
   ApiAdminEnquiryFilesRoute: typeof ApiAdminEnquiryFilesRoute
   ApiAdminPrintFilesRoute: typeof ApiAdminPrintFilesRoute
   ApiCronCollectionRemindersRoute: typeof ApiCronCollectionRemindersRoute
+  ApiPublicGoogleLocalInventoryDottsvRoute: typeof ApiPublicGoogleLocalInventoryDottsvRoute
+  ApiPublicGoogleProductsFeedDottsvRoute: typeof ApiPublicGoogleProductsFeedDottsvRoute
   ApiPublicProductImageRoute: typeof ApiPublicProductImageRoute
   PrintTrackTokenRoute: typeof PrintTrackTokenRoute
   ApiPublicDocumentsTokenRoute: typeof ApiPublicDocumentsTokenRoute
@@ -580,6 +672,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicesIndexRouteImport
       parentRoute: typeof ServicesRoute
     }
+    '/services/academic-printing-ngara': {
+      id: '/services/academic-printing-ngara'
+      path: '/academic-printing-ngara'
+      fullPath: '/services/academic-printing-ngara'
+      preLoaderRoute: typeof ServicesAcademicPrintingNgaraRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/books-publishing': {
+      id: '/services/books-publishing'
+      path: '/books-publishing'
+      fullPath: '/services/books-publishing'
+      preLoaderRoute: typeof ServicesBooksPublishingRouteImport
+      parentRoute: typeof ServicesRoute
+    }
     '/services/bulk-printing-ngara': {
       id: '/services/bulk-printing-ngara'
       path: '/bulk-printing-ngara'
@@ -608,6 +714,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPrivacyRequestsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/account/print-files': {
+      id: '/api/account/print-files'
+      path: '/api/account/print-files'
+      fullPath: '/api/account/print-files'
+      preLoaderRoute: typeof ApiAccountPrintFilesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/account/privacy-export': {
+      id: '/api/account/privacy-export'
+      path: '/api/account/privacy-export'
+      fullPath: '/api/account/privacy-export'
+      preLoaderRoute: typeof ApiAccountPrivacyExportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/enquiry-files': {
       id: '/api/admin/enquiry-files'
       path: '/api/admin/enquiry-files'
@@ -629,6 +749,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCronCollectionRemindersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/google-local-inventory.tsv': {
+      id: '/api/public/google-local-inventory.tsv'
+      path: '/api/public/google-local-inventory.tsv'
+      fullPath: '/api/public/google-local-inventory.tsv'
+      preLoaderRoute: typeof ApiPublicGoogleLocalInventoryDottsvRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/google-products-feed.tsv': {
+      id: '/api/public/google-products-feed.tsv'
+      path: '/api/public/google-products-feed.tsv'
+      fullPath: '/api/public/google-products-feed.tsv'
+      preLoaderRoute: typeof ApiPublicGoogleProductsFeedDottsvRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/product-image': {
       id: '/api/public/product-image'
       path: '/api/public/product-image'
@@ -648,6 +782,13 @@ declare module '@tanstack/react-router' {
       path: '/printing/$slug'
       fullPath: '/services/printing/$slug'
       preLoaderRoute: typeof ServicesPrintingSlugRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/services/printing/ready-made-print-packages': {
+      id: '/services/printing/ready-made-print-packages'
+      path: '/printing/ready-made-print-packages'
+      fullPath: '/services/printing/ready-made-print-packages'
+      preLoaderRoute: typeof ServicesPrintingReadyMadePrintPackagesRouteImport
       parentRoute: typeof ServicesRoute
     }
     '/api/public/documents/$token': {
@@ -703,17 +844,24 @@ const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
 interface ServicesRouteChildren {
+  ServicesAcademicPrintingNgaraRoute: typeof ServicesAcademicPrintingNgaraRoute
+  ServicesBooksPublishingRoute: typeof ServicesBooksPublishingRoute
   ServicesBulkPrintingNgaraRoute: typeof ServicesBulkPrintingNgaraRoute
   ServicesPhotocopyingNgaraRoute: typeof ServicesPhotocopyingNgaraRoute
   ServicesIndexRoute: typeof ServicesIndexRoute
   ServicesPrintingSlugRoute: typeof ServicesPrintingSlugRoute
+  ServicesPrintingReadyMadePrintPackagesRoute: typeof ServicesPrintingReadyMadePrintPackagesRoute
 }
 
 const ServicesRouteChildren: ServicesRouteChildren = {
+  ServicesAcademicPrintingNgaraRoute: ServicesAcademicPrintingNgaraRoute,
+  ServicesBooksPublishingRoute: ServicesBooksPublishingRoute,
   ServicesBulkPrintingNgaraRoute: ServicesBulkPrintingNgaraRoute,
   ServicesPhotocopyingNgaraRoute: ServicesPhotocopyingNgaraRoute,
   ServicesIndexRoute: ServicesIndexRoute,
   ServicesPrintingSlugRoute: ServicesPrintingSlugRoute,
+  ServicesPrintingReadyMadePrintPackagesRoute:
+    ServicesPrintingReadyMadePrintPackagesRoute,
 }
 
 const ServicesRouteWithChildren = ServicesRoute._addFileChildren(
@@ -738,9 +886,15 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   ShopProductIdRoute: ShopProductIdRoute,
+  ApiAccountPrintFilesRoute: ApiAccountPrintFilesRoute,
+  ApiAccountPrivacyExportRoute: ApiAccountPrivacyExportRoute,
   ApiAdminEnquiryFilesRoute: ApiAdminEnquiryFilesRoute,
   ApiAdminPrintFilesRoute: ApiAdminPrintFilesRoute,
   ApiCronCollectionRemindersRoute: ApiCronCollectionRemindersRoute,
+  ApiPublicGoogleLocalInventoryDottsvRoute:
+    ApiPublicGoogleLocalInventoryDottsvRoute,
+  ApiPublicGoogleProductsFeedDottsvRoute:
+    ApiPublicGoogleProductsFeedDottsvRoute,
   ApiPublicProductImageRoute: ApiPublicProductImageRoute,
   PrintTrackTokenRoute: PrintTrackTokenRoute,
   ApiPublicDocumentsTokenRoute: ApiPublicDocumentsTokenRoute,
