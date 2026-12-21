@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateDeliveryFee, DELIVERY_AREAS, FREE_NAIROBI_DELIVERY_THRESHOLD_KES, qualifiesForFreeNairobiDelivery } from "@/lib/delivery-rates";
+import { calculateDeliveryFee, DELIVERY_AREAS, FREE_NAIROBI_DELIVERY_THRESHOLD_KES, MATATU_PARCEL_DELIVERY_FEE_KES, qualifiesForFreeNairobiDelivery } from "@/lib/delivery-rates";
 
 describe("estate-based delivery rates from Highlands Plaza, Ngara", () => {
   it.each([
@@ -18,6 +18,9 @@ describe("estate-based delivery rates from Highlands Plaza, Ngara", () => {
   it("contains each listed estate and landmark as a selectable destination", () => {
     expect(DELIVERY_AREAS.length).toBe(32);
     expect(DELIVERY_AREAS.every((area) => area.id && area.label)).toBe(true);
+  });
+  it("keeps Matatu Stage Parcel at a flat KES 200", () => {
+    expect(MATATU_PARCEL_DELIVERY_FEE_KES).toBe(200);
   });
   it("uses a KES 3,000 free-delivery threshold", () => {
     expect(FREE_NAIROBI_DELIVERY_THRESHOLD_KES).toBe(3000);
