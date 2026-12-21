@@ -12,7 +12,7 @@ import { createPrintUploadSession } from "@/lib/print-orders.functions";
 import { BulkDocumentEditor } from "./BulkDocumentEditor";
 import { PrintOptionHelp } from "./PrintOptionHelp";
 import {
-  ARTWORK_MAX_BYTES, ARTWORK_TYPES, DELIVERY_ZONES, SERVICE_DETAILS, TURNAROUND, turnaroundFee, turnaroundRule, itemValue, buildOrderMessage, orderDetails, stickerPricing, STICKER_MINIMUM_UNIT_PRICE,
+  ARTWORK_MAX_BYTES, ARTWORK_TYPES, DELIVERY_ZONES, SERVICE_DETAILS, TURNAROUND, turnaroundFee, turnaroundRule, itemValue, buildOrderMessage, orderDetails, stickerPricing, STICKER_A4_SHEET_PRICE, STICKER_LAMINATION_FEE,
   cardPrice, quoteOrder, turnaroundAllowed, documentPages, bulkOrderValid, type BulkDocument, type ArtworkMode, type ServiceDetail, type TurnaroundId,
 } from "@/lib/service-details";
 import type { ShowcaseService } from "@/lib/services";
@@ -140,6 +140,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
   const [binding, setBinding] = useState(d.binding?.[0]?.label);
   const [boundCopies, setBoundCopies] = useState(1);
   const [laminate, setLaminate] = useState(false);
+  const [stickerLamination, setStickerLamination] = useState<"None" | "Matte" | "Glossy">("None");
   const [lamSheets, setLamSheets] = useState<number | undefined>();
   const [notes, setNotes] = useState("");
   const [sizeW, setSizeW] = useState("");
@@ -154,7 +155,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
   const state = {
     selected, quantity: qty, turnaround, zone, date: zone ? date || undefined : undefined,
     artwork, fileName: artwork === "ready" && files.length ? files.map((f) => f.name).join(", ").slice(0, 255) : undefined, binding, boundCopies, notes,
-    laminate, laminatedSheets: lamSheets, documents: d.documents ? documents : undefined,
+    laminate, laminatedSheets: lamSheets, stickerLamination, documents: d.documents ? documents : undefined,
     size: d.customSize && sizeW && sizeH ? `${sizeW} × ${sizeH} cm` : undefined,
   };
   const quote = quoteOrder(d, state);
@@ -298,11 +299,28 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
                   <span className="text-sm text-muted-foreground">cm</span>
                 </div>
                 {(() => {
-                  const pricing = stickerPricing(sizeW && sizeH ? `${sizeW} × ${sizeH} cm` : undefined);
-                  return pricing.piecesPerSheet > 0 && pricing.unitPrice !== undefined
-                    ? <p className="mt-2 rounded-lg bg-brand/10 px-3 py-2 text-xs text-foreground">Estimated price: <b>KES {pricing.unitPrice.toLocaleString("en-KE")} per piece</b> (KES {STICKER_MINIMUM_UNIT_PRICE} minimum). Material and finishing may change the final quote.</p>
-                    : <p className="mt-2 text-xs text-muted-foreground">Enter the sticker width and height to see an estimated price per piece. Minimum KES {STICKER_MINIMUM_UNIT_PRICE} per piece. Not sure? Leave it empty and we'll advise on WhatsApp.</p>;
+                  const pricing = stickerPricing(sizeW && sizeH ? `${sizeW} × ${sizeH} cm` : undefined, qty);
+                  return pricing.piecesPerSheet > 0
+                    ? <div className="mt-3 rounded-lg bg-brand/10 px-3 py-3 text-xs text-foreground">
+                        <p><b>TicTac sticker paper</b> · KES {STICKER_A4_SHEET_PRICE} per A4 sheet</p>
+                        <p className="mt-1">About {pricing.piecesPerSheet} stickers per sheet · {pricing.sheets} {pricing.sheets === 1 ? "sheet" : "sheets"} for your quantity.</p>
+                      </div>
+                    : <p className="mt-2 text-xs text-muted-foreground">Enter the sticker width and height to calculate the number of TicTac A4 sheets required.</p>;
                 })()}
+              </Section>
+            )}
+            {d.customSize && (
+              <Section title="Lamination" hint="Optional · charged per A4 sheet">
+                <div className="grid grid-cols-3 gap-2">
+                  {(["None", "Matte", "Glossy"] as const).map((finish) => {
+                    const on = stickerLamination === finish;
+                    return <button key={finish} type="button" aria-pressed={on} onClick={() => setStickerLamination(finish)} className={choiceBtn(on)}>
+                      <span className="block pr-4">{finish === "None" ? "No lamination" : finish}</span>
+                      {finish !== "None" && <span className="mt-1 block text-xs text-muted-foreground">+KES {STICKER_LAMINATION_FEE} / sheet</span>}
+                      {on && <Check className="absolute right-2.5 top-2.5 h-4 w-4 text-brand" />}
+                    </button>;
+                  })}
+                </div>
               </Section>
             )}
 
