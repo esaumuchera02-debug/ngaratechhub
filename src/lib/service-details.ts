@@ -1,7 +1,7 @@
 // Per-service detail content + ordering rules for the clickable service cards on /services.
-// PRICES: only owner-supplied amounts live here (KES). Anything the owner has not
-// priced yet (designing fees, binding fees, delivery zones) is `undefined` and shows
-// "confirmed on WhatsApp" — never invent amounts. Fill them in here when supplied.
+// PRICES: owner-supplied amounts live here (KES). Design assistance has a KES 500
+// starting fee; complex work may require a separately approved additional charge.
+// Other unpriced fees remain undefined and show "confirmed on WhatsApp".
 
 import { bulkRate as getBulkRate } from "./bulk-prices";
 import { DELIVERY_AREAS, calculateDeliveryFee } from "./delivery-rates";
@@ -27,7 +27,7 @@ export type ServiceDetail = {
   documents?: boolean;
   /** Minimum accepted quantity for non-document services, such as bulk scanning. */
   minimumQuantity?: number;
-  /** Designing fee (KES, per order) when the customer needs design help. undefined = confirmed on WhatsApp. */
+  /** Starting design-assistance fee (KES, per order); complex work is quoted separately for approval. */
   designFee?: number | undefined;
   /** Ask the customer for a custom size (width × height in cm); the price depends on it. */
   customSize?: boolean;
@@ -108,6 +108,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     options: [],
     quantities: [50, 100, 250, 500, 1000],
     includes: ["Paperback, hardcover, Wire-O and saddle-stitched formats", "White, cream, heavy and glossy paper options", "Custom quantities and Nairobi delivery by arrangement", "Final pricing confirmed after specifications and artwork review"],
+    designFee: 500,
     printJob: true,
     hideCardPrice: true,
   },
@@ -208,6 +209,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     options: [SIDES, { label: "Paper", choices: [{ label: "Quality card stock" }] }, FINISH],
     quantities: [50, 100, 200, 500, 1000],
     includes: ["Quality card stock", "Single or double-sided", "We can design it for you"],
+    designFee: 500,
     printJob: true,
   },
   Envelopes: {
@@ -216,6 +218,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     options: [{ label: "Size", choices: [{ label: "DL (letter)" }, { label: "C5 (A5)" }, { label: "C4 (A4)" }] }, COLOUR_FIRST],
     quantities: [25, 50, 100, 250, 500],
     includes: ["Your logo and address", "Matches your letterheads and cards"],
+    designFee: 500,
     printJob: true,
   },
   Certificates: {
@@ -224,6 +227,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     options: [{ label: "Paper", choices: [{ label: "Quality card stock" }, { label: "Standard printing paper" }] }, FINISH],
     quantities: [1, 10, 25, 50, 100],
     includes: ["Individual names on each certificate", "School, event and award designs"],
+    designFee: 500,
     printJob: true,
     laminate: { label: "A4", fee: LAMINATION_FEES.a4 },
   },
@@ -233,6 +237,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     options: [{ label: "Paper", choices: [{ label: "Standard printing paper" }, { label: "Quality paper" }] }, COLOUR_FIRST],
     quantities: [25, 50, 100, 250, 500],
     includes: ["Your logo and contact details", "Matches your envelopes and cards"],
+    designFee: 500,
     printJob: true,
   },
   "Stickers & Product Labels": {
@@ -243,6 +248,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     ],
     quantities: [50, 100, 250, 500, 1000],
     includes: ["Printed on TicTac sticker paper", "Sticker printing priced per piece based on the selected size", "Optional matte or glossy lamination at KES 1 per sticker", "Kiss-cut labels in custom shapes and sizes", "Ready tomorrow after artwork approval"],
+    designFee: 500,
     printJob: true,
     customSize: true,
     hideCardPrice: true,
@@ -258,6 +264,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     ],
     quantities: [50, 100, 250, 500, 1000],
     includes: ["Events, promotions and announcements", "We can design it for you"],
+    designFee: 500,
     printJob: true,
   },
   Brochures: {
@@ -266,6 +273,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     options: [COLOUR_FIRST],
     quantities: [50, 100, 250, 500],
     includes: ["Folded brochures", "We can design it for you"],
+    designFee: 500,
     printJob: true,
   },
   "Election & Campaign Printing": {
@@ -274,6 +282,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     options: [{ label: "Item", choices: [{ label: "Campaign posters" }, { label: "Flyers & brochures" }, { label: "Campaign stickers" }, { label: "Branded materials" }] }],
     quantities: [100, 500, 1000, 5000],
     includes: ["Candidates, parties and campaign teams", "Large quantities welcome"],
+    designFee: 500,
     printJob: true,
   },
   "Corporate Printing & Branding": {
@@ -282,6 +291,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     options: [{ label: "Item", choices: [{ label: "Branded stationery" }, { label: "Business cards" }, { label: "Letterheads & envelopes" }, { label: "Other branded materials" }] }],
     quantities: [50, 100, 250, 500],
     includes: ["Consistent branding across materials", "Graphic design available"],
+    designFee: 500,
     printJob: true,
   },
   "Phone Accessories": {
