@@ -266,7 +266,7 @@ describe("M-PESA checkout status feedback", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
     fireEvent.click(screen.getByRole("button", { name: /Rider delivery Area-based rates/ }));
     fireEvent.change(screen.getByLabelText("Area / zone *"), { target: { value: "outside-nairobi" } });
-    expect(screen.getByText(/Upcountry parcels are sent from Nairobi via courier or bus parcel service/i)).toBeInTheDocument();
+    expect(screen.getByText(/Upcountry courier routes keep their standard calculated fee/i)).toBeInTheDocument();
     expect(screen.queryByLabelText("Specific place / apartment *")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Continue to payment" })).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Destination town / city *"), { target: { value: "Eldoret" } });
