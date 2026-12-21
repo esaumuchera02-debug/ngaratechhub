@@ -40,13 +40,18 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const [emailVerified, setEmailVerified] = useState(false);
   const [verificationToken, setVerificationToken] = useState("");
   const [verifyingEmail, setVerifyingEmail] = useState(false);
-  const [fulfilment, setFulfilment] = useState<Fulfilment>("pickup");
+  const initialPrintDelivery = items.find((item) => item.printOrder?.state.zone);
+  const [fulfilment, setFulfilment] = useState<Fulfilment>(() => initialPrintDelivery ? "delivery" : "pickup");
   const [deliveryStreet, setDeliveryStreet] = useState("");
-  const [deliveryZone, setDeliveryZone] = useState("");
+  const [deliveryZone, setDeliveryZone] = useState(() => initialPrintDelivery?.printOrder?.state.zone ?? "");
+  const [deliveryTown, setDeliveryTown] = useState(() => initialPrintDelivery?.printOrder?.state.deliveryTown ?? "");
+  const [deliveryCourier, setDeliveryCourier] = useState(() => initialPrintDelivery?.printOrder?.state.deliveryCourier ?? "");
   const [etimsRequested, setEtimsRequested] = useState(false);
   const [etimsCompanyName, setEtimsCompanyName] = useState("");
   const [etimsKraPin, setEtimsKraPin] = useState("");
   const deliveryAddress = deliveryStreet.trim();
+  const isUpcountryDelivery = deliveryZone === "outside-nairobi";
+  const deliveryComplete = fulfilment !== "delivery" || (!!deliveryZone && (isUpcountryDelivery ? deliveryTown.trim().length >= 2 && deliveryCourier.trim().length >= 2 : deliveryAddress.length >= 5));
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
   const [order, setOrder] = useState<CheckoutState>(null);
@@ -174,8 +179,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const startPayment = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) { setMessage("Verify your email to use Ngara Rewards or claim the first-order discount."); return; }
-    if (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5)) {
-      setMessage("Choose a delivery area and enter a complete delivery address.");
+    if (!deliveryComplete) {
+      setMessage(isUpcountryDelivery ? "Enter your destination town and preferred courier or parcel office." : "Choose a delivery area and enter a complete delivery address.");
       return;
     }
     if (etimsRequested && (!etimsCompanyName.trim() || !/^[A-Z]\d{9}[A-Z]$/.test(etimsKraPin.trim().toUpperCase()))) {
@@ -211,7 +216,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           phone,
           items: items.map((item) => ({ id: item.printOrder ? item.id : cartProductId(item)!, qty: item.qty, ...(item.printOrder ? { printOrder: item.printOrder, clientQuoteKes: item.price } : {}), phoneModel: item.details?.find((detail) => detail.startsWith("Phone model:"))?.slice("Phone model:".length).trim() ?? "", colour: item.details?.find((detail) => detail.startsWith("Colour:"))?.slice("Colour:".length).trim() ?? "" })),
           fulfilmentMethod: fulfilment,
-          ...(fulfilment === "delivery" ? { deliveryZone, deliveryAddress } : { deliveryAddress: "" }),
+          ...(fulfilment === "delivery" ? { deliveryZone, deliveryAddress, ...(isUpcountryDelivery ? { deliveryTown: deliveryTown.trim(), deliveryCourier: deliveryCourier.trim() } : {}) } : { deliveryAddress: "" }),
         },
       });
       setOrder({ orderId: result.orderId, checkoutRequestId: result.checkoutRequestId, retryToken: result.retryToken, amountKes: result.amountKes, deliveryFeeKes: result.deliveryFeeKes, deliveryFeeWaived: result.deliveryFeeWaived === true, discountKes: result.discountKes, loyaltyPointsRedeemed: result.loyaltyPointsRedeemed ?? 0, distanceKm: result.distanceKm, phone: normalizeKenyanPhone(phone) });
@@ -355,7 +360,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           {fulfilment === "delivery" && <div className="space-y-3 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <div>
               <p className="flex items-center text-sm font-semibold"><MapPin className="mr-1 h-4 w-4" /> Delivery location</p>
-              <p className="mt-1 text-xs text-muted-foreground">Choose the delivery area and provide the building, street, house or office number, or a nearby landmark.</p>
+              <p className="mt-1 text-xs text-muted-foreground">{isUpcountryDelivery ? "Upcountry parcels are sent from Nairobi via courier or bus parcel service. Provide your destination town and preferred parcel pickup point." : "Choose the delivery area and provide the building, street, house or office number, or a nearby landmark."}</p>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="delivery-zone">Area / zone *</Label>
@@ -365,8 +370,23 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="delivery-address">Delivery address *</Label>
-              <Input id="delivery-address" autoComplete="street-address" placeholder="Building name, street, house / office number or landmark" value={deliveryStreet} onChange={(event) => { setDeliveryStreet(event.target.value); }} maxLength={250} required className="h-12 px-4" />
+              {isUpcountryDelivery ? (
+                <>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="delivery-town">Destination town / city *</Label>
+                    <Input id="delivery-town" autoComplete="address-level2" placeholder="e.g. Nakuru, Eldoret, Kisumu, Nyeri, Mombasa" value={deliveryTown} onChange={(event) => setDeliveryTown(event.target.value)} maxLength={100} required className="h-12 px-4" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="delivery-courier">Preferred courier / parcel office *</Label>
+                    <Input id="delivery-courier" placeholder="e.g. Eldoret Town — pickup at Fargo Courier / Easy Coach parcel office" value={deliveryCourier} onChange={(event) => setDeliveryCourier(event.target.value)} maxLength={120} required className="h-12 px-4" />
+                  </div>
+                </>
+              ) : (
+                <div className="space-y-1.5">
+                  <Label htmlFor="delivery-address">Delivery address *</Label>
+                  <Input id="delivery-address" autoComplete="street-address" placeholder="Building name, street, house / office number or landmark" value={deliveryStreet} onChange={(event) => { setDeliveryStreet(event.target.value); }} maxLength={250} required className="h-12 px-4" />
+                </div>
+              )}
             </div>
             {qualifiesForFreeNairobiDelivery ? (
               <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-3 text-xs">
@@ -384,15 +404,16 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             </section>
             <div className="flex gap-3">
               <Button type="button" variant="outline" onClick={() => setCheckoutStep(1)} className="h-12 flex-1">Back</Button>
-              <Button type="button" onClick={() => setCheckoutStep(3)} disabled={fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5)} className="h-12 flex-1">Continue to payment</Button>
+              <Button type="button" onClick={() => setCheckoutStep(3)} disabled={!deliveryComplete} className="h-12 flex-1">Continue to payment</Button>
             </div>
           </div>}
           {checkoutStep === 3 && <div className="space-y-4">
             <div className="flex items-center justify-between rounded-lg border bg-card p-3 text-sm">
               <span className="text-muted-foreground">Fulfilment</span>
-              <span className="font-semibold">{fulfilment === "pickup" ? "Shop pickup" : "Delivery"}</span>
+              <span className="font-semibold">{fulfilment === "pickup" ? "Shop pickup" : isUpcountryDelivery ? "Outside Nairobi · courier / bus parcel" : "Rider delivery"}</span>
               <button type="button" onClick={() => setCheckoutStep(2)} className="text-xs font-semibold text-primary">Change</button>
             </div>
+            {fulfilment === "delivery" && <p className="rounded-lg border bg-muted/30 p-3 text-xs text-muted-foreground">{isUpcountryDelivery ? `Destination: ${deliveryTown.trim()} · Parcel office: ${deliveryCourier.trim()}` : `Delivery address: ${deliveryAddress}`}</p>}
             {!hasPrinting && <div className="space-y-3 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <label className="flex cursor-pointer items-start gap-3">
               <input
@@ -468,7 +489,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             </details>
           </section>
           {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
-          <Button type="submit" disabled={busy || (etimsRequested && (!etimsCompanyName.trim() || !/^[A-Z]\d{9}[A-Z]$/.test(etimsKraPin.trim().toUpperCase()))) || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || (fulfilment === "delivery" && (!deliveryZone || deliveryAddress.length < 5))} className="h-12 w-full bg-green-600 text-white hover:bg-green-700">
+          <Button type="submit" disabled={busy || (etimsRequested && (!etimsCompanyName.trim() || !/^[A-Z]\d{9}[A-Z]$/.test(etimsKraPin.trim().toUpperCase()))) || ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || !deliveryComplete} className="h-12 w-full bg-green-600 text-white hover:bg-green-700">
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Smartphone className="mr-2 h-4 w-4" />}
             {busy ? "Sending STK Push…" : redeemLoyalty || (requestFirstOrderDiscount && !emailVerified) ? "Continue to M-PESA payment" : "Pay " + formatKES(estimatedAmountAfterFirstOrderDiscount) + " via M-PESA STK"}
           </Button>

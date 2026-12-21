@@ -129,11 +129,13 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
   const [quantity, setQty] = useState<number>(Math.max(d.quantities[0] ?? 1, d.minimumQuantity ?? 1));
   const [documents, setDocuments] = useState<BulkDocument[]>([{ pages: 1, copies: 1 }]);
   const qty = d.documents ? documentPages(documents) : quantity;
-  const orderValid = (d.documents ? bulkOrderValid(documents) : true) && qty >= (d.minimumQuantity ?? 1);
+  const orderValid = (d.documents ? bulkOrderValid(documents) : true) && qty >= (d.minimumQuantity ?? 1) && (zone !== "outside-nairobi" || (deliveryTown.trim().length >= 2 && deliveryCourier.trim().length >= 2));
   const [turnaround, setTurnaround] = useState<TurnaroundId>("standard");
   const [deliveryOpen, setDeliveryOpen] = useState(false);
   const [zone, setZone] = useState<string | undefined>();
   const [date, setDate] = useState("");
+  const [deliveryTown, setDeliveryTown] = useState("");
+  const [deliveryCourier, setDeliveryCourier] = useState("");
   const [artwork, setArtwork] = useState<ArtworkMode>("ready");
   const [files, setFiles] = useState<File[]>([]);
   const [fileError, setFileError] = useState("");
@@ -154,6 +156,8 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
   const setQ = (n: number) => setQty(Math.min(100000, Math.max(d.minimumQuantity ?? 1, Math.round(n) || d.minimumQuantity || 1)));
   const state = {
     selected, quantity: qty, turnaround, zone, date: zone ? date || undefined : undefined,
+    deliveryTown: zone === "outside-nairobi" ? deliveryTown.trim() : undefined,
+    deliveryCourier: zone === "outside-nairobi" ? deliveryCourier.trim() : undefined,
     artwork, fileName: artwork === "ready" && files.length ? files.map((f) => f.name).join(", ").slice(0, 255) : undefined, binding, boundCopies, notes,
     laminate, laminatedSheets: lamSheets, stickerLamination, documents: d.documents ? documents : undefined,
     size: d.customSize && sizeW && sizeH ? `${sizeW} × ${sizeH} cm` : undefined,
@@ -469,6 +473,17 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
                               <span className="flex-1">Delivery date</span>
                               <input type="date" min={minDate} value={date} onChange={(e) => setDate(e.target.value)} className="rounded-md border bg-background px-2 py-1.5 text-sm" aria-label="Choose a delivery date" />
                             </label>
+                          )}
+                          {zone === "outside-nairobi" && (
+                            <div className="space-y-3 rounded-lg border border-primary/20 bg-primary/5 p-3">
+                              <p className="text-xs leading-relaxed text-muted-foreground">Upcountry parcels leave Nairobi by courier or bus parcel service. Tell us your destination town and preferred parcel office.</p>
+                              <label className="block space-y-1.5 text-sm font-medium" htmlFor="print-delivery-town">Destination town / city *
+                                <input id="print-delivery-town" value={deliveryTown} onChange={(e) => setDeliveryTown(e.target.value)} maxLength={100} required placeholder="e.g. Nakuru, Eldoret, Kisumu, Nyeri, Mombasa" className="h-11 w-full rounded-md border bg-background px-3 font-normal" />
+                              </label>
+                              <label className="block space-y-1.5 text-sm font-medium" htmlFor="print-delivery-courier">Preferred courier / parcel office *
+                                <input id="print-delivery-courier" value={deliveryCourier} onChange={(e) => setDeliveryCourier(e.target.value)} maxLength={120} required placeholder="e.g. Fargo Courier, G4S, Easy Coach, 2NK, North Rift" className="h-11 w-full rounded-md border bg-background px-3 font-normal" />
+                              </label>
+                            </div>
                           )}
                         </div>
                       </div>

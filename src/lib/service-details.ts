@@ -359,6 +359,9 @@ export type OrderState = {
   zone?: string | undefined;
   /** yyyy-mm-dd */
   date?: string | undefined;
+  /** Destination details required for outside-Nairobi parcel dispatch. */
+  deliveryTown?: string | undefined;
+  deliveryCourier?: string | undefined;
   artwork?: ArtworkMode | undefined;
   fileName?: string | undefined;
   binding?: string | undefined;
@@ -452,6 +455,10 @@ export function orderDetails(d: ServiceDetail, s: OrderState): string[] {
     if (t) { const f = turnaroundFee(t, itemValue(d, s)); out.push(`Turnaround: ${t.label} — ${t.time}${t.rate === 0 ? " (no extra)" : f !== undefined ? ` (+${fmt(f)})` : " (charge confirmed on WhatsApp)"}`); }
     const z = DELIVERY_ZONES.find((x) => x.id === s.zone);
     out.push(z ? `Delivery: ${z.label}${s.date ? ` on ${s.date}` : ""}` : "Delivery: I'll pick up at the shop in Ngara");
+    if (z?.id === "outside-nairobi") {
+      if (s.deliveryTown?.trim()) out.push(`Destination town: ${s.deliveryTown.trim()}`);
+      if (s.deliveryCourier?.trim()) out.push(`Preferred courier / parcel office: ${s.deliveryCourier.trim()}`);
+    }
     if (s.artwork === "design") out.push("Artwork: I need design assistance");
     else if (s.artwork === "ready" && s.fileName) out.push(`Artwork: ${s.fileName} (I'll attach it in this chat)`);
     else out.push("Artwork: I'll send it on WhatsApp");

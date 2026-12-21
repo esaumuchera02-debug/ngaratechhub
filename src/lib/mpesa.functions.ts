@@ -9,7 +9,7 @@ import { bulkEstimate, type BulkJob } from "@/lib/bulk-calculator";
 import { calculateDeliveryFee, getDeliveryArea } from "@/lib/delivery-rates";
 
 const bulkJobSchema = z.object({ documents: z.array(z.object({ pages: z.number().int().min(1).max(100000), copies: z.number().int().min(1).max(10000) })).min(1).max(100), colour: z.enum(["bw", "colour"]), paper: z.enum(["white80", "cream80", "white100", "glossy150"]), binding: z.enum(["none", "tape", "thread", "spiral"]), sides: z.enum(["single", "double"]) });
-const printOrderSchema = z.object({ serviceKey: z.string().trim().min(1).max(80), bulkJob: bulkJobSchema.optional(), attachments: z.array(z.object({ path: z.string().min(1).max(500), name: z.string().trim().min(1).max(180), size: z.number().int().positive().max(50 * 1024 * 1024), type: z.string().max(120) })).max(5).optional(), uploadFolder: z.string().uuid().optional(), uploadToken: z.string().min(40).max(200).optional(), state: z.object({ selected: z.record(z.string(), z.string().max(120)).default({}), quantity: z.number().int().min(1).max(100000), turnaround: z.enum(["rush", "express", "standard"]).optional(), zone: z.string().max(40).optional(), date: z.string().max(10).optional(), artwork: z.enum(["ready", "later", "design"]).optional(), fileName: z.string().max(255).optional(), binding: z.string().max(100).optional(), boundCopies: z.number().int().min(1).max(10000).optional(), notes: z.string().max(500).optional(), size: z.string().max(80).optional(), laminate: z.boolean().optional(), laminatedSheets: z.number().int().min(1).max(100000).optional(), documents: z.array(z.object({ pages: z.number().int().min(1).max(100000), copies: z.number().int().min(1).max(10000) })).max(100).optional() }) });
+const printOrderSchema = z.object({ serviceKey: z.string().trim().min(1).max(80), bulkJob: bulkJobSchema.optional(), attachments: z.array(z.object({ path: z.string().min(1).max(500), name: z.string().trim().min(1).max(180), size: z.number().int().positive().max(50 * 1024 * 1024), type: z.string().max(120) })).max(5).optional(), uploadFolder: z.string().uuid().optional(), uploadToken: z.string().min(40).max(200).optional(), state: z.object({ selected: z.record(z.string(), z.string().max(120)).default({}), quantity: z.number().int().min(1).max(100000), turnaround: z.enum(["rush", "express", "standard"]).optional(), zone: z.string().max(40).optional(), date: z.string().max(10).optional(), deliveryTown: z.string().max(100).optional(), deliveryCourier: z.string().max(120).optional(), artwork: z.enum(["ready", "later", "design"]).optional(), fileName: z.string().max(255).optional(), binding: z.string().max(100).optional(), boundCopies: z.number().int().min(1).max(10000).optional(), notes: z.string().max(500).optional(), size: z.string().max(80).optional(), laminate: z.boolean().optional(), laminatedSheets: z.number().int().min(1).max(100000).optional(), documents: z.array(z.object({ pages: z.number().int().min(1).max(100000), copies: z.number().int().min(1).max(10000) })).max(100).optional() }) });
 const itemSchema = z.array(z.object({ id: z.string().trim().min(1).max(120), qty: z.number().int().min(1).max(50), clientQuoteKes: z.number().finite().nonnegative().nullable().optional(), phoneModel: z.string().trim().max(100).optional().default(""), colour: z.string().trim().max(60).optional().default(""), printOrder: printOrderSchema.optional() }).superRefine((item, ctx) => {
   if (item.printOrder && !item.id.startsWith("svc-")) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["id"], message: "Printing cart lines must use a service cart ID." });
   if (!item.printOrder && !z.string().uuid().safeParse(item.id).success) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["id"], message: "Product cart lines must use a valid product ID." });
@@ -34,6 +34,8 @@ const checkoutInput = z.object({
   fulfilmentMethod: fulfilmentSchema.default("pickup"),
   deliveryZone: z.string().max(80).default(""),
   deliveryAddress: z.string().trim().max(250).optional().default(""),
+  deliveryTown: z.string().trim().max(100).optional().default(""),
+  deliveryCourier: z.string().trim().max(120).optional().default(""),
 });
 
 
@@ -480,9 +482,17 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     let distanceKm: number | null = null;
     let normalizedAddress: string | null = null;
     if (data.fulfilmentMethod === "delivery") {
-      normalizedAddress = data.deliveryAddress.trim();
-      if (!data.deliveryZone || normalizedAddress.length < 5) throw new Error("Choose a delivery area and enter a complete delivery address.");
       const selectedArea = getDeliveryArea(data.deliveryZone);
+      if (!data.deliveryZone || !selectedArea) throw new Error("Select a valid delivery estate or area.");
+      if (data.deliveryZone === "outside-nairobi") {
+        const town = data.deliveryTown.trim();
+        const courier = data.deliveryCourier.trim();
+        if (town.length < 2 || courier.length < 2) throw new Error("Enter your destination town and preferred courier or parcel office.");
+        normalizedAddress = `${town} — pickup at ${courier}`;
+      } else {
+        normalizedAddress = data.deliveryAddress.trim();
+        if (normalizedAddress.length < 5) throw new Error("Enter a complete delivery address.");
+      }
       const deliveryRate = calculateDeliveryFee(data.deliveryZone);
       if (!selectedArea || !deliveryRate) throw new Error("Select a valid delivery estate or area.");
       // Keep the existing KES 10,000 free-delivery offer for eligible accessory-only Nairobi orders.
