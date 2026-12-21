@@ -446,7 +446,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
                       <span className="min-w-0 flex-1">
                         <span className="font-semibold">Delivery zone & fee</span>
                         <span className="block truncate text-xs text-muted-foreground">
-                          {zone ? `${DELIVERY_ZONES.find((z) => z.id === zone)?.label} · ${(() => { const f = DELIVERY_ZONES.find((z) => z.id === zone)?.fee; return f !== undefined ? formatKES(f) : "fee confirmed on WhatsApp"; })()}` : "Pick up at our Ngara shop"}
+                          {zone ? [DELIVERY_ZONES.find((z) => z.id === zone)?.label, DELIVERY_ZONES.find((z) => z.id === zone)?.distanceKm ? DELIVERY_ZONES.find((z) => z.id === zone)?.distanceKm + " km" : undefined, formatKES(DELIVERY_ZONES.find((z) => z.id === zone)?.fee ?? 0)].filter(Boolean).join(" · ") : "Pick up at our Ngara shop"}
                         </span>
                       </span>
                       <ChevronDown className={`h-4 w-4 shrink-0 transition-transform duration-300 ${deliveryOpen ? "rotate-180" : ""}`} />
@@ -459,7 +459,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
                             return (
                               <button key={z.label} type="button" aria-pressed={on} onClick={() => pickZone(z.id)} className={`${choiceBtn(on)} flex w-full items-center justify-between gap-3`}>
                                 <span>{z.label}</span>
-                                <span className="shrink-0 text-xs text-muted-foreground">{z.id === undefined ? "Free" : z.fee !== undefined ? formatKES(z.fee) : "Fee on WhatsApp"}</span>
+                                <span className="shrink-0 text-xs text-muted-foreground">{z.id === undefined ? "Free" : [z.distanceKm ? z.distanceKm + " km" : undefined, formatKES(z.fee ?? 0)].filter(Boolean).join(" · ")}</span>
                               </button>
                             );
                           })}
