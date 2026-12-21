@@ -232,7 +232,7 @@ describe("saved configured printing cart quotes", () => {
     };
     const refreshed = refreshConfiguredPrintItem(item);
     expect(refreshed.price).toBeNull();
-    expect(refreshed.pending).toContain("Delivery — Ngara & Nairobi CBD");
+    expect(refreshed.pending).toContain("Delivery — Ngara & Nairobi CBD · same-day rider");
   });
 
   it("does not rewrite bulk-calculator lines that use their dedicated structured quote", () => {
