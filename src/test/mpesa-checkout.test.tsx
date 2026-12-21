@@ -101,22 +101,22 @@ describe("M-PESA checkout progress", () => {
 });
 
 describe("M-PESA checkout status feedback", () => {
-  it("allows delivery checkout without a route quote and charges products only", async () => {
+  it("includes the selected estate delivery fee in the STK amount", async () => {
     render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
     fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Delivery Customer" } });
     fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "delivery@example.com" } });
     fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
-    fireEvent.click(screen.getByRole("button", { name: /Rider delivery Fee confirmed separately/ }));
-    fireEvent.change(screen.getByLabelText("Area / zone *"), { target: { value: "other_nairobi" } });
+    fireEvent.click(screen.getByRole("button", { name: /Rider delivery Area-based rates/ }));
+    fireEvent.change(screen.getByLabelText("Area / zone *"), { target: { value: "westlands" } });
     fireEvent.change(screen.getByLabelText("Delivery address *"), { target: { value: "Apt 4, Jade Residency, Parklands" } });
-    expect(screen.getByText("Delivery fee confirmed separately")).toBeInTheDocument();
-    expect(screen.getAllByText((_, element) => element?.textContent?.includes("Our team will confirm your delivery fee with you before dispatch. The M-PESA prompt covers your printing order only. Pay the agreed delivery fee directly to the rider on arrival.") ?? false).some((element) => element.tagName === "P")).toBe(true);
+    expect(screen.getByText(/Delivery to Westlands · 5 km: KES 220/)).toBeInTheDocument();
+    expect(screen.getByText(/delivery fee is included in your M-PESA total/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
-    expect(screen.getByText("Quoted separately — not included in M-PESA")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Pay KES 600 via M-PESA STK" })).toBeEnabled();
+    expect(screen.getByText("KES 220")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay KES 820 via M-PESA STK" })).toBeEnabled();
     expect(screen.getByText(/By completing your payment, you agree to our/)).toBeInTheDocument();
-    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pay KES 600 via M-PESA STK" })); await Promise.resolve(); });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pay KES 820 via M-PESA STK" })); await Promise.resolve(); });
     expect(mocks.initiate).toHaveBeenCalledWith({
       data: {
         customerName: "Delivery Customer",
@@ -129,7 +129,7 @@ describe("M-PESA checkout status feedback", () => {
         phone: "0712345678",
         items: [{ id: items[0]!.id, qty: 1, phoneModel: "", colour: "" }],
         fulfilmentMethod: "delivery",
-        deliveryZone: "other_nairobi",
+        deliveryZone: "westlands",
         deliveryAddress: "Apt 4, Jade Residency, Parklands",
       },
     });

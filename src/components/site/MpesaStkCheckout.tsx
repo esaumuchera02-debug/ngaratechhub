@@ -10,6 +10,7 @@ import { cartWhatsAppMessage } from "@/lib/cart";
 import { formatKES, waLink } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
+import { DELIVERY_AREAS, calculateDeliveryFee, getDeliveryArea } from "@/lib/delivery-rates";
 import { supabase } from "@/integrations/supabase/client";
 
 type CheckoutState = { orderId: string; checkoutRequestId: string; retryToken: string; amountKes: number; deliveryFeeKes: number; deliveryFeeWaived: boolean; discountKes: number; loyaltyPointsRedeemed: number; distanceKm: number | null; phone: string } | null;
@@ -129,14 +130,17 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     requestFirstOrderDiscount && emailVerified && !firstOrderDiscountUnavailable
       ? Math.round(Math.round(merchandiseSubtotal) * 0.05)
       : 0;
-  const estimatedAmountAfterFirstOrderDiscount = Math.max(
-    0,
-    Math.round(merchandiseSubtotal) - estimatedFirstOrderDiscountKes,
-  );
   const amountNeedsServerValidation =
     redeemLoyalty || (requestFirstOrderDiscount && !emailVerified);
   const hasPrinting = items.some((item) => !!item.printOrder || item.id.startsWith("svc-"));
-  const qualifiesForFreeNairobiDelivery = !hasPrinting && merchandiseSubtotal >= 10_000 && ["ngara_cbd", "other_nairobi"].includes(deliveryZone);
+  const qualifiesForFreeNairobiDelivery = !hasPrinting && merchandiseSubtotal >= 10_000 && getDeliveryArea(deliveryZone)?.nairobi === true;
+  const selectedDeliveryRate = calculateDeliveryFee(deliveryZone);
+  const selectedDeliveryArea = getDeliveryArea(deliveryZone);
+  const estimatedAmountAfterFirstOrderDiscount = Math.max(
+    0,
+    Math.round(merchandiseSubtotal) - estimatedFirstOrderDiscountKes +
+      (fulfilment === "delivery" && !qualifiesForFreeNairobiDelivery ? (calculateDeliveryFee(deliveryZone)?.feeKes ?? 0) : 0),
+  );
   const hasAccessories = items.some((item) => !item.printOrder && !item.id.startsWith("svc-"));
   const mixedCart = hasPrinting && hasAccessories;
   const eligible = items.length > 0 && !mixedCart && items.every((item) =>
@@ -257,7 +261,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           <div className="rounded-lg bg-secondary/50 p-3 text-sm">
             {order.discountKes > 0 && <div className="flex justify-between"><span>First-order discount (5%)</span><strong className="text-primary">−{formatKES(order.discountKes)}</strong></div>}
             {order.loyaltyPointsRedeemed > 0 && <div className="flex justify-between"><span>Ngara Rewards ({order.loyaltyPointsRedeemed} points)</span><strong className="text-primary">−{formatKES(Math.floor(order.loyaltyPointsRedeemed / 10))}</strong></div>}
-            {fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery</span><strong>{order.deliveryFeeWaived ? "FREE (Orders over KES 10,000)" : hasPrinting ? "Confirmed separately · pay rider on arrival" : "Confirmed via WhatsApp / Call"}</strong></div>}
+            {fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery</span><strong>{order.deliveryFeeWaived ? "FREE (Orders over KES 10,000)" : formatKES(order.deliveryFeeKes)}</strong></div>}
             <div className="mt-2 flex justify-between border-t pt-2"><span className="font-semibold">Total charged</span><strong>{formatKES(order.amountKes)}</strong></div>
           </div>
           <p className="text-sm" role="status" aria-live="polite">{message}</p>
@@ -344,7 +348,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
                 <Store className="mb-2 h-5 w-5 text-primary" /><span className="block text-sm font-semibold">Shop pickup</span><span className="mt-1 block text-xs text-muted-foreground">Free</span>
               </button>
               <button type="button" onClick={() => { setFulfilment("delivery"); setMessage(""); }} aria-pressed={fulfilment === "delivery"} className={`rounded-lg border p-3 text-left transition-colors ${fulfilment === "delivery" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
-                <Truck className="mb-2 h-5 w-5 text-primary" /><span className="block text-sm font-semibold">Rider delivery</span><span className="mt-1 block text-xs text-muted-foreground">Fee confirmed separately</span>
+                <Truck className="mb-2 h-5 w-5 text-primary" /><span className="block text-sm font-semibold">Rider delivery</span><span className="mt-1 block text-xs text-muted-foreground">Area-based rates · calculated before payment</span>
               </button>
             </div>
           </fieldset>
@@ -356,10 +360,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             <div className="space-y-1.5">
               <Label htmlFor="delivery-zone">Area / zone *</Label>
               <select id="delivery-zone" value={deliveryZone} onChange={(event) => { setDeliveryZone(event.target.value); }} required className="h-12 w-full rounded-md border border-input bg-background px-4 text-sm">
-                <option value="">Select your delivery area</option>
-                <option value="ngara_cbd">Ngara & Nairobi CBD</option>
-                <option value="other_nairobi">Other Nairobi areas</option>
-                <option value="outside_nairobi">Outside Nairobi</option>
+                <option value="">Select your estate / area</option>
+                {DELIVERY_AREAS.map((area) => { const rate = calculateDeliveryFee(area.id)!; return <option key={area.id} value={area.id}>{area.label}{rate.distanceKm !== null ? " · " + rate.distanceKm + " km" : ""} · {formatKES(rate.feeKes)}</option>; })}
               </select>
             </div>
             <div className="space-y-1.5">
@@ -371,12 +373,12 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
                 <p className="font-semibold text-emerald-700 dark:text-emerald-400">You've unlocked free Nairobi delivery!</p>
                 <p className="mt-1 text-muted-foreground">Your eligible items subtotal is at least KES 10,000. Confirm your Nairobi delivery address so our team can arrange dispatch. No delivery fee will be charged.</p>
               </div>
-            ) : (
+            ) : selectedDeliveryRate && selectedDeliveryArea ? (
               <div className="rounded-md border border-primary/20 bg-primary/5 p-3 text-xs">
-                <p className="font-semibold text-foreground">Delivery fee confirmed separately</p>
-                <p className="mt-1 text-muted-foreground">Our team will confirm your delivery fee with you before dispatch. The M-PESA prompt covers your printing order only. Pay the agreed delivery fee directly to the rider on arrival.</p>
+                <p className="font-semibold text-foreground">Delivery to {selectedDeliveryArea.label}{selectedDeliveryRate.distanceKm !== null ? " · " + selectedDeliveryRate.distanceKm + " km" : ""}: {formatKES(selectedDeliveryRate.feeKes)}</p>
+                <p className="mt-1 text-muted-foreground">The delivery fee is included in your M-PESA total. Enter your exact building, floor, street or nearby landmark above.</p>
               </div>
-            )}
+            ) : null}
           </div>}
           
             </section>
@@ -441,7 +443,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               {estimatedFirstOrderDiscountKes > 0 && <div className="flex justify-between text-primary"><span>Estimated first-order discount (5%)</span><strong>−{formatKES(estimatedFirstOrderDiscountKes)}</strong></div>}
               {requestFirstOrderDiscount && !emailVerified && <p className="text-xs text-muted-foreground">Your 5% offer will be calculated after email verification.</p>}
               {redeemLoyalty && <p className="text-xs text-muted-foreground">Your rewards balance and final redemption will be checked securely before the M-PESA prompt.</p>}
-              {fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery fee</span><strong>{qualifiesForFreeNairobiDelivery ? "FREE (Orders over KES 10,000)" : "Quoted separately — not included in M-PESA"}</strong></div>}
+              {fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery{selectedDeliveryArea ? " · " + selectedDeliveryArea.label : ""}</span><strong>{qualifiesForFreeNairobiDelivery ? "FREE (Orders over KES 10,000)" : selectedDeliveryRate ? formatKES(selectedDeliveryRate.feeKes) : "Select an area"}</strong></div>}
               <div className="flex justify-between border-t pt-2 font-semibold">
                 <span>{amountNeedsServerValidation ? "Amount to pay" : estimatedFirstOrderDiscountKes > 0 ? "Estimated amount to pay" : "Amount to pay now"}</span>
                 <strong>{amountNeedsServerValidation ? "Confirmed before M-PESA prompt" : formatKES(estimatedAmountAfterFirstOrderDiscount)}</strong>
@@ -471,7 +473,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             {busy ? "Sending STK Push…" : redeemLoyalty || (requestFirstOrderDiscount && !emailVerified) ? "Continue to M-PESA payment" : "Pay " + formatKES(estimatedAmountAfterFirstOrderDiscount) + " via M-PESA STK"}
           </Button>
           <p className="text-center text-xs leading-relaxed text-muted-foreground">By completing your payment, you agree to our <a href="/terms" className="font-semibold underline underline-offset-2">Terms of Service</a> and <a href="/privacy" className="font-semibold underline underline-offset-2">Privacy Policy</a>, and confirm you are 18 or older.</p>
-          <p className="text-xs text-muted-foreground">The server rechecks product prices and stock before requesting payment. For delivery, the exact fee is agreed with you before dispatch and is not part of this M-PESA prompt. You may contact us to cancel before dispatch if you do not accept the quoted delivery fee. Your order is marked paid only after Safaricom verifies the transaction.</p>
+          <p className="text-xs text-muted-foreground">The server independently rechecks product prices, stock and the selected delivery fee before requesting payment. Nairobi delivery is KES 150 for the first 3 km, then KES 35 per additional kilometre; upcountry courier delivery is KES 400 flat. Your order is marked paid only after Safaricom verifies the transaction.</p>
           
             <Button type="button" variant="outline" onClick={() => setCheckoutStep(2)} className="h-12 w-full">Back to delivery</Button>
           </div>}

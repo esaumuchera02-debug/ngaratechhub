@@ -4,6 +4,7 @@
 // "confirmed on WhatsApp" — never invent amounts. Fill them in here when supplied.
 
 import { bulkRate as getBulkRate } from "./bulk-prices";
+import { DELIVERY_AREAS, calculateDeliveryFee } from "./delivery-rates";
 
 export type Choice = { label: string; price?: number };
 export type OptionGroup = { label: string; choices: Choice[] };
@@ -78,14 +79,12 @@ export function itemValue(d: ServiceDetail, s: OrderState): number | undefined {
   return v;
 }
 
-export type DeliveryZone = { id: string; label: string; nairobi: boolean; fee?: number | undefined };
-
-/** Delivery zones. Fees not supplied yet — set `fee` (KES) when the owner confirms them. */
-export const DELIVERY_ZONES: DeliveryZone[] = [
-  { id: "ngara-cbd", label: "Ngara & Nairobi CBD · same-day rider", nairobi: true },
-  { id: "nairobi", label: "Other Nairobi areas · same-day rider subject to availability", nairobi: true },
-  { id: "outside", label: "Outside Nairobi · courier transit 2–3 days after dispatch", nairobi: false },
-];
+export type DeliveryZone = { id: string; label: string; nairobi: boolean; fee?: number | undefined; distanceKm?: number | null };
+/** Shared estate rates, reused by the service calculator and online checkout. */
+export const DELIVERY_ZONES: DeliveryZone[] = DELIVERY_AREAS.map((area) => {
+  const rate = calculateDeliveryFee(area.id)!;
+  return { id: area.id, label: area.label, nairobi: area.nairobi, fee: rate.feeKes, distanceKm: rate.distanceKm };
+});
 
 /** Owner-supplied lamination prices per sheet (KES), lamination only — printing is extra. */
 export const LAMINATION_FEES = { id: 50, a4: 70, a3: 100 } as const;
@@ -418,7 +417,6 @@ export function quoteOrder(d: ServiceDetail, s: OrderState): Quote {
     const t = TURNAROUND.find((x) => x.id === (s.turnaround ?? "standard"));
     if (t && t.rate > 0) lines.push({ label: `${t.label} turnaround (${t.time})`, amount: turnaroundFee(t, itemValue(d, s)) });
     const z = DELIVERY_ZONES.find((x) => x.id === s.zone);
-    if (z) lines.push({ label: `Delivery — ${z.label}`, amount: z.fee });
   }
   return {
     lines,
