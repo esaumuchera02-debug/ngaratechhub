@@ -1,10 +1,11 @@
 import { Minus, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { useCart, type CartItem } from "@/lib/cart";
 import { formatKES } from "@/lib/business";
 
 /** Cart rows shared by the cart page and the cart drawer. */
 export function CartItemList({ items, highlightId, roomy = false }: { items: CartItem[]; highlightId?: string | null; roomy?: boolean }) {
-  const { setQty, remove } = useCart();
+  const { setQty, remove, add } = useCart();
   return (
     <ul className={roomy ? "space-y-3" : "divide-y"}>
       {items.map((i) => {
@@ -12,7 +13,7 @@ export function CartItemList({ items, highlightId, roomy = false }: { items: Car
         return (
           <li
             key={i.id}
-            className={roomy ? `rounded-xl border bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-300 sm:p-5 lg:p-6 lg:hover:-translate-y-0.5 lg:hover:shadow-md ${isNew ? "border-brand ring-1 ring-brand" : ""}` : "py-4"}
+            className={roomy ? `rounded-xl border bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-200 motion-reduce:transition-none sm:p-5 lg:p-6 ${isNew ? "border-brand ring-1 ring-brand" : ""}` : "py-4"}
           >
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
@@ -22,7 +23,7 @@ export function CartItemList({ items, highlightId, roomy = false }: { items: Car
                   {i.price == null ? "Price to be confirmed before payment" : `${formatKES(i.price)}${i.details ? " per order" : " each"}`}
                 </p>
               </div>
-              <button onClick={() => remove(i.id)} aria-label={`Remove ${i.name}`} className="rounded-md p-1.5 text-muted-foreground transition-all duration-200 hover:bg-secondary hover:text-destructive active:scale-90">
+              <button onClick={() => { remove(i.id); toast(`${i.name} removed`, { action: { label: "Undo", onClick: () => add(i, i.qty) }, duration: 6000 }); }} aria-label={`Remove ${i.name}`} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-200 hover:bg-secondary hover:text-destructive active:scale-95 motion-reduce:transition-none">
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>
@@ -58,9 +59,9 @@ export function CartItemList({ items, highlightId, roomy = false }: { items: Car
 
             <div className={`mt-4 flex items-center justify-between gap-3 ${roomy ? "border-t pt-4" : ""}`}>
               <div className="flex items-center rounded-lg border bg-background">
-                <button className="rounded-l-lg p-2.5 transition-colors duration-200 hover:bg-secondary active:scale-90 lg:p-3" onClick={() => setQty(i.id, i.qty - 1)} aria-label={`Decrease quantity of ${i.name}`}><Minus className="h-3.5 w-3.5" /></button>
+                <button className="inline-flex h-11 w-11 items-center justify-center rounded-l-lg transition-colors duration-200 hover:bg-secondary active:scale-95 motion-reduce:transition-none" onClick={() => setQty(i.id, i.qty - 1)} aria-label={`Decrease quantity of ${i.name}`}><Minus className="h-3.5 w-3.5" /></button>
                 <span className="w-8 text-center text-sm font-semibold" aria-label={`Quantity of ${i.name}`}>{i.qty}</span>
-                <button className="rounded-r-lg p-2.5 transition-colors duration-200 hover:bg-secondary active:scale-90 lg:p-3" onClick={() => setQty(i.id, i.qty + 1)} aria-label={`Increase quantity of ${i.name}`}><Plus className="h-3.5 w-3.5" /></button>
+                <button className="inline-flex h-11 w-11 items-center justify-center rounded-r-lg transition-colors duration-200 hover:bg-secondary active:scale-95 motion-reduce:transition-none" onClick={() => setQty(i.id, i.qty + 1)} aria-label={`Increase quantity of ${i.name}`}><Plus className="h-3.5 w-3.5" /></button>
               </div>
               <p className="text-sm font-extrabold tabular-nums lg:text-base">{i.price == null ? "Quote needed" : formatKES(i.price * i.qty)}</p>
             </div>
