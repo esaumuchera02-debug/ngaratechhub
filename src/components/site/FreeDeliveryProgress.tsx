@@ -21,7 +21,6 @@ export function FreeDeliveryProgress({ items }: { items: CartItem[] }) {
   const subtotal = getFreeDeliveryEligibleSubtotal(items);
   const remaining = Math.max(0, FREE_NAIROBI_DELIVERY_THRESHOLD - subtotal);
   const progress = Math.min(100, (subtotal / FREE_NAIROBI_DELIVERY_THRESHOLD) * 100);
-  const hasPricedItems = items.some((item) => item.price != null && !item.pending?.length);
   const hasQuoteItems = items.some((item) => item.price == null || item.pending?.length);
   const inCart = new Set(items.map((item) => item.productId ?? item.id));
   const boosters = products
@@ -29,7 +28,7 @@ export function FreeDeliveryProgress({ items }: { items: CartItem[] }) {
       && !inCart.has(product.id)
       && !product.compatible_models?.length
       && !product.available_colours?.length
-      && !/print|sticker|label|flyer|business card|brochure|photocopy|laminat|binding|publishing/i.test(product.name + " " + product.category))
+      && !/print|sticker|label|flyer|business card|brochure|photocopy|laminat|binding|publishing|case|cover|screen protector|screen glass|tempered glass|screen guard/i.test(product.name + " " + product.category))
     .map((product: Product) => ({
       product,
       score: /charger|adapter/i.test(product.name) ? 5
