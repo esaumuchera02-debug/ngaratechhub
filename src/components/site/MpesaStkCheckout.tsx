@@ -94,6 +94,49 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     }
   }, []);
 
+  const [checkoutDetailsReady, setCheckoutDetailsReady] = useState(false);
+
+  // Restore non-secret checkout details for this tab only. Verification codes,
+  // verification tokens, payment tokens and KRA PINs are deliberately excluded.
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem("nth-checkout-details-v1");
+      if (raw) {
+        const saved = JSON.parse(raw) as Record<string, unknown>;
+        if (typeof saved.name === "string") setName(saved.name.slice(0, 100));
+        if (typeof saved.email === "string") setEmail(saved.email.slice(0, 255));
+        if (typeof saved.phone === "string") setPhone(saved.phone.slice(0, 20));
+        if (saved.fulfilment === "pickup" || saved.fulfilment === "delivery") setFulfilment(saved.fulfilment);
+        if (typeof saved.deliveryStreet === "string") setDeliveryStreet(saved.deliveryStreet.slice(0, 140));
+        if (typeof saved.deliveryDirections === "string") setDeliveryDirections(saved.deliveryDirections.slice(0, 50));
+        if (typeof saved.deliveryZone === "string") setDeliveryZone(saved.deliveryZone.slice(0, 80));
+        if (saved.deliveryMethod === "doorstep_rider" || saved.deliveryMethod === "matatu_parcel") setDeliveryMethod(saved.deliveryMethod);
+        if (typeof saved.parcelDestination === "string") setParcelDestination(saved.parcelDestination.slice(0, 100));
+        if (typeof saved.parcelService === "string") setParcelService(saved.parcelService.slice(0, 120));
+        if (typeof saved.deliveryTown === "string") setDeliveryTown(saved.deliveryTown.slice(0, 100));
+        if (typeof saved.deliveryCourier === "string") setDeliveryCourier(saved.deliveryCourier.slice(0, 120));
+        if (saved.checkoutStep === 1 || saved.checkoutStep === 2 || saved.checkoutStep === 3) setCheckoutStep(saved.checkoutStep);
+      }
+    } catch {
+      // Ignore malformed or unavailable tab storage.
+    } finally {
+      setCheckoutDetailsReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!checkoutDetailsReady) return;
+    try {
+      window.sessionStorage.setItem("nth-checkout-details-v1", JSON.stringify({
+        name, email, phone, fulfilment, deliveryStreet, deliveryDirections,
+        deliveryZone, deliveryMethod, parcelDestination, parcelService,
+        deliveryTown, deliveryCourier, checkoutStep,
+      }));
+    } catch {
+      // Storage is optional; checkout remains usable without it.
+    }
+  }, [checkoutDetailsReady, name, email, phone, fulfilment, deliveryStreet, deliveryDirections, deliveryZone, deliveryMethod, parcelDestination, parcelService, deliveryTown, deliveryCourier, checkoutStep]);
+
   useEffect(() => {
     try {
       let sessionId = window.sessionStorage.getItem("nth-checkout-session");
