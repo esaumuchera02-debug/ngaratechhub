@@ -179,7 +179,7 @@ describe("first online print order incentive at M-PESA checkout", () => {
   it("does not offer the first-print discount when this email or phone already has a paid online print order", async () => {
     mocks.verifyCode.mockResolvedValueOnce({
       verificationToken: "verified-token-for-test",
-      firstOrderDiscountEligible: false,
+      firstOrderDiscountEligible: true,
       firstPrintOrderDiscountEligible: false,
     });
     render(<CartProvider><MpesaStkCheckout items={printItems} /></CartProvider>);
@@ -192,7 +192,7 @@ describe("first online print order incentive at M-PESA checkout", () => {
     fireEvent.click(screen.getByRole("button", { name: "Email me a verification code" })); await Promise.resolve(); });
     fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
-    expect(screen.getByText(/already used a paid online print order offer/i)).toBeInTheDocument();
+    expect(screen.getByText(/already used the first online print order offer/i)).toBeInTheDocument();
     expect(screen.queryByText("−KES 100")).not.toBeInTheDocument();
   });
 });
