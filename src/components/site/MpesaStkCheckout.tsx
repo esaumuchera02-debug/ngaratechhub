@@ -272,7 +272,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
       {order ? (
         <div className="mt-3 space-y-3">
           <div className="rounded-lg bg-secondary/50 p-3 text-sm">
-            {order.onlinePrintingDiscountKes > 0 && <div className="flex justify-between text-emerald-700 dark:text-emerald-400"><span>Online order discount (10%)</span><strong>−{formatKES(order.onlinePrintingDiscountKes)}</strong></div>}{order.discountKes > 0 && <div className="flex justify-between"><span>First-order / rewards discount</span><strong className="text-primary">−{formatKES(order.discountKes)}</strong></div>}
+            {order.onlinePrintingDiscountKes > 0 && <div className="flex justify-between text-emerald-700 dark:text-emerald-400"><span>First online print order discount (10%)</span><strong>−{formatKES(order.onlinePrintingDiscountKes)}</strong></div>}{order.discountKes > 0 && <div className="flex justify-between"><span>First-order / rewards discount</span><strong className="text-primary">−{formatKES(order.discountKes)}</strong></div>}
             {order.loyaltyPointsRedeemed > 0 && <div className="flex justify-between"><span>Ngara Rewards ({order.loyaltyPointsRedeemed} points)</span><strong className="text-primary">−{formatKES(Math.floor(order.loyaltyPointsRedeemed / 10))}</strong></div>}
             {fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery</span><strong>{order.deliveryFeeWaived ? "FREE (over KES 3,000 · within 10 km)" : formatKES(order.deliveryFeeKes)}</strong></div>}
             <div className="mt-2 flex justify-between border-t pt-2"><span className="font-semibold">Total charged</span><strong>{formatKES(order.amountKes)}</strong></div>
