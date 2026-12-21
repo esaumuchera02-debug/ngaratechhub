@@ -362,7 +362,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       throw new Error("Verify ownership of this mobile number in your signed-in customer account before redeeming Ngara Rewards.");
     }
     const email = normalizeCheckoutEmail(data.customerEmail);
-    const needsEmailVerification = data.requestShopFirstOrderDiscount || data.requestPrintFirstOrderDiscount || data.pointsToRedeem > 0;
+    const needsEmailVerification = data.requestShopFirstOrderDiscount || data.requestPrintFirstOrderDiscount;
     const sessionHash = needsEmailVerification && data.sessionId
       ? checkoutSessionHash(data.sessionId)
       : "";
