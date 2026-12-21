@@ -83,6 +83,29 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe("mixed printing and shop carts", () => {
+  it("allows priced flyers and a phone case to use the same online checkout", () => {
+    const mixedItems: CartItem[] = [
+      {
+        id: "svc-flyers-test",
+        name: "Flyers",
+        price: 500,
+        qty: 1,
+        printOrder: { serviceKey: "Flyers", state: { selected: {}, quantity: 100 } as any },
+      },
+      {
+        id: "123e4567-e89b-42d3-a456-426614174099",
+        name: "Phone case",
+        price: 450,
+        qty: 1,
+      },
+    ];
+    render(<CartProvider><MpesaStkCheckout items={mixedItems} /></CartProvider>);
+    expect(screen.getByRole("heading", { name: "Order online · Pay with M-PESA" })).toBeInTheDocument();
+    expect(screen.queryByText(/Please separate printing and accessories/i)).not.toBeInTheDocument();
+  });
+});
+
 describe("M-PESA checkout progress", () => {
   it("keeps the three checkout stages in the same order as their section labels", () => {
     render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
