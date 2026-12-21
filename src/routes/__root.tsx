@@ -8,7 +8,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import "../ux-polish.css";
@@ -86,7 +86,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=optional" },
     ],
   }),
   shellComponent: RootShell,
@@ -113,25 +113,20 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 
+function getNairobiDateKey(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit",
+  }).format(now);
+}
+
 function HolidayNotice() {
-  const [active, setActive] = useState(false);
+  const date = getNairobiDateKey();
+  const active = date >= "2026-12-20" && date < "2027-01-04";
+  const themeEnabled = date >= "2026-12-20" && date <= "2027-01-04";
   useEffect(() => {
-    const updateHolidayState = () => {
-      const date = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit",
-      }).format(new Date());
-      const themeEnabled = date >= "2026-12-20" && date <= "2027-01-04";
-      const closureActive = date >= "2026-12-20" && date < "2027-01-04";
-      setActive(closureActive);
-      document.documentElement.classList.toggle("holiday-theme", themeEnabled);
-    };
-    updateHolidayState();
-    const interval = window.setInterval(updateHolidayState, 60_000);
-    return () => {
-      window.clearInterval(interval);
-      document.documentElement.classList.remove("holiday-theme");
-    };
-  }, []);
+    document.documentElement.classList.toggle("holiday-theme", themeEnabled);
+    return () => document.documentElement.classList.remove("holiday-theme");
+  }, [themeEnabled]);
   if (!active) return null;
   return (
     <div className="holiday-announcement" role="status">
