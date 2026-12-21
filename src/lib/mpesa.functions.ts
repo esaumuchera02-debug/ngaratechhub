@@ -15,6 +15,14 @@ const itemSchema = z.array(z.object({ id: z.string().trim().min(1).max(120), qty
   if (!item.printOrder && !z.string().uuid().safeParse(item.id).success) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["id"], message: "Product cart lines must use a valid product ID." });
   if (item.printOrder && item.clientQuoteKes == null) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["clientQuoteKes"], message: "A displayed print quote is required for price confirmation." });
 })).min(1).max(30);
+const ONLINE_PRINT_ELIGIBLE_SERVICES = new Set([
+  "Business Cards", "Posters & Flyers", "Stickers & Product Labels", "Water Bottle Labels",
+  "Banners", "Envelopes", "Certificates", "Letterheads", "Brochures",
+  "Corporate Printing & Branding", "Election & Campaign Printing",
+]);
+const ONLINE_PRINT_DISCOUNT_RATE = 0.10;
+const ONLINE_PRINT_DISCOUNT_CAP_KES = 500;
+
 const fulfilmentSchema = z.enum(["pickup", "delivery"]);
 const checkoutInput = z.object({
   requestFirstOrderDiscount: z.boolean().default(false),
@@ -369,7 +377,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
 
     const printItems = data.items.filter((item) => !!item.printOrder);
     const productItems = data.items.filter((item) => !item.printOrder);
-    if (printItems.length > 0 && (data.pointsToRedeem > 0 || data.requestFirstOrderDiscount)) throw new Error("Ngara Rewards and the first-order shop discount apply to eligible phone-accessory orders, not printing jobs. Continue without those offers.");
+    if (printItems.length > 0 && data.requestFirstOrderDiscount) throw new Error("The first-order shop discount is not available on orders containing printing. The online printing discount is applied automatically to eligible print items.");
     const ids = [...new Set(productItems.map((item) => item.id))];
     let products: Array<{ id: string; name: string; category: string | null; price: number | null; in_stock: boolean; active: boolean; compatible_models: unknown; available_colours: unknown }> = [];
     if (ids.length) {
@@ -472,6 +480,14 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       return { product_id: product.id, name: product.name, unit_price_kes: Number(product.price), quantity: item.qty, ...(item.phoneModel ? { phone_model: item.phoneModel } : {}), ...(item.colour ? { colour: item.colour } : {}) };
     });
     const subtotal = snapshot.reduce((sum, item) => sum + Math.round(item.unit_price_kes * 100) / 100 * item.quantity, 0);
+    const eligibleRetailPrintingSubtotal = snapshot.reduce((sum, item) =>
+      item.service_key && ONLINE_PRINT_ELIGIBLE_SERVICES.has(item.service_key)
+        ? sum + Math.round(item.unit_price_kes * 100) / 100 * item.quantity
+        : sum, 0);
+    const onlinePrintingDiscountKes = Math.min(
+      ONLINE_PRINT_DISCOUNT_CAP_KES,
+      Math.round(eligibleRetailPrintingSubtotal * ONLINE_PRINT_DISCOUNT_RATE),
+    );
     if (!Number.isSafeInteger(Math.round(subtotal)) || subtotal < 1 || subtotal > 250000) {
       throw new Error("The order total is outside the supported M-PESA payment range.");
     }
@@ -507,7 +523,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     let discountKes = data.requestFirstOrderDiscount && !returningCustomer
       ? Math.round(Math.round(subtotal) * ONLINE_DISCOUNT_RATE)
       : 0;
-    let amountKes = Math.round(subtotal) - discountKes + deliveryFeeKes;
+    let amountKes = Math.round(subtotal) - discountKes - onlinePrintingDiscountKes + deliveryFeeKes;
     if (!Number.isSafeInteger(amountKes) || amountKes < 1 || amountKes > 250000) {
       throw new Error("The order total is outside the supported M-PESA payment range.");
     }
@@ -536,6 +552,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       amount_kes: amountKes,
       discount_kes: discountKes,
       welcome_discount_kes: discountKes,
+      online_printing_discount_kes: onlinePrintingDiscountKes,
       status: "pending_payment",
       fulfilment_method: data.fulfilmentMethod,
       delivery_zone: data.fulfilmentMethod === "delivery" ? data.deliveryZone : null,
@@ -550,7 +567,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     if (orderError?.code === "23505" && discountKes > 0) {
       console.info("[CHECKOUT] Concurrent first-order discount claim detected; continuing at regular price.");
       discountKes = 0;
-      amountKes = Math.round(subtotal) + deliveryFeeKes;
+      amountKes = Math.round(subtotal) - onlinePrintingDiscountKes + deliveryFeeKes;
       order = null;
       ({ data: order, error: orderError } = await supabaseAdmin.from("orders")
         .insert({ ...orderPayload, amount_kes: amountKes, discount_kes: 0, welcome_discount_kes: 0 } as any).select("id").single());
@@ -579,7 +596,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
           p_customer_email: email,
           p_customer_phone: phone,
           p_requested_points: data.pointsToRedeem,
-          p_max_discount_kes: Math.max(0, Math.round(subtotal) - discountKes - 1),
+          p_max_discount_kes: Math.max(0, Math.round(subtotal) - discountKes - onlinePrintingDiscountKes - 1),
         });
         if (redemptionError) throw redemptionError;
         loyaltyPointsRedeemed = Math.max(0, Number(redeemed ?? 0));
@@ -705,7 +722,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
           message: emailError instanceof Error ? emailError.message : "Unknown error",
         });
       }
-      return { orderId: order.id, checkoutRequestId: result.CheckoutRequestID, retryToken, amountKes, deliveryFeeKes, deliveryFeeWaived, discountKes, loyaltyPointsRedeemed, distanceKm };
+      return { orderId: order.id, checkoutRequestId: result.CheckoutRequestID, retryToken, amountKes, deliveryFeeKes, deliveryFeeWaived, discountKes, onlinePrintingDiscountKes, loyaltyPointsRedeemed, distanceKm };
     } catch (error) {
       const providerMessage = error instanceof Error ? error.message : "Unknown error";
       console.error("[M-PESA] STK checkout failed", {
