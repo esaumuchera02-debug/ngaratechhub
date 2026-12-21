@@ -176,6 +176,7 @@ describe("M-PESA checkout status feedback", () => {
         items: [{ id: items[0]!.id, qty: 1, phoneModel: "", colour: "" }],
         fulfilmentMethod: "delivery",
         deliveryZone: "westlands",
+        deliveryMethod: "doorstep_rider",
         deliveryAddress: "Specific place: Apt 4, Jade Residency; Extra directions: Opposite MP Shah Hospital",
       },
     });
@@ -228,6 +229,32 @@ describe("M-PESA checkout status feedback", () => {
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pay KES 3,215 via M-PESA STK" })); await Promise.resolve(); });
     expect(mocks.initiate).toHaveBeenCalledWith({ data: expect.objectContaining({
       fulfilmentMethod: "delivery", deliveryZone: "roysambu",
+    }) });
+  });
+
+  it("collects matatu stage and SACCO details and charges a flat KES 200 without free-delivery waiver", async () => {
+    const parcelItems: CartItem[] = [
+      { id: "svc-parcel-flyers", name: "Flyers", price: 2500, qty: 1,
+        printOrder: { serviceKey: "Posters & Flyers", state: { selected: {}, quantity: 100 } as any } },
+      { id: "123e4567-e89b-42d3-a456-426614174096", name: "Phone case", price: 500, qty: 1 },
+    ];
+    render(<CartProvider><MpesaStkCheckout items={parcelItems} /></CartProvider>);
+    fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Parcel Customer" } });
+    fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "parcel@example.com" } });
+    fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
+    fireEvent.click(screen.getByRole("button", { name: /Rider delivery Area-based rates/ }));
+    fireEvent.change(screen.getByLabelText("Area / zone *"), { target: { value: "ruiru" } });
+    fireEvent.click(screen.getByRole("button", { name: /Matatu Stage Parcel/ }));
+    fireEvent.change(screen.getByLabelText("Destination town / stage *"), { target: { value: "Ruiru Town — Super Metro Stage" } });
+    fireEvent.change(screen.getByLabelText("Preferred SACCO / matatu service *"), { target: { value: "Super Metro" } });
+    expect(screen.getByText(/Matatu Stage Parcel: KES 200/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
+    expect(screen.getByRole("button", { name: "Pay KES 2,700 via M-PESA STK" })).toBeEnabled();
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pay KES 2,700 via M-PESA STK" })); await Promise.resolve(); });
+    expect(mocks.initiate).toHaveBeenCalledWith({ data: expect.objectContaining({
+      fulfilmentMethod: "delivery", deliveryZone: "ruiru", deliveryMethod: "matatu_parcel",
+      parcelDestination: "Ruiru Town — Super Metro Stage", parcelService: "Super Metro",
     }) });
   });
 
