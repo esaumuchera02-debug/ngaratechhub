@@ -157,7 +157,7 @@ describe("M-PESA checkout status feedback", () => {
     fireEvent.change(screen.getByLabelText("Specific place / apartment *"), { target: { value: "Apt 4, Jade Residency" } });
     fireEvent.change(screen.getByLabelText("Extra directions (optional)"), { target: { value: "Opposite MP Shah Hospital" } });
     expect(screen.getByText(/Delivery to Westlands · 5 km: KES 220/)).toBeInTheDocument();
-    expect(screen.getByText(/delivery fee is included in your M-PESA total/i)).toBeInTheDocument();
+    expect(screen.getByText(/standard delivery fee applies to destinations beyond 10 km or outside Nairobi/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
     expect(screen.getByText("KES 220")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Pay KES 820 via M-PESA STK" })).toBeEnabled();
