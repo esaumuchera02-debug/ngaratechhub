@@ -164,8 +164,8 @@ describe("turnaround options", () => {
   it("rush is Nairobi only", () => {
     const rush = TURNAROUND.find((t) => t.id === "rush");
     if (!rush) throw new Error("Missing rush turnaround");
-    expect(turnaroundAllowed(rush, "outside")).toBe(false);
-    expect(turnaroundAllowed(rush, "ngara-cbd")).toBe(true);
+    expect(turnaroundAllowed(rush, "outside-nairobi")).toBe(false);
+    expect(turnaroundAllowed(rush, "ngara")).toBe(true);
     expect(turnaroundAllowed(rush, undefined)).toBe(true);
   });
 });
@@ -183,7 +183,7 @@ describe("fees the owner has not supplied are never guessed", () => {
   });
   it("delivery fees are pending", () => {
     const d = get("Business Cards");
-    const quote = quoteOrder(d, { selected: base(d), quantity: 100, zone: "ngara-cbd" });
+    const quote = quoteOrder(d, { selected: base(d), quantity: 100, zone: "ngara" });
     expect(quote.total).toBe(1000);
     expect(quote.pending[0]).toMatch(/Delivery/);
   });
@@ -227,7 +227,7 @@ describe("saved configured printing cart quotes", () => {
       qty: 1,
       printOrder: {
         serviceKey: "Business Cards",
-        state: { selected: base(detail), quantity: 100, turnaround: "standard" as const, zone: "ngara-cbd" },
+        state: { selected: base(detail), quantity: 100, turnaround: "standard" as const, zone: "ngara" },
       },
     };
     const refreshed = refreshConfiguredPrintItem(item);
