@@ -253,8 +253,8 @@ export const verifyCheckoutEmailCode = createServerFn({ method: "POST" })
 
 async function hasPreviousPaidPrintOrder(supabaseAdmin: any, email: string, phone: string) {
   const [emailPaid, phonePaid, emailPending, phonePending] = await Promise.all([
-    supabaseAdmin.from("orders").select("items").not("paid_at", "is", null).ilike("customer_email", email).limit(1000),
-    supabaseAdmin.from("orders").select("items").not("paid_at", "is", null).eq("customer_phone", phone).limit(1000),
+    supabaseAdmin.from("orders").select("items").not("paid_at", "is", null).eq("payment_method", "mpesa").ilike("customer_email", email).limit(1000),
+    supabaseAdmin.from("orders").select("items").not("paid_at", "is", null).eq("payment_method", "mpesa").eq("customer_phone", phone).limit(1000),
     supabaseAdmin.from("orders").select("id").eq("status", "pending_payment").gt("online_printing_discount_kes", 0).ilike("customer_email", email).limit(1),
     supabaseAdmin.from("orders").select("id").eq("status", "pending_payment").gt("online_printing_discount_kes", 0).eq("customer_phone", phone).limit(1),
   ]);
