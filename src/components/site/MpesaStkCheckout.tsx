@@ -10,6 +10,7 @@ import { cartWhatsAppMessage } from "@/lib/cart";
 import { formatKES, waLink } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
+import { DELIVERY_AREAS, calculateDeliveryFee, getDeliveryArea } from "@/lib/delivery-rates";
 import { supabase } from "@/integrations/supabase/client";
 
 type CheckoutState = { orderId: string; checkoutRequestId: string; retryToken: string; amountKes: number; deliveryFeeKes: number; deliveryFeeWaived: boolean; discountKes: number; loyaltyPointsRedeemed: number; distanceKm: number | null; phone: string } | null;
@@ -136,7 +137,9 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const amountNeedsServerValidation =
     redeemLoyalty || (requestFirstOrderDiscount && !emailVerified);
   const hasPrinting = items.some((item) => !!item.printOrder || item.id.startsWith("svc-"));
-  const qualifiesForFreeNairobiDelivery = !hasPrinting && merchandiseSubtotal >= 10_000 && ["ngara_cbd", "other_nairobi"].includes(deliveryZone);
+  const qualifiesForFreeNairobiDelivery = !hasPrinting && merchandiseSubtotal >= 10_000 && getDeliveryArea(deliveryZone)?.nairobi === true;
+  const selectedDeliveryRate = calculateDeliveryFee(deliveryZone);
+  const selectedDeliveryArea = getDeliveryArea(deliveryZone);
   const hasAccessories = items.some((item) => !item.printOrder && !item.id.startsWith("svc-"));
   const mixedCart = hasPrinting && hasAccessories;
   const eligible = items.length > 0 && !mixedCart && items.every((item) =>
