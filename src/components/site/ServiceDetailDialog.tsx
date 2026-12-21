@@ -310,7 +310,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
               </Section>
             )}
             {d.customSize && (
-              <Section title="Lamination" hint="Optional · charged per sticker">
+              <Section title="Lamination" hint="KES 1 per sticker — not per A4 sheet">
                 <div className="grid grid-cols-3 gap-2">
                   {(["None", "Matte", "Glossy"] as const).map((finish) => {
                     const on = stickerLamination === finish;
