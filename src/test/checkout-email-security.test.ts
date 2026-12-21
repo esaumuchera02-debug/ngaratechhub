@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ rpc: vi.fn(), send: vi.fn(), remove: vi.fn(), eq: vi.fn(), getUser: vi.fn(), from: vi.fn(), role: vi.fn() }));
 
 // Execute the real handler with its validated input, without an HTTP transport.
-vi.mock("@tanstack/start-server-core", () => ({ getRequest: () => ({ headers: new Headers({ "cf-connecting-ip": "203.0.113.10" }) }) }));
+vi.mock("@tanstack/react-start/server", () => ({ getRequest: () => ({ headers: new Headers({ "cf-connecting-ip": "203.0.113.10" }) }) }));
 
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => {
