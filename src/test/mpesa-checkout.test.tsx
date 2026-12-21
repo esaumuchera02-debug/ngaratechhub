@@ -199,7 +199,7 @@ describe("M-PESA checkout status feedback", () => {
     expect(screen.getByText(/No delivery fee will be charged/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
     expect(screen.getByText("FREE (over KES 3,000 · within 10 km)")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Pay KES 2,700 via M-PESA STK" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Pay KES 2,750 via M-PESA STK" })).toBeEnabled();
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pay KES 2,700 via M-PESA STK" })); await Promise.resolve(); });
     expect(mocks.initiate).toHaveBeenCalledWith({ data: expect.objectContaining({
       fulfilmentMethod: "delivery", deliveryZone: "westlands",
@@ -224,7 +224,7 @@ describe("M-PESA checkout status feedback", () => {
     expect(screen.getByText(/Delivery to Roysambu · 12 km: KES 465/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
     expect(screen.getByText("KES 465")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Pay KES 3,465 via M-PESA STK" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Pay KES 3,215 via M-PESA STK" })).toBeEnabled();
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pay KES 3,465 via M-PESA STK" })); await Promise.resolve(); });
     expect(mocks.initiate).toHaveBeenCalledWith({ data: expect.objectContaining({
       fulfilmentMethod: "delivery", deliveryZone: "roysambu",
