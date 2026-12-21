@@ -176,3 +176,13 @@ main :where(button, a) { text-underline-offset: .2em; }
 @media (prefers-reduced-motion: reduce) {
   .cart-count-bump { animation: none !important; }
 }
+
+
+@keyframes cart-total-flash {
+  0% { background-color: color-mix(in srgb, var(--color-primary) 16%, transparent); }
+  100% { background-color: transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-total-flash { animation: none !important; }
+}

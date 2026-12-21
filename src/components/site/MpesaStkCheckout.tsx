@@ -61,6 +61,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const isUpcountryDelivery = deliveryZone === "outside-nairobi";
   const isMatatuParcel = fulfilment === "delivery" && deliveryMethod === "matatu_parcel";
   const deliveryComplete = fulfilment !== "delivery" || (!!deliveryZone && (isMatatuParcel ? parcelDestination.trim().length >= 2 && parcelService.trim().length >= 2 : isUpcountryDelivery ? deliveryTown.trim().length >= 2 && deliveryCourier.trim().length >= 2 : deliveryAddress.length >= 5));
+  const deliveryMissingReason = fulfilment !== "delivery" ? "" : !deliveryZone ? "Choose your estate or destination area to see the delivery fee." : isMatatuParcel ? (!parcelDestination.trim() || !parcelService.trim() ? "Enter the destination stage and preferred SACCO or matatu service." : "") : isUpcountryDelivery ? (!deliveryTown.trim() || !deliveryCourier.trim() ? "Enter the destination town and preferred courier or parcel office." : "") : (!deliveryAddress ? "Enter the building, estate, apartment or exact street location." : "");
+  const contactMissingReason = !name.trim() ? "Enter your name to continue." : !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim()) ? "Enter a valid email address for your invoice." : (() => { try { normalizeKenyanPhone(phone); return ""; } catch { return "Enter a valid Kenyan M-PESA number."; } })();
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
   const [order, setOrder] = useState<CheckoutState>(null);
@@ -93,6 +95,49 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
       // Ignore malformed or unavailable browser storage; customers can enter details manually.
     }
   }, []);
+
+  const [checkoutDetailsReady, setCheckoutDetailsReady] = useState(false);
+
+  // Restore non-secret checkout details for this tab only. Verification codes,
+  // verification tokens, payment tokens and KRA PINs are deliberately excluded.
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem("nth-checkout-details-v1");
+      if (raw) {
+        const saved = JSON.parse(raw) as Record<string, unknown>;
+        if (typeof saved.name === "string") setName(saved.name.slice(0, 100));
+        if (typeof saved.email === "string") setEmail(saved.email.slice(0, 255));
+        if (typeof saved.phone === "string") setPhone(saved.phone.slice(0, 20));
+        if (saved.fulfilment === "pickup" || saved.fulfilment === "delivery") setFulfilment(saved.fulfilment);
+        if (typeof saved.deliveryStreet === "string") setDeliveryStreet(saved.deliveryStreet.slice(0, 140));
+        if (typeof saved.deliveryDirections === "string") setDeliveryDirections(saved.deliveryDirections.slice(0, 50));
+        if (typeof saved.deliveryZone === "string") setDeliveryZone(saved.deliveryZone.slice(0, 80));
+        if (saved.deliveryMethod === "doorstep_rider" || saved.deliveryMethod === "matatu_parcel") setDeliveryMethod(saved.deliveryMethod);
+        if (typeof saved.parcelDestination === "string") setParcelDestination(saved.parcelDestination.slice(0, 100));
+        if (typeof saved.parcelService === "string") setParcelService(saved.parcelService.slice(0, 120));
+        if (typeof saved.deliveryTown === "string") setDeliveryTown(saved.deliveryTown.slice(0, 100));
+        if (typeof saved.deliveryCourier === "string") setDeliveryCourier(saved.deliveryCourier.slice(0, 120));
+        if (saved.checkoutStep === 1 || saved.checkoutStep === 2 || saved.checkoutStep === 3) setCheckoutStep(saved.checkoutStep);
+      }
+    } catch {
+      // Ignore malformed or unavailable tab storage.
+    } finally {
+      setCheckoutDetailsReady(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!checkoutDetailsReady) return;
+    try {
+      window.sessionStorage.setItem("nth-checkout-details-v1", JSON.stringify({
+        name, email, phone, fulfilment, deliveryStreet, deliveryDirections,
+        deliveryZone, deliveryMethod, parcelDestination, parcelService,
+        deliveryTown, deliveryCourier, checkoutStep,
+      }));
+    } catch {
+      // Storage is optional; checkout remains usable without it.
+    }
+  }, [checkoutDetailsReady, name, email, phone, fulfilment, deliveryStreet, deliveryDirections, deliveryZone, deliveryMethod, parcelDestination, parcelService, deliveryTown, deliveryCourier, checkoutStep]);
 
   useEffect(() => {
     try {
@@ -370,7 +415,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           </fieldset>
             </section>
             {message && <p role="alert" aria-live="assertive" className="rounded-md border border-destructive/25 bg-destructive/5 p-3 text-sm text-destructive">{message}</p>}
-            <Button type="button" onClick={() => setCheckoutStep(2)} disabled={!name.trim() || !email.includes("@") || (() => { try { normalizeKenyanPhone(phone); return false; } catch { return true; } })()} className="h-12 w-full">Continue to delivery</Button>
+            <Button type="button" onClick={() => setCheckoutStep(2)} disabled={!!contactMissingReason} className="h-12 w-full">Continue to delivery</Button>
+            {!!contactMissingReason && <p role="status" className="text-xs text-muted-foreground">{contactMissingReason}</p>}
           </div>}
           {checkoutStep === 2 && <div className="space-y-4">
             <section className="rounded-xl border p-4 sm:p-5">
@@ -409,6 +455,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
                 <option value="">Select your estate / area</option>
                 {DELIVERY_AREAS.map((area) => { const rate = calculateDeliveryFee(area.id)!; return <option key={area.id} value={area.id}>{area.label}{rate.distanceKm !== null ? " · " + rate.distanceKm + " km" : ""} · {formatKES(rate.feeKes)}</option>; })}
               </select>
+              {selectedDeliveryArea && selectedDeliveryRate && <p role="status" aria-live="polite" className="text-xs font-semibold text-primary">Estimated delivery to {selectedDeliveryArea.label}: {isMatatuParcel ? formatKES(MATATU_PARCEL_DELIVERY_FEE_KES) : qualifiesForFreeNairobiDeliveryForCart ? "FREE" : formatKES(selectedDeliveryRate.feeKes)}{selectedDeliveryRate.distanceKm !== null ? ` · ${selectedDeliveryRate.distanceKm} km from Ngara` : ""}</p>}
             </div>
             <div className="space-y-1.5">
               {isMatatuParcel ? (
@@ -464,6 +511,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             <div className="flex gap-3">
               <Button type="button" variant="outline" onClick={() => setCheckoutStep(1)} className="h-12 flex-1">Back</Button>
               <Button type="button" onClick={() => setCheckoutStep(3)} disabled={!deliveryComplete} className="h-12 flex-1">Continue to payment</Button>
+              {!!deliveryMissingReason && <p role="status" className="self-center text-xs text-muted-foreground">{deliveryMissingReason}</p>}
             </div>
           </div>}
           {checkoutStep === 3 && <div className="space-y-4">
@@ -546,6 +594,10 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Smartphone className="mr-2 h-4 w-4" />}
             {busy ? "Sending STK Push…" : redeemLoyalty || (requestFirstOrderDiscount && !emailVerified) ? "Continue to M-PESA payment" : "Pay " + formatKES(estimatedAmountAfterFirstOrderDiscount) + " via M-PESA STK"}
           </Button>
+          {((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) && <p role="status" className="text-xs text-muted-foreground">Verify your email before using a first-order offer or redeeming Ngara Rewards. You can uncheck those options to continue without them.</p>}
+          {redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1) && <p role="status" className="text-xs text-muted-foreground">Enter a valid number of Ngara Rewards points to redeem, or switch rewards redemption off.</p>}
+          {!deliveryComplete && <p role="status" className="text-xs text-muted-foreground">{deliveryMissingReason}</p>}
+          {etimsRequested && (!etimsCompanyName.trim() || !/^[A-Z]\d{9}[A-Z]$/.test(etimsKraPin.trim().toUpperCase())) && <p role="status" className="text-xs text-muted-foreground">Enter the company name and a valid KRA PIN, or close the eTIMS invoice section.</p>}
           <p className="text-center text-xs leading-relaxed text-muted-foreground">By completing your payment, you agree to our <a href="/terms" className="font-semibold underline underline-offset-2">Terms of Service</a> and <a href="/privacy" className="font-semibold underline underline-offset-2">Privacy Policy</a>, and confirm you are 18 or older.</p>
           <p className="text-xs text-muted-foreground">The server independently rechecks product prices, stock and delivery fees before requesting payment. Doorstep rider delivery is KES 150 for the first 3 km, then KES 35 per additional kilometre; Matatu Stage Parcel is KES 200 flat; upcountry courier delivery remains KES 400 flat. Your order is marked paid only after Safaricom verifies the transaction.</p>
           
