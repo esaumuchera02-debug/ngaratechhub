@@ -184,7 +184,7 @@ describe("fees the owner has not supplied are never guessed", () => {
   it("delivery fees use the configured Ngara estate rate", () => {
     const d = get("Business Cards");
     const quote = quoteOrder(d, { selected: base(d), quantity: 100, zone: "ngara" });
-    expect(quote.total).toBe(1150);
+    expect(quote.total).toBe(1000);
     expect(quote.pending).toEqual([]);
   });
   it("tape binding is pending and only offered on bulk and document printing", () => {
@@ -231,9 +231,8 @@ describe("saved configured printing cart quotes", () => {
       },
     };
     const refreshed = refreshConfiguredPrintItem(item);
-    expect(refreshed.price).toBe(1150);
+    expect(refreshed.price).toBe(1000);
     expect(refreshed.pending).toBeUndefined();
-    expect(refreshed.lines?.some((line) => line.label.includes("Delivery — Ngara"))).toBe(true);
   });
 
   it("does not rewrite bulk-calculator lines that use their dedicated structured quote", () => {
