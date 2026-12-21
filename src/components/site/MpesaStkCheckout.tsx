@@ -344,7 +344,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   </li>
   <li className="relative flex gap-3 pb-5 text-green-950 dark:text-emerald-200">
     <span aria-hidden="true" className="absolute left-[11px] top-6 h-[calc(100%-0.5rem)] w-px bg-emerald-200" />
-    <span className="relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 border-emerald-500 bg-emerald-50 text-emerald-700 shadow-[0_0_0_4px_rgba(16,185,129,0.10)]"><span className="h-2.5 w-2.5 animate-pulse rounded-full bg-emerald-500" /></span>
+    <span className="relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 border-emerald-500 bg-emerald-50 text-emerald-700 shadow-[0_0_0_4px_rgba(16,185,129,0.10)]"><span className="h-2.5 w-2.5 animate-pulse motion-reduce:animate-none rounded-full bg-emerald-500" /></span>
     <span className="min-w-0 pt-0.5"><span className="flex flex-wrap items-center gap-2 text-sm font-bold leading-5">Approve on phone <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-800">Your action</span></span><span className="mt-0.5 block text-xs leading-relaxed text-green-800 dark:text-emerald-300">Enter your M-PESA PIN to approve the payment.</span></span>
   </li>
   <li className="relative flex gap-3 text-muted-foreground">
