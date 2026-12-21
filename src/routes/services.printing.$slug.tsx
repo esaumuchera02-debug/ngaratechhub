@@ -8,6 +8,7 @@ import { cardPrice } from "@/lib/service-details";
 import { pageHead, SITE_URL } from "@/lib/seo";
 import { serviceFaqs } from "@/lib/service-faqs";
 import { FindUsStrip } from "@/components/site/HomeExtras";
+import { OnlinePrintingOffer } from "@/lib/online-printing-offer";
 
 export const Route = createFileRoute("/services/printing/$slug")({
   loader: ({ params }) => {
