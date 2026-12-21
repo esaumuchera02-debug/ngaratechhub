@@ -19,6 +19,7 @@ import type { ShowcaseService } from "@/lib/services";
 import { BUSINESS, formatKES, waLink } from "@/lib/business";
 import { bulkCalculatorRates } from "@/lib/bulk-prices";
 import { useCart } from "@/lib/cart";
+import { onlinePrintingDiscountForAmount, OnlinePrintingOffer } from "@/lib/online-printing-offer";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { BulkCalculator } from "./BulkCalculator";
 import { BulkScanningCalculator } from "./BulkScanningCalculator";
@@ -171,6 +172,8 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
   const rushLabel = rushFee !== undefined ? `+${formatKES(rushFee)}` : rush ? turnaroundRule(rush) : "confirmed on WhatsApp";
   const minDate = useMemo(() => isoDay(t.days), [t.days]);
   const hasPrice = quote.lines.some((l) => l.amount !== undefined && l.amount > 0);
+  const onlineDiscountKes = hasPrice ? onlinePrintingDiscountForAmount(service.name, quote.total) : 0;
+  const onlineTotal = Math.max(0, quote.total - onlineDiscountKes);
 
   const pickZone = (id: string | undefined) => {
     setZone(id);
@@ -555,9 +558,9 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
               <div className="mt-3 flex items-end justify-between gap-3 rounded-lg bg-background px-4 py-3">
                 <div>
                   <p className="font-semibold">Total</p>
-                  <p className="text-xs text-muted-foreground">{quote.pending.length ? "Plus items confirmed on WhatsApp" : "Final price confirmed before we print"}</p>
+                  <p className="text-xs text-muted-foreground">{quote.pending.length ? "Plus items confirmed on WhatsApp" : onlineDiscountKes > 0 ? "Discounted price for online M-PESA payment" : "Final price confirmed before we print"}</p>
                 </div>
-                <p className="whitespace-nowrap text-xl font-extrabold tracking-tight sm:text-2xl">{hasPrice ? formatKES(quote.total) : "On WhatsApp"}</p>
+                <div className="text-right">{onlineDiscountKes > 0 && <><p className="text-xs text-muted-foreground line-through">{formatKES(quote.total)}</p><p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">Online order discount: −{formatKES(onlineDiscountKes)}</p></>}<p className={"whitespace-nowrap text-xl font-extrabold tracking-tight sm:text-2xl " + (onlineDiscountKes > 0 ? "text-emerald-700 dark:text-emerald-400" : "")}>{hasPrice ? formatKES(onlineTotal) : "On WhatsApp"}</p></div>
               </div>
               {d.printJob && (
                 <p className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
