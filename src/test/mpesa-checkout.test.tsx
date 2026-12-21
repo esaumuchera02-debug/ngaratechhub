@@ -35,7 +35,7 @@ async function startPayment() {
   fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
   fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
   fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
-  fireEvent.click(screen.getByRole("checkbox", { name: /Claim your optional 5% first-order discount/ }));
+  fireEvent.click(screen.getByRole("checkbox", { name: /Claim your optional 5% first-order shop discount/ }));
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Email me a verification code" })); await Promise.resolve(); });
   fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
