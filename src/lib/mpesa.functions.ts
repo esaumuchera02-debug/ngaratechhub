@@ -481,7 +481,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     });
     const subtotal = snapshot.reduce((sum, item) => sum + Math.round(item.unit_price_kes * 100) / 100 * item.quantity, 0);
     const eligibleRetailPrintingSubtotal = snapshot.reduce((sum, item) =>
-      item.service_key && ONLINE_PRINT_ELIGIBLE_SERVICES.has(item.service_key)
+      "service_key" in item && item.service_key && ONLINE_PRINT_ELIGIBLE_SERVICES.has(item.service_key)
         ? sum + Math.round(item.unit_price_kes * 100) / 100 * item.quantity
         : sum, 0);
     const onlinePrintingDiscountKes = Math.min(
