@@ -607,7 +607,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       delivery_fee_waived: deliveryFeeWaived,
     };
     let { data: order, error: orderError } = await supabaseAdmin.from("orders").insert(orderPayload as any).select("id").single();
-    // Partial unique indexes in migration 0023 serialize first-order discount claims
+    // Pending-order unique indexes serialize first-print and first-shop discount claims
     // by email and phone. If another checkout won the race, retry at regular price.
     if (orderError?.code === "23505" && (discountKes > 0 || onlinePrintingDiscountKes > 0)) {
       console.info("[CHECKOUT] Concurrent first-order discount claim detected; continuing at regular price.");
