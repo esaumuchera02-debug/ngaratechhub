@@ -55,7 +55,8 @@ function ServicesPage() {
         <div className="mx-auto max-w-4xl text-center">
           <p className="eyebrow">PRINTING &amp; BRANDING · NGARA, NAIROBI</p>
           <h1 className="display mt-3 text-3xl sm:text-4xl md:text-5xl">Printing Services in Ngara, Nairobi</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Fast turnaround · Highlands Plaza ground floor · Delivery across Nairobi</p>\n          <div className="mx-auto mt-4 max-w-3xl"><OnlinePrintingOffer /></div>
+          <p className="mt-2 text-sm text-muted-foreground">Fast turnaround · Highlands Plaza ground floor · Delivery across Nairobi</p>
+          <div className="mx-auto mt-4 max-w-3xl"><OnlinePrintingOffer /></div>
           <label className="mx-auto mt-5 flex min-h-12 max-w-2xl items-center gap-3 rounded-xl border bg-card px-4 text-left shadow-sm transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/15">
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
             <input value={serviceSearch} onChange={(event) => setServiceSearch(event.target.value)} type="search" placeholder="Search documents, stickers, cards, flyers…" aria-label="Search printing services" className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" />
