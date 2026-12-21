@@ -20,6 +20,7 @@ import { BUSINESS, formatKES, waLink } from "@/lib/business";
 import { bulkCalculatorRates } from "@/lib/bulk-prices";
 import { useCart } from "@/lib/cart";
 import { onlinePrintingDiscountForAmount, OnlinePrintingOffer } from "@/lib/online-printing-offer";
+import { MATATU_PARCEL_DELIVERY_FEE_KES } from "@/lib/delivery-rates";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { BulkCalculator } from "./BulkCalculator";
 import { BulkScanningCalculator } from "./BulkScanningCalculator";
@@ -136,7 +137,12 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
   const [date, setDate] = useState("");
   const [deliveryTown, setDeliveryTown] = useState("");
   const [deliveryCourier, setDeliveryCourier] = useState("");
-  const orderValid = (d.documents ? bulkOrderValid(documents) : true) && qty >= (d.minimumQuantity ?? 1) && (zone !== "outside-nairobi" || (deliveryTown.trim().length >= 2 && deliveryCourier.trim().length >= 2));
+  const [deliveryMethod, setDeliveryMethod] = useState<"doorstep_rider" | "matatu_parcel">("doorstep_rider");
+  const [parcelDestination, setParcelDestination] = useState("");
+  const [parcelService, setParcelService] = useState("");
+  const selectedDeliveryZone = DELIVERY_ZONES.find((z) => z.id === zone);
+  const isMatatuParcel = deliveryMethod === "matatu_parcel" && !!zone && zone !== "outside-nairobi" && (selectedDeliveryZone?.distanceKm ?? 0) > 10;
+  const orderValid = (d.documents ? bulkOrderValid(documents) : true) && qty >= (d.minimumQuantity ?? 1) && (zone !== "outside-nairobi" || (deliveryTown.trim().length >= 2 && deliveryCourier.trim().length >= 2)) && (!isMatatuParcel || (parcelDestination.trim().length >= 2 && parcelService.trim().length >= 2));
   const [artwork, setArtwork] = useState<ArtworkMode>("ready");
   const [files, setFiles] = useState<File[]>([]);
   const [fileError, setFileError] = useState("");
@@ -159,6 +165,9 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
     selected, quantity: qty, turnaround, zone, date: zone ? date || undefined : undefined,
     deliveryTown: zone === "outside-nairobi" ? deliveryTown.trim() : undefined,
     deliveryCourier: zone === "outside-nairobi" ? deliveryCourier.trim() : undefined,
+    deliveryMethod: zone ? deliveryMethod : undefined,
+    parcelDestination: isMatatuParcel ? parcelDestination.trim() : undefined,
+    parcelService: isMatatuParcel ? parcelService.trim() : undefined,
     artwork, fileName: artwork === "ready" && files.length ? files.map((f) => f.name).join(", ").slice(0, 255) : undefined, binding, boundCopies, notes,
     laminate, laminatedSheets: lamSheets, stickerLamination, documents: d.documents ? documents : undefined,
     size: d.customSize && sizeW && sizeH ? `${sizeW} × ${sizeH} cm` : undefined,
@@ -177,6 +186,8 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
 
   const pickZone = (id: string | undefined) => {
     setZone(id);
+    const nextZone = DELIVERY_ZONES.find((z) => z.id === id);
+    if (!id || id === "outside-nairobi" || (nextZone?.distanceKm ?? 0) <= 10) setDeliveryMethod("doorstep_rider");
     if (rush && turnaround === "rush" && !turnaroundAllowed(rush, id)) setTurnaround("standard");
   };
 
@@ -453,7 +464,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
                       <span className="min-w-0 flex-1">
                         <span className="font-semibold">Delivery zone & fee</span>
                         <span className="block truncate text-xs text-muted-foreground">
-                          {zone ? [DELIVERY_ZONES.find((z) => z.id === zone)?.label, DELIVERY_ZONES.find((z) => z.id === zone)?.distanceKm ? DELIVERY_ZONES.find((z) => z.id === zone)?.distanceKm + " km" : undefined, formatKES(DELIVERY_ZONES.find((z) => z.id === zone)?.fee ?? 0)].filter(Boolean).join(" · ") : "Pick up at our Ngara shop"}
+                          {zone ? [selectedDeliveryZone?.label, selectedDeliveryZone?.distanceKm ? selectedDeliveryZone.distanceKm + " km" : undefined, formatKES(isMatatuParcel ? MATATU_PARCEL_DELIVERY_FEE_KES : selectedDeliveryZone?.fee ?? 0), isMatatuParcel ? "Matatu Stage Parcel" : "Doorstep Rider"].filter(Boolean).join(" · ") : "Pick up at our Ngara shop"}
                         </span>
                       </span>
                       <ChevronDown className={`h-4 w-4 shrink-0 transition-transform duration-300 ${deliveryOpen ? "rotate-180" : ""}`} />
@@ -477,7 +488,32 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
                               <input type="date" min={minDate} value={date} onChange={(e) => setDate(e.target.value)} className="rounded-md border bg-background px-2 py-1.5 text-sm" aria-label="Choose a delivery date" />
                             </label>
                           )}
-                          {zone === "outside-nairobi" && (
+                          {zone && zone !== "outside-nairobi" && (selectedDeliveryZone?.distanceKm ?? 0) > 10 && (
+                             <fieldset className="space-y-2 rounded-lg border p-3">
+                               <legend className="px-1 text-xs font-semibold">Delivery option</legend>
+                               <div className="grid grid-cols-2 gap-2">
+                                 <button type="button" aria-pressed={deliveryMethod === "doorstep_rider"} onClick={() => setDeliveryMethod("doorstep_rider")} className={`${choiceBtn(deliveryMethod === "doorstep_rider")} text-left`}>
+                                   <span className="block text-sm font-semibold">Direct Doorstep Rider</span><span className="mt-1 block text-xs text-muted-foreground">Road-distance rate</span>
+                                 </button>
+                                 <button type="button" aria-pressed={deliveryMethod === "matatu_parcel"} onClick={() => setDeliveryMethod("matatu_parcel")} className={`${choiceBtn(deliveryMethod === "matatu_parcel")} text-left`}>
+                                   <span className="block text-sm font-semibold">Matatu Stage Parcel</span><span className="mt-1 block text-xs text-muted-foreground">Flat KES 200</span>
+                                 </button>
+                               </div>
+                             </fieldset>
+                           )}
+                           {isMatatuParcel && (
+                             <div className="space-y-3 rounded-lg border border-primary/20 bg-primary/5 p-3">
+                               <p className="text-xs leading-relaxed text-muted-foreground">Your order will be sent to the stage you specify. Enter the destination town / stage and preferred SACCO or matatu service.</p>
+                               <label className="block space-y-1.5 text-sm font-medium" htmlFor="print-parcel-destination">Destination town / stage *
+                                 <input id="print-parcel-destination" value={parcelDestination} onChange={(e) => setParcelDestination(e.target.value)} maxLength={100} required placeholder="e.g. Ruiru Town — Super Metro Stage" className="h-11 w-full rounded-md border bg-background px-3 font-normal" />
+                               </label>
+                               <label className="block space-y-1.5 text-sm font-medium" htmlFor="print-parcel-service">Preferred SACCO / matatu service *
+                                 <input id="print-parcel-service" value={parcelService} onChange={(e) => setParcelService(e.target.value)} maxLength={120} required placeholder="e.g. Super Metro, Embassava, KBS" className="h-11 w-full rounded-md border bg-background px-3 font-normal" />
+                               </label>
+                               <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">Flat parcel fee: {formatKES(MATATU_PARCEL_DELIVERY_FEE_KES)}</p>
+                             </div>
+                           )}
+                           {zone === "outside-nairobi" && (
                             <div className="space-y-3 rounded-lg border border-primary/20 bg-primary/5 p-3">
                               <p className="text-xs leading-relaxed text-muted-foreground">Upcountry parcels leave Nairobi by courier or bus parcel service. Tell us your destination town and preferred parcel office.</p>
                               <label className="block space-y-1.5 text-sm font-medium" htmlFor="print-delivery-town">Destination town / city *
