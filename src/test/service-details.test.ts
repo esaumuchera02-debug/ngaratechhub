@@ -370,3 +370,17 @@ describe("owner-approved tiered bulk printing and photocopying rates", () => {
     expect(bulkPrintRate(qty, colour, sides)).toBe(expected);
   });
 });
+
+
+describe("upcountry parcel destination details", () => {
+  it("includes the destination town and preferred parcel office in the WhatsApp order message", () => {
+    const d = get("Stickers & Product Labels");
+    const message = buildOrderMessage({ service: "Stickers & Product Labels", detail: d, state: {
+      selected: base(d), quantity: 50, size: "5 × 7 cm", zone: "outside-nairobi", date: "2026-12-24",
+      deliveryTown: "Eldoret", deliveryCourier: "Fargo Courier — Eldoret office",
+    } });
+    expect(message).toContain("Delivery: Outside Nairobi (upcountry courier) on 2026-12-24");
+    expect(message).toContain("Destination town: Eldoret");
+    expect(message).toContain("Preferred courier / parcel office: Fargo Courier — Eldoret office");
+  });
+});
