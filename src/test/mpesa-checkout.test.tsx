@@ -109,7 +109,8 @@ describe("M-PESA checkout status feedback", () => {
     fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
     fireEvent.click(screen.getByRole("button", { name: /Rider delivery Area-based rates/ }));
     fireEvent.change(screen.getByLabelText("Area / zone *"), { target: { value: "westlands" } });
-    fireEvent.change(screen.getByLabelText("Delivery address *"), { target: { value: "Apt 4, Jade Residency, Parklands" } });
+    fireEvent.change(screen.getByLabelText("Specific place / apartment *"), { target: { value: "Apt 4, Jade Residency" } });
+    fireEvent.change(screen.getByLabelText("Extra directions (optional)"), { target: { value: "Opposite MP Shah Hospital" } });
     expect(screen.getByText(/Delivery to Westlands · 5 km: KES 220/)).toBeInTheDocument();
     expect(screen.getByText(/delivery fee is included in your M-PESA total/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
@@ -130,7 +131,7 @@ describe("M-PESA checkout status feedback", () => {
         items: [{ id: items[0]!.id, qty: 1, phoneModel: "", colour: "" }],
         fulfilmentMethod: "delivery",
         deliveryZone: "westlands",
-        deliveryAddress: "Apt 4, Jade Residency, Parklands",
+        deliveryAddress: "Specific place: Apt 4, Jade Residency; Extra directions: Opposite MP Shah Hospital",
       },
     });
   });
@@ -144,7 +145,7 @@ describe("M-PESA checkout status feedback", () => {
     fireEvent.click(screen.getByRole("button", { name: /Rider delivery Area-based rates/ }));
     fireEvent.change(screen.getByLabelText("Area / zone *"), { target: { value: "outside-nairobi" } });
     expect(screen.getByText(/Upcountry parcels are sent from Nairobi via courier or bus parcel service/i)).toBeInTheDocument();
-    expect(screen.queryByLabelText("Delivery address *")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Specific place / apartment *")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Continue to payment" })).toBeDisabled();
     fireEvent.change(screen.getByLabelText("Destination town / city *"), { target: { value: "Eldoret" } });
     fireEvent.change(screen.getByLabelText("Preferred courier / parcel office *"), { target: { value: "Fargo Courier — Eldoret office" } });
