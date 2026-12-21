@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useCart, type CartItem } from "@/lib/cart";
@@ -6,6 +7,39 @@ import { formatKES } from "@/lib/business";
 /** Cart rows shared by the cart page and the cart drawer. */
 export function CartItemList({ items, highlightId, roomy = false }: { items: CartItem[]; highlightId?: string | null; roomy?: boolean }) {
   const { setQty, remove, add } = useCart();
+  const [removingIds, setRemovingIds] = useState<string[]>([]);
+  const removalTimers = useRef(new Map<string, ReturnType<typeof setTimeout>>());
+
+  useEffect(() => () => {
+    removalTimers.current.forEach((timer) => clearTimeout(timer));
+    removalTimers.current.clear();
+  }, []);
+
+  const removeWithUndo = (item: CartItem) => {
+    setRemovingIds((current) => [...current, item.id]);
+    const timer = setTimeout(() => {
+      remove(item.id);
+      removalTimers.current.delete(item.id);
+    }, 180);
+    removalTimers.current.set(item.id, timer);
+    toast(`${item.name} removed`, {
+      action: {
+        label: "Undo",
+        onClick: () => {
+          const pendingTimer = removalTimers.current.get(item.id);
+          if (pendingTimer) {
+            clearTimeout(pendingTimer);
+            removalTimers.current.delete(item.id);
+            setRemovingIds((current) => current.filter((id) => id !== item.id));
+          } else {
+            add(item, item.qty);
+          }
+        },
+      },
+      duration: 6000,
+    });
+  };
+
   return (
     <ul className={roomy ? "space-y-3" : "divide-y"}>
       {items.map((i) => {
@@ -13,7 +47,7 @@ export function CartItemList({ items, highlightId, roomy = false }: { items: Car
         return (
           <li
             key={i.id}
-            className={roomy ? `rounded-xl border bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-200 motion-reduce:transition-none sm:p-5 lg:p-6 ${isNew ? "border-brand ring-1 ring-brand" : ""}` : "py-4"}
+            className={roomy ? `max-h-[1000px] rounded-xl border bg-card p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-[max-height,opacity,transform,padding,margin] duration-200 ease-out motion-reduce:transition-none sm:p-5 lg:p-6 ${removingIds.includes(i.id) ? "max-h-0 -translate-x-2 scale-[0.98] overflow-hidden !m-0 !border-0 !p-0 opacity-0" : "opacity-100"} ${isNew ? "border-brand ring-1 ring-brand" : ""}` : "py-4"}
           >
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
@@ -23,7 +57,7 @@ export function CartItemList({ items, highlightId, roomy = false }: { items: Car
                   {i.price == null ? "Price to be confirmed before payment" : `${formatKES(i.price)}${i.details ? " per order" : " each"}`}
                 </p>
               </div>
-              <button onClick={() => { remove(i.id); toast(`${i.name} removed`, { action: { label: "Undo", onClick: () => add(i, i.qty) }, duration: 6000 }); }} aria-label={`Remove ${i.name}`} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-200 hover:bg-secondary hover:text-destructive active:scale-95 motion-reduce:transition-none">
+              <button onClick={() => removeWithUndo(i)} aria-label={`Remove ${i.name}`} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors duration-200 hover:bg-secondary hover:text-destructive active:scale-95 motion-reduce:transition-none">
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>
