@@ -181,6 +181,56 @@ describe("M-PESA checkout status feedback", () => {
     });
   });
 
+  it("shows free delivery for a KES 3,000 mixed printing and accessories order within 10 km", async () => {
+    const mixedItems: CartItem[] = [
+      { id: "svc-flyers-free-delivery", name: "Flyers", price: 2500, qty: 1,
+        printOrder: { serviceKey: "Posters & Flyers", state: { selected: {}, quantity: 100 } as any } },
+      { id: "123e4567-e89b-42d3-a456-426614174098", name: "Phone case", price: 500, qty: 1 },
+    ];
+    render(<CartProvider><MpesaStkCheckout items={mixedItems} /></CartProvider>);
+    fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Eligible Customer" } });
+    fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "eligible@example.com" } });
+    fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
+    fireEvent.click(screen.getByRole("button", { name: /Rider delivery Area-based rates/ }));
+    fireEvent.change(screen.getByLabelText("Area / zone *"), { target: { value: "westlands" } });
+    fireEvent.change(screen.getByLabelText("Specific place / apartment *"), { target: { value: "Westlands apartment" } });
+    expect(screen.getByText(/You've unlocked free Central Nairobi delivery!/)).toBeInTheDocument();
+    expect(screen.getByText(/No delivery fee will be charged/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
+    expect(screen.getByText("FREE (over KES 3,000 · within 10 km)")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay KES 2,700 via M-PESA STK" })).toBeEnabled();
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pay KES 2,700 via M-PESA STK" })); await Promise.resolve(); });
+    expect(mocks.initiate).toHaveBeenCalledWith({ data: expect.objectContaining({
+      fulfilmentMethod: "delivery", deliveryZone: "westlands",
+    }) });
+  });
+
+  it("keeps standard delivery fees for a KES 3,000 order beyond 10 km", async () => {
+    const mixedItems: CartItem[] = [
+      { id: "svc-flyers-far-delivery", name: "Flyers", price: 2500, qty: 1,
+        printOrder: { serviceKey: "Posters & Flyers", state: { selected: {}, quantity: 100 } as any } },
+      { id: "123e4567-e89b-42d3-a456-426614174097", name: "Phone case", price: 500, qty: 1 },
+    ];
+    render(<CartProvider><MpesaStkCheckout items={mixedItems} /></CartProvider>);
+    fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Far Customer" } });
+    fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "far@example.com" } });
+    fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
+    fireEvent.click(screen.getByRole("button", { name: /Rider delivery Area-based rates/ }));
+    fireEvent.change(screen.getByLabelText("Area / zone *"), { target: { value: "roysambu" } });
+    fireEvent.change(screen.getByLabelText("Specific place / apartment *"), { target: { value: "Roysambu apartment" } });
+    expect(screen.queryByText(/You've unlocked free Central Nairobi delivery!/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Delivery to Roysambu · 12 km: KES 465/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
+    expect(screen.getByText("KES 465")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Pay KES 3,465 via M-PESA STK" })).toBeEnabled();
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Pay KES 3,465 via M-PESA STK" })); await Promise.resolve(); });
+    expect(mocks.initiate).toHaveBeenCalledWith({ data: expect.objectContaining({
+      fulfilmentMethod: "delivery", deliveryZone: "roysambu",
+    }) });
+  });
+
   it("collects a destination town and parcel office for outside-Nairobi delivery", async () => {
     render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
     fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Upcountry Customer" } });
