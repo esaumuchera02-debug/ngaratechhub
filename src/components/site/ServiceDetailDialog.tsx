@@ -542,7 +542,8 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
             </label>
 
             <section className="mt-7 rounded-xl border bg-surface p-4" aria-label="Order summary">
-              <h2 className="text-sm font-semibold">Order summary</h2>
+              {onlineDiscountKes > 0 && <OnlinePrintingOffer compact />}
+              <h2 className="mt-3 text-sm font-semibold">Order summary</h2>
               <dl className="mt-3 space-y-2 text-sm">
                 <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Service</dt><dd className="text-right font-medium">{service.name}</dd></div>
                 {quote.unit !== undefined && (
