@@ -33,7 +33,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [checkoutSessionId, setCheckoutSessionId] = useState("");
-  const [requestFirstOrderDiscount, setRequestFirstOrderDiscount] = useState(false);
+  const [requestFirstOrderDiscount, setRequestFirstOrderDiscount] = useState(() => items.some((item) => !!item.printOrder || item.id.startsWith("svc-")));
   const [firstOrderDiscountUnavailable, setFirstOrderDiscountUnavailable] = useState(false);
   const [redeemLoyalty, setRedeemLoyalty] = useState(false);
   const [pointsToRedeem, setPointsToRedeem] = useState("0");
@@ -145,7 +145,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     !hasPrinting && requestFirstOrderDiscount && emailVerified && !firstOrderDiscountUnavailable
       ? Math.round(Math.round(merchandiseSubtotal) * 0.05)
       : 0;
-  const estimatedPrintingDiscountKes = onlinePrintingDiscountForCart(items);
+  const estimatedPrintingDiscountKes = hasPrinting && requestFirstOrderDiscount && emailVerified && !firstOrderDiscountUnavailable ? onlinePrintingDiscountForCart(items) : 0;
   const amountNeedsServerValidation =
     redeemLoyalty || (requestFirstOrderDiscount && !emailVerified);
   const qualifiesForFreeNairobiDeliveryForCart = deliveryMethod === "doorstep_rider" && qualifiesForFreeNairobiDelivery(deliveryZone, merchandiseSubtotal);
@@ -180,7 +180,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
 
   const confirmEmailCode = async () => {
     setVerifyingEmail(true); setMessage("");
-    try { const result = await verifyEmailCode({ data: { email, phone, sessionId: checkoutSessionId, code: emailCode } }); setVerificationToken(result.verificationToken); setEmailVerified(true); setFirstOrderDiscountUnavailable(!result.firstOrderDiscountEligible); if (!result.firstOrderDiscountEligible) { setRequestFirstOrderDiscount(false); setMessage(""); } else { setMessage("Email verified. Your 5% first-order offer is available."); } }
+    try { const result = await verifyEmailCode({ data: { email, phone, sessionId: checkoutSessionId, code: emailCode } }); const firstOfferEligible = hasPrinting ? result.firstPrintOrderDiscountEligible : result.firstOrderDiscountEligible; setVerificationToken(result.verificationToken); setEmailVerified(true); setFirstOrderDiscountUnavailable(!firstOfferEligible); if (!firstOfferEligible) { setRequestFirstOrderDiscount(false); setMessage(hasPrinting ? "This email or M-PESA number has already used a paid online print order offer." : "This email or M-PESA number has already used the first-order shop offer."); } else { setRequestFirstOrderDiscount(true); setMessage(hasPrinting ? "Email verified. Your 10% first online print order discount is available." : "Email verified. Your 5% first-order shop offer is available."); } }
     catch (error) { setMessage(error instanceof Error ? error.message : "Could not verify email."); }
     finally { setVerifyingEmail(false); }
   };
@@ -461,6 +461,11 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             </label>
             {firstOrderDiscountUnavailable && <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">You’ve already enjoyed your 5% first-order discount. Thank you for shopping with Ngara Tech Hub.</p>}
           </div>}
+          {hasPrinting && <div className="rounded-lg border border-emerald-300/70 bg-emerald-50 p-3 text-sm text-emerald-950 dark:border-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-100">
+            <p className="font-semibold">First-time online print order? Enjoy 10% off (up to KES 500) when you pay via M-PESA.</p>
+            <p className="mt-1 text-xs">We check your verified email and M-PESA number against previous paid online print orders. The offer is confirmed before the payment prompt.</p>
+            {firstOrderDiscountUnavailable && <p className="mt-2 text-xs font-medium">This first-print offer has already been used for this email or phone number.</p>}
+          </div>}
           <div className="space-y-3 border-t border-primary/20 bg-primary/[0.035] py-3 sm:rounded-lg sm:border sm:p-3">
             <label className="flex cursor-pointer items-start gap-3">
               <input type="checkbox" checked={redeemLoyalty} onChange={(event) => { setRedeemLoyalty(event.target.checked); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setEmailCode(""); setMessage(""); }} className="mt-1 h-4 w-4 accent-primary" />
@@ -482,8 +487,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             <h4 className="text-sm font-semibold">3. Pay with M-PESA</h4>
             <div className="space-y-1 text-sm">
               <div className="flex justify-between"><span>Items subtotal</span><strong>{formatKES(merchandiseSubtotal)}</strong></div>
-              {estimatedPrintingDiscountKes > 0 && <div className="flex justify-between font-semibold text-emerald-700 dark:text-emerald-400"><span>Online order discount (10%)</span><strong>−{formatKES(estimatedPrintingDiscountKes)}</strong></div>}{estimatedFirstOrderDiscountKes > 0 && <div className="flex justify-between text-primary"><span>Estimated first-order discount (5%)</span><strong>−{formatKES(estimatedFirstOrderDiscountKes)}</strong></div>}
-              {requestFirstOrderDiscount && !emailVerified && <p className="text-xs text-muted-foreground">Your 5% offer will be calculated after email verification.</p>}{hasPrinting && <p className="text-xs text-muted-foreground">10% discount applies automatically to eligible retail marketing prints only. Bulk printing and photocopying keep their existing volume rates.</p>}
+              {estimatedPrintingDiscountKes > 0 && <div className="flex justify-between font-semibold text-emerald-700 dark:text-emerald-400"><span>First online print order discount (10%)</span><strong>−{formatKES(estimatedPrintingDiscountKes)}</strong></div>}{estimatedFirstOrderDiscountKes > 0 && <div className="flex justify-between text-primary"><span>Estimated first-order shop discount (5%)</span><strong>−{formatKES(estimatedFirstOrderDiscountKes)}</strong></div>}
+              {requestFirstOrderDiscount && !emailVerified && <p className="text-xs text-muted-foreground">Your first-order offer will be calculated after email verification.</p>}{hasPrinting && <p className="text-xs text-muted-foreground">First-time online print customers save 10% on eligible retail marketing prints, up to KES 500. Bulk printing and photocopying keep their existing volume rates.</p>}
               {redeemLoyalty && <p className="text-xs text-muted-foreground">Your rewards balance and final redemption will be checked securely before the M-PESA prompt.</p>}
               {fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery · {isMatatuParcel ? "Matatu Stage Parcel" : selectedDeliveryArea?.label ?? "Select an area"}</span><strong>{isMatatuParcel ? formatKES(MATATU_PARCEL_DELIVERY_FEE_KES) : qualifiesForFreeNairobiDeliveryForCart ? "FREE (over KES 3,000 · within 10 km)" : selectedDeliveryRate ? formatKES(selectedDeliveryRate.feeKes) : "Select an area"}</strong></div>}
               <div className="flex justify-between border-t pt-2 font-semibold">
