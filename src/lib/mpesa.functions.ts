@@ -34,6 +34,8 @@ const checkoutInput = z.object({
   fulfilmentMethod: fulfilmentSchema.default("pickup"),
   deliveryZone: z.string().max(80).default(""),
   deliveryAddress: z.string().trim().max(250).optional().default(""),
+  deliveryTown: z.string().trim().max(100).optional().default(""),
+  deliveryCourier: z.string().trim().max(120).optional().default(""),
 });
 
 
@@ -480,9 +482,17 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     let distanceKm: number | null = null;
     let normalizedAddress: string | null = null;
     if (data.fulfilmentMethod === "delivery") {
-      normalizedAddress = data.deliveryAddress.trim();
-      if (!data.deliveryZone || normalizedAddress.length < 5) throw new Error("Choose a delivery area and enter a complete delivery address.");
       const selectedArea = getDeliveryArea(data.deliveryZone);
+      if (!data.deliveryZone || !selectedArea) throw new Error("Select a valid delivery estate or area.");
+      if (data.deliveryZone === "outside-nairobi") {
+        const town = data.deliveryTown.trim();
+        const courier = data.deliveryCourier.trim();
+        if (town.length < 2 || courier.length < 2) throw new Error("Enter your destination town and preferred courier or parcel office.");
+        normalizedAddress = `${town} — pickup at ${courier}`;
+      } else {
+        normalizedAddress = data.deliveryAddress.trim();
+        if (normalizedAddress.length < 5) throw new Error("Enter a complete delivery address.");
+      }
       const deliveryRate = calculateDeliveryFee(data.deliveryZone);
       if (!selectedArea || !deliveryRate) throw new Error("Select a valid delivery estate or area.");
       // Keep the existing KES 10,000 free-delivery offer for eligible accessory-only Nairobi orders.
