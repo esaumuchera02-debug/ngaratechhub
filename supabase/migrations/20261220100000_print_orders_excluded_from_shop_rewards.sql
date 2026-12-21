@@ -13,7 +13,7 @@ as $$
       when jsonb_typeof(line) = 'object'
         and line ? 'product_id'
         and coalesce(line->>'product_id', '') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
-        and coalesce(line->>'unit_price_kes', '') ~ '^[0-9]+(\\.[0-9]+)?$'
+        and coalesce(line->>'unit_price_kes', '') ~ '^[0-9]+([.][0-9]+)?$'
         and coalesce(line->>'quantity', '') ~ '^[0-9]+$'
       then greatest((line->>'unit_price_kes')::numeric, 0)
            * greatest((line->>'quantity')::numeric, 0)
