@@ -17,8 +17,7 @@ const itemSchema = z.array(z.object({ id: z.string().trim().min(1).max(120), qty
 })).min(1).max(30);
 const ONLINE_PRINT_ELIGIBLE_SERVICES = new Set([
   "Business Cards", "Posters & Flyers", "Stickers & Product Labels", "Water Bottle Labels",
-  "Banners", "Envelopes", "Certificates", "Letterheads", "Brochures",
-  "Corporate Printing & Branding", "Election & Campaign Printing",
+  "Banners", "Certificates", "Letterheads",
 ]);
 const ONLINE_PRINT_DISCOUNT_RATE = 0.10;
 const ONLINE_PRINT_DISCOUNT_CAP_KES = 500;
