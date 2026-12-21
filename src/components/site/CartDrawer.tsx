@@ -32,8 +32,8 @@ export function CartDrawer() {
             <div className="space-y-3 border-t p-4">
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>{formatKES(total)}</span></div>
-                {printingDiscount > 0 && <div className="flex justify-between font-semibold text-emerald-700 dark:text-emerald-400"><span>Online order discount (10%)</span><span>−{formatKES(printingDiscount)}</span></div>}
-                <div className="flex justify-between border-t pt-2"><span className="font-semibold">Estimated total before delivery</span><span className="font-extrabold">{formatKES(total - printingDiscount)}</span></div>
+                {printingDiscount > 0 && <p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">First online print order? You could save {formatKES(printingDiscount)} after verifying your email at checkout.</p>}
+                <div className="flex justify-between border-t pt-2"><span className="font-semibold">Estimated total before delivery</span><span className="font-extrabold">{formatKES(total)}</span></div>
               </div>
               <div className="grid gap-2">
                 {toShop ? (
