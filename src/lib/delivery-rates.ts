@@ -32,6 +32,7 @@ export const DELIVERY_AREAS: DeliveryArea[] = [
   { id: "ruiru", label: "Ruiru", distanceKm: 22, nairobi: true },
   { id: "rongai", label: "Rongai", distanceKm: 22, nairobi: true },
   { id: "syokimau", label: "Syokimau", distanceKm: 22, nairobi: true },
+  { id: "kitengela", label: "Kitengela", distanceKm: 30, nairobi: true },
   { id: "outside-nairobi", label: "Outside Nairobi (upcountry courier)", distanceKm: 0, nairobi: false },
 ];
 export const FREE_NAIROBI_DELIVERY_THRESHOLD_KES = 3_000;
