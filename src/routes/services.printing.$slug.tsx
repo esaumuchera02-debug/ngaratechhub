@@ -8,6 +8,7 @@ import { cardPrice } from "@/lib/service-details";
 import { pageHead, SITE_URL } from "@/lib/seo";
 import { serviceFaqs } from "@/lib/service-faqs";
 import { FindUsStrip } from "@/components/site/HomeExtras";
+import { OnlinePrintingOffer } from "@/lib/online-printing-offer";
 
 export const Route = createFileRoute("/services/printing/$slug")({
   loader: ({ params }) => {
@@ -94,6 +95,7 @@ function ServicePage() {
       <Link to="/services" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
         <ArrowLeft className="h-4 w-4" /> Back to Printing
       </Link>
+      {service.name !== "Phone Accessories" && <div className="mt-4"><OnlinePrintingOffer /></div>}
       <div className="mt-4 overflow-visible rounded-xl border bg-card">
         <ServiceOrderPage service={service} />
       </div>

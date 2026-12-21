@@ -11,6 +11,17 @@ const order = {
 };
 const payment = { amount_kes: 400, payment_method: "cash", payment_reference: "COUNTER-001" };
 
+describe("online printing discount on customer documents", () => {
+  it("prints the dedicated online printing discount on invoices and receipts", () => {
+    const discountedOrder = { ...order, online_printing_discount_kes: 350 };
+    const invoice = Buffer.from(createOrderPdf(discountedOrder, "invoice"), "latin1").toString("latin1");
+    const receipt = Buffer.from(createOrderPdf(discountedOrder, "receipt", payment), "latin1").toString("latin1");
+    expect(invoice).toContain("Online order discount");
+    expect(receipt).toContain("Online order discount");
+    expect(invoice).toContain("350");
+  });
+});
+
 describe("80mm receipt PDF", () => {
   it("embeds the Ngara Tech Hub logo as a grayscale image", () => {
     const bytes = createOrderPdf(order, "receipt", payment, "thermal");

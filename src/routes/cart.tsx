@@ -9,6 +9,7 @@ import { TrustBadges } from "@/components/site/TrustBadges";
 import { MpesaStkCheckout } from "@/components/site/MpesaStkCheckout";
 import { CartRecommendations } from "@/components/site/CartRecommendations";
 import { FreeDeliveryProgress } from "@/components/site/FreeDeliveryProgress";
+import { onlinePrintingDiscountForCart } from "@/lib/online-printing-offer";
 
 export const Route = createFileRoute("/cart")({
   head: () => {
@@ -29,9 +30,12 @@ function CartPage() {
   const { items, total, clear, lastAddedId, ready } = useCart();
   const toShop = !!lastAddedId && !lastAddedId.startsWith("svc-");
   const pending = items.some((i) => i.price == null || i.pending?.length);
-  const eligibleProductSubtotal = items.filter((item) => item.productId || !item.id.startsWith("svc-")).reduce((sum, item) => sum + (item.price ?? 0) * item.qty, 0);
-  const rewardPointsOnPayment = Math.floor(eligibleProductSubtotal / 100);
-  const nextRewardMilestone = (Math.floor(eligibleProductSubtotal / 100) + 1) * 100;
+  const printingDiscount = onlinePrintingDiscountForCart(items);
+  const hasPrinting = items.some((item) => !!item.printOrder || item.id.startsWith("svc-"));
+  const eligibleOrderSubtotal = items.reduce((sum, item) => sum + (item.price ?? 0) * item.qty, 0);
+  const estimatedRewardSpend = Math.max(0, eligibleOrderSubtotal - printingDiscount);
+  const rewardPointsOnPayment = Math.floor(estimatedRewardSpend / 100);
+  const nextRewardMilestone = (Math.floor(estimatedRewardSpend / 100) + 1) * 100;
   const checkoutRef = useRef<HTMLDivElement>(null);
   const [checkoutVisible, setCheckoutVisible] = useState(false);
 
@@ -92,7 +96,7 @@ function CartPage() {
           </div>
 
           <aside className="rounded-2xl border bg-card p-4 shadow-sm sm:p-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto" aria-label="Order summary">
-            <div className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5"><div className="rounded-lg border border-[#29AEEF]/35 bg-[#29AEEF]/10 p-3"><p className="text-xs font-extrabold uppercase tracking-wider text-primary">FIRST-ORDER OFFER</p><p className="mt-1 text-2xl font-black text-foreground">GET 5% OFF</p><p className="mt-1 text-xs text-muted-foreground">Optional: verify your email at checkout to claim 5% off your first eligible shop order.</p></div>{eligibleProductSubtotal > 0 && <div className="rounded-lg border border-border bg-muted/40 p-3"><div className="flex items-center justify-between gap-3"><p className="text-sm font-extrabold text-foreground">Ngara Rewards</p><span className="rounded-full bg-[#29AEEF] px-2.5 py-1 text-[11px] font-extrabold text-[#050505]">{rewardPointsOnPayment} pts on payment</span></div><p className="mt-1 text-xs text-muted-foreground">Earn 1 point for every KES 100 spent on eligible phone accessories.</p><div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${Math.min(100, (eligibleProductSubtotal % 100))}%` }} /></div><p className="mt-2 text-xs font-semibold text-foreground">{eligibleProductSubtotal % 100 === 0 ? `Add KES 100 to earn your next point.` : `Add ${formatKES(nextRewardMilestone - eligibleProductSubtotal)} to earn another point.`} <span className="font-normal text-muted-foreground">Use the same M-PESA number to collect your points.</span></p></div>}
+            <div className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5">{!hasPrinting && <div className="rounded-lg border border-[#29AEEF]/35 bg-[#29AEEF]/10 p-3"><p className="text-xs font-extrabold uppercase tracking-wider text-primary">FIRST-ORDER OFFER</p><p className="mt-1 text-2xl font-black text-foreground">GET 5% OFF</p><p className="mt-1 text-xs text-muted-foreground">Optional: verify your email at checkout to claim 5% off your first eligible shop order.</p></div>}{eligibleOrderSubtotal > 0 && <div className="rounded-lg border border-border bg-muted/40 p-3"><div className="flex items-center justify-between gap-3"><p className="text-sm font-extrabold text-foreground">Ngara Rewards</p><span className="rounded-full bg-[#29AEEF] px-2.5 py-1 text-[11px] font-extrabold text-[#050505]">{rewardPointsOnPayment} pts on payment</span></div><p className="mt-1 text-xs text-muted-foreground">Earn 1 point for every KES 100 spent on paid printing and shop orders.</p><div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${Math.min(100, (estimatedRewardSpend % 100))}%` }} /></div><p className="mt-2 text-xs font-semibold text-foreground">{estimatedRewardSpend % 100 === 0 ? `Add KES 100 to earn your next point.` : `Add ${formatKES(nextRewardMilestone - estimatedRewardSpend)} to earn another point.`} <span className="font-normal text-muted-foreground">Use the same M-PESA number to collect your points.</span></p></div>}
             <div className="flex items-center justify-between gap-3">
               <h2 className="text-lg font-bold tracking-tight">Order summary</h2>
               <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">{items.reduce((sum, item) => sum + item.qty, 0)} items</span>
@@ -111,6 +115,7 @@ function CartPage() {
                 <dt className="text-muted-foreground">{pending ? "Priced items subtotal" : "Subtotal"}</dt>
                 <dd className="font-medium">{formatKES(total)}</dd>
               </div>
+              {printingDiscount > 0 && <div className="flex justify-between gap-3 font-semibold text-emerald-700 dark:text-emerald-400"><dt>Online order discount (10%)</dt><dd>−{formatKES(printingDiscount)}</dd></div>}
               <div className="flex justify-between gap-3">
                 <dt className="text-muted-foreground">Delivery</dt>
                 <dd className="font-medium">Confirmed at checkout</dd>
@@ -118,10 +123,10 @@ function CartPage() {
             </dl>
             <div className="mt-3 flex items-end justify-between gap-3 rounded-lg bg-surface px-4 py-3">
               <div>
-                <p className="font-semibold">{pending ? "Estimated priced subtotal" : "Total"}</p>
+                <p className="font-semibold">{pending ? "Estimated priced subtotal" : "Total before delivery"}</p>
                 <p className="text-xs text-muted-foreground">{pending ? "Excludes items awaiting price or specification confirmation; final total is confirmed by our team." : "Final price confirmed before payment"}</p>
               </div>
-              <p className="whitespace-nowrap text-2xl font-extrabold tracking-tight">{formatKES(total)}</p>
+              <p className="whitespace-nowrap text-2xl font-extrabold tracking-tight text-emerald-700 dark:text-emerald-400">{formatKES(total - printingDiscount)}</p>
             </div>
             </div>
 
@@ -131,7 +136,7 @@ function CartPage() {
             <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Items subtotal</p>
-                <p className="truncate text-lg font-extrabold tabular-nums">{formatKES(total)}</p>
+                <p className="truncate text-lg font-extrabold tabular-nums">{formatKES(total - printingDiscount)}</p>
                 <p className="text-[10px] text-muted-foreground">{pending ? "Priced items only · TBC items excluded" : "Delivery added if selected"}</p>
               </div>
               <a href="#online-checkout" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#29AEEF] px-4 text-sm font-extrabold text-[#050505] shadow-sm hover:bg-[#1D9BD8]"><ArrowRight className="h-4 w-4" /> Proceed to Checkout</a>

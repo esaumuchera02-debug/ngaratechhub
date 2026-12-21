@@ -7,11 +7,13 @@ import { formatKES } from "@/lib/business";
 import { CartItemList } from "./CartItems";
 import { FreeDeliveryProgress } from "./FreeDeliveryProgress";
 import { CartRecommendations } from "./CartRecommendations";
+import { onlinePrintingDiscountForCart } from "@/lib/online-printing-offer";
 
 /** Slide-out cart (the main cart lives on the /cart page). */
 export function CartDrawer() {
   const { items, open, setOpen, total, clear, lastAddedId } = useCart();
   const toShop = !!lastAddedId && !lastAddedId.startsWith("svc-");
+  const printingDiscount = onlinePrintingDiscountForCart(items);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent side="bottom" className="flex h-[85dvh] max-h-[85dvh] w-full flex-col rounded-t-2xl px-0 sm:inset-y-0 sm:bottom-auto sm:left-auto sm:right-0 sm:h-full sm:max-h-full sm:w-full sm:max-w-md sm:rounded-none sm:border-l sm:border-t-0 sm:data-[state=open]:slide-in-from-right sm:data-[state=closed]:slide-out-to-right">
@@ -28,9 +30,10 @@ export function CartDrawer() {
               <CartRecommendations />
             </div>
             <div className="space-y-3 border-t p-4">
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Estimated total</span>
-                <span className="font-bold">{formatKES(total)}</span>
+              <div className="space-y-2 text-sm">
+                <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span>{formatKES(total)}</span></div>
+                {printingDiscount > 0 && <div className="flex justify-between font-semibold text-emerald-700 dark:text-emerald-400"><span>Online order discount (10%)</span><span>−{formatKES(printingDiscount)}</span></div>}
+                <div className="flex justify-between border-t pt-2"><span className="font-semibold">Estimated total before delivery</span><span className="font-extrabold">{formatKES(total - printingDiscount)}</span></div>
               </div>
               <div className="grid gap-2">
                 {toShop ? (
