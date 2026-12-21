@@ -51,7 +51,7 @@ begin
     return new;
   end if;
 
-  eligible_spend := least(public.eligible_order_reward_subtotal(new.items), greatest(coalesce(new.amount_kes, 0), 0));
+  eligible_spend := least(public.eligible_order_reward_subtotal(new.items), greatest(coalesce(new.amount_kes, 0) - coalesce(new.delivery_fee_kes, 0), 0));
   earned := floor(greatest(coalesce(eligible_spend, 0), 0) / 100.0)::integer;
 
   if earned > 0 and new.customer_email is not null then
