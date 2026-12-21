@@ -53,7 +53,7 @@ async function startPayment() {
         customerEmail: "test@example.com",
         privacyTermsAccepted: true,
         ageGuardianConfirmed: true,
-        requestPrintFirstOrderDiscount: true,
+        requestShopFirstOrderDiscount: true,
         verificationToken: "verified-token-for-test",
         sessionId: "123e4567-e89b-42d3-a456-426614174002",
         phone: "0712345678",
