@@ -10,13 +10,14 @@ import { cartWhatsAppMessage } from "@/lib/cart";
 import { formatKES, waLink } from "@/lib/business";
 import { useCart } from "@/lib/cart";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
-import { DELIVERY_AREAS, calculateDeliveryFee, getDeliveryArea, qualifiesForFreeNairobiDelivery } from "@/lib/delivery-rates";
+import { DELIVERY_AREAS, calculateDeliveryFee, getDeliveryArea, qualifiesForFreeNairobiDelivery, MATATU_PARCEL_DELIVERY_FEE_KES } from "@/lib/delivery-rates";
 import { supabase } from "@/integrations/supabase/client";
 import { onlinePrintingDiscountForCart } from "@/lib/online-printing-offer";
 
 type CheckoutState = { orderId: string; checkoutRequestId: string; retryToken: string; amountKes: number; deliveryFeeKes: number; deliveryFeeWaived: boolean; discountKes: number; onlinePrintingDiscountKes: number; loyaltyPointsRedeemed: number; distanceKm: number | null; phone: string } | null;
 type PaymentState = "idle" | "pending" | "paid" | "failed" | "cancelled";
 type Fulfilment = "pickup" | "delivery";
+type DeliveryMethod = "doorstep_rider" | "matatu_parcel";
 
 const POLL_INTERVAL_MS = 3000;
 const MAX_POLLS = 20;
@@ -46,6 +47,9 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const [deliveryStreet, setDeliveryStreet] = useState("");
   const [deliveryDirections, setDeliveryDirections] = useState("");
   const [deliveryZone, setDeliveryZone] = useState(() => initialPrintDelivery?.printOrder?.state.zone ?? "");
+  const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>(() => initialPrintDelivery?.printOrder?.state.deliveryMethod ?? "doorstep_rider");
+  const [parcelDestination, setParcelDestination] = useState(() => initialPrintDelivery?.printOrder?.state.parcelDestination ?? "");
+  const [parcelService, setParcelService] = useState(() => initialPrintDelivery?.printOrder?.state.parcelService ?? "");
   const [deliveryTown, setDeliveryTown] = useState(() => initialPrintDelivery?.printOrder?.state.deliveryTown ?? "");
   const [deliveryCourier, setDeliveryCourier] = useState(() => initialPrintDelivery?.printOrder?.state.deliveryCourier ?? "");
   const [etimsRequested, setEtimsRequested] = useState(false);
@@ -55,7 +59,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     ? `Specific place: ${deliveryStreet.trim()}${deliveryDirections.trim() ? `; Extra directions: ${deliveryDirections.trim()}` : ""}`
     : "";
   const isUpcountryDelivery = deliveryZone === "outside-nairobi";
-  const deliveryComplete = fulfilment !== "delivery" || (!!deliveryZone && (isUpcountryDelivery ? deliveryTown.trim().length >= 2 && deliveryCourier.trim().length >= 2 : deliveryAddress.length >= 5));
+  const isMatatuParcel = fulfilment === "delivery" && deliveryMethod === "matatu_parcel";
+  const deliveryComplete = fulfilment !== "delivery" || (!!deliveryZone && (isMatatuParcel ? parcelDestination.trim().length >= 2 && parcelService.trim().length >= 2 : isUpcountryDelivery ? deliveryTown.trim().length >= 2 && deliveryCourier.trim().length >= 2 : deliveryAddress.length >= 5));
   const [busy, setBusy] = useState(false);
   const [checking, setChecking] = useState(false);
   const [order, setOrder] = useState<CheckoutState>(null);
@@ -143,13 +148,14 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const estimatedPrintingDiscountKes = onlinePrintingDiscountForCart(items);
   const amountNeedsServerValidation =
     redeemLoyalty || (requestFirstOrderDiscount && !emailVerified);
-  const qualifiesForFreeNairobiDeliveryForCart = qualifiesForFreeNairobiDelivery(deliveryZone, merchandiseSubtotal);
+  const qualifiesForFreeNairobiDeliveryForCart = deliveryMethod === "doorstep_rider" && qualifiesForFreeNairobiDelivery(deliveryZone, merchandiseSubtotal);
   const selectedDeliveryRate = calculateDeliveryFee(deliveryZone);
+  const estimatedDeliveryFee = isMatatuParcel ? MATATU_PARCEL_DELIVERY_FEE_KES : qualifiesForFreeNairobiDeliveryForCart ? 0 : selectedDeliveryRate?.feeKes ?? 0;
   const selectedDeliveryArea = getDeliveryArea(deliveryZone);
   const estimatedAmountAfterFirstOrderDiscount = Math.max(
     0,
     Math.round(merchandiseSubtotal) - estimatedFirstOrderDiscountKes - estimatedPrintingDiscountKes +
-      (fulfilment === "delivery" && !qualifiesForFreeNairobiDeliveryForCart ? (calculateDeliveryFee(deliveryZone)?.feeKes ?? 0) : 0),
+      (fulfilment === "delivery" ? estimatedDeliveryFee : 0),
   );
   const eligible = items.length > 0 && items.every((item) =>
     (item.printOrder || cartProductId(item) !== null) && item.price != null && !item.pending?.length
@@ -183,7 +189,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     event.preventDefault();
     if ((requestFirstOrderDiscount || redeemLoyalty) && (!emailVerified || !verificationToken)) { setMessage("Verify your email to use Ngara Rewards or claim the first-order discount."); return; }
     if (!deliveryComplete) {
-      setMessage(isUpcountryDelivery ? "Enter your destination town and preferred courier or parcel office." : "Choose a delivery area and enter a complete delivery address.");
+      setMessage(isMatatuParcel ? "Enter the destination town / stage and preferred SACCO or matatu service." : isUpcountryDelivery ? "Enter your destination town and preferred courier or parcel office." : "Choose a delivery area and enter a complete delivery address.");
       return;
     }
     if (etimsRequested && (!etimsCompanyName.trim() || !/^[A-Z]\d{9}[A-Z]$/.test(etimsKraPin.trim().toUpperCase()))) {
@@ -219,7 +225,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           phone,
           items: items.map((item) => ({ id: item.printOrder ? item.id : cartProductId(item)!, qty: item.qty, ...(item.printOrder ? { printOrder: item.printOrder, clientQuoteKes: item.price } : {}), phoneModel: item.details?.find((detail) => detail.startsWith("Phone model:"))?.slice("Phone model:".length).trim() ?? "", colour: item.details?.find((detail) => detail.startsWith("Colour:"))?.slice("Colour:".length).trim() ?? "" })),
           fulfilmentMethod: fulfilment,
-          ...(fulfilment === "delivery" ? { deliveryZone, deliveryAddress, ...(isUpcountryDelivery ? { deliveryTown: deliveryTown.trim(), deliveryCourier: deliveryCourier.trim() } : {}) } : { deliveryAddress: "" }),
+          ...(fulfilment === "delivery" ? { deliveryZone, deliveryMethod, deliveryAddress: isMatatuParcel ? "" : deliveryAddress, ...(isMatatuParcel ? { parcelDestination: parcelDestination.trim(), parcelService: parcelService.trim() } : isUpcountryDelivery ? { deliveryTown: deliveryTown.trim(), deliveryCourier: deliveryCourier.trim() } : {}) } : { deliveryAddress: "" }),
         },
       });
       setOrder({ orderId: result.orderId, checkoutRequestId: result.checkoutRequestId, retryToken: result.retryToken, amountKes: result.amountKes, deliveryFeeKes: result.deliveryFeeKes, deliveryFeeWaived: result.deliveryFeeWaived === true, discountKes: result.discountKes, onlinePrintingDiscountKes: result.onlinePrintingDiscountKes ?? 0, loyaltyPointsRedeemed: result.loyaltyPointsRedeemed ?? 0, distanceKm: result.distanceKm, phone: normalizeKenyanPhone(phone) });
@@ -363,17 +369,39 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           {fulfilment === "delivery" && <div className="space-y-3 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <div>
               <p className="flex items-center text-sm font-semibold"><MapPin className="mr-1 h-4 w-4" /> Delivery location</p>
-              <p className="mt-1 text-xs text-muted-foreground">{isUpcountryDelivery ? "Upcountry parcels are sent from Nairobi via courier or bus parcel service. Provide your destination town and preferred parcel pickup point." : "Choose your area, then enter the specific building, apartment or place. Extra directions are optional."}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{isMatatuParcel ? "Your order travels by matatu parcel. Enter the destination town / stage and the SACCO or matatu service you prefer; collect at that stage." : isUpcountryDelivery ? "Upcountry courier routes keep their standard calculated fee. Provide your destination town and preferred courier / parcel office." : "Choose your area, then enter the specific building, apartment or place. Extra directions are optional."}</p>
             </div>
+            {!isUpcountryDelivery && (selectedDeliveryArea?.distanceKm ?? 0) > 10 && <fieldset className="space-y-2">
+              <legend className="text-sm font-semibold">Delivery option</legend>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => setDeliveryMethod("doorstep_rider")} aria-pressed={deliveryMethod === "doorstep_rider"} className={`rounded-lg border p-3 text-left ${deliveryMethod === "doorstep_rider" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
+                  <Truck className="mb-2 h-5 w-5 text-primary" /><span className="block text-sm font-semibold">Direct Doorstep Rider</span><span className="mt-1 block text-xs text-muted-foreground">Road-distance rate · free within 10 km on KES 3,000+ orders</span>
+                </button>
+                <button type="button" onClick={() => setDeliveryMethod("matatu_parcel")} aria-pressed={deliveryMethod === "matatu_parcel"} className={`rounded-lg border p-3 text-left ${deliveryMethod === "matatu_parcel" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
+                  <Store className="mb-2 h-5 w-5 text-primary" /><span className="block text-sm font-semibold">Matatu Stage Parcel</span><span className="mt-1 block text-xs text-muted-foreground">Flat KES 200 · outer Nairobi / satellite towns</span>
+                </button>
+              </div>
+            </fieldset>}
             <div className="space-y-1.5">
               <Label htmlFor="delivery-zone">Area / zone *</Label>
-              <select id="delivery-zone" value={deliveryZone} onChange={(event) => { setDeliveryZone(event.target.value); }} required className="h-12 w-full rounded-md border border-input bg-background px-4 text-sm">
+              <select id="delivery-zone" value={deliveryZone} onChange={(event) => { const nextZone = event.target.value; setDeliveryZone(nextZone); if (nextZone === "outside-nairobi" || (getDeliveryArea(nextZone)?.distanceKm ?? 0) <= 10) setDeliveryMethod("doorstep_rider"); }} required className="h-12 w-full rounded-md border border-input bg-background px-4 text-sm">
                 <option value="">Select your estate / area</option>
                 {DELIVERY_AREAS.map((area) => { const rate = calculateDeliveryFee(area.id)!; return <option key={area.id} value={area.id}>{area.label}{rate.distanceKm !== null ? " · " + rate.distanceKm + " km" : ""} · {formatKES(rate.feeKes)}</option>; })}
               </select>
             </div>
             <div className="space-y-1.5">
-              {isUpcountryDelivery ? (
+              {isMatatuParcel ? (
+                <>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="parcel-destination">Destination town / stage *</Label>
+                    <Input id="parcel-destination" placeholder="e.g. Ruiru Town — Super Metro Stage" value={parcelDestination} onChange={(event) => setParcelDestination(event.target.value)} maxLength={100} required className="h-12 px-4" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="parcel-service">Preferred SACCO / matatu service *</Label>
+                    <Input id="parcel-service" placeholder="e.g. Super Metro, Embassava, KBS" value={parcelService} onChange={(event) => setParcelService(event.target.value)} maxLength={120} required className="h-12 px-4" />
+                  </div>
+                </>
+              ) : isUpcountryDelivery ? (
                 <>
                   <div className="space-y-1.5">
                     <Label htmlFor="delivery-town">Destination town / city *</Label>
@@ -396,7 +424,9 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
                 </div>
               )}
             </div>
-            {qualifiesForFreeNairobiDeliveryForCart ? (
+            {isMatatuParcel ? (
+              <div className="rounded-md border border-primary/20 bg-primary/5 p-3 text-xs"><p className="font-semibold text-foreground">Matatu Stage Parcel: {formatKES(MATATU_PARCEL_DELIVERY_FEE_KES)}</p><p className="mt-1 text-muted-foreground">Flat fee. Your parcel will be sent to the stage / SACCO you specified. Free doorstep delivery does not apply to parcel service.</p></div>
+            ) : qualifiesForFreeNairobiDeliveryForCart ? (
               <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5 p-3 text-xs">
                 <p className="font-semibold text-emerald-700 dark:text-emerald-400">You've unlocked free Nairobi delivery!</p>
                 <p className="mt-1 text-muted-foreground">Your combined printing and shop subtotal is at least KES 3,000 and this destination is within 10 km of Highlands Plaza, Ngara. No delivery fee will be charged.</p>
@@ -421,7 +451,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               <span className="font-semibold">{fulfilment === "pickup" ? "Shop pickup" : isUpcountryDelivery ? "Outside Nairobi · courier / bus parcel" : "Rider delivery"}</span>
               <button type="button" onClick={() => setCheckoutStep(2)} className="text-xs font-semibold text-primary">Change</button>
             </div>
-            {fulfilment === "delivery" && <p className="rounded-lg border bg-muted/30 p-3 text-xs text-muted-foreground">{isUpcountryDelivery ? `Destination: ${deliveryTown.trim()} · Parcel office: ${deliveryCourier.trim()}` : `Delivery location: ${deliveryAddress}`}</p>}
+            {fulfilment === "delivery" && <p className="rounded-lg border bg-muted/30 p-3 text-xs text-muted-foreground">{isMatatuParcel ? `Matatu parcel: ${parcelDestination.trim()} · Preferred service: ${parcelService.trim()}` : isUpcountryDelivery ? `Destination: ${deliveryTown.trim()} · Parcel office: ${deliveryCourier.trim()}` : `Delivery location: ${deliveryAddress}`}</p>}
             {!hasPrinting && <div className="space-y-3 border-t py-3 sm:rounded-lg sm:border sm:p-3">
             <label className="flex cursor-pointer items-start gap-3">
               <input type="checkbox" checked={requestFirstOrderDiscount} disabled={firstOrderDiscountUnavailable}
@@ -455,7 +485,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               {estimatedPrintingDiscountKes > 0 && <div className="flex justify-between font-semibold text-emerald-700 dark:text-emerald-400"><span>Online order discount (10%)</span><strong>−{formatKES(estimatedPrintingDiscountKes)}</strong></div>}{estimatedFirstOrderDiscountKes > 0 && <div className="flex justify-between text-primary"><span>Estimated first-order discount (5%)</span><strong>−{formatKES(estimatedFirstOrderDiscountKes)}</strong></div>}
               {requestFirstOrderDiscount && !emailVerified && <p className="text-xs text-muted-foreground">Your 5% offer will be calculated after email verification.</p>}{hasPrinting && <p className="text-xs text-muted-foreground">10% discount applies automatically to eligible retail marketing prints only. Bulk printing and photocopying keep their existing volume rates.</p>}
               {redeemLoyalty && <p className="text-xs text-muted-foreground">Your rewards balance and final redemption will be checked securely before the M-PESA prompt.</p>}
-              {fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery{selectedDeliveryArea ? " · " + selectedDeliveryArea.label : ""}</span><strong>{qualifiesForFreeNairobiDeliveryForCart ? "FREE (over KES 3,000 · within 10 km)" : selectedDeliveryRate ? formatKES(selectedDeliveryRate.feeKes) : "Select an area"}</strong></div>}
+              {fulfilment === "delivery" && <div className="flex justify-between"><span>Delivery · {isMatatuParcel ? "Matatu Stage Parcel" : selectedDeliveryArea?.label ?? "Select an area"}</span><strong>{isMatatuParcel ? formatKES(MATATU_PARCEL_DELIVERY_FEE_KES) : qualifiesForFreeNairobiDeliveryForCart ? "FREE (over KES 3,000 · within 10 km)" : selectedDeliveryRate ? formatKES(selectedDeliveryRate.feeKes) : "Select an area"}</strong></div>}
               <div className="flex justify-between border-t pt-2 font-semibold">
                 <span>{amountNeedsServerValidation ? "Amount to pay" : estimatedFirstOrderDiscountKes > 0 ? "Estimated amount to pay" : "Amount to pay now"}</span>
                 <strong>{amountNeedsServerValidation ? "Confirmed before M-PESA prompt" : formatKES(estimatedAmountAfterFirstOrderDiscount)}</strong>
@@ -485,7 +515,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             {busy ? "Sending STK Push…" : redeemLoyalty || (requestFirstOrderDiscount && !emailVerified) ? "Continue to M-PESA payment" : "Pay " + formatKES(estimatedAmountAfterFirstOrderDiscount) + " via M-PESA STK"}
           </Button>
           <p className="text-center text-xs leading-relaxed text-muted-foreground">By completing your payment, you agree to our <a href="/terms" className="font-semibold underline underline-offset-2">Terms of Service</a> and <a href="/privacy" className="font-semibold underline underline-offset-2">Privacy Policy</a>, and confirm you are 18 or older.</p>
-          <p className="text-xs text-muted-foreground">The server independently rechecks product prices, stock and the selected delivery fee before requesting payment. Nairobi delivery is KES 150 for the first 3 km, then KES 35 per additional kilometre; upcountry courier delivery is KES 400 flat. Your order is marked paid only after Safaricom verifies the transaction.</p>
+          <p className="text-xs text-muted-foreground">The server independently rechecks product prices, stock and delivery fees before requesting payment. Doorstep rider delivery is KES 150 for the first 3 km, then KES 35 per additional kilometre; Matatu Stage Parcel is KES 200 flat; upcountry courier delivery remains KES 400 flat. Your order is marked paid only after Safaricom verifies the transaction.</p>
           
             <Button type="button" variant="outline" onClick={() => setCheckoutStep(2)} className="h-12 w-full">Back to delivery</Button>
           </div>}

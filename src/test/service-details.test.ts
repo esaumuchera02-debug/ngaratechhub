@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
-  DELIVERY_ZONES, SERVICE_DETAILS, TURNAROUND, buildOrderMessage, cardPrice, quoteOrder, priceList, startingPrice, turnaroundAllowed, unitPrice, bulkPrintRate,
+  DELIVERY_ZONES, SERVICE_DETAILS, TURNAROUND, buildOrderMessage, orderDetails, cardPrice, quoteOrder, priceList, startingPrice, turnaroundAllowed, unitPrice, bulkPrintRate,
   type ServiceDetail, BULK_MIN_PAGES, documentPages, bulkOrderValid,
 } from "@/lib/service-details";
 import { cartWhatsAppMessage, refreshConfiguredPrintItem } from "@/lib/cart";
@@ -12,6 +12,19 @@ function get(name: string): ServiceDetail {
   return x;
 }
 const base = (d: ServiceDetail) => Object.fromEntries(d.options.map((g) => [g.label, g.choices[0]?.label ?? ""]));
+
+describe("print calculator delivery choices", () => {
+  it("includes Matatu Stage Parcel fee and handoff details in the calculator order summary", () => {
+    const d = get("Business Cards");
+    const details = orderDetails(d, {
+      selected: base(d), quantity: 100, zone: "ruiru", deliveryMethod: "matatu_parcel",
+      parcelDestination: "Ruiru Town — Super Metro Stage", parcelService: "Super Metro",
+    });
+    expect(details).toContain("Delivery: Ruiru · Matatu Stage Parcel (KES 200)");
+    expect(details).toContain("Matatu parcel destination / stage: Ruiru Town — Super Metro Stage");
+    expect(details).toContain("Preferred SACCO / matatu service: Super Metro");
+  });
+});
 
 describe("bulk document minimum", () => {
   it("requires at least 200 total pages for both bulk services", () => {

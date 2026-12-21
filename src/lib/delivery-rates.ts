@@ -32,11 +32,13 @@ export const DELIVERY_AREAS: DeliveryArea[] = [
   { id: "ruiru", label: "Ruiru", distanceKm: 22, nairobi: true },
   { id: "rongai", label: "Rongai", distanceKm: 22, nairobi: true },
   { id: "syokimau", label: "Syokimau", distanceKm: 22, nairobi: true },
+  { id: "kitengela", label: "Kitengela", distanceKm: 30, nairobi: true },
   { id: "outside-nairobi", label: "Outside Nairobi (upcountry courier)", distanceKm: 0, nairobi: false },
 ];
 export const FREE_NAIROBI_DELIVERY_THRESHOLD_KES = 3_000;
 export const FREE_NAIROBI_DELIVERY_MAX_DISTANCE_KM = 10;
 export const OUTSIDE_NAIROBI_DELIVERY_FEE_KES = 400;
+export const MATATU_PARCEL_DELIVERY_FEE_KES = 200;
 export const DELIVERY_BASE_FEE_KES = 150;
 export const DELIVERY_BASE_DISTANCE_KM = 3;
 export const DELIVERY_PER_KM_KES = 35;
