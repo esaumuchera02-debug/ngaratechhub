@@ -63,7 +63,7 @@ export const turnaroundRule = (t: Turnaround) => (t.rate === 0 ? "No extra" : `+
 /** Item value the turnaround percentage applies to: printing + binding, before design and delivery. */
 export function itemValue(d: ServiceDetail, s: OrderState): number | undefined {
   const quantity = orderQuantity(d, s);
-  const unit = d.documents ? bulkPrintRate(quantity, (s.selected["Print colour"] ?? s.selected["Copy colour"] ?? "Black & white") as "Black & white" | "Colour", (s.selected["Print sides"] ?? "Single-sided") as "Single-sided" | "Double-sided") : d.customSize ? stickerPricing(s.size).unitPrice : unitPrice(d, s.selected);
+  const unit = d.documents ? bulkPrintRate(quantity, (s.selected["Print colour"] ?? s.selected["Copy colour"] ?? "Black & white") as "Black & white" | "Colour", (s.selected["Print sides"] ?? "Single-sided") as "Single-sided" | "Double-sided") : d.customSize ? undefined : unitPrice(d, s.selected);
   if (unit === undefined) return undefined;
   let v = unit * quantity;
   if (d.binding && s.binding && s.binding !== d.binding[0]?.label) {
@@ -233,16 +233,16 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     printJob: true,
   },
   "Stickers & Product Labels": {
-    about: "Custom-cut stickers and product labels from KES 3 per piece. Larger sizes cost more; material and finishing may affect the final quote.",
-    price: 3, unit: "piece", units: "pieces",
+    about: "We print stickers and labels of all sizes and shapes. Whether you need product labels, thank you stickers, logo stickers, or delivery stickers, we make them for you, fast and at low prices. Order today, ready tomorrow, once your artwork is approved. We print kiss-cut labels of any shape and size, and we deliver to all counties in Kenya.",
+    unit: "piece", units: "pieces",
     options: [
       { label: "Type", choices: [{ label: "Stickers" }, { label: "Product labels" }, { label: "Water bottle labels" }] },
-      { label: "Finishing", choices: [{ label: "Matte" }, { label: "Gloss" }, { label: "Water-resistant" }, { label: "Not sure — advise me" }] },
     ],
     quantities: [50, 100, 250, 500, 1000],
-    includes: ["KES 3 minimum selling price per sticker", "Larger sticker sizes cost more", "Water-resistant options for bottles"],
+    includes: ["Printed on TicTac sticker paper", "KES 18 per A4 sheet", "Matte or glossy lamination available for an additional KES 1 per A4 sheet", "Kiss-cut labels in custom shapes and sizes", "Ready tomorrow after artwork approval"],
     printJob: true,
     customSize: true,
+    hideCardPrice: true,
   },
   "Posters & Flyers": {
     about: "Eye-catching flyers and posters for events, promotions, churches and announcements.",
@@ -310,20 +310,21 @@ export function bulkPrintRate(quantity: number, colour: "Black & white" | "Colou
   return getBulkRate(quantity, colour === "Colour" ? "colour" : "bw", sides === "Double-sided" ? 2 : 1);
 }
 
-/** Sticker production pricing: KES 30 per A4 sheet, with a KES 3 minimum selling price per piece. */
-export const STICKER_A4_SHEET_PRICE = 30;
-export const STICKER_MINIMUM_UNIT_PRICE = 3;
-export function stickerPricing(size?: string): { piecesPerSheet: number; unitPrice?: number } {
+/** Sticker production pricing: KES 18 per A4 sheet of TicTac sticker paper. */
+export const STICKER_A4_SHEET_PRICE = 18;
+export const STICKER_LAMINATION_FEE = 1;
+export function stickerPricing(size?: string, quantity = 1): { piecesPerSheet: number; sheets: number; unitPrice?: number } {
   const match = size?.match(/^\s*(\d+(?:\.\d+)?)\s*[×xX]\s*(\d+(?:\.\d+)?)\s*cm\s*$/);
-  if (!match) return { piecesPerSheet: 0 };
+  if (!match) return { piecesPerSheet: 0, sheets: 0 };
   const width = Number(match[1]);
   const height = Number(match[2]);
-  if (!(width > 0 && height > 0)) return { piecesPerSheet: 0 };
+  if (!(width > 0 && height > 0)) return { piecesPerSheet: 0, sheets: 0 };
   const normal = Math.floor(21 / width) * Math.floor(29.7 / height);
   const rotated = Math.floor(21 / height) * Math.floor(29.7 / width);
   const piecesPerSheet = Math.max(normal, rotated);
-  if (!piecesPerSheet) return { piecesPerSheet: 0 };
-  return { piecesPerSheet, unitPrice: Math.max(STICKER_MINIMUM_UNIT_PRICE, STICKER_A4_SHEET_PRICE / piecesPerSheet) };
+  if (!piecesPerSheet) return { piecesPerSheet: 0, sheets: 0 };
+  const sheets = Math.ceil(Math.max(1, quantity) / piecesPerSheet);
+  return { piecesPerSheet, sheets, unitPrice: STICKER_A4_SHEET_PRICE / piecesPerSheet };
 }
 /** Unit price for the current selection: a priced choice wins, else the base price. */
 export function unitPrice(d: ServiceDetail, selected: Record<string, string>): number | undefined {
@@ -354,6 +355,8 @@ export type OrderState = {
   size?: string | undefined;
   /** "Laminate it too" add-on chosen. */
   laminate?: boolean | undefined;
+  /** Sticker lamination finish; charged per A4 production sheet. */
+  stickerLamination?: "None" | "Matte" | "Glossy" | undefined;
   /** Sheets to laminate; defaults to the order quantity. */
   laminatedSheets?: number | undefined;
   /** Bulk jobs: each document's pages per copy and number of copies. */
@@ -381,11 +384,21 @@ const fmt = (n: number) => `KES ${n.toLocaleString("en-KE")}`;
 export function quoteOrder(d: ServiceDetail, s: OrderState): Quote {
   const lines: QuoteLine[] = [];
   const q = orderQuantity(d, s);
-  const unit = d.documents ? bulkPrintRate(q, (s.selected["Print colour"] ?? s.selected["Copy colour"] ?? "Black & white") as "Black & white" | "Colour", (s.selected["Print sides"] ?? "Single-sided") as "Single-sided" | "Double-sided") : d.customSize ? stickerPricing(s.size).unitPrice : unitPrice(d, s.selected);
+  const unit = d.documents ? bulkPrintRate(q, (s.selected["Print colour"] ?? s.selected["Copy colour"] ?? "Black & white") as "Black & white" | "Colour", (s.selected["Print sides"] ?? "Single-sided") as "Single-sided" | "Double-sided") : d.customSize ? undefined : unitPrice(d, s.selected);
   const quantityLabel = `${q.toLocaleString("en-KE")} ${d.documents ? "printed sides" : q === 1 ? d.unit : d.units}`;
-  const stickerLayout = d.customSize ? stickerPricing(s.size) : undefined;
-  lines.push({ label: unit !== undefined ? `${quantityLabel} × ${fmt(unit)}` : quantityLabel, amount: unit !== undefined ? unit * q : undefined });
-  // A4 sheet-layout details stay internal and are not shown in the customer quote.
+  if (d.customSize) {
+    const sticker = stickerPricing(s.size, q);
+    if (!sticker.piecesPerSheet) {
+      lines.push({ label: quantityLabel });
+    } else {
+      lines.push({ label: `TicTac sticker paper — ${sticker.sheets} A4 ${sticker.sheets === 1 ? "sheet" : "sheets"} × ${fmt(STICKER_A4_SHEET_PRICE)}`, amount: sticker.sheets * STICKER_A4_SHEET_PRICE });
+      if (s.stickerLamination && s.stickerLamination !== "None") {
+        lines.push({ label: `${s.stickerLamination} lamination — ${sticker.sheets} A4 ${sticker.sheets === 1 ? "sheet" : "sheets"} × ${fmt(STICKER_LAMINATION_FEE)}`, amount: sticker.sheets * STICKER_LAMINATION_FEE });
+      }
+    }
+  } else {
+    lines.push({ label: unit !== undefined ? `${quantityLabel} × ${fmt(unit)}` : quantityLabel, amount: unit !== undefined ? unit * q : undefined });
+  }
 
   if (d.binding && s.binding && s.binding !== d.binding[0]?.label) {
     const b = d.binding.find((x) => x.label === s.binding);
@@ -417,8 +430,8 @@ export function orderDetails(d: ServiceDetail, s: OrderState): string[] {
   if (d.documents && s.documents?.length) out.unshift(...s.documents.map((x, i) => `Document ${i + 1}: ${x.pages} ${x.pages === 1 ? "page" : "pages"} × ${x.copies} ${x.copies === 1 ? "copy" : "copies"}`));
   if (d.customSize) {
     out.unshift(`Size: ${s.size?.trim() || "not sure — please advise"}`);
-    const pricing = stickerPricing(s.size);
-    // Keep the internal A4 sheet-layout calculation out of the customer-facing WhatsApp message.
+    out.push("Material: TicTac sticker paper");
+    if (s.stickerLamination && s.stickerLamination !== "None") out.push(`Lamination: ${s.stickerLamination}`);
   }
   if (d.binding && s.binding && s.binding !== d.binding[0]?.label) out.push(`Binding: ${s.binding} (${Math.max(1, s.boundCopies ?? 1)} bound ${(s.boundCopies ?? 1) === 1 ? "copy" : "copies"})`);
   if (d.laminate && s.laminate) out.push(`Lamination: ${d.laminate.label} × ${laminatedSheets(s).toLocaleString("en-KE")} ${laminatedSheets(s) === 1 ? "sheet" : "sheets"}`);
