@@ -234,7 +234,10 @@ export const verifyCheckoutEmailCode = createServerFn({ method: "POST" })
       }
       throw new Error("That verification code is incorrect. Please try again.");
     }
-    const firstOrderDiscountEligible = !(await hasPreviousPaidOrder(supabaseAdmin, email, phone));
+    const [firstOrderDiscountEligible, firstPrintOrderDiscountEligible] = await Promise.all([
+      hasPreviousPaidOrder(supabaseAdmin, email, phone).then((previous) => !previous),
+      hasPreviousPaidPrintOrder(supabaseAdmin, email, phone).then((previous) => !previous),
+    ]);
     const { data: consumedCode } = await (supabaseAdmin as any).from("checkout_email_verifications")
       .delete().eq("email", email).eq("session_hash", sessionHash).eq("code_hash", record.code_hash)
       .select("email").maybeSingle();
@@ -245,8 +248,32 @@ export const verifyCheckoutEmailCode = createServerFn({ method: "POST" })
       token_hash: tokenHash, email, phone, session_hash: sessionHash, expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
     });
     if (tokenError) throw new Error("We couldn't complete email verification. Please request a new code.");
-    return { verificationToken, firstOrderDiscountEligible };
+    return { verificationToken, firstOrderDiscountEligible, firstPrintOrderDiscountEligible };
   });
+
+async function hasPreviousPaidPrintOrder(supabaseAdmin: any, email: string, phone: string) {
+  const [emailPaid, phonePaid, emailPending, phonePending] = await Promise.all([
+    supabaseAdmin.from("orders").select("items").not("paid_at", "is", null).eq("payment_method", "mpesa").ilike("customer_email", email).limit(1000),
+    supabaseAdmin.from("orders").select("items").not("paid_at", "is", null).eq("payment_method", "mpesa").eq("customer_phone", phone).limit(1000),
+    supabaseAdmin.from("orders").select("id").eq("status", "pending_payment").gt("online_printing_discount_kes", 0).ilike("customer_email", email).limit(1),
+    supabaseAdmin.from("orders").select("id").eq("status", "pending_payment").gt("online_printing_discount_kes", 0).eq("customer_phone", phone).limit(1),
+  ]);
+  const errors = [emailPaid, phonePaid, emailPending, phonePending].filter((result) => result.error);
+  if (errors.length) {
+    console.error("[CHECKOUT] Could not verify first online print order eligibility", {
+      errorCodes: errors.map((result) => result.error?.code ?? "unknown"),
+    });
+    throw new Error("We couldn't verify first online print order eligibility. Please try again.");
+  }
+  const hasPaidPrintOrder = [emailPaid, phonePaid].some((result) =>
+    (result.data ?? []).some((order: any) =>
+      Array.isArray(order.items) && order.items.some((line: any) =>
+        typeof line?.service_key === "string" && line.service_key.length > 0
+      )
+    )
+  );
+  return hasPaidPrintOrder || (emailPending.data?.length ?? 0) > 0 || (phonePending.data?.length ?? 0) > 0;
+}
 
 async function hasPreviousPaidOrder(supabaseAdmin: any, email: string, phone: string) {
   const [emailPaid, phonePaid, emailPendingDiscount, phonePendingDiscount] = await Promise.all([
@@ -486,10 +513,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       "service_key" in item && item.service_key && ONLINE_PRINT_ELIGIBLE_SERVICES.has(item.service_key)
         ? sum + Math.round(item.unit_price_kes * 100) / 100 * item.quantity
         : sum, 0);
-    const onlinePrintingDiscountKes = Math.min(
-      ONLINE_PRINT_DISCOUNT_CAP_KES,
-      Math.round(eligibleRetailPrintingSubtotal * ONLINE_PRINT_DISCOUNT_RATE),
-    );
+    let onlinePrintingDiscountKes = 0;
     if (!Number.isSafeInteger(Math.round(subtotal)) || subtotal < 1 || subtotal > 250000) {
       throw new Error("The order total is outside the supported M-PESA payment range.");
     }
@@ -526,13 +550,20 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
         deliveryFeeKes = deliveryFeeWaived ? 0 : deliveryRate.feeKes;
       }
     }
-    // Apply the 5% promotion only to a customer's first successfully paid order.
-    // Match by either email or M-PESA phone so changing one contact detail does not repeat it.
-    const returningCustomer = data.requestFirstOrderDiscount
+    // Printing gets a one-time 10% first-online-print-order offer; accessory-only
+    // orders retain the separate 5% first-shop-order offer. Match both contacts.
+    const hasPrintingOrder = printItems.length > 0;
+    const returningCustomer = data.requestFirstOrderDiscount && !hasPrintingOrder
       ? await hasPreviousPaidOrder(supabaseAdmin, email, phone)
       : true;
-    let discountKes = data.requestFirstOrderDiscount && !returningCustomer
+    const returningPrintCustomer = data.requestFirstOrderDiscount && hasPrintingOrder
+      ? await hasPreviousPaidPrintOrder(supabaseAdmin, email, phone)
+      : true;
+    let discountKes = data.requestFirstOrderDiscount && !hasPrintingOrder && !returningCustomer
       ? Math.round(Math.round(subtotal) * ONLINE_DISCOUNT_RATE)
+      : 0;
+    onlinePrintingDiscountKes = data.requestFirstOrderDiscount && hasPrintingOrder && !returningPrintCustomer
+      ? Math.min(ONLINE_PRINT_DISCOUNT_CAP_KES, Math.round(eligibleRetailPrintingSubtotal * ONLINE_PRINT_DISCOUNT_RATE))
       : 0;
     let amountKes = Math.round(subtotal) - discountKes - onlinePrintingDiscountKes + deliveryFeeKes;
     if (!Number.isSafeInteger(amountKes) || amountKes < 1 || amountKes > 250000) {
@@ -576,15 +607,16 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       delivery_fee_waived: deliveryFeeWaived,
     };
     let { data: order, error: orderError } = await supabaseAdmin.from("orders").insert(orderPayload as any).select("id").single();
-    // Partial unique indexes in migration 0023 serialize first-order discount claims
+    // Pending-order unique indexes serialize first-print and first-shop discount claims
     // by email and phone. If another checkout won the race, retry at regular price.
-    if (orderError?.code === "23505" && discountKes > 0) {
+    if (orderError?.code === "23505" && (discountKes > 0 || onlinePrintingDiscountKes > 0)) {
       console.info("[CHECKOUT] Concurrent first-order discount claim detected; continuing at regular price.");
       discountKes = 0;
-      amountKes = Math.round(subtotal) - onlinePrintingDiscountKes + deliveryFeeKes;
+      onlinePrintingDiscountKes = 0;
+      amountKes = Math.round(subtotal) + deliveryFeeKes;
       order = null;
       ({ data: order, error: orderError } = await supabaseAdmin.from("orders")
-        .insert({ ...orderPayload, amount_kes: amountKes, discount_kes: 0, welcome_discount_kes: 0 } as any).select("id").single());
+        .insert({ ...orderPayload, amount_kes: amountKes, discount_kes: 0, welcome_discount_kes: 0, online_printing_discount_kes: 0 } as any).select("id").single());
     }
     if (orderError || !order) {
       console.error("[M-PESA] Order insert failed", {

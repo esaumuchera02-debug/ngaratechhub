@@ -5,7 +5,7 @@ import {
   isOnlinePrintingDiscountEligible,
 } from "@/lib/online-printing-offer";
 
-describe("online printing promotion", () => {
+describe("first online printing promotion", () => {
   it("discounts eligible retail print orders by 10 percent", () => {
     expect(onlinePrintingDiscountForAmount("Posters & Flyers", 1000)).toBe(100);
     expect(onlinePrintingDiscountForAmount("Business Cards", 3500)).toBe(350);
