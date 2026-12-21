@@ -263,7 +263,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
         <h3 className="font-semibold">Order online · Pay with M-PESA</h3>
       </div>
       <p className="mt-1 text-xs text-muted-foreground">Secure checkout with an M-PESA STK Push. {hasPrinting ? "Printing is charged at the server-verified service price; shop discounts and Ngara Rewards do not apply to print jobs." : "You can optionally claim 5% off your first order."} Payment is confirmed by Safaricom before your order is marked paid.</p>
-      {hasPrinting && !hasAccessories && <a href={waLink(cartWhatsAppMessage(items))} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-10 items-center justify-center rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10">Prefer WhatsApp? Send this printing order</a>}
+
       {order ? (
         <div className="mt-3 space-y-3">
           <div className="rounded-lg bg-secondary/50 p-3 text-sm">
