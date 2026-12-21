@@ -22,7 +22,7 @@ export function FreeDeliveryProgress({ items, compact = false }: { items: CartIt
   const progress = Math.min(100, (subtotal / FREE_NAIROBI_DELIVERY_THRESHOLD_KES) * 100);
   const hasQuoteItems = items.some((item) => item.price == null || item.pending?.length);
   const existingProductIds = useMemo(() => new Set(items.map((item) => item.productId ?? item.id)), [items]);
-  const { data: products = [], isLoading } = useQuery(productsQuery);
+  const { data: products = [], isLoading } = useQuery({ ...productsQuery, enabled: !compact });
   // Only suggest simple, in-stock products that can safely be added without a model/colour selection.
   const boosters = useMemo(() => products
     .filter((product: Product) => product.active && product.in_stock && product.price != null && product.price > 0
@@ -39,14 +39,14 @@ export function FreeDeliveryProgress({ items, compact = false }: { items: CartIt
       </div>
       <div className={`${compact ? "mt-1" : "mt-2"} flex items-center justify-between gap-3 text-xs`}>
         <span className="text-muted-foreground">
-          {remaining > 0 ? (subtotal > 0 ? `Add ${formatKES(remaining)} more to unlock free delivery` : "Add KES 3,000 of items to unlock free delivery to eligible Nairobi destinations within 10 km.") : "Your cart meets the KES 3,000 threshold. Free delivery applies to eligible destinations within 10 km."}
+          {remaining > 0 ? (subtotal > 0 ? `Add ${formatKES(remaining)} more for free delivery` : "Add KES 3,000 for free delivery in eligible Nairobi areas.") : "Free delivery threshold reached for eligible Nairobi areas."}
         </span>
         {!compact && <strong className="shrink-0 tabular-nums">{Math.round(progress)}%</strong>}
       </div>
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Free delivery progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
         <div className={`h-full rounded-full transition-[width] duration-500 ease-out ${remaining === 0 ? "bg-emerald-500" : "bg-primary"}`} style={{ width: `${progress}%` }} />
       </div>
-      {!compact && remaining === 0 ? (
+      {!compact && (remaining === 0 ? (
         <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400"><CheckCircle2 className="h-4 w-4" /> Your cart meets the free-delivery threshold.</p>
       ) : (
         <div className="mt-3">
@@ -80,7 +80,7 @@ export function FreeDeliveryProgress({ items, compact = false }: { items: CartIt
             <p className="mt-2 text-xs text-muted-foreground">Browse the shop for available accessories to add to your order.</p>
           )}
         </div>
-      )}
+      ))}
       {!compact && <p className="mt-2 text-[11px] text-muted-foreground">Fixed-price printing and phone accessories count together. Free delivery applies only to selected Central & Greater Nairobi destinations within 10 km of Highlands Plaza, Ngara. Destinations beyond 10 km and upcountry courier routes pay the standard delivery fee.</p>}
       {!compact && hasQuoteItems && <p className="mt-1 text-[11px] text-muted-foreground">Your order includes items awaiting a confirmed price; these do not count toward the threshold yet.</p>}
     </section>
