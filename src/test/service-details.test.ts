@@ -143,13 +143,16 @@ describe("bulk scanning", () => {
 
 describe("turnaround options", () => {
   const d = get("Business Cards");
-  const q = (turnaround: "rush" | "express" | "standard") => quoteOrder(d, { selected: base(d), quantity: 100, turnaround }).total;
-  it("standard (3 days) adds nothing", () => expect(q("standard")).toBe(1000));
+  const q = (turnaround: "rush" | "standard") => quoteOrder(d, { selected: base(d), quantity: 100, turnaround }).total;
+  it("standard same-day / next-day production adds nothing", () => expect(q("standard")).toBe(1000));
   // 100 cards = KES 1,000 item value
-  it("express adds 15% of the item value", () => expect(q("express")).toBe(1150));
   it("rush adds 30% of the item value", () => expect(q("rush")).toBe(1300));
-  it("express has a KES 150 minimum", () => expect(quoteOrder(d, { selected: base(d), quantity: 10, turnaround: "express" }).total).toBe(250));
   it("rush has a KES 300 minimum", () => expect(quoteOrder(d, { selected: base(d), quantity: 10, turnaround: "rush" }).total).toBe(400));
+  it("offers only standard and rush with same-day production windows", () => {
+    expect(TURNAROUND.map((option) => option.id)).toEqual(["rush", "standard"]);
+    expect(TURNAROUND.find((option) => option.id === "rush")?.time).toBe("Same-day · within 4 hours");
+    expect(TURNAROUND.find((option) => option.id === "standard")?.time).toContain("usually within 24 hours");
+  });
   it("rush on a KES 5,000 order adds KES 1,500", () => expect(quoteOrder(d, { selected: base(d), quantity: 500, turnaround: "rush" }).total).toBe(6500));
   it("bulk rush uses total document pages rather than the legacy quantity", () => {
     const b = get("Bulk Printing");
@@ -157,12 +160,6 @@ describe("turnaround options", () => {
     expect(quote.lines[1]?.amount).toBe(300);
     expect(quote.total).toBe(1220);
     expect(quote.pending).toEqual([]);
-  });
-  it("bulk photocopying express keeps the KES 150 minimum", () => {
-    const b = get("Bulk Photocopying");
-    const quote = quoteOrder(b, { selected: base(b), quantity: 1, documents: [{ pages: 40, copies: 5 }], turnaround: "express" });
-    expect(quote.lines[1]?.amount).toBe(150);
-    expect(quote.total).toBe(950);
   });
   it("rush is Nairobi only", () => {
     const rush = TURNAROUND.find((t) => t.id === "rush");
@@ -235,7 +232,7 @@ describe("saved configured printing cart quotes", () => {
     };
     const refreshed = refreshConfiguredPrintItem(item);
     expect(refreshed.price).toBeNull();
-    expect(refreshed.pending).toContain("Delivery — Ngara & Nairobi CBD");
+    expect(refreshed.pending).toContain("Delivery — Ngara & Nairobi CBD · same-day rider");
   });
 
   it("does not rewrite bulk-calculator lines that use their dedicated structured quote", () => {
@@ -257,11 +254,11 @@ describe("saved configured printing cart quotes", () => {
 describe("WhatsApp order message", () => {
   it("includes choices, quantity, turnaround and estimate", () => {
     const d = get("Business Cards");
-    const msg = buildOrderMessage({ service: "Business Cards", detail: d, state: { selected: { ...base(d), "Print sides": "Double-sided" }, quantity: 100, turnaround: "express", artwork: "design" } });
+    const msg = buildOrderMessage({ service: "Business Cards", detail: d, state: { selected: { ...base(d), "Print sides": "Double-sided" }, quantity: 100, turnaround: "standard", artwork: "design" } });
     expect(msg).toContain("Print sides: Double-sided");
     expect(msg).toContain("Quantity: 100 cards");
-    expect(msg).toContain("Turnaround: Express — 2 days (+KES 150)");
-    expect(msg).toContain("Estimated total: KES 1,150");
+    expect(msg).toContain("Turnaround: Standard — Same-day or next-day · usually within 24 hours (no extra)");
+    expect(msg).toContain("Estimated total: KES 1,000");
     expect(msg).toContain("To confirm: Designing fee");
   });
   it("prices black & white photocopies at KES 10 each", () => {

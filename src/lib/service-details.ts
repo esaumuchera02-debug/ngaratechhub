@@ -40,14 +40,13 @@ export type ServiceDetail = {
 
 /* ---------------- Configurable fees ---------------- */
 
-export type TurnaroundId = "rush" | "express" | "standard";
+export type TurnaroundId = "rush" | "standard";
 export type Turnaround = { id: TurnaroundId; label: string; time: string; days: number; rate: number; min: number; regions: string; nairobiOnly: boolean };
 
 /** Owner-supplied production options: a percentage of the item value with a minimum charge. */
 export const TURNAROUND: Turnaround[] = [
-  { id: "rush", label: "Rush", time: "24 hrs", days: 1, rate: 0.3, min: 300, regions: "Nairobi only", nairobiOnly: true },
-  { id: "express", label: "Express", time: "2 days", days: 2, rate: 0.15, min: 150, regions: "All regions", nairobiOnly: false },
-  { id: "standard", label: "Standard", time: "3 days", days: 3, rate: 0, min: 0, regions: "All regions", nairobiOnly: false },
+  { id: "rush", label: "Rush", time: "Same-day · within 4 hours", days: 0, rate: 0.3, min: 300, regions: "Nairobi only", nairobiOnly: true },
+  { id: "standard", label: "Standard", time: "Same-day or next-day · usually within 24 hours", days: 0, rate: 0, min: 0, regions: "All regions", nairobiOnly: false },
 ];
 
 /** Turnaround charge for an item value; undefined when the item value is not known (e.g. bulk jobs). */
@@ -83,9 +82,9 @@ export type DeliveryZone = { id: string; label: string; nairobi: boolean; fee?: 
 
 /** Delivery zones. Fees not supplied yet — set `fee` (KES) when the owner confirms them. */
 export const DELIVERY_ZONES: DeliveryZone[] = [
-  { id: "ngara-cbd", label: "Ngara & Nairobi CBD", nairobi: true },
-  { id: "nairobi", label: "Other Nairobi areas", nairobi: true },
-  { id: "outside", label: "Outside Nairobi", nairobi: false },
+  { id: "ngara-cbd", label: "Ngara & Nairobi CBD · same-day rider", nairobi: true },
+  { id: "nairobi", label: "Other Nairobi areas · same-day rider subject to availability", nairobi: true },
+  { id: "outside", label: "Outside Nairobi · courier transit 2–3 days after dispatch", nairobi: false },
 ];
 
 /** Owner-supplied lamination prices per sheet (KES), lamination only — printing is extra. */
