@@ -19,6 +19,7 @@ alter table public.orders
     or (
       fulfilment_method = 'delivery'
       and delivery_zone <> 'outside-nairobi'
+      and delivery_distance_km > 10
       and length(trim(coalesce(parcel_destination, ''))) >= 2
       and length(trim(coalesce(parcel_service, ''))) >= 2
       and delivery_fee_kes = 200
