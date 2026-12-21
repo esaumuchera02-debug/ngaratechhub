@@ -66,7 +66,7 @@ export function itemValue(d: ServiceDetail, s: OrderState): number | undefined {
   if (d.customSize) {
     const sticker = stickerPricing(s.size, quantity);
     if (!sticker.piecesPerSheet) return undefined;
-    return sticker.sheets * STICKER_A4_SHEET_PRICE + (s.stickerLamination && s.stickerLamination !== "None" ? quantity * STICKER_LAMINATION_FEE : 0);
+    return quantity * (sticker.unitPrice ?? 0) + (s.stickerLamination && s.stickerLamination !== "None" ? quantity * STICKER_LAMINATION_FEE : 0);
   }
   const unit = d.documents ? bulkPrintRate(quantity, (s.selected["Print colour"] ?? s.selected["Copy colour"] ?? "Black & white") as "Black & white" | "Colour", (s.selected["Print sides"] ?? "Single-sided") as "Single-sided" | "Double-sided") : unitPrice(d, s.selected);
   if (unit === undefined) return undefined;
@@ -244,7 +244,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
       { label: "Type", choices: [{ label: "Stickers" }, { label: "Product labels" }, { label: "Water bottle labels" }] },
     ],
     quantities: [50, 100, 250, 500, 1000],
-    includes: ["Printed on TicTac sticker paper", "KES 18 per A4 sheet", "Matte or glossy lamination available for an additional KES 1 per A4 sheet", "Kiss-cut labels in custom shapes and sizes", "Ready tomorrow after artwork approval"],
+    includes: ["Printed on TicTac sticker paper", "Sticker printing priced per piece based on the selected size", "Optional matte or glossy lamination at KES 1 per sticker", "Kiss-cut labels in custom shapes and sizes", "Ready tomorrow after artwork approval"],
     printJob: true,
     customSize: true,
     hideCardPrice: true,
@@ -315,7 +315,7 @@ export function bulkPrintRate(quantity: number, colour: "Black & white" | "Colou
   return getBulkRate(quantity, colour === "Colour" ? "colour" : "bw", sides === "Double-sided" ? 2 : 1);
 }
 
-/** Sticker production pricing: KES 18 per A4 sheet of TicTac sticker paper. */
+/** Internal material basis: KES 18 per A4 sheet, converted into a per-sticker price for customer quotes. */
 export const STICKER_A4_SHEET_PRICE = 18;
 export const STICKER_LAMINATION_FEE = 1;
 export function stickerPricing(size?: string, quantity = 1): { piecesPerSheet: number; sheets: number; unitPrice?: number } {
@@ -396,7 +396,7 @@ export function quoteOrder(d: ServiceDetail, s: OrderState): Quote {
     if (!sticker.piecesPerSheet) {
       lines.push({ label: quantityLabel });
     } else {
-      lines.push({ label: `TicTac sticker paper — ${sticker.sheets} A4 ${sticker.sheets === 1 ? "sheet" : "sheets"} × ${fmt(STICKER_A4_SHEET_PRICE)}`, amount: sticker.sheets * STICKER_A4_SHEET_PRICE });
+      lines.push({ label: `TicTac sticker printing — ${q.toLocaleString("en-KE")} ${q === 1 ? "sticker" : "stickers"} × ${fmt(sticker.unitPrice ?? 0)} per sticker`, amount: q * (sticker.unitPrice ?? 0) });
       if (s.stickerLamination && s.stickerLamination !== "None") {
         lines.push({ label: `${s.stickerLamination} lamination — ${q.toLocaleString("en-KE")} ${q === 1 ? "sticker" : "stickers"} × ${fmt(STICKER_LAMINATION_FEE)}`, amount: q * STICKER_LAMINATION_FEE });
       }
