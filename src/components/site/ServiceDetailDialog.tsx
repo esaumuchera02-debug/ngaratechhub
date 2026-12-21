@@ -595,9 +595,9 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
               <div className="mt-3 flex items-end justify-between gap-3 rounded-lg bg-background px-4 py-3">
                 <div>
                   <p className="font-semibold">Total</p>
-                  <p className="text-xs text-muted-foreground">{quote.pending.length ? "Plus items confirmed on WhatsApp" : onlineDiscountKes > 0 ? "Discounted price for online M-PESA payment" : "Final price confirmed before we print"}</p>
+                  <p className="text-xs text-muted-foreground">{quote.pending.length ? "Plus items confirmed on WhatsApp" : onlineDiscountKes > 0 ? "Estimated first-order price with online M-PESA payment" : "Final price confirmed before we print"}</p>
                 </div>
-                <div className="text-right">{onlineDiscountKes > 0 && <><p className="text-xs text-muted-foreground line-through">{formatKES(quote.total)}</p><p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">Online order discount: −{formatKES(onlineDiscountKes)}</p></>}<p className={"whitespace-nowrap text-xl font-extrabold tracking-tight sm:text-2xl " + (onlineDiscountKes > 0 ? "text-emerald-700 dark:text-emerald-400" : "")}>{hasPrice ? formatKES(onlineTotal) : "On WhatsApp"}</p></div>
+                <div className="text-right">{onlineDiscountKes > 0 && <><p className="text-xs text-muted-foreground line-through">{formatKES(quote.total)}</p><p className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">First-order print discount: −{formatKES(onlineDiscountKes)}</p></>}<p className={"whitespace-nowrap text-xl font-extrabold tracking-tight sm:text-2xl " + (onlineDiscountKes > 0 ? "text-emerald-700 dark:text-emerald-400" : "")}>{hasPrice ? formatKES(onlineTotal) : "On WhatsApp"}</p></div>
               </div>
               {d.printJob && (
                 <p className="mt-3 flex items-start gap-2 text-xs text-muted-foreground">
