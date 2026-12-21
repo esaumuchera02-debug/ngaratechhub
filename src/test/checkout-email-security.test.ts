@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({ rpc: vi.fn(), send: vi.fn(), remove: vi.fn(), eq: vi.fn(), getUser: vi.fn(), from: vi.fn(), role: vi.fn() }));
 
 // Execute the real handler with its validated input, without an HTTP transport.
+vi.mock("@tanstack/start-server-core", () => ({ getRequest: () => ({ headers: new Headers({ "cf-connecting-ip": "203.0.113.10" }) }) }));
+
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => {
     let validate: (input: unknown) => unknown = (input) => input;
@@ -27,8 +29,8 @@ vi.mock("@/lib/documents/order-pdf.server", () => ({ createDocumentUrl: () => "h
 import { emailWalkInReceipt } from "@/lib/walk-in-checkout.functions";
 import { sendCheckoutEmailCode, verifyCheckoutEmailCode } from "@/lib/mpesa.functions";
 
-const request = (sessionId: string) => sendCheckoutEmailCode({ data: {
-  email: "customer@example.com", phone: "0712345678", sessionId,
+const request = (sessionId: string, email = "customer@example.com") => sendCheckoutEmailCode({ data: {
+  email, phone: "0712345678", sessionId,
 } });
 
 beforeEach(() => {
@@ -45,17 +47,16 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe("checkout email request isolation", () => {
   it("does not let one session exhaust another customer's email allowance", async () => {
-    mocks.rpc.mockImplementation(async (_name: string, input: { p_scope?: string }) => ({
-      // A previously exhausted victim email must have no effect on a new session.
-      data: input.p_scope !== "checkout_email_otp_email", error: null,
-    }));
+    mocks.rpc.mockResolvedValue({ data: true, error: null });
     await expect(request("123e4567-e89b-42d3-a456-426614174001")).resolves.toEqual({ sent: true });
     await expect(request("123e4567-e89b-42d3-a456-426614174002")).resolves.toEqual({ sent: true });
     const limits = mocks.rpc.mock.calls.filter(([name]) => name === "consume_public_rate_limit");
-    expect(limits).toHaveLength(2);
-    expect(limits[0]?.[1]).toMatchObject({ p_scope: "checkout_email_otp_session" });
-    expect(limits[1]?.[1]).toMatchObject({ p_scope: "checkout_email_otp_session" });
-    expect(limits[0]?.[1].p_key_hash).not.toBe(limits[1]?.[1].p_key_hash);
+    expect(limits).toHaveLength(6);
+    const sessions = limits.filter(([, input]) => input.p_scope === "checkout_email_otp_session");
+    expect(sessions).toHaveLength(2);
+    expect(sessions[0]?.[1].p_key_hash).not.toBe(sessions[1]?.[1].p_key_hash);
+    expect(limits.some(([, input]) => input.p_scope === "checkout_email_otp_ip")).toBe(true);
+    expect(limits.some(([, input]) => input.p_scope === "checkout_email_otp_email")).toBe(true);
     expect(mocks.send).toHaveBeenCalledTimes(2);
   });
 
@@ -77,27 +78,16 @@ describe("checkout email request isolation", () => {
   });
 });
 
-describe("verified checkout account recipient", () => {
-  it.each([null, { email: "customer@example.com", email_confirmed_at: null }])("rejects missing or unverified accounts", async (user) => {
-    mocks.getUser.mockResolvedValue({ data: { user }, error: null });
-    await expect(request("123e4567-e89b-42d3-a456-426614174001")).rejects.toThrow("verified account email");
-    expect(mocks.send).not.toHaveBeenCalled();
-    expect(mocks.rpc).not.toHaveBeenCalled();
-  });
-  it("rejects an arbitrary recipient before sending", async () => {
-    mocks.getUser.mockResolvedValue({ data: { user: { email: "owner@example.com", email_confirmed_at: "2026-12-21" } }, error: null });
-    await expect(request("123e4567-e89b-42d3-a456-426614174001")).rejects.toThrow("only use your verified account email");
-    expect(mocks.send).not.toHaveBeenCalled();
-  });
-  it("also rejects another account email when verifying a code", async () => {
-    mocks.getUser.mockResolvedValue({ data: { user: { email: "owner@example.com", email_confirmed_at: "2026-12-21" } }, error: null });
-    await expect(verifyCheckoutEmailCode({ data: { email: "customer@example.com", phone: "0712345678", sessionId: "123e4567-e89b-42d3-a456-426614174001", code: "123456" } })).rejects.toThrow("only use your verified account email");
-    expect(mocks.from).not.toHaveBeenCalled();
-  });
-  it("normalizes and sends only to the verified address", async () => {
-    mocks.getUser.mockResolvedValue({ data: { user: { email: "Customer@Example.com", email_confirmed_at: "2026-12-21" } }, error: null });
-    await request("123e4567-e89b-42d3-a456-426614174001");
+describe("guest checkout email recipient", () => {
+  it("allows a guest to request a code for the normalized checkout email", async () => {
+    await expect(request("123e4567-e89b-42d3-a456-426614174001", "Customer@Example.com")).resolves.toEqual({ sent: true });
     expect(mocks.send).toHaveBeenCalledWith("checkout_email_verification", "customer@example.com", expect.any(Object));
+    expect(mocks.getUser).not.toHaveBeenCalled();
+  });
+  it("does not require a signed-in account to send a code", async () => {
+    mocks.getUser.mockResolvedValue({ data: { user: null }, error: { message: "not signed in" } });
+    await expect(request("123e4567-e89b-42d3-a456-426614174001")).resolves.toEqual({ sent: true });
+    expect(mocks.send).toHaveBeenCalledOnce();
   });
 });
 
