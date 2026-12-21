@@ -481,7 +481,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
                     {([
                       { id: "later", label: "Send it on WhatsApp", sub: "Easiest from your phone" },
                       { id: "ready", label: "Upload it here", sub: "PDF, image or design file" },
-                      { id: "design", label: "I need design assistance", sub: d.designFee !== undefined ? `+${formatKES(d.designFee)} designing fee` : "Designing fee confirmed on WhatsApp" },
+                      { id: "design", label: "I need design assistance", sub: d.designFee !== undefined ? `From ${formatKES(d.designFee)}` : "Designing fee confirmed on WhatsApp" },
                     ] as const).map((o) => {
                       const on = artwork === o.id;
                       return (
@@ -511,7 +511,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
                   {artwork === "design" && (
                     <p className="mt-3 flex items-start gap-2 rounded-lg bg-brand/10 px-3.5 py-2.5 text-xs text-foreground">
                       <Palette className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-                      We'll design it for you. {d.designFee !== undefined ? `A designing fee of ${formatKES(d.designFee)} is added to your order.` : "We'll tell you the designing fee on WhatsApp before we start."}
+                      We'll create your print-ready layout. {d.designFee !== undefined ? `A starting design fee of ${formatKES(d.designFee)} is added to your order. More complex artwork may cost more; we'll request your approval before any additional charge.` : "We'll tell you the designing fee before we start."}
                     </p>
                   )}
                 </Section>
