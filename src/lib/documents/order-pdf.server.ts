@@ -41,7 +41,7 @@ export function verifyDocumentToken(token: string): DocumentClaims | null {
 type PdfOrder = {
   id: string; customer_name: string; customer_email?: string | null; customer_phone?: string | null;
   amount_kes: number; items?: Array<{ name: string; quantity: number; unit_price_kes: number; phone_model?: string; colour?: string; sale_type?: string }>;
-  fulfilment_method?: string | null; delivery_address?: string | null; delivery_zone?: string | null; delivery_distance_km?: number | null; delivery_fee_kes?: number | null;
+  fulfilment_method?: string | null; delivery_method?: string | null; parcel_destination?: string | null; parcel_service?: string | null; delivery_address?: string | null; delivery_zone?: string | null; delivery_distance_km?: number | null; delivery_fee_kes?: number | null;
   discount_kes?: number | null; online_printing_discount_kes?: number | null; created_at?: string | null; status?: string | null; paid_at?: string | null;
   payment_method?: string | null; payment_reference?: string | null;
   company_name?: string | null; kra_pin?: string | null; billing_contact_person?: string | null;
@@ -140,8 +140,8 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
   }
   const shipY = startY - (kind === "invoice" ? 126 : 74);
   if (kind === "invoice") {
-    const fulfilment = order.fulfilment_method === "delivery" ? order.delivery_address || "Delivery address not supplied" : "Ngara Tech Hub shop pickup, Highlands Plaza, Ngara";
-    c += text(42, 432, 8, order.fulfilment_method === "delivery" ? "DELIVERY TO" : "COLLECTION", BLUE, true);
+    const fulfilment = order.fulfilment_method === "delivery" ? (order.delivery_method === "matatu_parcel" ? `MATATU STAGE PARCEL: ${order.parcel_destination || ""} — ${order.parcel_service || ""}` : order.delivery_address || "Delivery address not supplied") : "Ngara Tech Hub shop pickup, Highlands Plaza, Ngara";
+    c += text(42, 432, 8, order.fulfilment_method === "delivery" ? (order.delivery_method === "matatu_parcel" ? "MATATU PARCEL STAGE" : "DELIVERY TO") : "COLLECTION", BLUE, true);
     wrap(fulfilment, 43).slice(0, 2).forEach((l, i) => { c += text(42, 419 - i * 10, 7, l, GREY); });
     c += rect(315, 415, 255, 157, "0.95 0.96 0.97");
     c += rect(315, 552, 255, 20, BLACK);
@@ -165,7 +165,7 @@ function buildPage(order: PdfOrder, kind: "invoice" | "receipt", payment?: PdfPa
       c += text(328, 454, 9, "BALANCE DUE: KES 0.00", BLUE, true);
     }
   } else {
-    c += text(325, startY, 10, order.fulfilment_method === "delivery" ? "SHIP TO" : "COLLECTION", BLUE, true);
+    c += text(325, startY, 10, order.fulfilment_method === "delivery" ? (order.delivery_method === "matatu_parcel" ? "MATATU PARCEL" : "SHIP TO") : "COLLECTION", BLUE, true);
     c += text(325, startY - 18, 10, order.fulfilment_method === "delivery" ? order.customer_name : "Ngara Tech Hub - Shop pickup", BLACK, true);
     const address = order.fulfilment_method === "delivery" ? order.delivery_address || "" : "Highlands Plaza, Ground Floor, opposite Qwetu Parklands, Ngara, Nairobi";
     wrap(address, 42).slice(0, 3).forEach((l, i) => { c += text(325, shipY - i * 13, 9, l, GREY); });
