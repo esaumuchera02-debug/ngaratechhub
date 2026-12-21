@@ -245,7 +245,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
 
   const startPayment = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if ((hasRequestedFirstOrderOffer || redeemLoyalty) && (!emailVerified || !verificationToken)) { setMessage("Verify your email to use Ngara Rewards or claim the first-order discount."); return; }
+    if (hasRequestedFirstOrderOffer && (!emailVerified || !verificationToken)) { setMessage("Verify your email to claim the selected discount."); return; }
     if (!deliveryComplete) {
       setMessage(isMatatuParcel ? "Enter the destination town / stage and preferred SACCO or matatu service." : isUpcountryDelivery ? "Enter your destination town and preferred courier or parcel office." : "Choose a delivery area and enter a complete delivery address.");
       return;
@@ -280,7 +280,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           requestPrintFirstOrderDiscount,
           pointsToRedeem: redeemLoyalty ? Math.max(0, Math.floor(Number(pointsToRedeem) || 0)) : 0,
           ...(loyaltyAuthorizationToken ? { loyaltyAuthorizationToken } : {}),
-          ...((hasRequestedFirstOrderOffer || redeemLoyalty) ? { verificationToken, sessionId: checkoutSessionId } : {}),
+          ...(hasRequestedFirstOrderOffer ? { verificationToken, sessionId: checkoutSessionId } : {}),
           phone,
           items: items.map((item) => ({ id: item.printOrder ? item.id : cartProductId(item)!, qty: item.qty, ...(item.printOrder ? { printOrder: item.printOrder, clientQuoteKes: item.price } : {}), phoneModel: item.details?.find((detail) => detail.startsWith("Phone model:"))?.slice("Phone model:".length).trim() ?? "", colour: item.details?.find((detail) => detail.startsWith("Colour:"))?.slice("Colour:".length).trim() ?? "" })),
           fulfilmentMethod: fulfilment,
@@ -529,8 +529,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               {hasPrinting && <div className="space-y-1"><label className="flex cursor-pointer items-start gap-3"><input type="checkbox" checked={requestPrintFirstOrderDiscount} disabled={printFirstOrderDiscountEligible === false} onChange={(event) => setRequestPrintFirstOrderDiscount(event.target.checked)} className="mt-1 h-4 w-4 accent-primary" /><span><span className="block text-sm font-semibold">Claim 10% off printing (up to KES 500)</span><span className="mt-0.5 block text-xs text-muted-foreground">First eligible online print order. Bulk printing and photocopying retain their volume rates.</span></span></label>{printFirstOrderDiscountEligible === false && <p role="status" className="pl-7 text-xs text-muted-foreground">This email or M-PESA number has already used the first online print order offer.</p>}</div>}
               <p className="text-xs text-muted-foreground">We match your verified email and M-PESA number against previous paid orders. You can continue at the regular price if you skip both offers.</p>
             </div>}
-          {(hasRequestedFirstOrderOffer || redeemLoyalty) && <div className="space-y-2 border-t pt-3">
-            <div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold">Verify your email for rewards</p>{emailVerified && <span className="text-xs font-semibold text-green-700 dark:text-emerald-400">Verified</span>}</div>
+          {hasRequestedFirstOrderOffer && <div className="space-y-2 border-t pt-3">
+            <div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold">Verify your email to claim your discounts</p>{emailVerified && <span className="text-xs font-semibold text-green-700 dark:text-emerald-400">Verified</span>}</div>
             {!emailVerified && <>
               <Button type="button" variant="outline" onClick={() => void requestEmailCode()} disabled={verifyingEmail || !checkoutSessionId || !email.includes("@") || phone.trim().length < 10} className="w-full">
                 {verifyingEmail ? "Please wait…" : emailCodeSent ? "Resend verification code" : "Email me a verification code"}
@@ -541,8 +541,8 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
           </div>}
           <div className="space-y-3 border-t border-primary/20 bg-primary/[0.035] py-3 sm:rounded-lg sm:border sm:p-3">
             <label className="flex cursor-pointer items-start gap-3">
-              <input type="checkbox" checked={redeemLoyalty} onChange={(event) => { setRedeemLoyalty(event.target.checked); setEmailVerified(false); setVerificationToken(""); setEmailCodeSent(false); setEmailCode(""); setMessage(""); }} className="mt-1 h-4 w-4 accent-primary" />
-              <span><span className="block text-sm font-semibold">Use my Ngara Rewards points</span><span className="mt-1 block text-xs text-muted-foreground">Earn 1 point per KES 100 spent on paid orders. Redeem 10 points for KES 1 off, including printing orders. Verify your email and sign in with your verified mobile number.</span></span>
+              <input type="checkbox" checked={redeemLoyalty} onChange={(event) => { setRedeemLoyalty(event.target.checked); setMessage(""); }} className="mt-1 h-4 w-4 accent-primary" />
+              <span><span className="block text-sm font-semibold">Use my Ngara Rewards points</span><span className="mt-1 block text-xs text-muted-foreground">Earn 1 point per KES 100 spent on paid orders. Redeem 10 points for KES 1 off, including printing orders. Rewards redemption requires a signed-in account with verified mobile ownership. Email verification is only for discounts.</span></span>
             </label>
             {redeemLoyalty && <div className="space-y-1.5"><Label htmlFor="loyalty-points">Points to redeem</Label><Input id="loyalty-points" type="number" min="10" max="250000" step="10" inputMode="numeric" value={pointsToRedeem} onChange={(event) => setPointsToRedeem(event.target.value.replace(/\\D/g, "").slice(0, 6))} /><p className="text-xs text-muted-foreground">Enter points in multiples of 10. Your selected points are worth <strong className="text-foreground">{formatKES(Math.floor((Number(pointsToRedeem) || 0) / 10))}</strong> off. Your balance, mobile ownership and eligible order total are checked securely.</p></div>}
           </div>
@@ -578,11 +578,11 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             </details>
           </section>
           {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
-          <Button type="submit" disabled={busy || (etimsRequested && (!etimsCompanyName.trim() || !/^[A-Z]\d{9}[A-Z]$/.test(etimsKraPin.trim().toUpperCase()))) || ((hasRequestedFirstOrderOffer || redeemLoyalty) && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || !deliveryComplete} className="h-12 w-full bg-green-600 text-white hover:bg-green-700">
+          <Button type="submit" disabled={busy || (etimsRequested && (!etimsCompanyName.trim() || !/^[A-Z]\d{9}[A-Z]$/.test(etimsKraPin.trim().toUpperCase()))) || (hasRequestedFirstOrderOffer && (!emailVerified || !verificationToken)) || (redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1)) || !deliveryComplete} className="h-12 w-full bg-green-600 text-white hover:bg-green-700">
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Smartphone className="mr-2 h-4 w-4" />}
-            {busy ? "Sending STK Push…" : redeemLoyalty || (hasRequestedFirstOrderOffer && !emailVerified) ? "Continue to M-PESA payment" : "Pay " + formatKES(estimatedAmountAfterFirstOrderDiscount) + " via M-PESA STK"}
+            {busy ? "Sending STK Push…" : hasRequestedFirstOrderOffer && !emailVerified ? "Continue to M-PESA payment" : "Pay " + formatKES(estimatedAmountAfterFirstOrderDiscount) + " via M-PESA STK"}
           </Button>
-          {((hasRequestedFirstOrderOffer || redeemLoyalty) && (!emailVerified || !verificationToken)) && <p role="status" className="text-xs text-muted-foreground">Verify your email before using a first-order offer or redeeming Ngara Rewards. You can uncheck those options to continue without them.</p>}
+          {((hasRequestedFirstOrderOffer || redeemLoyalty) && (!emailVerified || !verificationToken)) && <p role="status" className="text-xs text-muted-foreground">Email verification is only required for the selected discounts. Guest checkout remains available without discounts or rewards.</p>}
           {redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1) && <p role="status" className="text-xs text-muted-foreground">Enter a valid number of Ngara Rewards points to redeem, or switch rewards redemption off.</p>}
           {!deliveryComplete && <p role="status" className="text-xs text-muted-foreground">{deliveryMissingReason}</p>}
           {etimsRequested && (!etimsCompanyName.trim() || !/^[A-Z]\d{9}[A-Z]$/.test(etimsKraPin.trim().toUpperCase())) && <p role="status" className="text-xs text-muted-foreground">Enter the company name and a valid KRA PIN, or close the eTIMS invoice section.</p>}
