@@ -495,8 +495,8 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       }
       const deliveryRate = calculateDeliveryFee(data.deliveryZone);
       if (!selectedArea || !deliveryRate) throw new Error("Select a valid delivery estate or area.");
-      // Keep the existing KES 10,000 free-delivery offer for eligible accessory-only Nairobi orders.
-      deliveryFeeWaived = printItems.length === 0 && subtotal >= FREE_NAIROBI_DELIVERY_THRESHOLD_KES && selectedArea.nairobi;
+      // All confirmed fixed-price items (including print jobs) count toward the KES 10,000 Nairobi threshold.
+      deliveryFeeWaived = subtotal >= FREE_NAIROBI_DELIVERY_THRESHOLD_KES && selectedArea.nairobi;
       deliveryFeeKes = deliveryFeeWaived ? 0 : deliveryRate.feeKes;
       distanceKm = deliveryRate.distanceKm;
     }

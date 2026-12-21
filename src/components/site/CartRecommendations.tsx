@@ -13,7 +13,7 @@ export function CartRecommendations() {
   const headingId = useId();
   const { items, add } = useCart();
   const productIds = [...new Set(items.map((item) => item.productId).filter((id): id is string => Boolean(id)))];
-  const eligibleSubtotal = items.filter((item) => item.price != null && !item.pending?.length && (Boolean(item.productId) || !item.id.startsWith("svc-"))).reduce((sum, item) => sum + (item.price ?? 0) * item.qty, 0);
+  const eligibleSubtotal = items.filter((item) => item.price != null && !item.pending?.length).reduce((sum, item) => sum + (item.price ?? 0) * item.qty, 0);
   const remainingForFreeDelivery = Math.max(0, 10_000 - eligibleSubtotal);
   const { data = [] } = useQuery({
     queryKey: ["cart-companion-recommendations", productIds],

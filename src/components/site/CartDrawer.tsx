@@ -18,7 +18,7 @@ export function CartDrawer() {
         <SheetHeader>
           <SheetTitle>Your cart</SheetTitle>
         </SheetHeader>
-        {items.length > 0 && <div className="px-4 pt-3"><FreeDeliveryProgress items={items} /></div>}
+        <div className="px-4 pt-3"><FreeDeliveryProgress items={items} /></div>
         {items.length === 0 ? (
           <p className="mt-10 text-center text-sm text-muted-foreground">Your cart is empty.</p>
         ) : (
