@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Smartphone, CircleCheck, Store, Truck, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -65,8 +66,20 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const [order, setOrder] = useState<CheckoutState>(null);
   const [paymentState, setPaymentState] = useState<PaymentState>("idle");
   const [message, setMessage] = useState("");
+  const [customerSignedIn, setCustomerSignedIn] = useState(false);
   // State disables controls for feedback; refs close the same-tick double-click race.
   const emailRequestInFlight = useRef(false);
+
+  useEffect(() => {
+    let mounted = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (mounted) setCustomerSignedIn(Boolean(data.session));
+    });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setCustomerSignedIn(Boolean(session));
+    });
+    return () => { mounted = false; subscription.unsubscribe(); };
+  }, []);
 
   useEffect(() => {
     try {
@@ -310,6 +323,15 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               <div className="flex items-center gap-2 font-semibold"><CircleCheck className="nth-payment-check h-7 w-7 text-emerald-600" /> Payment confirmed</div>
               <p className="mt-2 text-sm text-muted-foreground">Your order is paid. We've sent your order confirmation and invoice to the email address you provided. Your M-PESA receipt will follow after confirmation.</p>
             </div>
+            <section className="rounded-xl border border-primary/25 bg-primary/[0.045] p-4" aria-label="Track your paid order">
+              <p className="font-semibold">Want to track your order?</p>
+              <p className="mt-1 text-sm text-muted-foreground">{customerSignedIn
+                ? "You're signed in. View live preparation and dispatch updates, print job status, and download your official receipt in your account."
+                : "Sign in or create an account using the email and phone number you entered at checkout. If your order is not visible, contact us and we'll help you find it."}</p>
+              <Link to="/account" className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
+                Track Order in My Account
+              </Link>
+            </section>
             <Button type="button" onClick={clear} className="w-full">Clear paid cart</Button>
           </>}
           {(paymentState === "failed" || paymentState === "cancelled") && <div className="space-y-3 rounded-xl border border-amber-500/40 bg-amber-500/5 p-4">
