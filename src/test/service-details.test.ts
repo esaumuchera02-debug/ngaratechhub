@@ -105,9 +105,9 @@ describe("owner-supplied printing prices (KES)", () => {
   });
   it("other cards still show their starting price", () => expect(cardPrice(get("Business Cards"))).toBe(10));
   it("posters have no invented price", () => expect(unitPrice(get("Posters & Flyers"), { Type: "Posters" })).toBeUndefined());
-  it("stickers show the confirmed KES 3 minimum while unpriced services show none", () => {
-    expect(startingPrice(get("Stickers & Product Labels"))).toBe(3);
-    expect(cardPrice(get("Stickers & Product Labels"))).toBe(3);
+  it("stickers use sheet-based pricing rather than a per-piece card price", () => {
+    expect(startingPrice(get("Stickers & Product Labels"))).toBeUndefined();
+    expect(cardPrice(get("Stickers & Product Labels"))).toBeUndefined();
     for (const s of ["Election & Campaign Printing", "Corporate Printing & Branding", "Phone Accessories"]) {
       expect(startingPrice(get(s))).toBeUndefined();
     }
@@ -291,21 +291,38 @@ describe("WhatsApp order message", () => {
   });
 });
 
-describe("stickers are priced by size and finishing", () => {
+describe("stickers use TicTac A4 sheet pricing and optional lamination", () => {
   const d = get("Stickers & Product Labels");
-  it("keeps A4 sheet-layout pricing out of all customer-facing copy", () => {
-    expect(d.about).not.toMatch(/A4|per sheet|pieces fit/i);
-    expect(d.includes.join(" ")).not.toMatch(/A4|per sheet|pieces fit/i);
-    const quote = quoteOrder(d, { selected: base(d), quantity: 100, size: "5 × 7 cm" });
-    expect(quote.lines.map((line) => line.label).join(" ")).not.toMatch(/A4|per sheet|pieces fit/i);
-    const message = buildOrderMessage({ service: "Stickers & Product Labels", detail: d, state: { selected: base(d), quantity: 100, size: "5 × 7 cm" } });
-    expect(message).not.toMatch(/A4|per sheet|pieces fit|KES\s*30\b/i);
+  it("charges KES 18 per A4 sheet based on the fitted sticker count", () => {
+    const quote = quoteOrder(d, { selected: base(d), quantity: 50, size: "5 × 7 cm" });
+    expect(quote.total).toBe(72);
+    expect(quote.lines[0]?.label).toContain("TicTac sticker paper");
+    expect(quote.lines[0]?.label).toContain("4 A4 sheets");
+    expect(quote.lines[0]?.amount).toBe(72);
   });
-  it("has no fixed price", () => expect(quoteOrder(d, { selected: base(d), quantity: 100 }).total).toBe(0));
-  it("sends size and finishing in the order", () => {
-    const msg = buildOrderMessage({ service: "Stickers & Product Labels", detail: d, state: { selected: { ...base(d), Finishing: "Gloss" }, quantity: 100, size: "5 × 7 cm" } });
-    expect(msg).toContain("Size: 5 × 7 cm");
-    expect(msg).toContain("Finishing: Gloss");
+  it("adds KES 1 per A4 sheet for matte or glossy lamination", () => {
+    for (const finish of ["Matte", "Glossy"] as const) {
+      const quote = quoteOrder(d, { selected: base(d), quantity: 50, size: "5 × 7 cm", stickerLamination: finish });
+      expect(quote.total).toBe(76);
+      expect(quote.lines[1]?.amount).toBe(4);
+      const message = buildOrderMessage({ service: "Stickers & Product Labels", detail: d, state: { selected: base(d), quantity: 50, size: "5 × 7 cm", stickerLamination: finish } });
+      expect(message).toContain("Material: TicTac sticker paper");
+      expect(message).toContain(`Lamination: ${finish}`);
+      expect(message).toContain("Estimated total: KES 76");
+    }
+  });
+  it("charges no lamination when none is selected", () => {
+    expect(quoteOrder(d, { selected: base(d), quantity: 50, size: "5 × 7 cm", stickerLamination: "None" }).total).toBe(72);
+  });
+  it("keeps an unknown size pending instead of inventing a quote", () => {
+    const quote = quoteOrder(d, { selected: base(d), quantity: 50 });
+    expect(quote.total).toBe(0);
+    expect(quote.pending.length).toBeGreaterThan(0);
+  });
+  it("uses the approved hero copy and identifies the TicTac material", () => {
+    expect(d.about).toContain("We print stickers and labels of all sizes and shapes.");
+    expect(d.about).toContain("we deliver to all counties in Kenya.");
+    expect(d.includes.join(" ")).toContain("TicTac sticker paper");
   });
 });
 
