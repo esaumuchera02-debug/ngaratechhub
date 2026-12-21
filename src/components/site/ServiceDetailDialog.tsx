@@ -302,10 +302,10 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
                   const pricing = stickerPricing(sizeW && sizeH ? `${sizeW} × ${sizeH} cm` : undefined, qty);
                   return pricing.piecesPerSheet > 0
                     ? <div className="mt-3 rounded-lg bg-brand/10 px-3 py-3 text-xs text-foreground">
-                        <p><b>TicTac sticker paper</b> · KES {STICKER_A4_SHEET_PRICE} per A4 sheet</p>
-                        <p className="mt-1">About {pricing.piecesPerSheet} stickers per sheet · {pricing.sheets} {pricing.sheets === 1 ? "sheet" : "sheets"} for your quantity.</p>
+                        <p><b>TicTac sticker printing</b> · KES {pricing.unitPrice?.toFixed(2)} per sticker</p>
+                        <p className="mt-1">Your {qty.toLocaleString("en-KE")} {qty === 1 ? "sticker" : "stickers"} are priced individually. The price changes with the sticker size.</p>
                       </div>
-                    : <p className="mt-2 text-xs text-muted-foreground">Enter the sticker width and height to calculate the number of TicTac A4 sheets required.</p>;
+                    : <p className="mt-2 text-xs text-muted-foreground">Enter the sticker width and height to calculate the price per sticker.</p>;
                 })()}
               </Section>
             )}
