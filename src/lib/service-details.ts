@@ -257,9 +257,9 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     about: "Eye-catching flyers and posters for events, promotions, churches and announcements.",
     unit: "piece", units: "pieces",
     options: [
-      { label: "Type", choices: [{ label: "Flyers", price: 20 }, { label: "Posters" }] },
-      { label: "Size", choices: [{ label: "A5" }, { label: "A4" }, { label: "A3" }] },
-      { label: "Paper", choices: [{ label: "Standard paper" }, { label: "Gloss paper" }] },
+      { label: "Type", choices: [{ label: "Flyers", price: 5 }, { label: "Posters", price: 10 }] },
+      { label: "Size", choices: [{ label: "A6" }, { label: "A5" }, { label: "A4" }, { label: "A3" }] },
+      { label: "Paper", choices: [{ label: "Standard paper" }] },
       COLOUR_FIRST,
     ],
     quantities: [50, 100, 250, 500, 1000],
@@ -342,6 +342,12 @@ export function stickerPricing(size?: string, quantity = 1): { piecesPerSheet: n
 /** Unit price for the current selection: a priced choice wins, else the base price. */
 export function unitPrice(d: ServiceDetail, selected: Record<string, string>): number | undefined {
   if (d.customSize) return undefined;
+  if (d === SERVICE_DETAILS["Posters & Flyers"]) {
+    const flyerRates: Record<string, number> = { A6: 5, A5: 10, A4: 20, A3: 40 };
+    const posterRates: Record<string, number> = { A6: 10, A5: 15, A4: 30, A3: 50 };
+    const rates = selected.Type === "Posters" ? posterRates : flyerRates;
+    return rates[selected.Size] ?? rates.A6;
+  }
   for (const g of d.options) {
     const c = g.choices.find((x) => x.label === selected[g.label]);
     if (c && g.choices.some((x) => x.price !== undefined)) return c.price;

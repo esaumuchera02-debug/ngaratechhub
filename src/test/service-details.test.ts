@@ -46,7 +46,21 @@ describe("owner-supplied printing prices (KES)", () => {
   it("business cards start at 10", () => expect(startingPrice(get("Business Cards"))).toBe(10));
   it("envelopes start at 25", () => expect(startingPrice(get("Envelopes"))).toBe(25));
   it("certificates start at 60", () => expect(startingPrice(get("Certificates"))).toBe(60));
-  it("flyers start at 20", () => expect(unitPrice(get("Posters & Flyers"), { Type: "Flyers" })).toBe(20));
+  it("flyers and posters use the confirmed size-specific prices", () => {
+    const d = get("Posters & Flyers");
+    const flyerRates = { A6: 5, A5: 10, A4: 20, A3: 40 };
+    const posterRates = { A6: 10, A5: 15, A4: 30, A3: 50 };
+    for (const [size, price] of Object.entries(flyerRates)) {
+      expect(unitPrice(d, { Type: "Flyers", Size: size })).toBe(price);
+      expect(quoteOrder(d, { selected: { ...base(d), Type: "Flyers", Size: size }, quantity: 10 }).total).toBe(price * 10);
+    }
+    for (const [size, price] of Object.entries(posterRates)) {
+      expect(unitPrice(d, { Type: "Posters", Size: size })).toBe(price);
+      expect(quoteOrder(d, { selected: { ...base(d), Type: "Posters", Size: size }, quantity: 10 }).total).toBe(price * 10);
+    }
+    expect(startingPrice(d)).toBe(5);
+    expect(d.options.find((group) => group.label === "Paper")?.choices.map((choice) => choice.label)).toEqual(["Standard paper"]);
+  });
   it("letterheads start at 45", () => expect(startingPrice(get("Letterheads"))).toBe(45));
   it("documents: black & white 10, colour 20", () => {
     expect(unitPrice(get("Document Printing"), { "Print colour": "Black & white" })).toBe(10);
@@ -104,7 +118,7 @@ describe("owner-supplied printing prices (KES)", () => {
     expect(d.about).toMatch(/printing is charged separately/);
   });
   it("other cards still show their starting price", () => expect(cardPrice(get("Business Cards"))).toBe(10));
-  it("posters have no invented price", () => expect(unitPrice(get("Posters & Flyers"), { Type: "Posters" })).toBeUndefined());
+  it("posters use their selected size price", () => expect(unitPrice(get("Posters & Flyers"), { Type: "Posters", Size: "A4" })).toBe(30));
   it("stickers use sheet-based pricing rather than a per-piece card price", () => {
     expect(startingPrice(get("Stickers & Product Labels"))).toBeUndefined();
     expect(cardPrice(get("Stickers & Product Labels"))).toBeUndefined();
@@ -181,7 +195,7 @@ describe("fees the owner has not supplied are never guessed", () => {
       expect(quote.pending).not.toContain("Designing fee");
     }
     const flyers = quoteOrder(get("Posters & Flyers"), { selected: { ...base(get("Posters & Flyers")), Type: "Flyers" }, quantity: 100, artwork: "design" });
-    expect(flyers.total).toBe(2500);
+    expect(flyers.total).toBe(1000);
   });
   it("no designing fee when the customer has artwork", () => {
     const d = get("Business Cards");
