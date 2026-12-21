@@ -531,18 +531,18 @@ function CustomerAccountPage() {
 
       {!sessionEmail && !loading && (
         <div className="mx-auto mt-3 grid w-full max-w-7xl items-stretch gap-5 md:mt-8 md:grid-cols-[1.04fr_0.96fr] md:gap-7">
-          <div className="account-login-visual relative hidden min-h-[680px] flex-col justify-between overflow-hidden rounded-[2rem] border border-black/10 bg-black p-8 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)] md:flex lg:p-10">
+          <div className="account-login-visual relative flex min-h-[190px] flex-col justify-between overflow-hidden rounded-[1.5rem] border border-black/10 bg-black p-5 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)] md:min-h-[680px] md:rounded-[2rem] md:p-8 lg:p-10">
             <img
               src="/images/ngara-welcome-photo.jpg"
               alt="Creative workspace with professional design and print materials"
-              className="absolute inset-0 h-full w-full object-cover opacity-65"
+              className="absolute inset-0 h-full w-full object-cover opacity-65" loading="eager" fetchPriority="high" decoding="async"
             />
             <div className="absolute inset-0 bg-gradient-to-b from-slate-950/65 via-slate-950/25 to-slate-950/85" />
             <div className="relative z-10 flex items-center gap-3 text-white">
               <img src="/icon-512.png" alt="" className="h-11 w-11 rounded-xl object-cover ring-1 ring-white/20" />
               <span className="text-sm font-extrabold tracking-tight">NGARA TECH HUB</span>
             </div>
-            <div className="relative z-10 max-w-lg text-white">
+            <div className="relative z-10 hidden max-w-lg text-white md:block">
               <p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-white/75">NGARA TECH HUB · CUSTOMER PORTAL</p>
               <h2 className="text-4xl font-black leading-tight tracking-tight lg:text-5xl">Hello!</h2>
               <p className="mt-3 text-xl font-bold leading-tight text-white">Welcome to your account.</p>

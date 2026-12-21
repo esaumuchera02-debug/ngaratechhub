@@ -66,14 +66,14 @@ function AuthPage() {
   return (
     <section className="relative isolate min-h-[calc(100svh-7rem)] overflow-hidden bg-[#F4F7F9] px-4 py-8 sm:py-12 dark:bg-background">
       <div className="mx-auto grid min-h-[min(760px,calc(100svh-10rem))] w-full max-w-7xl items-stretch gap-6 md:grid-cols-[1.04fr_0.96fr] md:gap-8">
-        <div className="relative hidden min-h-[650px] flex-col justify-between overflow-hidden rounded-[2rem] bg-black p-8 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)] md:flex lg:p-10">
-          <img src="/images/ngara-welcome-photo.jpg" alt="Ngara Tech Hub" className="absolute inset-0 h-full w-full object-cover opacity-70" />
+        <div className="relative flex min-h-[190px] flex-col justify-between overflow-hidden rounded-[1.5rem] bg-black p-5 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)] md:min-h-[650px] md:rounded-[2rem] md:p-8 lg:p-10">
+          <img src="/images/ngara-welcome-photo.jpg" alt="Ngara Tech Hub" className="absolute inset-0 h-full w-full object-cover opacity-70" loading="eager" fetchPriority="high" decoding="async" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/20 to-black/85" />
           <div className="relative z-10 flex items-center justify-between text-white">
             <Logo />
             <span className="rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[11px] font-bold tracking-wide text-white backdrop-blur">TEAM WORKSPACE</span>
           </div>
-          <div className="relative z-10 max-w-xl text-white">
+          <div className="relative z-10 hidden max-w-xl text-white md:block">
             <p className="mb-4 text-xs font-bold uppercase tracking-[0.22em] text-white/75">NGARA TECH HUB · STAFF ACCESS</p>
             <h1 className="text-4xl font-black leading-tight tracking-tight lg:text-5xl">Your workspace, all in one place.</h1>
             <p className="mt-5 max-w-md text-base leading-7 text-white/85">Manage products, orders, printing requests and customer support from your secure team dashboard.</p>
