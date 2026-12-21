@@ -384,7 +384,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             </fieldset>}
             <div className="space-y-1.5">
               <Label htmlFor="delivery-zone">Area / zone *</Label>
-              <select id="delivery-zone" value={deliveryZone} onChange={(event) => { setDeliveryZone(event.target.value); }} required className="h-12 w-full rounded-md border border-input bg-background px-4 text-sm">
+              <select id="delivery-zone" value={deliveryZone} onChange={(event) => { const nextZone = event.target.value; setDeliveryZone(nextZone); if (nextZone === "outside-nairobi") setDeliveryMethod("doorstep_rider"); }} required className="h-12 w-full rounded-md border border-input bg-background px-4 text-sm">
                 <option value="">Select your estate / area</option>
                 {DELIVERY_AREAS.map((area) => { const rate = calculateDeliveryFee(area.id)!; return <option key={area.id} value={area.id}>{area.label}{rate.distanceKm !== null ? " · " + rate.distanceKm + " km" : ""} · {formatKES(rate.feeKes)}</option>; })}
               </select>
