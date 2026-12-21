@@ -35,7 +35,7 @@ async function startPayment() {
   fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
   fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
   fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
-  fireEvent.click(screen.getByRole("checkbox", { name: /Claim your optional 5% first-order shop discount/ }));
+  fireEvent.click(screen.getByRole("checkbox", { name: /Claim 5% off phone accessories/ }));
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Email me a verification code" })); await Promise.resolve(); });
   fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
@@ -44,7 +44,7 @@ async function startPayment() {
     data: { email: "test@example.com", phone: "0712345678", sessionId: "123e4567-e89b-42d3-a456-426614174002" },
   });
   expect(mocks.verifyCode).toHaveBeenCalledWith({
-    data: { email: "test@example.com", phone: "0712345678", sessionId: "123e4567-e89b-42d3-a456-426614174002", code: "123456", offerType: "shop" },
+    data: { email: "test@example.com", phone: "0712345678", sessionId: "123e4567-e89b-42d3-a456-426614174002", code: "123456", },
   });
   expect(mocks.initiate).toHaveBeenCalledWith(
     expect.objectContaining({
@@ -53,7 +53,7 @@ async function startPayment() {
         customerEmail: "test@example.com",
         privacyTermsAccepted: true,
         ageGuardianConfirmed: true,
-        requestFirstOrderDiscount: true,
+        requestShopFirstOrderDiscount: true,
         verificationToken: "verified-token-for-test",
         sessionId: "123e4567-e89b-42d3-a456-426614174002",
         phone: "0712345678",
@@ -84,6 +84,29 @@ afterEach(() => {
 });
 
 describe("mixed printing and shop carts", () => {
+  it("shows both independent savings and verifies both with one code on a mixed cart", async () => {
+    const mixedItems: CartItem[] = [
+      { id: "svc-flyers-mixed-offer", name: "Flyers", price: 1000, qty: 1, printOrder: { serviceKey: "Posters & Flyers", state: { selected: {}, quantity: 100 } as any } },
+      { id: "123e4567-e89b-42d3-a456-426614174098", name: "Phone case", price: 600, qty: 1 },
+    ];
+    render(<CartProvider><MpesaStkCheckout items={mixedItems} /></CartProvider>);
+    fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Mixed Customer" } });
+    fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "mixed@example.com" } });
+    fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
+    expect(screen.getByRole("checkbox", { name: /Claim 5% off phone accessories/ })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /Claim 10% off printing/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("checkbox", { name: /Claim 5% off phone accessories/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Claim 10% off printing/ }));
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Email me a verification code" })); await Promise.resolve(); });
+    fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
+    expect(mocks.verifyCode).toHaveBeenCalledWith({ data: { email: "mixed@example.com", phone: "0712345678", sessionId: "123e4567-e89b-42d3-a456-426614174002", code: "123456" } });
+    expect(screen.getByText("First online print order discount (10%)")).toBeInTheDocument();
+    expect(screen.getByText("Estimated first-order shop discount (5%)")).toBeInTheDocument();
+  });
+
   it("allows priced flyers and a phone case to use the same online checkout", () => {
     const mixedItems: CartItem[] = [
       {
@@ -122,7 +145,8 @@ describe("first online print order incentive at M-PESA checkout", () => {
     fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
-    expect(screen.getByText(/First-time online print order\? Enjoy 10% off/)).toBeInTheDocument();
+    expect(screen.getByText("Your first-order savings")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: /Claim 10% off printing/ })).toBeInTheDocument();
     expect(screen.getByText("Use my Ngara Rewards points")).toBeInTheDocument();
     expect(screen.queryByText("−KES 100")).not.toBeInTheDocument();
   });
@@ -134,7 +158,7 @@ describe("first online print order incentive at M-PESA checkout", () => {
     fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
-    await act(async () => { fireEvent.click(screen.getByRole("checkbox", { name: /Check my eligibility and apply the first-print discount/ }));
+    await act(async () => { fireEvent.click(screen.getByRole("checkbox", { name: /Claim 10% off printing/ }));
     fireEvent.click(screen.getByRole("button", { name: "Email me a verification code" })); await Promise.resolve(); });
     fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
@@ -145,7 +169,7 @@ describe("first online print order incentive at M-PESA checkout", () => {
     await act(async () => { fireEvent.click(payButton); await Promise.resolve(); });
     expect(mocks.initiate).toHaveBeenCalledWith(expect.objectContaining({
       data: expect.objectContaining({
-        requestFirstOrderDiscount: true,
+        requestPrintFirstOrderDiscount: true,
         verificationToken: "verified-token-for-test",
         phone: "0712345678",
       }),
@@ -155,7 +179,7 @@ describe("first online print order incentive at M-PESA checkout", () => {
   it("does not offer the first-print discount when this email or phone already has a paid online print order", async () => {
     mocks.verifyCode.mockResolvedValueOnce({
       verificationToken: "verified-token-for-test",
-      firstOrderDiscountEligible: false,
+      firstOrderDiscountEligible: true,
       firstPrintOrderDiscountEligible: false,
     });
     render(<CartProvider><MpesaStkCheckout items={printItems} /></CartProvider>);
@@ -164,11 +188,11 @@ describe("first online print order incentive at M-PESA checkout", () => {
     fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
-    await act(async () => { fireEvent.click(screen.getByRole("checkbox", { name: /Check my eligibility and apply the first-print discount/ }));
+    await act(async () => { fireEvent.click(screen.getByRole("checkbox", { name: /Claim 10% off printing/ }));
     fireEvent.click(screen.getByRole("button", { name: "Email me a verification code" })); await Promise.resolve(); });
     fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
-    expect(screen.getByText(/already used a paid online print order offer/i)).toBeInTheDocument();
+    expect(screen.getByText(/already used the first online print order offer/i)).toBeInTheDocument();
     expect(screen.queryByText("−KES 100")).not.toBeInTheDocument();
   });
 });
@@ -215,7 +239,8 @@ describe("M-PESA checkout status feedback", () => {
         privacyTermsAccepted: true,
         ageGuardianConfirmed: true,
         etimsRequested: false,
-        requestFirstOrderDiscount: false,
+        requestShopFirstOrderDiscount: false,
+        requestPrintFirstOrderDiscount: false,
         pointsToRedeem: 0,
         phone: "0712345678",
         items: [{ id: items[0]!.id, qty: 1, phoneModel: "", colour: "" }],
