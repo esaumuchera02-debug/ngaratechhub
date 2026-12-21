@@ -371,20 +371,20 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
               <p className="flex items-center text-sm font-semibold"><MapPin className="mr-1 h-4 w-4" /> Delivery location</p>
               <p className="mt-1 text-xs text-muted-foreground">{isMatatuParcel ? "Your order travels by matatu parcel. Enter the destination town / stage and the SACCO or matatu service you prefer; collect at that stage." : isUpcountryDelivery ? "Upcountry courier routes keep their standard calculated fee. Provide your destination town and preferred courier / parcel office." : "Choose your area, then enter the specific building, apartment or place. Extra directions are optional."}</p>
             </div>
-            {!isUpcountryDelivery && <fieldset className="space-y-2">
+            {!isUpcountryDelivery && (selectedDeliveryArea?.distanceKm ?? 0) > 10 && <fieldset className="space-y-2">
               <legend className="text-sm font-semibold">Delivery option</legend>
               <div className="grid grid-cols-2 gap-2">
                 <button type="button" onClick={() => setDeliveryMethod("doorstep_rider")} aria-pressed={deliveryMethod === "doorstep_rider"} className={`rounded-lg border p-3 text-left ${deliveryMethod === "doorstep_rider" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
                   <Truck className="mb-2 h-5 w-5 text-primary" /><span className="block text-sm font-semibold">Direct Doorstep Rider</span><span className="mt-1 block text-xs text-muted-foreground">Road-distance rate · free within 10 km on KES 3,000+ orders</span>
                 </button>
                 <button type="button" onClick={() => setDeliveryMethod("matatu_parcel")} aria-pressed={deliveryMethod === "matatu_parcel"} className={`rounded-lg border p-3 text-left ${deliveryMethod === "matatu_parcel" ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-secondary/60"}`}>
-                  <Store className="mb-2 h-5 w-5 text-primary" /><span className="block text-sm font-semibold">Matatu Stage Parcel</span><span className="mt-1 block text-xs text-muted-foreground">Flat KES 200 · collect at your chosen stage</span>
+                  <Store className="mb-2 h-5 w-5 text-primary" /><span className="block text-sm font-semibold">Matatu Stage Parcel</span><span className="mt-1 block text-xs text-muted-foreground">Flat KES 200 · outer Nairobi / satellite towns</span>
                 </button>
               </div>
             </fieldset>}
             <div className="space-y-1.5">
               <Label htmlFor="delivery-zone">Area / zone *</Label>
-              <select id="delivery-zone" value={deliveryZone} onChange={(event) => { const nextZone = event.target.value; setDeliveryZone(nextZone); if (nextZone === "outside-nairobi") setDeliveryMethod("doorstep_rider"); }} required className="h-12 w-full rounded-md border border-input bg-background px-4 text-sm">
+              <select id="delivery-zone" value={deliveryZone} onChange={(event) => { const nextZone = event.target.value; setDeliveryZone(nextZone); if (nextZone === "outside-nairobi" || (getDeliveryArea(nextZone)?.distanceKm ?? 0) <= 10) setDeliveryMethod("doorstep_rider"); }} required className="h-12 w-full rounded-md border border-input bg-background px-4 text-sm">
                 <option value="">Select your estate / area</option>
                 {DELIVERY_AREAS.map((area) => { const rate = calculateDeliveryFee(area.id)!; return <option key={area.id} value={area.id}>{area.label}{rate.distanceKm !== null ? " · " + rate.distanceKm + " km" : ""} · {formatKES(rate.feeKes)}</option>; })}
               </select>
