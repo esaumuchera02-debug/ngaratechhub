@@ -120,7 +120,7 @@ function CartPage() {
             <div className="mt-4 rounded-lg bg-surface px-4 py-3">
               <div className="flex items-center justify-between gap-3">
                 <p className="font-semibold">{pending ? "Estimated total" : "Total before delivery"}</p>
-                <p className="whitespace-nowrap text-2xl font-extrabold tracking-tight tabular-nums">{formatKES(total)}</p>
+                <p key={total} className="cart-total-flash whitespace-nowrap text-2xl font-extrabold tracking-tight tabular-nums">{formatKES(total)}</p>
               </div>
               {pending && <p className="mt-1 text-xs text-muted-foreground">Items awaiting price confirmation are excluded. Final total confirmed by our team.</p>}
             </div>
@@ -136,7 +136,7 @@ function CartPage() {
             <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Items subtotal</p>
-                <p className="truncate text-lg font-extrabold tabular-nums">{formatKES(total)}</p>
+                <p key={total} className="cart-total-flash truncate text-lg font-extrabold tabular-nums">{formatKES(total)}</p>
                 <p className="text-[10px] text-muted-foreground">{pending ? "Priced items only · TBC items excluded" : "Delivery added if selected"}</p>
               </div>
               <a href="#online-checkout" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#29AEEF] px-4 text-sm font-extrabold text-[#050505] shadow-sm hover:bg-[#1D9BD8]"><ArrowRight className="h-4 w-4" /> Proceed to Checkout</a>
