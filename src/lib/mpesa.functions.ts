@@ -6,7 +6,7 @@ import { normalizeKenyanPhone } from "./mpesa";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { SERVICE_DETAILS, quoteOrder, type OrderState } from "@/lib/service-details";
 import { bulkEstimate, type BulkJob } from "@/lib/bulk-calculator";
-import { calculateDeliveryFee, getDeliveryArea, qualifiesForFreeNairobiDelivery } from "@/lib/delivery-rates";
+import { calculateDeliveryFee, getDeliveryArea, qualifiesForFreeNairobiDelivery, MATATU_PARCEL_DELIVERY_FEE_KES } from "@/lib/delivery-rates";
 
 const bulkJobSchema = z.object({ documents: z.array(z.object({ pages: z.number().int().min(1).max(100000), copies: z.number().int().min(1).max(10000) })).min(1).max(100), colour: z.enum(["bw", "colour"]), paper: z.enum(["white80", "cream80", "white100", "glossy150"]), binding: z.enum(["none", "tape", "thread", "spiral"]), sides: z.enum(["single", "double"]) });
 const printOrderSchema = z.object({ serviceKey: z.string().trim().min(1).max(80), bulkJob: bulkJobSchema.optional(), attachments: z.array(z.object({ path: z.string().min(1).max(500), name: z.string().trim().min(1).max(180), size: z.number().int().positive().max(50 * 1024 * 1024), type: z.string().max(120) })).max(5).optional(), uploadFolder: z.string().uuid().optional(), uploadToken: z.string().min(40).max(200).optional(), state: z.object({ selected: z.record(z.string(), z.string().max(120)).default({}), quantity: z.number().int().min(1).max(100000), turnaround: z.enum(["rush", "express", "standard"]).optional(), zone: z.string().max(40).optional(), date: z.string().max(10).optional(), deliveryTown: z.string().max(100).optional(), deliveryCourier: z.string().max(120).optional(), artwork: z.enum(["ready", "later", "design"]).optional(), fileName: z.string().max(255).optional(), binding: z.string().max(100).optional(), boundCopies: z.number().int().min(1).max(10000).optional(), notes: z.string().max(500).optional(), size: z.string().max(80).optional(), laminate: z.boolean().optional(), laminatedSheets: z.number().int().min(1).max(100000).optional(), documents: z.array(z.object({ pages: z.number().int().min(1).max(100000), copies: z.number().int().min(1).max(10000) })).max(100).optional() }) });
@@ -23,6 +23,7 @@ const ONLINE_PRINT_DISCOUNT_RATE = 0.10;
 const ONLINE_PRINT_DISCOUNT_CAP_KES = 500;
 
 const fulfilmentSchema = z.enum(["pickup", "delivery"]);
+const deliveryMethodSchema = z.enum(["doorstep_rider", "matatu_parcel"]);
 const checkoutInput = z.object({
   requestFirstOrderDiscount: z.boolean().default(false),
   pointsToRedeem: z.number().int().min(0).max(250000).default(0),
@@ -40,6 +41,9 @@ const checkoutInput = z.object({
   items: itemSchema,
   fulfilmentMethod: fulfilmentSchema.default("pickup"),
   deliveryZone: z.string().max(80).default(""),
+  deliveryMethod: deliveryMethodSchema.default("doorstep_rider"),
+  parcelDestination: z.string().trim().max(100).optional().default(""),
+  parcelService: z.string().trim().max(120).optional().default(""),
   deliveryAddress: z.string().trim().max(250).optional().default(""),
   deliveryTown: z.string().trim().max(100).optional().default(""),
   deliveryCourier: z.string().trim().max(120).optional().default(""),
@@ -497,21 +501,30 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     if (data.fulfilmentMethod === "delivery") {
       const selectedArea = getDeliveryArea(data.deliveryZone);
       if (!data.deliveryZone || !selectedArea) throw new Error("Select a valid delivery estate or area.");
-      if (data.deliveryZone === "outside-nairobi") {
+      const deliveryRate = calculateDeliveryFee(data.deliveryZone);
+      if (!selectedArea || !deliveryRate) throw new Error("Select a valid delivery estate or area.");
+      distanceKm = deliveryRate.distanceKm;
+      if (data.deliveryMethod === "matatu_parcel") {
+        if (data.deliveryZone === "outside-nairobi") throw new Error("Matatu Stage Parcel is available for Nairobi and satellite-town destinations. Choose the standard courier route for upcountry delivery.");
+        const destination = data.parcelDestination.trim();
+        const service = data.parcelService.trim();
+        if (destination.length < 2 || service.length < 2) throw new Error("Enter the destination town or stage and preferred SACCO / matatu service.");
+        normalizedAddress = `Matatu Stage Parcel — ${destination} — ${service}`;
+        deliveryFeeKes = MATATU_PARCEL_DELIVERY_FEE_KES;
+        deliveryFeeWaived = false;
+      } else if (data.deliveryZone === "outside-nairobi") {
         const town = data.deliveryTown.trim();
         const courier = data.deliveryCourier.trim();
         if (town.length < 2 || courier.length < 2) throw new Error("Enter your destination town and preferred courier or parcel office.");
         normalizedAddress = `${town} — pickup at ${courier}`;
+        deliveryFeeKes = deliveryRate.feeKes;
       } else {
         normalizedAddress = data.deliveryAddress.trim();
         if (normalizedAddress.length < 5) throw new Error("Enter a complete delivery address.");
+        // Free delivery is available only for doorstep rider delivery within 10 km.
+        deliveryFeeWaived = qualifiesForFreeNairobiDelivery(data.deliveryZone, subtotal);
+        deliveryFeeKes = deliveryFeeWaived ? 0 : deliveryRate.feeKes;
       }
-      const deliveryRate = calculateDeliveryFee(data.deliveryZone);
-      if (!selectedArea || !deliveryRate) throw new Error("Select a valid delivery estate or area.");
-      // Apply free delivery to all paid cart types, but only within 10 km of Ngara and above KES 3,000.
-      deliveryFeeWaived = qualifiesForFreeNairobiDelivery(data.deliveryZone, subtotal);
-      deliveryFeeKes = deliveryFeeWaived ? 0 : deliveryRate.feeKes;
-      distanceKm = deliveryRate.distanceKm;
     }
     // Apply the 5% promotion only to a customer's first successfully paid order.
     // Match by either email or M-PESA phone so changing one contact detail does not repeat it.
@@ -554,6 +567,9 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       status: "pending_payment",
       fulfilment_method: data.fulfilmentMethod,
       delivery_zone: data.fulfilmentMethod === "delivery" ? data.deliveryZone : null,
+      delivery_method: data.fulfilmentMethod === "delivery" ? data.deliveryMethod : null,
+      parcel_destination: data.fulfilmentMethod === "delivery" && data.deliveryMethod === "matatu_parcel" ? data.parcelDestination.trim() : null,
+      parcel_service: data.fulfilmentMethod === "delivery" && data.deliveryMethod === "matatu_parcel" ? data.parcelService.trim() : null,
       delivery_address: normalizedAddress,
       delivery_distance_km: distanceKm,
       delivery_fee_kes: deliveryFeeKes,
