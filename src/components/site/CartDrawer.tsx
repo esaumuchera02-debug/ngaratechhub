@@ -7,11 +7,13 @@ import { formatKES } from "@/lib/business";
 import { CartItemList } from "./CartItems";
 import { FreeDeliveryProgress } from "./FreeDeliveryProgress";
 import { CartRecommendations } from "./CartRecommendations";
+import { onlinePrintingDiscountForCart } from "@/lib/online-printing-offer";
 
 /** Slide-out cart (the main cart lives on the /cart page). */
 export function CartDrawer() {
   const { items, open, setOpen, total, clear, lastAddedId } = useCart();
   const toShop = !!lastAddedId && !lastAddedId.startsWith("svc-");
+  const printingDiscount = onlinePrintingDiscountForCart(items);
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent side="bottom" className="flex h-[85dvh] max-h-[85dvh] w-full flex-col rounded-t-2xl px-0 sm:inset-y-0 sm:bottom-auto sm:left-auto sm:right-0 sm:h-full sm:max-h-full sm:w-full sm:max-w-md sm:rounded-none sm:border-l sm:border-t-0 sm:data-[state=open]:slide-in-from-right sm:data-[state=closed]:slide-out-to-right">
