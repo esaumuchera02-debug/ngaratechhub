@@ -368,6 +368,9 @@ export type OrderState = {
   /** Destination details required for outside-Nairobi parcel dispatch. */
   deliveryTown?: string | undefined;
   deliveryCourier?: string | undefined;
+  deliveryMethod?: "doorstep_rider" | "matatu_parcel" | undefined;
+  parcelDestination?: string | undefined;
+  parcelService?: string | undefined;
   artwork?: ArtworkMode | undefined;
   fileName?: string | undefined;
   binding?: string | undefined;
