@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowRight, FileText, GraduationCap, Palette, Wallet } from "lucide-react";
 import { PHOTOS } from "@/lib/photos";
@@ -51,28 +51,20 @@ function HomeError() {
 
 function Index() {
   const { data: products } = useSuspenseQuery(productsQuery);
-  const [holidayClosed, setHolidayClosed] = useState(false);
-  useEffect(() => {
-    const updateClosure = () => {
-      const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-      setHolidayClosed(date >= "2026-12-20" && date < "2027-01-04");
-    };
-    updateClosure();
-    const interval = window.setInterval(updateClosure, 60_000);
-    return () => window.clearInterval(interval);
-  }, []);
+  const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const holidayClosed = date >= "2026-12-20" && date < "2027-01-04";
   const flowRef = useFlowReveal<HTMLDivElement>();
   return (
     <div ref={flowRef}>
       <section className="relative isolate overflow-hidden">
         <picture>
-          <source media="(max-width: 767px)" srcSet={PHOTOS.heroMobile} width={1080} height={1350} />
-          <img src={PHOTOS.heroDesktop} alt="Commercial printing press stacking freshly printed sheets" fetchPriority="high" decoding="async" width={2400} height={1142} className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
+          <source media="(max-width: 767px)" srcSet={PHOTOS.heroMobile} sizes="100vw" width={1080} height={1350} />
+          <img src={PHOTOS.heroDesktop} alt="Commercial printing press stacking freshly printed sheets" fetchPriority="high" loading="eager" decoding="async" sizes="100vw" width={2400} height={1142} className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
         </picture>
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-background/88 via-background/70 to-background/55 md:bg-gradient-to-r md:from-background md:via-background/78 md:to-background/20" />
         <div className="container-site flex w-full items-center py-9 sm:py-12 md:min-h-[580px] md:py-14">
           <div className="fade-up w-full max-w-2xl">
-            <div className="mb-4 inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border bg-background/85 px-3 py-2 text-xs font-semibold shadow-sm">
+            <div className="mb-4 inline-flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1 rounded-full border bg-background/85 px-3 py-2 text-xs font-semibold shadow-sm">
               {holidayClosed ? <span className="holiday-badge text-destructive">Holiday closure · Reopening January 4, 2027</span> : <OpenStatus />}
               <span className="text-muted-foreground">· Highlands Plaza, Ngara (Opposite Qwetu)</span>
             </div>
@@ -80,7 +72,7 @@ function Index() {
             <h1 className="display mt-3 max-w-2xl text-[2.5rem] leading-[1.05] sm:mt-4 sm:text-5xl md:text-6xl lg:text-7xl">
               Fast Printing. Fair Bulk Rates. Everyday Tech<span className="text-brand">.</span>
             </h1>
-            <p className="mt-5 max-w-xl text-base text-muted-foreground sm:mt-6 sm:text-lg">
+            <p className="mt-5 min-h-[6rem] max-w-xl text-base text-muted-foreground sm:mt-6 sm:min-h-[4.5rem] sm:text-lg">
               {holidayClosed ? "We’re taking a short holiday break and will reopen on January 4, 2027. Explore our printing services and phone accessories online, and we’ll be ready to serve you when we return." : "Printing, photocopying and phone accessories in Ngara, Nairobi. Visit us at Highlands Plaza or explore our services and shop online."}
             </p>
             <div className="mt-7 grid gap-3 sm:flex sm:flex-wrap">
