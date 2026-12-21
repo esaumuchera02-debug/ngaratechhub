@@ -58,22 +58,9 @@ function CartPage() {
             <h1 className="display text-4xl md:text-5xl">Your cart</h1>
             {ready && items.length > 0 && <span className="rounded-full border bg-card px-3 py-1 text-xs font-semibold text-muted-foreground">{items.reduce((sum, item) => sum + item.qty, 0)} items</span>}
           </div>
-          <p className="mt-3 max-w-xl text-sm text-muted-foreground">Review your items, adjust quantities and choose how you would like to pay.</p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1"><p className="text-sm text-muted-foreground">Review your items before checkout.</p><Link to="/account" className="text-xs font-semibold text-primary underline-offset-4 hover:underline">Track orders</Link></div>
         </div>
         {items.length > 0 && <ContinueShopping toShop={toShop} />}
-      </div>
-
-      {ready && <div className="mt-5"><FreeDeliveryProgress items={items} /></div>}
-
-      <div className="mt-5 flex flex-col gap-3 rounded-xl border border-primary/20 bg-primary/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-start gap-3">
-          <span aria-hidden="true" className="mt-0.5 text-xl">📦</span>
-          <div>
-            <p className="text-sm font-semibold">Already placed an order or want live updates?</p>
-            <p className="mt-1 text-xs text-muted-foreground">Log in to track preparation and delivery, download receipts, check print job status, and view your Ngara Rewards points.</p>
-          </div>
-        </div>
-        <Link to="/account" className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-md border border-primary/30 px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/10">Track orders &amp; rewards</Link>
       </div>
 
       {!ready ? (
@@ -99,51 +86,38 @@ function CartPage() {
               <button onClick={clear} className="hidden rounded-md px-3 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive lg:inline-flex">Clear cart</button>
             </div>
             <CartItemList items={items} highlightId={lastAddedId} roomy />
+            <div className="mt-4"><FreeDeliveryProgress items={items} compact /></div>
+            <CartRecommendations />
             <div id="online-checkout" ref={checkoutRef} className="mt-6 scroll-mt-24 rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
               <MpesaStkCheckout items={items} />
+              <div className="mt-4 border-t pt-4"><TrustBadges compact /></div>
             </div>
-            <div className="mt-4"><TrustBadges compact /></div>
             <button onClick={clear} className="mt-3 w-full rounded-md py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive lg:hidden">Clear cart</button>
           </div>
 
-          <aside className="rounded-2xl border bg-card p-4 shadow-sm sm:p-5 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto" aria-label="Order summary">
-            <div className="space-y-4 rounded-xl border border-border bg-card p-4 sm:p-5">{!hasPrinting && <div className="rounded-lg border border-[#29AEEF]/35 bg-[#29AEEF]/10 p-3"><p className="text-xs font-extrabold uppercase tracking-wider text-primary">FIRST-ORDER OFFER</p><p className="mt-1 text-2xl font-black text-foreground">GET 5% OFF</p><p className="mt-1 text-xs text-muted-foreground">Optional: verify your email at checkout to claim 5% off your first eligible shop order.</p></div>}{eligibleOrderSubtotal > 0 && <div className="rounded-lg border border-border bg-muted/40 p-3"><div className="flex items-center justify-between gap-3"><p className="text-sm font-extrabold text-foreground">Ngara Rewards</p><span className="rounded-full bg-[#29AEEF] px-2.5 py-1 text-[11px] font-extrabold text-[#050505]">{rewardPointsOnPayment} pts on payment</span></div><p className="mt-1 text-xs text-muted-foreground">Earn 1 point for every KES 100 spent on paid printing and shop orders.</p><div className="mt-3 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${Math.min(100, (estimatedRewardSpend % 100))}%` }} /></div><p className="mt-2 text-xs font-semibold text-foreground">{estimatedRewardSpend % 100 === 0 ? `Add KES 100 to earn your next point.` : `Add ${formatKES(nextRewardMilestone - estimatedRewardSpend)} to earn another point.`} <span className="font-normal text-muted-foreground">Use the same M-PESA number to collect your points.</span></p></div>}
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="text-lg font-bold tracking-tight">Order summary</h2>
-              <span className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">{items.reduce((sum, item) => sum + item.qty, 0)} items</span>
-            </div>
-            <ul className="mt-4 divide-y divide-border text-sm">
-              {items.map((item) => <li key={item.id} className="flex items-start justify-between gap-3 py-3 first:pt-0">
-                <div className="min-w-0">
-                  <p className="font-semibold leading-snug">{item.name}</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">{item.qty} × {item.price == null ? "Price to confirm" : formatKES(item.price)}</p>
-                </div>
-                <p className="shrink-0 font-semibold tabular-nums">{item.price == null ? "TBC" : formatKES(item.price * item.qty)}</p>
-              </li>)}
-            </ul>
-            <dl className="mt-2 space-y-2 border-t pt-3 text-sm">
+          <aside className="rounded-2xl border bg-card p-4 shadow-sm sm:p-5 lg:sticky lg:top-24 lg:self-start" aria-label="Order summary">
+            <h2 className="text-lg font-bold tracking-tight">Order summary</h2>
+            <dl className="mt-4 space-y-3 text-sm">
               <div className="flex justify-between gap-3">
                 <dt className="text-muted-foreground">{pending ? "Priced items subtotal" : "Subtotal"}</dt>
-                <dd className="font-medium">{formatKES(total)}</dd>
+                <dd className="font-semibold tabular-nums">{formatKES(total)}</dd>
               </div>
-              
               <div className="flex justify-between gap-3">
                 <dt className="text-muted-foreground">Delivery</dt>
                 <dd className="font-medium">Confirmed at checkout</dd>
               </div>
             </dl>
-            {printingDiscount > 0 && <p className="mt-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">First online print order? You could save {formatKES(printingDiscount)}. Verify your email at checkout to check eligibility.</p>}
-            <div className="mt-3 flex items-end justify-between gap-3 rounded-lg bg-surface px-4 py-3">
-              <div>
-                <p className="font-semibold">{pending ? "Estimated priced subtotal" : "Total before delivery"}</p>
-                <p className="text-xs text-muted-foreground">{pending ? "Excludes items awaiting price or specification confirmation; final total is confirmed by our team." : "Final price confirmed before payment"}</p>
+            <div className="mt-4 rounded-lg bg-surface px-4 py-3">
+              <div className="flex items-center justify-between gap-3">
+                <p className="font-semibold">{pending ? "Estimated total" : "Total before delivery"}</p>
+                <p className="whitespace-nowrap text-2xl font-extrabold tracking-tight tabular-nums">{formatKES(total)}</p>
               </div>
-              <p className="whitespace-nowrap text-2xl font-extrabold tracking-tight text-emerald-700 dark:text-emerald-400">{formatKES(total)}</p>
+              {pending && <p className="mt-1 text-xs text-muted-foreground">Items awaiting price confirmation are excluded. Final total confirmed by our team.</p>}
             </div>
-            </div>
-
+            {!hasPrinting && <p className="mt-3 text-xs text-muted-foreground">First eligible shop order? Verify your email at checkout to claim 5% off.</p>}
+            {printingDiscount > 0 && <p className="mt-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">Your first eligible online print order could save {formatKES(printingDiscount)} after email verification.</p>}
+            {eligibleOrderSubtotal > 0 && <p className="mt-2 text-xs font-medium text-muted-foreground">You'll earn <span className="font-bold text-foreground">{rewardPointsOnPayment} Ngara Rewards points</span> on payment.</p>}
           </aside>
-          <div className="lg:col-span-2"><CartRecommendations /></div>
           {!checkoutVisible && <div className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-lg backdrop-blur sm:hidden">
             <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
               <div className="min-w-0">
@@ -157,7 +131,7 @@ function CartPage() {
         </div>
       )}
 
-      <OrderAgain />
+      {ready && items.length === 0 && <OrderAgain />}
     </section>
   );
 }
