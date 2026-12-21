@@ -291,28 +291,27 @@ describe("WhatsApp order message", () => {
   });
 });
 
-describe("stickers use TicTac A4 sheet pricing and optional lamination", () => {
+describe("stickers use per-piece pricing and optional per-piece lamination", () => {
   const d = get("Stickers & Product Labels");
-  it("charges KES 18 per A4 sheet based on the fitted sticker count", () => {
+  it("calculates printing price per sticker from the number that fit on an A4 sheet", () => {
     const quote = quoteOrder(d, { selected: base(d), quantity: 50, size: "5 × 7 cm" });
-    expect(quote.total).toBe(72);
-    expect(quote.lines[0]?.label).toContain("TicTac sticker paper");
-    expect(quote.lines[0]?.label).toContain("4 A4 sheets");
-    expect(quote.lines[0]?.amount).toBe(72);
+    expect(quote.total).toBe(45);
+    expect(quote.lines[0]?.label).toContain("50 stickers × KES 0.90 per sticker");
+    expect(quote.lines[0]?.amount).toBe(45);
   });
   it("adds KES 1 per sticker for matte or glossy lamination", () => {
     for (const finish of ["Matte", "Glossy"] as const) {
       const quote = quoteOrder(d, { selected: base(d), quantity: 50, size: "5 × 7 cm", stickerLamination: finish });
-      expect(quote.total).toBe(122);
+      expect(quote.total).toBe(95);
       expect(quote.lines[1]?.amount).toBe(50);
       const message = buildOrderMessage({ service: "Stickers & Product Labels", detail: d, state: { selected: base(d), quantity: 50, size: "5 × 7 cm", stickerLamination: finish } });
       expect(message).toContain("Material: TicTac sticker paper");
       expect(message).toContain(`Lamination: ${finish}`);
-      expect(message).toContain("Estimated total: KES 122");
+      expect(message).toContain("Estimated total: KES 95");
     }
   });
   it("charges no lamination when none is selected", () => {
-    expect(quoteOrder(d, { selected: base(d), quantity: 50, size: "5 × 7 cm", stickerLamination: "None" }).total).toBe(72);
+    expect(quoteOrder(d, { selected: base(d), quantity: 50, size: "5 × 7 cm", stickerLamination: "None" }).total).toBe(45);
   });
   it("keeps an unknown size pending instead of inventing a quote", () => {
     const quote = quoteOrder(d, { selected: base(d), quantity: 50 });
