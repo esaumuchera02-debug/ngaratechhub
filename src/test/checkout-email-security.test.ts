@@ -5,6 +5,9 @@ const mocks = vi.hoisted(() => ({ rpc: vi.fn(), send: vi.fn(), remove: vi.fn(), 
 // Execute the real handler with its validated input, without an HTTP transport.
 vi.mock("@tanstack/react-start/server", () => ({ getRequest: () => ({ headers: new Headers({ "cf-connecting-ip": "203.0.113.10" }) }) }));
 
+// The rate-limit helper dynamically imports the real server client; mock its underlying SDK too.
+vi.mock("@supabase/supabase-js", () => ({ createClient: () => ({ rpc: mocks.rpc, from: mocks.from }) }));
+
 vi.mock("@tanstack/react-start", () => ({
   createServerFn: () => {
     let validate: (input: unknown) => unknown = (input) => input;
@@ -35,6 +38,7 @@ const request = (sessionId: string, email = "customer@example.com") => sendCheck
 
 beforeEach(() => {
   vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "test-only-verification-secret");
+  vi.stubEnv("SUPABASE_URL", "https://test-project.supabase.co");
   mocks.getUser.mockReset().mockResolvedValue({ data: { user: { email: "customer@example.com", email_confirmed_at: "2026-12-21" } }, error: null });
   mocks.role.mockReset().mockResolvedValue({ data: true, error: null });
   mocks.from.mockReset().mockReturnValue({ delete: mocks.remove });
