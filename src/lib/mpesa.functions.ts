@@ -198,6 +198,7 @@ export const verifyCheckoutEmailCode = createServerFn({ method: "POST" })
     phone: z.string().trim().min(10).max(16),
     sessionId: z.string().uuid(),
     code: z.string().regex(/^\d{6}$/),
+    offerType: z.enum(["shop", "print"]),
   }).parse(input))
   .handler(async ({ data }) => {
     const email = normalizeCheckoutEmail(data.email);
@@ -220,10 +221,14 @@ export const verifyCheckoutEmailCode = createServerFn({ method: "POST" })
       }
       throw new Error("That verification code is incorrect. Please try again.");
     }
-    const [firstOrderDiscountEligible, firstPrintOrderDiscountEligible] = await Promise.all([
-      hasPreviousPaidOrder(supabaseAdmin, email, phone).then((previous) => !previous),
-      hasPreviousPaidPrintOrder(supabaseAdmin, email, phone).then((previous) => !previous),
-    ]);
+    // Only query the promotion the customer is actually claiming. A failure
+    // in the unrelated offer's eligibility query must never block this checkout.
+    const firstOrderDiscountEligible = data.offerType === "shop"
+      ? !(await hasPreviousPaidOrder(supabaseAdmin, email, phone))
+      : true;
+    const firstPrintOrderDiscountEligible = data.offerType === "print"
+      ? !(await hasPreviousPaidPrintOrder(supabaseAdmin, email, phone))
+      : true;
     const { data: consumedCode } = await (supabaseAdmin as any).from("checkout_email_verifications")
       .delete().eq("email", email).eq("session_hash", sessionHash).eq("code_hash", record.code_hash)
       .select("email").maybeSingle();
@@ -274,7 +279,7 @@ async function hasPreviousPaidOrder(supabaseAdmin: any, email: string, phone: st
     console.error("[CHECKOUT] Could not verify first-order discount eligibility", {
       errorCodes: errors.map((result) => result.error?.code ?? "unknown"),
     });
-    throw new Error("We couldn't verify first-order discount eligibility. Please try again.");
+    throw new Error("We couldn't verify first online shop order eligibility. Please try again.");
   }
   const hasPaidShopOrder = [emailPaid, phonePaid].some((result) =>
     (result.data ?? []).some((order: any) =>
