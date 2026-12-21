@@ -106,6 +106,28 @@ describe("mixed printing and shop carts", () => {
   });
 });
 
+describe("printing incentives at M-PESA checkout", () => {
+  it("shows the capped online print discount and enables rewards for printing carts", () => {
+    const printItems: CartItem[] = [{
+      id: "svc-flyers-discount-test",
+      name: "Posters & Flyers",
+      price: 1000,
+      qty: 1,
+      printOrder: { serviceKey: "Posters & Flyers", state: { selected: {}, quantity: 100 } as any },
+    }];
+    render(<CartProvider><MpesaStkCheckout items={printItems} /></CartProvider>);
+    fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Print Customer" } });
+    fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "print@example.com" } });
+    fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
+    expect(screen.getByText("Online order discount (10%)")).toBeInTheDocument();
+    expect(screen.getByText("−KES 100")).toBeInTheDocument();
+    expect(screen.getByText("Use my Ngara Rewards points")).toBeInTheDocument();
+    expect(screen.queryByText(/Claim your optional 5% first-order shop discount/)).not.toBeInTheDocument();
+  });
+});
+
 describe("M-PESA checkout progress", () => {
   it("keeps the three checkout stages in the same order as their section labels", () => {
     render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
