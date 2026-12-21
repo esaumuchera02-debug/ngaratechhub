@@ -38,7 +38,7 @@ export function FreeDeliveryProgress({ items }: { items: CartItem[] }) {
       </div>
       <div className="mt-2 flex items-center justify-between gap-3 text-xs">
         <span className="text-muted-foreground">
-          {remaining > 0 ? (subtotal > 0 ? `Add ${formatKES(remaining)} more to unlock free delivery` : "Add KES 3,000 of items to unlock free delivery to eligible Nairobi destinations within 10 km.") : "You've unlocked free Central Nairobi delivery!"}
+          {remaining > 0 ? (subtotal > 0 ? `Add ${formatKES(remaining)} more to unlock free delivery` : "Add KES 3,000 of items to unlock free delivery to eligible Nairobi destinations within 10 km.") : "Your cart meets the KES 3,000 threshold. Free delivery applies to eligible destinations within 10 km."}
         </span>
         <strong className="shrink-0 tabular-nums">{Math.round(progress)}%</strong>
       </div>
@@ -46,7 +46,7 @@ export function FreeDeliveryProgress({ items }: { items: CartItem[] }) {
         <div className={`h-full rounded-full transition-[width] duration-500 ease-out ${remaining === 0 ? "bg-emerald-500" : "bg-primary"}`} style={{ width: `${progress}%` }} />
       </div>
       {remaining === 0 ? (
-        <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400"><CheckCircle2 className="h-4 w-4" /> You've qualified for free Central Nairobi delivery!</p>
+        <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400"><CheckCircle2 className="h-4 w-4" /> Your cart meets the free-delivery threshold.</p>
       ) : (
         <div className="mt-3">
           <div className="flex items-center justify-between gap-2">
