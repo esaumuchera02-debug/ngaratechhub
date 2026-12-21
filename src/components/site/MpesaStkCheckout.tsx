@@ -130,17 +130,17 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
     requestFirstOrderDiscount && emailVerified && !firstOrderDiscountUnavailable
       ? Math.round(Math.round(merchandiseSubtotal) * 0.05)
       : 0;
-  const estimatedAmountAfterFirstOrderDiscount = Math.max(
-    0,
-    Math.round(merchandiseSubtotal) - estimatedFirstOrderDiscountKes +
-      (fulfilment === "delivery" && !qualifiesForFreeNairobiDelivery ? (calculateDeliveryFee(deliveryZone)?.feeKes ?? 0) : 0),
-  );
   const amountNeedsServerValidation =
     redeemLoyalty || (requestFirstOrderDiscount && !emailVerified);
   const hasPrinting = items.some((item) => !!item.printOrder || item.id.startsWith("svc-"));
   const qualifiesForFreeNairobiDelivery = !hasPrinting && merchandiseSubtotal >= 10_000 && getDeliveryArea(deliveryZone)?.nairobi === true;
   const selectedDeliveryRate = calculateDeliveryFee(deliveryZone);
   const selectedDeliveryArea = getDeliveryArea(deliveryZone);
+  const estimatedAmountAfterFirstOrderDiscount = Math.max(
+    0,
+    Math.round(merchandiseSubtotal) - estimatedFirstOrderDiscountKes +
+      (fulfilment === "delivery" && !qualifiesForFreeNairobiDelivery ? (calculateDeliveryFee(deliveryZone)?.feeKes ?? 0) : 0),
+  );
   const hasAccessories = items.some((item) => !item.printOrder && !item.id.startsWith("svc-"));
   const mixedCart = hasPrinting && hasAccessories;
   const eligible = items.length > 0 && !mixedCart && items.every((item) =>
