@@ -126,18 +126,19 @@ function CartPage() {
                 <dt className="text-muted-foreground">{pending ? "Priced items subtotal" : "Subtotal"}</dt>
                 <dd className="font-medium">{formatKES(total)}</dd>
               </div>
-              {printingDiscount > 0 && <div className="flex justify-between gap-3 font-semibold text-emerald-700 dark:text-emerald-400"><dt>Online order discount (10%)</dt><dd>−{formatKES(printingDiscount)}</dd></div>}
+              
               <div className="flex justify-between gap-3">
                 <dt className="text-muted-foreground">Delivery</dt>
                 <dd className="font-medium">Confirmed at checkout</dd>
               </div>
             </dl>
+            {printingDiscount > 0 && <p className="mt-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">First online print order? You could save {formatKES(printingDiscount)}. Verify your email at checkout to check eligibility.</p>}
             <div className="mt-3 flex items-end justify-between gap-3 rounded-lg bg-surface px-4 py-3">
               <div>
                 <p className="font-semibold">{pending ? "Estimated priced subtotal" : "Total before delivery"}</p>
                 <p className="text-xs text-muted-foreground">{pending ? "Excludes items awaiting price or specification confirmation; final total is confirmed by our team." : "Final price confirmed before payment"}</p>
               </div>
-              <p className="whitespace-nowrap text-2xl font-extrabold tracking-tight text-emerald-700 dark:text-emerald-400">{formatKES(total - printingDiscount)}</p>
+              <p className="whitespace-nowrap text-2xl font-extrabold tracking-tight text-emerald-700 dark:text-emerald-400">{formatKES(total)}</p>
             </div>
             </div>
 
