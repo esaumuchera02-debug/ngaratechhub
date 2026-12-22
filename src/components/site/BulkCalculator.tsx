@@ -132,7 +132,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
     catch { setCopyError("Could not copy the quote. You can send it on WhatsApp instead."); }
   };
   return <section id="pl-calculator" aria-label={`${service.toLowerCase()} price calculator`} className="bulk-print-experience scroll-mt-24 border-y border-border bg-background py-8 text-foreground md:py-12">
-    <div className="container-site mx-auto max-w-7xl space-y-7 md:space-y-9">
+    <div className="container-site mx-auto max-w-7xl space-y-7 pb-24 md:space-y-9 md:pb-0">
       <header className="relative overflow-hidden rounded-3xl border border-border bg-card px-5 py-6 shadow-sm transition-shadow duration-300 sm:px-8 sm:py-8 md:px-10">
         <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-brand/10 blur-3xl" />
         <div className="relative flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -221,6 +221,12 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
       <div className="flex flex-wrap justify-between gap-3 border-t border-border pt-5">
         {step > 0 ? <Button variant="outline" onClick={() => go(step - 1)}><ArrowLeft className="h-4 w-4" />Back</Button> : <span />}
         <Button variant="default" className="h-auto min-h-12 whitespace-normal" disabled={!result} onClick={() => step === 2 ? (setJob(initialJob), setStep(0), setReached(0), setCopied(null)) : go(step + 1)}>{step === 2 ? <RotateCcw className="h-4 w-4" /> : null}{["Customize paper & finish", "See my price", "Start over"][step]}{step < 2 && <ArrowRight className="h-4 w-4" />}</Button>
+      </div>
+    </div>
+    <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl md:hidden" role="region" aria-label="Bulk print progress and next step">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+        <div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{step === 0 ? "Your volume" : step === 1 ? "Print setup" : "Estimated from"}</p><p className="truncate text-base font-bold tabular-nums">{step === 0 ? `${pageCount?.toLocaleString("en-KE") ?? "—"} ${unitLabel}` : step === 1 ? `${job.colour === "bw" ? "Black & white" : "Full colour"} · ${rates.papers[job.paper].name}` : money(result?.total ?? 0)}</p><p className="truncate text-[10px] text-muted-foreground">{step === 0 ? `Minimum ${rates.minimumPages.toLocaleString("en-KE")} ${unitLabel}` : step === 1 ? rates.bindings[job.binding].name : "Select single or double-sided below"}</p></div>
+        {step < 2 ? <Button size="sm" variant="default" disabled={!result} onClick={() => go(step + 1)}>{step === 0 ? "Print options" : "See price"}<ArrowRight className="h-4 w-4" /></Button> : <Button size="sm" variant="default" onClick={() => document.getElementById("bulk-artwork-upload")?.scrollIntoView({behavior:"smooth",block:"center"})}><FileUp className="h-4 w-4" />Upload file</Button>}
       </div>
     </div>
   </section>;
