@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
 function renderMessageContent(content: string) {
-  const linkPattern = /(\\[([^\\]]+)\\]\\((https:\\/\\/wa\\.me\\/[^)]+)\\)|https:\\/\\/wa\\.me\\/[^\\s)]+)/g;
+  const linkPattern = /(\[([^\]]+)\]\((https:\/\/wa\.me\/[^)]+)\)|https:\/\/wa\.me\/[^\s)]+)/g;
   const parts: React.ReactNode[] = [];
   let lastIndex = 0;
   for (const match of content.matchAll(linkPattern)) {
