@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { Search, X, Zap, Headphones, ShieldCheck, Smartphone, Cable, Package, ArrowUpDown, SlidersHorizontal, ArrowLeftRight } from "lucide-react";
 import { productsQuery } from "@/lib/products";
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/shop")({
   validateSearch: (search: Record<string, unknown>): { category?: string } => ({
     ...(typeof search["category"] === "string" && SHOP_CATEGORIES.includes(search["category"] as (typeof SHOP_CATEGORIES)[number]) ? { category: search["category"] } : {}),
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(productsQuery),
+  loader: ({ context }) => { void context.queryClient.prefetchQuery(productsQuery); },
   head: () => ({
     ...pageHead("/shop", "Buy Phone Accessories in Ngara, Nairobi — Chargers, Earbuds, Oraimo | Ngara Tech Hub", "Shop phone chargers, earbuds, screen protectors, phone cases, cables and Oraimo accessories in Ngara, Nairobi. Prices in KES with online M-PESA checkout."),
   }),
@@ -45,7 +45,7 @@ export const Route = createFileRoute("/shop")({
 });
 
 function ShopPage() {
-  const { data } = useSuspenseQuery(productsQuery);
+  const { data = [], isLoading } = useQuery(productsQuery);
   const [recentlyViewedIds, setRecentlyViewedIds] = useState<string[]>([]);
   useEffect(() => {
     try { setRecentlyViewedIds(parseRecentlyViewedProductIds(window.localStorage.getItem(RECENTLY_VIEWED_PRODUCTS_KEY))); } catch { setRecentlyViewedIds([]); }
@@ -178,7 +178,11 @@ function ShopPage() {
         </Sheet>
 
         {(cat !== "All" || phoneFilter !== "All phones" || inStockOnly || minPrice.trim() || maxPrice.trim() || q.trim()) && <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-xs font-semibold text-muted-foreground">Active:</span>{q.trim() && <button onClick={() => setQ("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{q} ×</button>}{cat !== "All" && <button onClick={() => chooseCategory("All")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{cat} ×</button>}{phoneFilter !== "All phones" && <button onClick={() => setPhoneFilter("All phones")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{phoneFilter} ×</button>}{inStockOnly && <button onClick={() => setInStockOnly(false)} className="rounded-full bg-secondary px-2.5 py-1 text-xs">In stock ×</button>}{minPrice.trim() && <button onClick={() => setMinPrice("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">Min KES {minPrice} ×</button>}{maxPrice.trim() && <button onClick={() => setMaxPrice("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">Max KES {maxPrice} ×</button>}<button onClick={resetFilters} className="px-2 py-1 text-xs font-bold text-primary underline underline-offset-2">Clear all</button></div>}
-        {filtered.length === 0 ? (
+        {isLoading ? (
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4" aria-label="Loading accessories" aria-busy="true">
+            {Array.from({ length: 8 }, (_, index) => <div key={index} className="overflow-hidden rounded-xl border bg-card"><div className="aspect-square animate-pulse bg-muted" /><div className="space-y-2 p-3"><div className="h-4 w-4/5 animate-pulse rounded bg-muted" /><div className="h-4 w-2/5 animate-pulse rounded bg-muted" /><div className="h-10 animate-pulse rounded bg-muted" /></div></div>)}
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="mt-8 rounded-xl border border-dashed bg-card px-6 py-14 text-center">
             <Package className="mx-auto h-9 w-9 text-muted-foreground" />
             <p className="mt-4 font-semibold">{data.length === 0 ? "Products are being added soon." : "No products match these filters."}</p>
