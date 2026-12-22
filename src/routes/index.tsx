@@ -57,6 +57,8 @@ function Index() {
     <div ref={flowRef}>
       <section className="relative isolate min-h-[660px] overflow-hidden sm:min-h-[580px]">
         <picture>
+          <source media="(max-width: 767px)" type="image/webp" srcSet={PHOTOS.heroMobileWebp} sizes="100vw" />
+          <source media="(min-width: 768px)" type="image/webp" srcSet={PHOTOS.heroDesktopWebp} sizes="100vw" />
           <source media="(max-width: 767px)" srcSet={PHOTOS.heroMobile} sizes="100vw" width={1080} height={1350} />
           <img src={PHOTOS.heroDesktop} alt="Commercial printing press stacking freshly printed sheets" fetchPriority="high" loading="eager" decoding="async" sizes="100vw" width={2400} height={1142} className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
         </picture>
