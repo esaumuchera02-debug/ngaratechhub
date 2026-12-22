@@ -105,8 +105,9 @@ export function PopularServices() {
   </section>;
 }
 
-export function FeaturedProducts({ products }: { products: Product[] }) {
+export function FeaturedProducts({ products, loading = false }: { products: Product[]; loading?: boolean }) {
   const featured = homepageProducts(products);
+  if (loading && !featured.length) return <section className="border-y bg-surface/40" aria-label="Featured accessories loading" aria-busy="true"><div className="container-site py-12 md:py-16"><div className="h-8 w-64 max-w-full animate-pulse rounded bg-muted" /><div className="mt-7 grid grid-cols-2 gap-4 md:grid-cols-4">{[0,1,2,3].map((item) => <div key={item} className="overflow-hidden rounded-xl border bg-card"><div className="aspect-square animate-pulse bg-muted" /><div className="space-y-2 p-3"><div className="h-4 w-4/5 animate-pulse rounded bg-muted" /><div className="h-4 w-2/5 animate-pulse rounded bg-muted" /><div className="h-9 animate-pulse rounded bg-muted" /></div></div>)}</div></div></section>;
   if (!featured.length) return null;
   return <section className="border-y bg-surface/40">
     <div className="container-site py-12 md:py-16">
