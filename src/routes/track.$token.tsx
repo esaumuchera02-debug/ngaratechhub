@@ -8,7 +8,7 @@ export const Route = createFileRoute("/track/$token")({
   head: () => ({ meta: [
     { title: "Track your order | Ngara Tech Hub" },
     { name: "description", content: "Securely check your Ngara Tech Hub shop order progress." },
-    { name: "robots", content: "noindex,nofollow" },
+    { name: "robots", content: "noindex,nofollow" },\n    { name: "referrer", content: "no-referrer" },
   ] }),
   component: ShopOrderTrackingPage,
 });
@@ -41,7 +41,7 @@ function ShopOrderTrackingPage() {
   </section>;
 
   const cancelled = order.status === "cancelled";
-  const currentIndex = STEPS.findIndex((step) => step.id === order.status);
+  const steps = order.fulfilmentMethod === "delivery" ? DELIVERY_STEPS : PICKUP_STEPS;\n  const currentIndex = steps.findIndex((step) => step.id === order.status);
   const paid = order.paymentStatus === "success" || Boolean(order.paidAt);
   return <section className="container-site max-w-3xl py-12 md:py-20">
     <div className="rounded-2xl border bg-card p-5 shadow-sm md:p-8">
@@ -64,11 +64,11 @@ function ShopOrderTrackingPage() {
       <div className="mt-8">
         <h2 className="text-lg font-bold">Order progress</h2>
         {cancelled ? <p className="mt-4 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm">This order has been cancelled. If a refund is due, our team will contact you with the update.</p> : currentIndex < 0 ? <p className="mt-4 rounded-lg border bg-muted/40 p-4 text-sm">Your order is awaiting confirmed payment. Keep this page open or return using this link later.</p> : <ol className="mt-5 space-y-0">
-          {STEPS.map((step, index) => {
+          {steps.map((step, index) => {
             const active = index === currentIndex;
             const done = index <= currentIndex;
             return <li key={step.id} className="relative flex gap-4 pb-6 last:pb-0">
-              {index < STEPS.length - 1 && <span className={`absolute left-[15px] top-8 h-[calc(100%-8px)] w-px ${done && !active ? "bg-primary" : "bg-border"}`} />}
+              {index < steps.length - 1 && <span className={`absolute left-[15px] top-8 h-[calc(100%-8px)] w-px ${done && !active ? "bg-primary" : "bg-border"}`} />}
               <span className={`relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border ${done ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background text-muted-foreground"}`}>{done ? <CheckCircle2 className="h-4 w-4" /> : <Circle className="h-4 w-4" />}</span>
               <span className="min-w-0 pt-0.5"><span className={`block text-sm font-semibold ${active ? "text-primary" : done ? "text-foreground" : "text-muted-foreground"}`}>{step.label}{active ? " · Current" : ""}</span><span className="mt-1 block text-xs text-muted-foreground">{step.detail}</span></span>
             </li>;
