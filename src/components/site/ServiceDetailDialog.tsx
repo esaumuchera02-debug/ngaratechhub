@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeft, ArrowRight, CalendarDays, Check, ChevronDown, FileUp, MapPin, Minus, Palette, Plus,
@@ -22,6 +22,20 @@ import { useCart } from "@/lib/cart";
 import { onlinePrintingDiscountForAmount, OnlinePrintingOffer } from "@/lib/online-printing-offer";
 import { MATATU_PARCEL_DELIVERY_FEE_KES } from "@/lib/delivery-rates";
 import { WhatsAppIcon } from "./WhatsAppIcon";
+function ArtworkThumbnail({ file }: { file: File }) {
+  const [preview, setPreview] = useState<string | null>(null);
+  useEffect(() => {
+    if (!file.type.startsWith("image/")) return;
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  return preview
+    ? <img src={preview} alt={file.name} className="h-12 w-12 shrink-0 rounded-md border object-cover" />
+    : <span aria-label="Document file" className="grid h-12 w-12 shrink-0 place-items-center rounded-md border bg-muted text-[10px] font-bold text-muted-foreground">FILE</span>;
+}
+
+
 import { BulkCalculator } from "./BulkCalculator";
 import { BulkScanningCalculator } from "./BulkScanningCalculator";
 import { BulkSavingsComparison } from "./BulkSavingsComparison";
@@ -557,7 +571,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
                           <span className="block text-xs text-muted-foreground">PDF, JPG, PNG, DOCX, AI or PSD · up to 5 files · 50MB each. WhatsApp orders still need files attached in the chat.</span>
                         </span>
                       </button>
-                      {files.length > 0 && <ul aria-label="Selected print files" className="mt-2 space-y-2">{files.map((f, index) => <li key={f.name + f.size + f.lastModified} className="flex items-center justify-between gap-3 rounded-lg border bg-card px-3 py-2 text-sm"><span className="min-w-0 truncate">{f.name} <span className="text-xs text-muted-foreground">· {(f.size / 1024 / 1024).toFixed(1)} MB</span></span><button type="button" aria-label={`Remove ${f.name}`} onClick={() => setFiles((old) => old.filter((_, i) => i !== index))} className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-destructive"><X className="h-4 w-4" /></button></li>)}</ul>}
+                      {files.length > 0 && <ul aria-label="Selected print files" className="mt-2 space-y-2">{files.map((f, index) => <li key={f.name + f.size + f.lastModified} className="flex items-center justify-between gap-3 rounded-lg border bg-card px-3 py-2 text-sm"><div className="flex min-w-0 items-center gap-3"><ArtworkThumbnail file={f} /><span className="min-w-0 truncate">{f.name}<span className="block text-xs text-muted-foreground">· {(f.size / 1024 / 1024).toFixed(1)} MB · checked</span></span></div><button type="button" aria-label={`Remove ${f.name}`} onClick={() => setFiles((old) => old.filter((_, i) => i !== index))} className="rounded p-1 text-muted-foreground hover:bg-secondary hover:text-destructive"><X className="h-4 w-4" /></button></li>)}</ul>}
                     </>
                   )}
                   <input ref={fileRef} type="file" multiple accept=".pdf,.ai,.psd,.jpg,.jpeg,.png,.docx" className="hidden" onChange={(e) => onFiles(e.target.files)} />
