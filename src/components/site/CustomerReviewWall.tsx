@@ -28,8 +28,8 @@ export function CustomerReviewWall() {
   const { data = [], isLoading } = useQuery(homepageReviewsQuery);
   const { data: products = [] } = useQuery(productsQuery);
   const productName = (id: string | null) => (id ? products.find((p) => p.id === id)?.name : undefined);
-  if (isLoading) return <section className="min-h-[420px] border-y bg-surface" aria-label="Customer reviews loading" aria-busy="true"><div className="container-site py-12 md:py-16"><div className="h-3 w-36 animate-pulse rounded bg-muted" /><div className="mt-3 h-9 w-64 max-w-full animate-pulse rounded bg-muted" /><div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((item) => <div key={item} className="h-44 animate-pulse rounded-xl border bg-card" />)}</div></div></section>;
-  return <section className="min-h-[420px] border-y bg-surface">
+  if (isLoading) return <section className="below-fold-content min-h-[420px] border-y bg-surface" aria-label="Customer reviews loading" aria-busy="true"><div className="container-site py-12 md:py-16"><div className="h-3 w-36 animate-pulse rounded bg-muted" /><div className="mt-3 h-9 w-64 max-w-full animate-pulse rounded bg-muted" /><div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{[0, 1, 2].map((item) => <div key={item} className="h-44 animate-pulse rounded-xl border bg-card" />)}</div></div></section>;
+  return <section className="below-fold-content min-h-[420px] border-y bg-surface">
     <div className="container-site py-12 md:py-16">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div><p className="eyebrow">CUSTOMER FEEDBACK</p><h2 className="display mt-2 text-3xl sm:text-4xl">What customers say</h2><p className="mt-2 text-sm text-muted-foreground">Recent approved reviews from shoppers at Ngara Tech Hub.</p></div>
