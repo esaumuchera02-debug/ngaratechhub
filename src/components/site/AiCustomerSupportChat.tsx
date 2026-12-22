@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useRouterState } from "@tanstack/react-router";
 import { MessageCircle, Send, Sparkles, X, Loader2, Headphones } from "lucide-react";
 import { BUSINESS, waLink } from "@/lib/business";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,11 @@ const SUGGESTIONS = [
 
 export function AiCustomerSupportChat() {
   const [open, setOpen] = useState(false);
+  const path = useRouterState({ select: (s) => s.location.pathname });
+  // On phones, sit above the floating WhatsApp button (see MobileActionBar),
+  // which is higher on product pages and absent on cart, checkout and order pages.
+  const hasWhatsApp = !(path.startsWith("/admin") || path === "/auth" || path === "/cart" || path.startsWith("/checkout") || path.startsWith("/services/printing/"));
+  const mobileBottom = !hasWhatsApp ? "6rem" : path.startsWith("/shop/") ? "14rem" : "8.75rem";
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -63,11 +69,14 @@ export function AiCustomerSupportChat() {
   }
 
   return (
-    <div className="fixed bottom-24 right-4 z-[60] flex flex-col items-end gap-3 md:bottom-24 md:right-6">
+    <div
+      style={{ "--chat-bottom": `calc(${mobileBottom} + env(safe-area-inset-bottom))` } as CSSProperties}
+      className={`fixed bottom-[var(--chat-bottom)] right-4 flex flex-col items-end gap-3 md:bottom-24 md:right-6 ${open ? "z-[61]" : "z-40"}`}
+    >
       {open && (
         <section
           aria-label="Lulu, Ngara Tech Hub customer support"
-          className="flex h-[min(620px,calc(100dvh-150px))] max-h-[min(620px,calc(100dvh-150px))] w-[min(390px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-2xl"
+          className="flex h-[min(620px,calc(100dvh-var(--chat-bottom)-4.5rem))] md:h-[min(620px,calc(100dvh-11.5rem))] w-[min(390px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-2xl"
         >
           <header className="flex items-center gap-3 border-b bg-primary px-4 py-3 text-primary-foreground">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-foreground/15">
@@ -144,10 +153,10 @@ export function AiCustomerSupportChat() {
         onClick={() => setOpen((value) => !value)}
         aria-label={open ? "Close Lulu chat" : "Chat with Lulu"}
         aria-expanded={open}
-        className="h-14 rounded-full px-5 shadow-xl"
+        className="h-11 w-11 rounded-full p-0 shadow-xl md:h-14 md:w-auto md:px-5"
       >
         {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
-        <span>{open ? "Close" : "Ask us"}</span>
+        <span className="hidden md:inline">{open ? "Close" : "Ask us"}</span>
       </Button>
     </div>
   );
