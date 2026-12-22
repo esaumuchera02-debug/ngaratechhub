@@ -1,0 +1,53 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+
+const TRACKING_ORIGIN = "https://www.ngaratech.co.ke";
+const TOKEN_LIFETIME_MS = 5 * 365 * 24 * 60 * 60 * 1000;
+
+function trackingSecret() {
+  const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"];
+  if (!secret) throw new Error("Secure order tracking is not configured.");
+  return secret;
+}
+
+export function createOrderTrackingToken(orderId: string, kind: "shop" | "print") {
+  const payload = Buffer.from(JSON.stringify({
+    orderId,
+    kind,
+    exp: Date.now() + TOKEN_LIFETIME_MS,
+  })).toString("base64url");
+  const signature = createHmac("sha256", trackingSecret())
+    .update("ngara-order-tracking:")
+    .update(payload)
+    .digest("base64url");
+  return `${payload}.${signature}`;
+}
+
+export function verifyOrderTrackingToken(token: string, expectedKind: "shop" | "print") {
+  const [payload, signature] = token.split(".");
+  if (!payload || !signature || token.length > 1024) return null;
+  const expected = createHmac("sha256", trackingSecret())
+    .update("ngara-order-tracking:")
+    .update(payload)
+    .digest();
+  const supplied = Buffer.from(signature, "base64url");
+  if (supplied.length !== expected.length || !timingSafeEqual(expected, supplied)) return null;
+  try {
+    const claims = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as {
+      orderId?: unknown; kind?: unknown; exp?: unknown;
+    };
+    if (typeof claims.orderId !== "string" || !/^[0-9a-f-]{36}$/i.test(claims.orderId) ||
+      claims.kind !== expectedKind || typeof claims.exp !== "number" ||
+      !Number.isSafeInteger(claims.exp) || claims.exp <= Date.now()) return null;
+    return claims.orderId;
+  } catch {
+    return null;
+  }
+}
+
+export function createShopTrackingUrl(orderId: string) {
+  return `${TRACKING_ORIGIN}/track/${createOrderTrackingToken(orderId, "shop")}`;
+}
+
+export function createPrintTrackingUrl(orderId: string) {
+  return `${TRACKING_ORIGIN}/print/track/${createOrderTrackingToken(orderId, "print")}`;
+}
