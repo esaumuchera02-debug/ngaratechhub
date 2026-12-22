@@ -9,7 +9,8 @@ describe("customer transactional email", () => {
       <PaymentReceiptEmail name="Customer" orderId="123e4567-e89b-42d3-a456-426614174001" amountKes={600} receiptNumber="TEST123" trackingUrl="https://www.ngaratech.co.ke/track/test-token" />,
     );
 
-    expect(html).toContain('href="https://www.ngaratech.co.ke/track/test-token"');\n    expect(html).not.toContain('href="https://www.ngaratech.co.ke/account"');
+    expect(html).toContain('href="https://www.ngaratech.co.ke/track/test-token"');
+    expect(html).not.toContain('href="https://www.ngaratech.co.ke/account"');
     expect(html).toContain("TRACK YOUR ORDER");
   });
 
