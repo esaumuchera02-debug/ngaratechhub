@@ -17,7 +17,7 @@ type Props = {
 
 type PdfPage = {
   getViewport: (options: { scale: number }) => { width: number; height: number };
-  render: (options: { canvas: HTMLCanvasElement; canvasContext: CanvasRenderingContext2D; viewport: { width: number; height: number } }) => { promise: Promise<void> };
+  render: (options: { canvasContext: CanvasRenderingContext2D; viewport: { width: number; height: number } }) => { promise: Promise<void>; cancel?: () => void };
 };
 type PdfDocument = { getPage: (page: number) => Promise<PdfPage> };
 type PdfJs = {
@@ -53,7 +53,7 @@ function FirstPagePreview({ url, type, name }: { url?: string; type?: string; na
         target.height = Math.ceil(viewport.height);
         const context = target.getContext("2d");
         if (!context) throw new Error("Canvas is unavailable");
-        renderTask = page.render({ canvas: target, canvasContext: context, viewport });
+        renderTask = page.render({ canvasContext: context, viewport });
         await (renderTask as unknown as { promise: Promise<void> }).promise;
         if (!cancelled) setStatus("ready");
       } catch {
