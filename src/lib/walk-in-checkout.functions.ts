@@ -3,6 +3,7 @@ import { forwardSupabaseAuth } from "@/lib/supabase-auth-client-middleware";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
 import { z } from "zod";
+import { createShopTrackingUrl } from "@/lib/order-tracking";
 import { createHash } from "node:crypto";
 
 const walkInInput = z.object({
@@ -367,6 +368,7 @@ export const emailWalkInReceipt = createServerFn({ method: "POST" })
         fulfilmentMethod: "pickup",
         discountKes: Number(order.discount_kes || 0),
         receiptPdfUrl,
+        trackingUrl: createShopTrackingUrl(order.id),
       },
       idempotencyKey: `walkin-receipt-email:${order.id}:${savedEmail}`,
     });
