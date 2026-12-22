@@ -22,6 +22,11 @@ import { useCart } from "@/lib/cart";
 import { onlinePrintingDiscountForAmount, OnlinePrintingOffer } from "@/lib/online-printing-offer";
 import { MATATU_PARCEL_DELIVERY_FEE_KES } from "@/lib/delivery-rates";
 import { WhatsAppIcon } from "./WhatsAppIcon";
+import { BulkCalculator } from "./BulkCalculator";
+import { BulkScanningCalculator } from "./BulkScanningCalculator";
+import { BulkSavingsComparison } from "./BulkSavingsComparison";
+import { ServiceLocalFaq } from "./ServiceLocalFaq";
+
 function ArtworkThumbnail({ file }: { file: File }) {
   const [preview, setPreview] = useState<string | null>(null);
   useEffect(() => {
@@ -34,12 +39,6 @@ function ArtworkThumbnail({ file }: { file: File }) {
     ? <img src={preview} alt={file.name} className="h-12 w-12 shrink-0 rounded-md border object-cover" />
     : <span aria-label="Document file" className="grid h-12 w-12 shrink-0 place-items-center rounded-md border bg-muted text-[10px] font-bold text-muted-foreground">FILE</span>;
 }
-
-
-import { BulkCalculator } from "./BulkCalculator";
-import { BulkScanningCalculator } from "./BulkScanningCalculator";
-import { BulkSavingsComparison } from "./BulkSavingsComparison";
-import { ServiceLocalFaq } from "./ServiceLocalFaq";
 
 export function ServiceDetailDialog({ service, onClose }: { service: ShowcaseService | null; onClose: () => void }) {
   const detail = service ? SERVICE_DETAILS[service.name] : undefined;
