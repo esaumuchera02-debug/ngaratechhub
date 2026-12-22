@@ -28,6 +28,13 @@ const checkoutResult = {
   retryToken: "secure-retry-token-for-test",
 };
 
+function mobileSavings() {
+  const summary = screen.getByText("Your first-order savings & rewards");
+  const details = summary.closest("details");
+  if (!details) throw new Error("Mobile savings dropdown was not rendered");
+  return within(details);
+}
+
 async function startPayment() {
   render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
   fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Test Customer" } });
@@ -35,7 +42,7 @@ async function startPayment() {
   fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
   fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
   fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
-  fireEvent.click(screen.getByRole("checkbox", { name: /Claim 5% off phone accessories/ }));
+  fireEvent.click(mobileSavings().getByRole("checkbox", { name: /Claim 5% off phone accessories/ }));
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Email me a verification code" })); await Promise.resolve(); });
   fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
   await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
@@ -95,10 +102,10 @@ describe("mixed printing and shop carts", () => {
     fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
-    expect(screen.getByRole("checkbox", { name: /Claim 5% off phone accessories/ })).toBeInTheDocument();
-    expect(screen.getByRole("checkbox", { name: /Claim 10% off printing/ })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("checkbox", { name: /Claim 5% off phone accessories/ }));
-    fireEvent.click(screen.getByRole("checkbox", { name: /Claim 10% off printing/ }));
+    expect(mobileSavings().getByRole("checkbox", { name: /Claim 5% off phone accessories/ })).toBeInTheDocument();
+    expect(mobileSavings().getByRole("checkbox", { name: /Claim 10% off printing/ })).toBeInTheDocument();
+    fireEvent.click(mobileSavings().getByRole("checkbox", { name: /Claim 5% off phone accessories/ }));
+    fireEvent.click(mobileSavings().getByRole("checkbox", { name: /Claim 10% off printing/ }));
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Email me a verification code" })); await Promise.resolve(); });
     fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
@@ -145,9 +152,9 @@ describe("first online print order incentive at M-PESA checkout", () => {
     fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
-    expect(screen.getByText("Your first-order savings")).toBeInTheDocument();
-    expect(screen.getByRole("checkbox", { name: /Claim 10% off printing/ })).toBeInTheDocument();
-    expect(screen.getByText("Use my Ngara Rewards points")).toBeInTheDocument();
+    expect(mobileSavings().getByText("Your first-order savings")).toBeInTheDocument();
+    expect(mobileSavings().getByRole("checkbox", { name: /Claim 10% off printing/ })).toBeInTheDocument();
+    expect(mobileSavings().getByText("Use my Ngara Rewards points")).toBeInTheDocument();
     expect(screen.queryByText("−KES 100")).not.toBeInTheDocument();
   });
 
@@ -158,7 +165,7 @@ describe("first online print order incentive at M-PESA checkout", () => {
     fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
-    await act(async () => { fireEvent.click(screen.getByRole("checkbox", { name: /Claim 10% off printing/ }));
+    await act(async () => { fireEvent.click(mobileSavings().getByRole("checkbox", { name: /Claim 10% off printing/ }));
     fireEvent.click(screen.getByRole("button", { name: "Email me a verification code" })); await Promise.resolve(); });
     fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
@@ -188,7 +195,7 @@ describe("first online print order incentive at M-PESA checkout", () => {
     fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
-    await act(async () => { fireEvent.click(screen.getByRole("checkbox", { name: /Claim 10% off printing/ }));
+    await act(async () => { fireEvent.click(mobileSavings().getByRole("checkbox", { name: /Claim 10% off printing/ }));
     fireEvent.click(screen.getByRole("button", { name: "Email me a verification code" })); await Promise.resolve(); });
     fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
@@ -205,7 +212,7 @@ describe("discount and rewards verification separation", () => {
     fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
     fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
     fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: /Use my Ngara Rewards points/ }));
+    fireEvent.click(mobileSavings().getByRole("checkbox", { name: /Use my Ngara Rewards points/ }));
     expect(screen.queryByText("Verify your email to claim your discounts")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Email me a verification code" })).not.toBeInTheDocument();
   });
