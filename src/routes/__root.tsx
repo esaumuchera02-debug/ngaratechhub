@@ -22,6 +22,7 @@ import { MobileActionBar, AnnouncementBar } from "@/components/site/MobileAction
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { CookieConsent } from "@/components/site/CookieConsent";
 import { waLink } from "@/lib/business";
+import { AiCustomerSupportChat } from "@/components/site/AiCustomerSupportChat";
 
 function NotFoundComponent() {
   return (
@@ -165,6 +166,7 @@ function RootComponent() {
         </a>
         <Toaster position="top-center" closeButton />
         <CookieConsent />
+        <AiCustomerSupportChat />
       </CartProvider>
     </QueryClientProvider>
   );
