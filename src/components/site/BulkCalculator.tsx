@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, Copy, FileUp, MessageCircle, Minus, Plus, RotateCcw, ShoppingCart, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,19 @@ import { createPrintUploadSession } from "@/lib/print-orders.functions";
 import { toast } from "sonner";
 
 const initialJob: BulkJob = { documents: [{ pages: 200, copies: 1 }], colour: "bw", paper: "white80", binding: "none" };
+function BulkFileThumbnail({ file }: { file: File }) {
+  const [preview, setPreview] = useState<string | null>(null);
+  useEffect(() => {
+    if (!file.type.startsWith("image/")) return;
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  return preview
+    ? <img src={preview} alt={file.name} className="h-12 w-12 shrink-0 rounded-md border object-cover" />
+    : <span aria-label="Document file" className="grid h-12 w-12 shrink-0 place-items-center rounded-md border bg-muted text-[10px] font-bold text-muted-foreground">PDF</span>;
+}
+
 const steps = ["Pages & copies", "Customize finish", "Your price"];
 const money = (amount: number) => `KES ${amount.toLocaleString("en-KE", { maximumFractionDigits: 2 })}`;
 function Option({ selected, title, detail, onClick }: { selected: boolean; title: string; detail?: string; onClick: () => void }) {
@@ -157,7 +170,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         <div id="bulk-artwork-upload" className={`rounded-xl border border-dashed bg-background p-4 ${fileError && !files.length && !designAssistance ? "border-destructive ring-1 ring-destructive" : "border-border"}`}>
           <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold">Upload your documents</p><p className="mt-1 text-xs text-muted-foreground">Required for M-PESA checkout · PDF, JPG, PNG or DOCX · up to 5 files · 50MB each</p></div><Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}><FileUp className="h-4 w-4" />Choose files</Button></div>
           <input ref={fileInputRef} type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.docx" className="hidden" onChange={(event) => addFiles(event.target.files)} />
-          {files.length > 0 && <ul className="mt-3 space-y-2">{files.map((file, index) => <li key={file.name + file.size + file.lastModified} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-xs"><span className="min-w-0 truncate">{file.name} · {(file.size / 1024 / 1024).toFixed(1)} MB</span><Button type="button" variant="ghost" size="icon" aria-label={`Remove ${file.name}`} onClick={() => setFiles((old) => old.filter((_, i) => i !== index))}><X className="h-4 w-4" /></Button></li>)}</ul>}
+          {files.length > 0 && <ul className="mt-3 space-y-2">{files.map((file, index) => <li key={file.name + file.size + file.lastModified} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-xs"><div className="flex min-w-0 items-center gap-3"><BulkFileThumbnail file={file} /><span className="min-w-0 truncate">{file.name}<span className="block text-[11px] text-muted-foreground">{(file.size / 1024 / 1024).toFixed(1)} MB · checked</span></span></div><Button type="button" variant="ghost" size="icon" aria-label={`Remove ${file.name}`} onClick={() => setFiles((old) => old.filter((_, i) => i !== index))}><X className="h-4 w-4" /></Button></li>)}</ul>}
           <Button type="button" variant={designAssistance ? "default" : "outline"} className="mt-3" onClick={() => { setDesignAssistance((value) => !value); setFileError(""); }}>{designAssistance ? "Design assistance selected" : "I need design assistance"}</Button>
           {designAssistance && <p className="mt-2 text-xs text-muted-foreground">Our team will contact you to confirm the design brief and any design fee before production.</p>}
           {fileError && <p role="alert" className="mt-2 text-xs text-destructive">{fileError}</p>}
@@ -173,7 +186,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
           const quote = bulkQuote(job, sides, service);
           return <article key={sides} aria-label={`${label} quote`} className="min-w-0 rounded-lg border border-border bg-background p-5">
             <h4 className="text-sm font-semibold">{label}</h4><div className="my-3"><PrintFinishPreview compact size="A4" paper={rates.papers[job.paper].name} finish={rates.bindings[job.binding].name} sides={label} printedSides={pageCount ?? 0} physicalSheets={estimate.sheets} documents={job.documents.length} type={job.colour === "bw" ? "Black & white" : "Full colour"} /></div>{estimate.bindingAllowed ? <>
-              <p className="my-4 text-3xl font-semibold text-brand">{money(estimate.total)}</p>
+              <p className="my-4 text-3xl font-semibold tabular-nums text-brand"><span key={estimate.total} className="price-ticker">{money(estimate.total)}</span></p>
               <dl className="space-y-3 text-sm">{([["Per page", money(estimate.perPage)], ["Printing", money(estimate.printing)], ["Binding", money(estimate.binding)], ["Sheets", estimate.sheets.toLocaleString("en-KE")]] as const).map(([term, value]) => <div key={term} className="flex justify-between gap-3"><dt className="text-muted-foreground">{term}</dt><dd>{value}</dd></div>)}</dl>
               {sides === 2 && bulkEstimate(job, 1, service)?.bindingAllowed && bulkEstimate(job, 1, service)!.total > estimate.total && <p className="mt-4 text-sm font-semibold text-brand">Saves {money(bulkEstimate(job, 1, service)!.total - estimate.total)}</p>}
               <div className="mt-5 space-y-2"><Button variant="default" className="h-auto min-h-12 w-full whitespace-normal" onClick={() => void addBulkToCart(sides)} disabled={!estimate.bindingAllowed || uploading}><ShoppingCart className="h-4 w-4 shrink-0" />{uploading ? "Uploading files…" : "Add to cart · Pay online"}</Button><Button variant="outline" className="h-auto min-h-12 w-full whitespace-normal" asChild><a href={waLink(quote ?? "")} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4 shrink-0" />Order on WhatsApp</a></Button>
