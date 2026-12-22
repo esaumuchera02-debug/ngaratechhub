@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getNgaraWrapped2026 } from "@/lib/wrapped.functions";
 
 export const Route = createFileRoute("/wrapped")({
-  staticData: { sitemap: "exclude" },
+  staticData: { sitemap: "exclude-subtree" },
   beforeLoad: async () => {
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/auth" });
