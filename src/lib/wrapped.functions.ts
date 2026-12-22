@@ -78,11 +78,11 @@ export const getNgaraWrapped2026 = createServerFn({ method: "GET" })
       printJobs: prints.length,
       pages: orders.reduce((sum, row) => sum + pagesFromItems(row.items), 0),
       spentKes: orders.reduce((sum, row) => sum + Number(row.amount_kes ?? 0), 0) + prints.reduce((sum, row) => sum + Math.max(0, Number(row.deposit_kes ?? 0)), 0),
-      favouriteService: prints.reduce((map, row) => {
+      favouriteService: [...prints.reduce((map, row) => {
         const key = String(row.service ?? "Printing");
         map.set(key, (map.get(key) ?? 0) + 1);
         return map;
-      }, new Map<string, number>()).entries().toArray?.() ?? [],
+      }, new Map<string, number>()).entries()],
       latestOrderAt: [...orders, ...prints].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())[0]?.created_at ?? null,
     };
     const { data: adminResult, error: roleError } = await context.supabase.rpc("has_role", {
