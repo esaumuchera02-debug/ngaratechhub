@@ -67,7 +67,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
   const changeDocument = (index: number, key: "pages" | "copies", value: number) => setJob(prev => ({ ...prev, documents: prev.documents.map((d, i) => i === index ? { ...d, [key]: value } : d) }));
   const addBulkToCart = async (sides: 1 | 2) => {
     const estimate = bulkEstimate(job, sides, service);
-    if (!estimate || !estimate.bindingAllowed || pageCount === null || uploading) return;
+    if (!estimate || !estimate.bindingAllowed || pageCount === null || uploading || turnaround === "Rush") return;
     if (!files.length) {
       setFileError("Please attach at least one document before online checkout. WhatsApp ordering does not require an upload.");
       document.getElementById("bulk-artwork-upload")?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -200,7 +200,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         <div className="grid gap-4 sm:grid-cols-2">{([1, 2] as const).map(sides => {
           const estimate = bulkEstimate(job, sides, service); if (!estimate) return null;
           const label = sides === 1 ? "Single-sided" : "Double-sided";
-          const quote = bulkQuote(job, sides, service);
+          const quote = quoteFor(sides);
           return <article key={sides} aria-label={`${label} quote`} className="min-w-0 rounded-lg border border-border bg-background p-5">
             <h4 className="text-sm font-semibold">{label}</h4><div className="my-3"><PrintFinishPreview compact size="A4" paper={rates.papers[job.paper].name} finish={rates.bindings[job.binding].name} sides={label} printedSides={pageCount ?? 0} physicalSheets={estimate.sheets} documents={job.documents.length} type={job.colour === "bw" ? "Black & white" : "Full colour"} /></div>{estimate.bindingAllowed ? <>
               <p className="my-4 text-3xl font-semibold tabular-nums text-brand"><span key={estimate.total} className="price-ticker">{money(estimate.total)}</span></p>
