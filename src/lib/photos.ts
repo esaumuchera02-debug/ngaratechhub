@@ -43,8 +43,8 @@ const audioLifestyle = "https://images.pexels.com/photos/7533328/pexels-photo-75
 export const PHOTOS = {
   heroDesktop: heroDesktop.url,
   heroMobile: heroMobile.url,
-  heroDesktopWebp: "https://images.pexels.com/photos/9550363/pexels-photo-9550363.jpeg?auto=compress&cs=tinysrgb&w=1920&fm=webp",
-  heroMobileWebp: "https://images.pexels.com/photos/9550363/pexels-photo-9550363.jpeg?auto=compress&cs=tinysrgb&w=900&fm=webp",
+  heroDesktopWebp: "https://images.pexels.com/photos/9550363/pexels-photo-9550363.jpeg?auto=compress&cs=tinysrgb&w=1280&fm=webp 1280w, https://images.pexels.com/photos/9550363/pexels-photo-9550363.jpeg?auto=compress&cs=tinysrgb&w=1920&fm=webp 1920w",
+  heroMobileWebp: "https://images.pexels.com/photos/9550363/pexels-photo-9550363.jpeg?auto=compress&cs=tinysrgb&w=640&fm=webp 640w, https://images.pexels.com/photos/9550363/pexels-photo-9550363.jpeg?auto=compress&cs=tinysrgb&w=900&fm=webp 900w",
   bulk: bulk.url,
   bulkCopy: bulkCopy.url,
   photocopy: photocopy.url,
