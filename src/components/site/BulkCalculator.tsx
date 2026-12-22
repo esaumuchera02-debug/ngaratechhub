@@ -14,7 +14,7 @@ import { createPrintUploadSession } from "@/lib/print-orders.functions";
 import { toast } from "sonner";
 
 const initialJob: BulkJob = { documents: [], colour: "bw", paper: "white80", binding: "none" };
-const steps = ["Pages & copies", "Customize finish", "Your price"];
+const steps = ["Upload documents", "Customize finish", "Your price"];
 const money = (amount: number) => `KES ${amount.toLocaleString("en-KE", { maximumFractionDigits: 2 })}`;
 function Option({ selected, title, detail, onClick }: { selected: boolean; title: string; detail?: string; onClick: () => void }) {
   return <Button type="button" variant="outline" aria-pressed={selected} onClick={onClick} className={`h-auto min-h-20 justify-between gap-2 whitespace-normal rounded-lg p-4 text-left ${selected ? "border-brand bg-brand/10 ring-1 ring-brand" : "bg-card"}`}>
@@ -162,6 +162,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
           {designAssistance && <p className="mt-2 text-xs text-muted-foreground">Our team will confirm the design brief and any design fee before production.</p>}
           {fileError && <p role="alert" className="mt-3 text-xs text-destructive">{fileError}</p>}
         </div>
+        <div className="sticky top-14 z-30 -mx-1 bg-background/95 px-1 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:hidden"><PrintFinishPreview compact size="A4" paper={rates.papers[job.paper].name} finish={rates.bindings[job.binding].name} sides="Live document preview" printedSides={pageCount ?? 0} physicalSheets={pageCount ?? 0} documents={job.documents.length} type={job.colour === "bw" ? "Black & white" : "Full colour"} documentPreviewUrl={documentPreview?.url} documentPreviewType={documentPreview?.type} documentName={documentPreview?.name} /></div>
         <BulkVolumeTiers quantity={pageCount ?? 0} />
         {job.documents.map((document, index) => <div key={files[index]?.name ?? index} className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
           <div className="min-w-0"><p className="truncate text-sm font-semibold">{files[index]?.name ?? `Document ${index+1}`}</p><p className="text-xs text-muted-foreground">{document.pages.toLocaleString("en-KE")} detected pages · locked</p></div>
