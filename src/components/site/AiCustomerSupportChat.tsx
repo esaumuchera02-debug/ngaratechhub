@@ -67,7 +67,7 @@ export function AiCustomerSupportChat() {
       {open && (
         <section
           aria-label="Ngara Tech Hub AI customer support"
-          className="flex h-[min( min(620px, calc(100dvh - 150px)), 620px)] max-h-[min(620px,calc(100dvh-150px))] w-[min( calc(100vw - 32px), 390px)] flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-2xl"
+          className="flex h-[min(620px,calc(100dvh-150px))] max-h-[min(620px,calc(100dvh-150px))] w-[min(390px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-2xl"
         >
           <header className="flex items-center gap-3 border-b bg-primary px-4 py-3 text-primary-foreground">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-foreground/15">
