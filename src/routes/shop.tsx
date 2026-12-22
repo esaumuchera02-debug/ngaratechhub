@@ -127,7 +127,7 @@ function ShopPage() {
           </div>
           <div className="mt-4 flex max-w-[21rem] flex-wrap gap-x-3 gap-y-2 text-[11px] font-semibold leading-4 text-white sm:mt-5 sm:max-w-2xl sm:gap-x-4 sm:text-xs sm:leading-normal">
             <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-white" /> Walk-in pickup · Highlands Plaza</span>
-            <span className="inline-flex items-center gap-1.5"><Zap className="h-4 w-4 text-white" /> Same-day Nairobi rider delivery</span>
+            <span className="inline-flex items-center gap-1.5"><Zap className="h-4 w-4 text-white" /> Nairobi rider delivery · fees at checkout</span>
             <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-white" /> Secure M-PESA checkout</span>
           </div>
         </div>
