@@ -70,10 +70,12 @@ function FirstPagePreview({ url, type, name }: { url?: string; type?: string; na
   if (url && type?.startsWith("image/")) {
     return <img src={url} alt={name ? `First page of ${name}` : "Uploaded document preview"} className="absolute inset-0 h-full w-full object-contain" />;
   }
-  if (status === "loading") return <div className="absolute inset-0 grid place-items-center bg-white/90 p-2 text-center text-[9px] font-medium text-slate-500">Rendering first page…</div>;
-  if (status === "error") return <div className="absolute inset-0 grid place-items-center bg-white/90 p-2 text-center text-[9px] text-slate-500">Couldn’t render this PDF preview. The file is still attached to your order.</div>;
-  if (!url || status === "idle") return <div className="absolute inset-0 grid place-items-center bg-white p-2 text-center text-[9px] font-medium text-slate-400">Your document’s first page will appear here</div>;
-  return <canvas ref={canvasRef} aria-label={name ? `First page preview of ${name}` : "First page PDF preview"} className="absolute inset-0 h-full w-full bg-white object-contain" />;
+  return <div className="absolute inset-0 bg-white">
+    <canvas ref={canvasRef} aria-label={name ? `First page preview of ${name}` : "First page PDF preview"} className="absolute inset-0 h-full w-full object-contain" />
+    {(!url || status === "idle") && <div className="absolute inset-0 grid place-items-center bg-white p-2 text-center text-[9px] font-medium text-slate-400">Your document’s first page will appear here</div>}
+    {status === "loading" && <div className="absolute inset-0 grid place-items-center bg-white/90 p-2 text-center text-[9px] font-medium text-slate-500">Rendering first page…</div>}
+    {status === "error" && <div className="absolute inset-0 grid place-items-center bg-white/90 p-2 text-center text-[9px] text-slate-500">Couldn’t render this PDF preview. The file is still attached to your order.</div>}
+  </div>;
 }
 
 export function PrintFinishPreview({ compact = false, size, paper, finish, sides, printedSides, physicalSheets, documents, type, documentPreviewUrl, documentPreviewType, documentName }: Props) {
