@@ -133,6 +133,46 @@ export type Database = {
         }
         Relationships: []
       }
+      customer_phone_verifications: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          phone: string
+          sender_phone: string | null
+          status: string
+          user_id: string
+          verification_code_hash: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at: string
+          id?: string
+          phone: string
+          sender_phone?: string | null
+          status?: string
+          user_id: string
+          verification_code_hash: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          phone?: string
+          sender_phone?: string | null
+          status?: string
+          user_id?: string
+          verification_code_hash?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: []
+      }
       customer_preferences: {
         Row: {
           abandoned_cart_opt_in: boolean
@@ -486,6 +526,7 @@ export type Database = {
           delivery_distance_km: number | null
           delivery_fee_kes: number
           delivery_fee_waived: boolean
+          delivery_method: string | null
           delivery_zone: string | null
           discount_kes: number
           etims_requested: boolean
@@ -494,7 +535,10 @@ export type Database = {
           items: NonNullable<Json>
           kra_pin: string | null
           loyalty_discount_kes: number | null
+          online_printing_discount_kes: number
           paid_at: string | null
+          parcel_destination: string | null
+          parcel_service: string | null
           payment_method: string | null
           payment_reference: string | null
           payment_retry_count: number
@@ -528,6 +572,7 @@ export type Database = {
           delivery_distance_km?: number | null
           delivery_fee_kes?: number
           delivery_fee_waived?: boolean
+          delivery_method?: string | null
           delivery_zone?: string | null
           discount_kes?: number
           etims_requested?: boolean
@@ -536,7 +581,10 @@ export type Database = {
           items: NonNullable<Json>
           kra_pin?: string | null
           loyalty_discount_kes?: number | null
+          online_printing_discount_kes?: number
           paid_at?: string | null
+          parcel_destination?: string | null
+          parcel_service?: string | null
           payment_method?: string | null
           payment_reference?: string | null
           payment_retry_count?: number
@@ -569,6 +617,7 @@ export type Database = {
           delivery_distance_km?: number | null
           delivery_fee_kes?: number
           delivery_fee_waived?: boolean
+          delivery_method?: string | null
           delivery_zone?: string | null
           discount_kes?: number
           etims_requested?: boolean
@@ -577,7 +626,10 @@ export type Database = {
           items?: NonNullable<Json>
           kra_pin?: string | null
           loyalty_discount_kes?: number | null
+          online_printing_discount_kes?: number
           paid_at?: string | null
+          parcel_destination?: string | null
+          parcel_service?: string | null
           payment_method?: string | null
           payment_reference?: string | null
           payment_retry_count?: number
@@ -992,6 +1044,14 @@ export type Database = {
           p_window_seconds: number
         }
         Returns: boolean
+      }
+      eligible_order_reward_subtotal: {
+        Args: { p_items: Json }
+        Returns: number
+      }
+      eligible_shop_product_subtotal: {
+        Args: { p_items: Json }
+        Returns: number
       }
       execute_privacy_request_anonymisation: {
         Args: {
