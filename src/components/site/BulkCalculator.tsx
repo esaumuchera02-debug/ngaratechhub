@@ -38,6 +38,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
   const cart = useCart();
   const navigate = useNavigate();
   const [job, setJobState] = useState<BulkJob>(initialJob);
+  const [turnaround, setTurnaround] = useState<"Standard" | "Rush">("Standard");
   const [step, setStep] = useState(0);
   const [reached, setReached] = useState(0);
   const [copied, setCopied] = useState<number | null>(null);
@@ -53,6 +54,14 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
   const unitLabel = isPhotocopy ? "copies" : "printed pages";
   const result = bulkEstimate(job, 1, service);
   const pageCount = bulkPageCount(job);
+  const quoteFor = (sides: 1 | 2) => {
+    const base = bulkQuote(job, sides, service);
+    const estimate = bulkEstimate(job, sides, service);
+    if (!base || !estimate) return null;
+    if (turnaround === "Standard") return `${base}\\nTurnaround: Same-day or next-day, usually within 24 hours\\nTurnaround fee: No extra charge`;
+    const rushTotal = estimate.total + 300;
+    return `${base.replace(/Estimated total: KES [\\d,]+/, `Printing and finishing: KES ${estimate.total.toLocaleString("en-KE")}`)}\\nTurnaround: Same-day, within 4 hours (Nairobi only)\\nRush fee: KES 300\\nEstimated total including Rush: KES ${rushTotal.toLocaleString("en-KE")}`;
+  };
   const go = (next: number) => { setStep(next); setReached(prev => Math.max(prev, next)); };
   const setJob = (next: BulkJob | ((previous: BulkJob) => BulkJob)) => { setJobState(next); setCopied(null); setCopyError(""); };
   const changeDocument = (index: number, key: "pages" | "copies", value: number) => setJob(prev => ({ ...prev, documents: prev.documents.map((d, i) => i === index ? { ...d, [key]: value } : d) }));
@@ -92,7 +101,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         id: `svc-bulk-${service.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now()}`,
         name: `${service} — ${pageCount.toLocaleString("en-KE")} pages`,
         price: estimate.total,
-        details: [`Colour: ${job.colour === "colour" ? "Colour" : "Black & white"}`, `Paper: ${rates.papers[job.paper].name}`, `Sides: ${sideLabel}`, `Binding: ${rates.bindings[job.binding].name}`, ...job.documents.map((doc, i) => `Document ${i + 1}: ${doc.pages} pages × ${doc.copies} copies`)],
+        details: [`Colour: ${job.colour === "colour" ? "Colour" : "Black & white"}`, `Paper: ${rates.papers[job.paper].name}`, `Sides: ${sideLabel}`, `Binding: ${rates.bindings[job.binding].name}`, "Turnaround: Standard · same-day or next-day, usually within 24 hours", ...job.documents.map((doc, i) => `Document ${i + 1}: ${doc.pages} pages × ${doc.copies} copies`)],
         lines: [{ label: "Printing", amount: estimate.printing }, { label: "Binding", amount: estimate.binding }],
         printOrder: { serviceKey: service, state: { selected: { [isPhotocopy ? "Copy colour" : "Print colour"]: job.colour === "colour" ? "Colour" : "Black & white", "Print sides": sideLabel }, quantity: pageCount, documents: job.documents, binding: rates.bindings[job.binding].name, artwork: designAssistance ? "design" : "ready" }, bulkJob: { ...job, sides: sides === 1 ? "single" : "double" }, ...uploadData },
       });
@@ -117,7 +126,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
   const copy = async (sides: 1 | 2) => {
-    const quote = bulkQuote(job, sides, service);
+    const quote = quoteFor(sides);
     if (!quote) return;
     try { await navigator.clipboard.writeText(quote); setCopied(sides); setCopyError(""); }
     catch { setCopyError("Could not copy the quote. You can send it on WhatsApp instead."); }
@@ -173,6 +182,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         <aside className="hidden min-w-0 lg:sticky lg:top-24 lg:block"><PrintFinishPreview size="A4" paper={rates.papers[job.paper].name} finish={rates.bindings[job.binding].name} sides="Single-sided reference; double-sided uses fewer sheets" printedSides={pageCount ?? 0} physicalSheets={pageCount ?? 0} documents={job.documents.length} type={job.colour === "bw" ? "Black & white" : "Full colour"} /></aside></div>}
       
       {step === 2 && <div className="space-y-5"><h3 className="text-lg font-semibold">Your price</h3>
+        <fieldset className="rounded-xl border border-border bg-background p-4 sm:p-5"><legend className="px-1 text-sm font-semibold">Turnaround · when you need the job</legend><div className="grid gap-3 sm:grid-cols-2"><Option title="Standard · FREE" detail="Same-day or next-day, usually within 24 hours" selected={turnaround === "Standard"} onClick={() => setTurnaround("Standard")} /><Option title="Rush · +KES 300" detail="Same-day, within 4 hours · Nairobi only" selected={turnaround === "Rush"} onClick={() => setTurnaround("Rush")} /></div>{turnaround === "Rush" && <p className="mt-3 rounded-lg bg-amber-500/10 p-3 text-xs text-foreground">Rush orders need confirmation on WhatsApp before production. The KES 300 Rush fee is added to your quote. Online checkout is disabled for Rush so the fee cannot be missed.</p>}</fieldset>
         <div id="bulk-artwork-upload" className={`rounded-xl border border-dashed bg-background p-4 ${fileError && !files.length ? "border-destructive ring-1 ring-destructive" : "border-border"}`}>
           <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold">Upload your documents</p><p className="mt-1 text-xs text-muted-foreground">Attach at least one file for online checkout · PDF, JPG, PNG or DOCX · up to 5 files · 50MB each</p></div><Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}><FileUp className="h-4 w-4" />Choose files</Button></div>
           <input ref={fileInputRef} type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.docx" className="hidden" onChange={(event) => addFiles(event.target.files)} />
@@ -183,7 +193,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
           {fileError && <p role="alert" className="mt-2 text-xs text-destructive">{fileError}</p>}
         </div>
         <div className="rounded-xl border border-border bg-background p-4 sm:p-5"><p className="text-sm font-semibold">Order setup</p><dl className="mt-3 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
-          <div><dt className="text-muted-foreground">Colour</dt><dd className="font-semibold">{job.colour === "bw" ? "Black & white" : "Full colour"}</dd></div><div><dt className="text-muted-foreground">Paper</dt><dd className="font-semibold">{rates.papers[job.paper].name}</dd></div><div><dt className="text-muted-foreground">Binding</dt><dd className="font-semibold">{rates.bindings[job.binding].name}</dd></div><div><dt className="text-muted-foreground">Volume</dt><dd className="font-semibold">{pageCount?.toLocaleString("en-KE") ?? "—"} pages</dd></div>
+          <div><dt className="text-muted-foreground">Colour</dt><dd className="font-semibold">{job.colour === "bw" ? "Black & white" : "Full colour"}</dd></div><div><dt className="text-muted-foreground">Paper</dt><dd className="font-semibold">{rates.papers[job.paper].name}</dd></div><div><dt className="text-muted-foreground">Binding</dt><dd className="font-semibold">{rates.bindings[job.binding].name}</dd></div><div><dt className="text-muted-foreground">Volume</dt><dd className="font-semibold">{pageCount?.toLocaleString("en-KE") ?? "—"} pages</dd></div><div><dt className="text-muted-foreground">Turnaround</dt><dd className="font-semibold">{turnaround}</dd></div>
         </dl></div>
         <div className="flex flex-wrap gap-x-6 gap-y-2 border-b border-border pb-4 text-sm"><span>{job.colour === "colour" ? "Colour" : "Black and white"}</span><span>{rates.papers[job.paper].name}</span><span>{rates.bindings[job.binding].name}</span></div>
         <p className="text-xs text-muted-foreground">Double-sided is charged per page (one side of the paper), not per sheet.</p>
@@ -196,7 +206,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
               <p className="my-4 text-3xl font-semibold tabular-nums text-brand"><span key={estimate.total} className="price-ticker">{money(estimate.total)}</span></p>
               <dl className="space-y-3 text-sm">{([["Per page", money(estimate.perPage)], ["Printing", money(estimate.printing)], ["Binding", money(estimate.binding)], ["Sheets", estimate.sheets.toLocaleString("en-KE")]] as const).map(([term, value]) => <div key={term} className="flex justify-between gap-3"><dt className="text-muted-foreground">{term}</dt><dd>{value}</dd></div>)}</dl>
               {sides === 2 && bulkEstimate(job, 1, service)?.bindingAllowed && bulkEstimate(job, 1, service)!.total > estimate.total && <p className="mt-4 text-sm font-semibold text-brand">Saves {money(bulkEstimate(job, 1, service)!.total - estimate.total)}</p>}
-              <div className="mt-5 space-y-2"><Button variant="default" className="h-auto min-h-12 w-full whitespace-normal" onClick={() => void addBulkToCart(sides)} disabled={!estimate.bindingAllowed || uploading}>{uploading ? <><LoaderCircle className="h-4 w-4 shrink-0 animate-spin" />Preparing checkout…</> : <><ShoppingCart className="h-4 w-4 shrink-0" />Add to cart · Pay online</>}</Button><Button variant="outline" className="h-auto min-h-12 w-full whitespace-normal" asChild><a href={waLink(quote ?? "")} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4 shrink-0" />Order on WhatsApp</a></Button>
+              <div className="mt-5 space-y-2"><Button variant="default" className="h-auto min-h-12 w-full whitespace-normal" onClick={() => void addBulkToCart(sides)} disabled={!estimate.bindingAllowed || uploading || turnaround === "Rush"}>{uploading ? <><LoaderCircle className="h-4 w-4 shrink-0 animate-spin" />Preparing checkout…</> : <><ShoppingCart className="h-4 w-4 shrink-0" />Add to cart · Pay online</>}</Button>{turnaround === "Rush" && <p className="text-xs text-muted-foreground">Select Standard for online checkout, or request Rush through WhatsApp.</p>}<Button variant="outline" className="h-auto min-h-12 w-full whitespace-normal" asChild><a href={waLink(quote ?? "")} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4 shrink-0" />{turnaround === "Rush" ? "Request Rush on WhatsApp" : "Order on WhatsApp"}</a></Button>
                 <Button variant="ghost" className="w-full" onClick={() => copy(sides)}>{copied === sides ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copied === sides ? "Quote copied" : `Copy formal ${label.toLowerCase()} quote`}</Button></div>
             </> : <p className="mt-4 text-sm text-muted-foreground">Too long for tape binding. Maximum 200 sheets per document. Choose double-sided or another binding.</p>}</article>;
         })}</div>
