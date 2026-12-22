@@ -27,6 +27,7 @@ BUSINESS DETAILS
 
 BEHAVIOUR
 - Be warm, concise and practical. Use KES and Kenyan context. Avoid forced slang.
+- Write in plain text only. Do not use Markdown: no asterisks, bold markers, headings, or decorative formatting. Use short paragraphs and simple numbered steps only when needed.
 - Ask one clear follow-up question when needed.
 - Do not claim to access customer orders, payment records, accounts or private information. This chatbot cannot track orders or initiate/refund payments.
 - Never request passwords, M-PESA PINs, verification codes or sensitive personal information.
@@ -74,7 +75,9 @@ export const Route = createFileRoute("/api/public/ai-chat")({
           }
 
           const result = await response.json() as { choices?: Array<{ message?: { content?: string } }> };
-          const answer = result.choices?.[0]?.message?.content?.trim();
+          const rawAnswer = result.choices?.[0]?.message?.content?.trim();
+          // Keep the customer-facing chat clean even if the model ignores the plain-text instruction.
+          const answer = rawAnswer?.replace(/\\*\\*/g, "").trim();
           if (!answer) return Response.json({ error: "I couldn't prepare a reply. Please try again." }, { status: 502 });
           return Response.json({ reply: answer }, {
             headers: { "Cache-Control": "no-store" },
