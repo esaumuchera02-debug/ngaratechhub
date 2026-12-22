@@ -43,6 +43,8 @@ const audioLifestyle = "https://images.pexels.com/photos/7533328/pexels-photo-75
 export const PHOTOS = {
   heroDesktop: heroDesktop.url,
   heroMobile: heroMobile.url,
+  heroDesktopWebp: "https://images.pexels.com/photos/9550363/pexels-photo-9550363.jpeg?auto=compress&cs=tinysrgb&w=1920&fm=webp",
+  heroMobileWebp: "https://images.pexels.com/photos/9550363/pexels-photo-9550363.jpeg?auto=compress&cs=tinysrgb&w=900&fm=webp",
   bulk: bulk.url,
   bulkCopy: bulkCopy.url,
   photocopy: photocopy.url,
@@ -79,6 +81,8 @@ export const PHOTOS = {
 export const PHOTO_CREDITS: Record<keyof typeof PHOTOS, { pexelsId: number; by?: string }> = {
   heroDesktop: { pexelsId: 9550363, by: "Criiv India" },
   heroMobile: { pexelsId: 9550363, by: "Criiv India" },
+  heroDesktopWebp: { pexelsId: 9550363, by: "Criiv India" },
+  heroMobileWebp: { pexelsId: 9550363, by: "Criiv India" },
   bulk: { pexelsId: 357514, by: "Pixabay" },
   bulkCopy: { pexelsId: 9301904, by: "Mikhail Nilov" },
   photocopy: { pexelsId: 9301887, by: "Mikhail Nilov" },
