@@ -24,8 +24,10 @@ export function createOrderTrackingToken(orderId: string, kind: "shop" | "print"
 }
 
 export function verifyOrderTrackingToken(token: string, expectedKind: "shop" | "print") {
-  const [payload, signature] = token.split(".");
-  if (!payload || !signature || token.length > 1024) return null;
+  const parts = token.split(".");
+  if (parts.length !== 2 || token.length > 1024) return null;
+  const [payload, signature] = parts;
+  if (!payload || !signature) return null;
   const expected = createHmac("sha256", trackingSecret())
     .update("ngara-order-tracking:")
     .update(payload)
