@@ -9,7 +9,7 @@ import { CartItemList } from "@/components/site/CartItems";
 import { TrustBadges } from "@/components/site/TrustBadges";
 import { MpesaStkCheckout } from "@/components/site/MpesaStkCheckout";
 import { CartRecommendations } from "@/components/site/CartRecommendations";
-import { FreeDeliveryProgress, getFreeDeliveryEligibleSubtotal } from "@/components/site/FreeDeliveryProgress";
+import { FreeDeliveryProgress } from "@/components/site/FreeDeliveryProgress";
 import { onlinePrintingDiscountForCart } from "@/lib/online-printing-offer";
 
 export const Route = createFileRoute("/cart")({
