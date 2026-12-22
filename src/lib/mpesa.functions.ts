@@ -7,6 +7,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { SERVICE_DETAILS, quoteOrder, type OrderState } from "@/lib/service-details";
 import { bulkEstimate, type BulkJob } from "@/lib/bulk-calculator";
 import { calculateDeliveryFee, getDeliveryArea, qualifiesForFreeNairobiDelivery, MATATU_PARCEL_DELIVERY_FEE_KES } from "@/lib/delivery-rates";
+import { createShopTrackingUrl } from "@/lib/order-tracking";
 
 const bulkJobSchema = z.object({ documents: z.array(z.object({ pages: z.number().int().min(1).max(100000), copies: z.number().int().min(1).max(10000) })).min(1).max(100), colour: z.enum(["bw", "colour"]), paper: z.enum(["white80", "cream80", "white100", "glossy150"]), binding: z.enum(["none", "tape", "thread", "spiral"]), sides: z.enum(["single", "double"]) });
 const printOrderSchema = z.object({ serviceKey: z.string().trim().min(1).max(80), bulkJob: bulkJobSchema.optional(), attachments: z.array(z.object({ path: z.string().min(1).max(500), name: z.string().trim().min(1).max(180), size: z.number().int().positive().max(50 * 1024 * 1024), type: z.string().max(120) })).max(5).optional(), uploadFolder: z.string().uuid().optional(), uploadToken: z.string().min(40).max(200).optional(), state: z.object({ selected: z.record(z.string(), z.string().max(120)).default({}), quantity: z.number().int().min(1).max(100000), turnaround: z.enum(["rush", "express", "standard"]).optional(), zone: z.string().max(40).optional(), date: z.string().max(10).optional(), deliveryTown: z.string().max(100).optional(), deliveryCourier: z.string().max(120).optional(), deliveryMethod: z.enum(["doorstep_rider", "matatu_parcel"]).optional(), parcelDestination: z.string().max(100).optional(), parcelService: z.string().max(120).optional(), artwork: z.enum(["ready", "later", "design"]).optional(), fileName: z.string().max(255).optional(), binding: z.string().max(100).optional(), boundCopies: z.number().int().min(1).max(10000).optional(), notes: z.string().max(500).optional(), size: z.string().max(80).optional(), laminate: z.boolean().optional(), laminatedSheets: z.number().int().min(1).max(100000).optional(), documents: z.array(z.object({ pages: z.number().int().min(1).max(100000), copies: z.number().int().min(1).max(10000) })).max(100).optional() }) });
@@ -713,6 +714,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
             phone,
             email,
             invoicePdfUrl: createDocumentUrl({ type: "invoice", orderId: order.id }),
+            trackingUrl: createShopTrackingUrl(order.id),
             discountKes,
             loyaltyPointsRedeemed,
             deliveryFeeKes,
