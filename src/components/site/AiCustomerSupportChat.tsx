@@ -5,6 +5,26 @@ import { Button } from "@/components/ui/button";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
+function renderMessageContent(content: string) {
+  const linkPattern = /(\\[([^\\]]+)\\]\\((https:\\/\\/wa\\.me\\/[^)]+)\\)|https:\\/\\/wa\\.me\\/[^\\s)]+)/g;
+  const parts: React.ReactNode[] = [];
+  let lastIndex = 0;
+  for (const match of content.matchAll(linkPattern)) {
+    const index = match.index ?? 0;
+    if (index > lastIndex) parts.push(content.slice(lastIndex, index));
+    const href = match[3] ?? match[0];
+    const label = match[2] ?? "Chat with us on WhatsApp";
+    parts.push(
+      <a key={index} href={href} target="_blank" rel="noreferrer" className="font-semibold text-primary underline underline-offset-2">
+        {label}
+      </a>,
+    );
+    lastIndex = index + match[0].length;
+  }
+  if (lastIndex < content.length) parts.push(content.slice(lastIndex));
+  return parts;
+}
+
 const SUGGESTIONS = [
   "What are your printing prices?",
   "Do you deliver around Nairobi?",
