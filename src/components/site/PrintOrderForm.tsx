@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Copy, FileUp, Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -7,6 +7,19 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { createPrintUploadSession, submitPrintOrder } from "@/lib/print-orders.functions";
 import { waLink } from "@/lib/business";
+
+function PrintFileThumbnail({ file }: { file: File }) {
+  const [preview, setPreview] = useState<string | null>(null);
+  useEffect(() => {
+    if (!file.type.startsWith("image/")) return;
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  return preview
+    ? <img src={preview} alt={file.name} className="h-12 w-12 shrink-0 rounded-md border object-cover" />
+    : <span aria-label="Document file" className="grid h-12 w-12 shrink-0 place-items-center rounded-md border bg-muted text-[10px] font-bold text-muted-foreground">PDF</span>;
+}
 
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 const ALLOWED_EXTENSIONS = new Set(["pdf", "jpg", "jpeg", "png", "doc", "docx", "xlsx"]);
@@ -116,7 +129,7 @@ export function PrintOrderForm({ service }: { service: string }) {
           <button type="button" onClick={() => { setError(""); inputRef.current?.click(); }} aria-describedby="print-files-help" className="flex min-h-24 w-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-background px-4 py-5 text-sm transition-colors hover:border-brand hover:bg-brand/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
             <FileUp className="h-6 w-6 text-brand" /><span className="font-semibold">Choose files</span><span id="print-files-help" className="text-xs text-muted-foreground">PDF, JPG, PNG, DOC, DOCX or XLSX · up to 5 files · 50MB each</span>
           </button>
-          {files.length > 0 && <ul aria-label="Selected files" aria-live="polite" className="grid gap-2">{files.map((file, index) => <li key={file.name + file.size + file.lastModified} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm"><span className="min-w-0 truncate">{file.name} <span className="text-xs text-muted-foreground">({(file.size / 1024 / 1024).toFixed(1)} MB)</span></span><Button type="button" variant="ghost" size="icon" aria-label={`Remove ${file.name}`} onClick={() => setFiles((old) => old.filter((_, i) => i !== index))}><Trash2 className="h-4 w-4" /></Button></li>)}</ul>}
+          {files.length > 0 && <ul aria-label="Selected files" aria-live="polite" className="grid gap-2">{files.map((file, index) => <li key={file.name + file.size + file.lastModified} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm"><div className="flex min-w-0 items-center gap-3"><PrintFileThumbnail file={file} /><span className="min-w-0 truncate">{file.name} <span className="block text-xs text-muted-foreground">{(file.size / 1024 / 1024).toFixed(1)} MB · checked</span></span></div><Button type="button" variant="ghost" size="icon" aria-label={`Remove ${file.name}`} onClick={() => setFiles((old) => old.filter((_, i) => i !== index))}><Trash2 className="h-4 w-4" /></Button></li>)}</ul>}
         </div>
         <label className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><input type="checkbox" required checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I confirm I am 18 or older, or I am the parent/guardian submitting this print request and consenting to the processing of the information and files needed for this job.</span></label>
         {error && <p role="alert" aria-live="assertive" className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
