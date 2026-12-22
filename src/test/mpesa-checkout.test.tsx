@@ -199,7 +199,7 @@ describe("first online print order incentive at M-PESA checkout", () => {
     fireEvent.click(screen.getByRole("button", { name: "Email me a verification code" })); await Promise.resolve(); });
     fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
-    expect(screen.getByText(/already used the first online print order offer/i)).toBeInTheDocument();
+    expect(mobileSavings().getByText(/already used the first online print order offer/i)).toBeInTheDocument();
     expect(screen.queryByText("−KES 100")).not.toBeInTheDocument();
   });
 });
