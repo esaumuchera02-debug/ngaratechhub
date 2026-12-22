@@ -8,15 +8,22 @@ export const Route = createFileRoute("/track/$token")({
   head: () => ({ meta: [
     { title: "Track your order | Ngara Tech Hub" },
     { name: "description", content: "Securely check your Ngara Tech Hub shop order progress." },
-    { name: "robots", content: "noindex,nofollow" },\n    { name: "referrer", content: "no-referrer" },
+    { name: "robots", content: "noindex,nofollow" },
+    { name: "referrer", content: "no-referrer" },
   ] }),
   component: ShopOrderTrackingPage,
 });
 
-const STEPS = [
+const PICKUP_STEPS = [
   { id: "paid", label: "Payment confirmed", detail: "Your payment has been confirmed." },
   { id: "processing", label: "Being prepared", detail: "Our team is preparing your order." },
   { id: "ready_for_collection", label: "Ready for collection", detail: "Your order is ready at Ngara Tech Hub." },
+  { id: "delivered", label: "Collected", detail: "Your order has been collected." },
+  { id: "completed", label: "Completed", detail: "Your order is complete." },
+];
+const DELIVERY_STEPS = [
+  { id: "paid", label: "Payment confirmed", detail: "Your payment has been confirmed." },
+  { id: "processing", label: "Being prepared", detail: "Our team is preparing your order." },
   { id: "ready_for_dispatch", label: "Ready for dispatch", detail: "Your order is ready to leave the shop." },
   { id: "shipped", label: "Dispatched", detail: "Your order is on its way." },
   { id: "delivered", label: "Delivered", detail: "Your order has been delivered." },
@@ -41,7 +48,8 @@ function ShopOrderTrackingPage() {
   </section>;
 
   const cancelled = order.status === "cancelled";
-  const steps = order.fulfilmentMethod === "delivery" ? DELIVERY_STEPS : PICKUP_STEPS;\n  const currentIndex = steps.findIndex((step) => step.id === order.status);
+  const steps = order.fulfilmentMethod === "delivery" ? DELIVERY_STEPS : PICKUP_STEPS;
+  const currentIndex = steps.findIndex((step) => step.id === order.status);
   const paid = order.paymentStatus === "success" || Boolean(order.paidAt);
   return <section className="container-site max-w-3xl py-12 md:py-20">
     <div className="rounded-2xl border bg-card p-5 shadow-sm md:p-8">
