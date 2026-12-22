@@ -3,6 +3,7 @@ import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { BUSINESS } from "@/lib/business";
+import { createPrintTrackingUrl, createOrderTrackingToken } from "@/lib/order-tracking";
 
 const attachmentSchema = z.object({
   path: z.string().min(1).max(500),
@@ -22,7 +23,6 @@ const printOrderInput = z.object({
   ageGuardianConfirmed: z.literal(true),
 });
 
-const TRACKING_ORIGIN = "https://www.ngaratech.co.ke";
 const uploadSessionSecret = () => process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? "";
 
 function signPrintUploadToken(folder: string, expiresAt: number) {
@@ -104,10 +104,12 @@ export const submitPrintOrder = createServerFn({ method: "POST" })
     });
     if (rateError || !allowed) throw new Error("Too many print requests from this phone number. Please try again later.");
 
-    const trackingToken = randomBytes(32).toString("base64url");
+    const orderId = randomUUID();
+    const trackingToken = createOrderTrackingToken(orderId, "print");
     const reference = `NTH-${randomBytes(8).toString("hex").toUpperCase()}`;
     const attachments = data.attachments.map(({ path, name, size, type }) => ({ path, name, size, type }));
     const { data: order, error } = await (supabaseAdmin as any).from("enquiries").insert({
+      id: orderId,
       kind: "print_order",
       age_guardian_confirmed_at: new Date().toISOString(),
       name: data.name,
@@ -130,7 +132,7 @@ export const submitPrintOrder = createServerFn({ method: "POST" })
       throw new Error("We couldn't submit your print order. Please try again.");
     }
 
-    const trackingUrl = `${TRACKING_ORIGIN}/print/track/${trackingToken}`;
+    const trackingUrl = createPrintTrackingUrl(order.id);
     const adminEmail = process.env["ADMIN_NOTIFICATION_EMAIL"] || BUSINESS.email;
     if (adminEmail) {
       try {
@@ -149,7 +151,7 @@ export const submitPrintOrder = createServerFn({ method: "POST" })
   });
 
 export const getPrintOrderStatus = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => z.object({ token: z.string().min(32).max(128) }).parse(input))
+  .inputValidator((input: unknown) => z.object({ token: z.string().min(40).max(1024) }).parse(input))
   .handler(async ({ data }) => {
     const { createHash } = await import("node:crypto");
     const tokenHash = createHash("sha256").update(data.token).digest("hex");
@@ -183,7 +185,7 @@ export const updatePrintOrder = createServerFn({ method: "POST" })
     if (roleError || !isAdmin) throw new Error("You don't have permission to update print orders.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: previousOrder, error: previousError } = await supabaseAdmin.from("enquiries")
-      .select("print_status,ready_for_collection_at,email").eq("id", data.id).eq("kind", "print_order").maybeSingle();
+      .select("print_status,ready_for_collection_at,email,tracking_token_hash").eq("id", data.id).eq("kind", "print_order").maybeSingle();
     if (previousError || !previousOrder) throw new Error("We couldn't find this print order. Please refresh and try again.");
     if ((data.email?.trim().toLowerCase() ?? null) !== (previousOrder.email?.trim().toLowerCase() ?? null)) {
       throw new Error("A print order's customer email cannot be changed during a status or quotation update. Contact the customer and use the verified reassignment process.");
@@ -205,7 +207,7 @@ export const updatePrintOrder = createServerFn({ method: "POST" })
         print_updated_at: new Date().toISOString(),
       } as never)
       .eq("id", data.id).eq("kind", "print_order")
-      .select("id,name,phone,email,service,print_reference,print_status,quote_kes,deposit_kes")
+      .select("id,name,phone,email,service,print_reference,print_status,quote_kes,deposit_kes,tracking_token_hash")
       .single();
     if (error || !order) throw new Error("We couldn't update this print order. Please refresh and try again.");
     let customerEmailSent = false;
@@ -220,6 +222,7 @@ export const updatePrintOrder = createServerFn({ method: "POST" })
             quoteKes: order.quote_kes,
             depositKes: order.deposit_kes,
             balanceKes: order.quote_kes == null ? null : Math.max(0, Number(order.quote_kes) - Number(order.deposit_kes ?? 0)),
+            trackingUrl: order.tracking_token_hash === createHash("sha256").update(createOrderTrackingToken(order.id, "print")).digest("hex") ? createPrintTrackingUrl(order.id) : null,
           },
           idempotencyKey: `print-order-ready:${order.id}`,
         });
@@ -256,14 +259,14 @@ export const sendPrintCollectionReminder = createServerFn({ method: "POST" })
       import("@/integrations/supabase/client.server"), import("@/lib/email-templates/send-email"),
     ]);
     const { data: order, error } = await supabaseAdmin.from("enquiries")
-      .select("id,name,email,phone,service,print_reference,print_status,ready_for_collection_at,collection_reminder_sent_at")
+      .select("id,name,email,phone,service,print_reference,print_status,tracking_token_hash,ready_for_collection_at,collection_reminder_sent_at")
       .eq("id", data.id).eq("kind", "print_order").maybeSingle();
     if (error || !order) throw new Error("Print order not found.");
     if (order.print_status !== "ready_for_collection") throw new Error("This print job is not awaiting collection.");
     if (!order.email) throw new Error("This customer has no email address. Use WhatsApp instead.");
     if (order.collection_reminder_sent_at) throw new Error("A collection reminder has already been sent for this ready status.");
     const sent = await sendTemplateEmail("collection_reminder", order.email, {
-      templateData: { name: order.name, reference: order.print_reference || order.id.slice(0, 8).toUpperCase(), kind: "print job", service: order.service },
+      templateData: { name: order.name, reference: order.print_reference || order.id.slice(0, 8).toUpperCase(), kind: "print job", service: order.service, trackingUrl: order.tracking_token_hash === createHash("sha256").update(createOrderTrackingToken(order.id, "print")).digest("hex") ? createPrintTrackingUrl(order.id) : null },
       idempotencyKey: `collection-reminder:print:${order.id}:${order.ready_for_collection_at || "legacy"}`,
     });
     if (sent.sent) {

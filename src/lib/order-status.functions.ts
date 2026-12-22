@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
 import type { Database } from "@/integrations/supabase/types";
+import { createShopTrackingUrl } from "@/lib/order-tracking";
 
 const statusSchema = z.enum(["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed", "cancelled"]);
 const paidOrderStatuses = new Set(["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"]);
@@ -116,6 +117,7 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
               : update.message,
             fulfilmentMethod: order.fulfilment_method,
             deliveryAddress: order.delivery_address,
+            trackingUrl: createShopTrackingUrl(order.id),
           },
           idempotencyKey: `order-status:${order.id}:${data.status}`,
         });
@@ -159,7 +161,7 @@ export const sendShopCollectionReminder = createServerFn({ method: "POST" })
     if (!order.customer_email) throw new Error("This customer has no email address. Use WhatsApp instead.");
     if (order.collection_reminder_sent_at) throw new Error("A collection reminder has already been sent for this ready status.");
     const sent = await sendTemplateEmail("collection_reminder", order.customer_email, {
-      templateData: { name: order.customer_name, reference: order.id.slice(0, 8).toUpperCase(), kind: "shop order" },
+      templateData: { name: order.customer_name, reference: order.id.slice(0, 8).toUpperCase(), kind: "shop order", trackingUrl: createShopTrackingUrl(order.id) },
       idempotencyKey: `collection-reminder:shop:${order.id}:${order.ready_for_collection_at || "legacy"}`,
     });
     if (sent.sent) {

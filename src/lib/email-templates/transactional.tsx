@@ -128,6 +128,15 @@ function Totals({ subtotal, discountKes = 0, deliveryFeeKes = 0, total, paid }: 
   </Section>
 }
 
+function TrackingLink({ href }: { href?: string | null }) {
+  if (!href) return null;
+  return <Section style={{ marginTop: '18px' }}>
+    <Text style={{ ...copy, fontWeight: 700, margin: '0 0 7px' }}>Track your order online</Text>
+    <Text style={{ ...muted, margin: '0 0 12px' }}>View payment, preparation, delivery or collection progress securely without signing in.</Text>
+    <a href={href} style={{ display: 'block', backgroundColor: BLUE, borderRadius: '7px', color: BLACK, fontSize: '13px', fontWeight: 700, padding: '13px 18px', textAlign: 'center', textDecoration: 'none' }}>TRACK YOUR ORDER</a>
+  </Section>;
+}
+
 function PdfDownloadLink({ href, label }: { href?: string | null | undefined; label: string }) {
   if (!href) return null;
   return <Section style={{ marginTop: '18px' }}>
@@ -177,10 +186,10 @@ export function EnquiryReceivedEmail({ name, enquiryId, kind, service, message }
   </Layout>
 }
 
-export function OrderConfirmationEmail({ name, orderId, amountKes, items, fulfilmentMethod, deliveryAddress, phone, email, discountKes = 0, deliveryFeeKes = 0, invoicePdfUrl }: {
+export function OrderConfirmationEmail({ name, orderId, amountKes, items, fulfilmentMethod, deliveryAddress, phone, email, discountKes = 0, deliveryFeeKes = 0, invoicePdfUrl, trackingUrl }: {
   name: string; orderId: string; amountKes: number; items: Item[];
   fulfilmentMethod: string; deliveryAddress?: string | null; phone?: string | null; email?: string | null;
-  discountKes?: number; deliveryFeeKes?: number; invoicePdfUrl?: string | null
+  discountKes?: number; deliveryFeeKes?: number; invoicePdfUrl?: string | null; trackingUrl?: string | null
 }) {
   const subtotal = items.reduce((sum, item) => sum + item.quantity * item.unit_price_kes, 0)
   return <Layout preview="Your Ngara Tech Hub order confirmation and invoice." eyebrow="Order confirmation · Invoice" title={`Thank you, ${name}!`}>
@@ -198,13 +207,14 @@ export function OrderConfirmationEmail({ name, orderId, amountKes, items, fulfil
     <ItemsTable items={items} />
     <Totals subtotal={subtotal} discountKes={discountKes} deliveryFeeKes={deliveryFeeKes} total={amountKes} />
     <PdfDownloadLink href={invoicePdfUrl} label="DOWNLOAD INVOICE PDF" />
+    <TrackingLink href={trackingUrl} />
   </Layout>
 }
 
-export function PaymentReceiptEmail({ name, orderId, amountKes, receiptNumber, transactionDate, phone, email, items = [], fulfilmentMethod = 'pickup', deliveryAddress, discountKes = 0, deliveryFeeKes = 0, receiptPdfUrl, paymentMethod = 'mpesa' }: {
+export function PaymentReceiptEmail({ name, orderId, amountKes, receiptNumber, transactionDate, phone, email, items = [], fulfilmentMethod = 'pickup', deliveryAddress, discountKes = 0, deliveryFeeKes = 0, receiptPdfUrl, paymentMethod = 'mpesa', trackingUrl }: {
   name: string; orderId: string; amountKes: number; receiptNumber: string; transactionDate?: string | null;
   phone?: string | null; email?: string | null; items?: Item[]; fulfilmentMethod?: string;
-  deliveryAddress?: string | null; discountKes?: number; deliveryFeeKes?: number; receiptPdfUrl?: string | null; paymentMethod?: string
+  deliveryAddress?: string | null; discountKes?: number; deliveryFeeKes?: number; receiptPdfUrl?: string | null; paymentMethod?: string; trackingUrl?: string | null
 }) {
   const subtotal = items.reduce((sum, item) => sum + item.quantity * item.unit_price_kes, 0)
   return <Layout preview="Your Ngara Tech Hub M-PESA payment receipt." eyebrow="Official payment receipt" title={`Payment received, ${name}`}>
@@ -229,11 +239,7 @@ export function PaymentReceiptEmail({ name, orderId, amountKes, receiptNumber, t
     {items.length ? <ItemsTable items={items} /> : null}
     {items.length ? <Totals subtotal={subtotal} discountKes={discountKes} deliveryFeeKes={deliveryFeeKes} total={amountKes} paid /> : <Totals total={amountKes} paid />}
     <PdfDownloadLink href={receiptPdfUrl} label="DOWNLOAD PAYMENT RECEIPT PDF" />
-    <Section style={{ marginTop: "20px", border: `1px solid ${BORDER}`, borderRadius: "9px", padding: "16px" }}>
-      <Text style={{ ...copy, fontWeight: 700, margin: "0 0 7px" }}>Want to track your order?</Text>
-      <Text style={{ ...muted, margin: "0 0 12px" }}>Follow preparation and delivery updates, view print job status, and access your receipts in your Ngara Tech Hub account.</Text>
-      <a href="https://www.ngaratech.co.ke/account" style={{ display: "block", backgroundColor: BLUE, borderRadius: "7px", color: BLACK, fontSize: "13px", fontWeight: 700, padding: "13px 18px", textAlign: "center", textDecoration: "none" }}>TRACK YOUR ORDER</a>
-    </Section>
+    <TrackingLink href={trackingUrl} />
   </Layout>
 }
 
@@ -252,9 +258,9 @@ const PICKUP_ORDER_STEPS = [
   { key: 'delivered', label: 'Collected / completed' },
 ];
 
-export function OrderStatusUpdateEmail({ name, orderId, status, statusTitle, message, fulfilmentMethod, deliveryAddress }: {
+export function OrderStatusUpdateEmail({ name, orderId, status, statusTitle, message, fulfilmentMethod, deliveryAddress, trackingUrl }: {
   name: string; orderId: string; status: string; statusTitle: string; message: string;
-  fulfilmentMethod?: string | null; deliveryAddress?: string | null;
+  fulfilmentMethod?: string | null; deliveryAddress?: string | null; trackingUrl?: string | null;
 }) {
   const baseSteps = fulfilmentMethod === 'delivery' ? DELIVERY_ORDER_STEPS : PICKUP_ORDER_STEPS;
   const steps = status === 'cancelled' ? [...baseSteps, { key: 'cancelled', label: 'Cancelled' }] : baseSteps;
@@ -281,6 +287,7 @@ export function OrderStatusUpdateEmail({ name, orderId, status, statusTitle, mes
       })}
     </Section>
     <Text style={muted}>Fulfilment: {fulfilmentMethod === 'delivery' ? 'Delivery' : 'Store collection'}{deliveryAddress ? ` · ${deliveryAddress}` : ''}</Text>
+    <TrackingLink href={trackingUrl} />
     {status === 'delivered' ? <Section style={{ backgroundColor: PALE_BLUE, borderRadius: '9px', padding: '18px', marginTop: '18px' }}>
       <Text style={{ color: BLACK, fontSize: '15px', fontWeight: 700, margin: '0 0 7px' }}>How was your experience?</Text>
       <Text style={copy}>We welcome your honest feedback. Share your experience with Ngara Tech Hub on Google.</Text>
@@ -350,9 +357,9 @@ export function AdminPrintOrderEmail({ name, phone, email, service, reference, d
 }
 
 
-export function PrintOrderReadyEmail({ name, reference, service, quoteKes, depositKes = 0, balanceKes }: {
+export function PrintOrderReadyEmail({ name, reference, service, quoteKes, depositKes = 0, balanceKes, trackingUrl }: {
   name: string; reference: string; service: string; quoteKes?: number | null;
-  depositKes?: number; balanceKes?: number | null;
+  depositKes?: number; balanceKes?: number | null; trackingUrl?: string | null;
 }) {
   return <Layout preview={`Your print order ${reference} is ready for collection.`} eyebrow="Print order ready" title={`Your prints are ready, ${name}!`}>
     <Text style={copy}>Good news — your custom print order is complete and ready for collection at Ngara Tech Hub.</Text>
@@ -373,13 +380,14 @@ export function PrintOrderReadyEmail({ name, reference, service, quoteKes, depos
       <Row><Column><Text style={{ ...muted, margin: '4px 0' }}>Deposit received</Text></Column><Column style={{ textAlign: 'right' }}><Text style={{ ...copy, margin: '4px 0' }}>{money(depositKes)}</Text></Column></Row>
       {typeof balanceKes === 'number' && balanceKes > 0 ? <Row><Column><Text style={{ color: BLACK, fontSize: '13px', fontWeight: 700, margin: '5px 0' }}>Balance due</Text></Column><Column style={{ textAlign: 'right' }}><Text style={{ color: BLACK, fontSize: '15px', fontWeight: 700, margin: '5px 0' }}>{money(balanceKes)}</Text></Column></Row> : null}
     </Section> : null}
+    <TrackingLink href={trackingUrl} />
     <Text style={copy}>Thank you for choosing Ngara Tech Hub. We look forward to seeing you.</Text>
   </Layout>;
 }
 
 
-export function CollectionReminderEmail({ name, reference, kind, service, reminderHours = 24 }: {
-  name: string; reference: string; kind: string; service?: string | null; reminderHours?: number;
+export function CollectionReminderEmail({ name, reference, kind, service, reminderHours = 24, trackingUrl }: {
+  name: string; reference: string; kind: string; service?: string | null; reminderHours?: number; trackingUrl?: string | null;
 }) {
   const isSecondReminder = reminderHours >= 48;
   return <Layout preview={isSecondReminder ? `Second reminder: your ${kind} is still waiting for collection.` : `A friendly reminder: your ${kind} is waiting for collection.`} eyebrow={isSecondReminder ? "Second collection reminder" : "Collection reminder"} title={isSecondReminder ? `Please collect your order, ${name}` : `Your order is waiting, ${name}`}>
@@ -396,6 +404,7 @@ export function CollectionReminderEmail({ name, reference, kind, service, remind
       <Text style={value}><a href={BUSINESS.directions}>Get directions on Google Maps</a></Text>
     </Section>
     <Text style={copy}>Can't make it to the shop? Reply to this email or message us on WhatsApp at +254 769 705 399 to arrange rider or courier delivery to your doorstep.</Text>
+    <TrackingLink href={trackingUrl} />
     <Text style={copy}>Thank you for choosing Ngara Tech Hub. We look forward to seeing you.</Text>
   </Layout>;
 }

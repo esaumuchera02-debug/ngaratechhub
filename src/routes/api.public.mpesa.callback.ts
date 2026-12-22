@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { timingSafeEqual } from "node:crypto";
 import type { Json } from "@/integrations/supabase/types";
 import { callbackOutcome, mpesaCallbackSchema, validateSuccessfulCallback } from "@/lib/mpesa";
+import { createShopTrackingUrl } from "@/lib/order-tracking";
 
 function callbackResponse(resultCode: number, resultDesc: string, status = 200) {
   return Response.json({ ResultCode: resultCode, ResultDesc: resultDesc }, { status });
@@ -37,6 +38,7 @@ async function sendConfirmedPaymentReceipt(supabaseAdmin: any, payment: {
         paymentAllocations: isSplit ? splitAllocations : undefined,
         receiptNumber: payment.mpesa_receipt_number,
         receiptPdfUrl: createDocumentUrl({ type: "receipt", orderId: order.id, paymentId: payment.id }),
+        trackingUrl: createShopTrackingUrl(order.id),
         transactionDate: payment.transaction_date,
         phone: order.customer_phone,
         email: order.customer_email,

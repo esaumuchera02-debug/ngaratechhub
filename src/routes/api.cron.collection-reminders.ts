@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { authenticateCollectionReminderRequest } from "@/lib/collection-reminder-cron-auth";
+import { createShopTrackingUrl, createPrintTrackingUrl, createOrderTrackingToken } from "@/lib/order-tracking";
+import { createHash } from "node:crypto";
 
 export const Route = createFileRoute("/api/cron/collection-reminders")({
   server: {
@@ -27,7 +29,7 @@ export const Route = createFileRoute("/api/cron/collection-reminders")({
           if (!order.customer_email) { summary.skipped++; continue; }
           try {
             const sent = await sendTemplateEmail("collection_reminder", order.customer_email, {
-              templateData: { name: order.customer_name, reference: order.id.slice(0, 8).toUpperCase(), kind: "shop order", reminderHours: 24 },
+              templateData: { name: order.customer_name, reference: order.id.slice(0, 8).toUpperCase(), kind: "shop order", reminderHours: 24, trackingUrl: createShopTrackingUrl(order.id) },
               idempotencyKey: `collection-reminder:shop:${order.id}:${order.ready_for_collection_at}`,
             });
             if (sent.sent) {
@@ -42,7 +44,7 @@ export const Route = createFileRoute("/api/cron/collection-reminders")({
           }
         }
         const { data: printOrders, error: printError } = await supabaseAdmin.from("enquiries")
-          .select("id,name,email,service,print_reference,ready_for_collection_at")
+          .select("id,name,email,service,print_reference,tracking_token_hash,ready_for_collection_at")
           .eq("kind", "print_order").eq("print_status", "ready_for_collection")
           .lte("ready_for_collection_at", cutoff24h).is("collection_reminder_sent_at", null).limit(100);
         if (printError) throw new Error("Could not load print collection reminders.");
@@ -50,7 +52,7 @@ export const Route = createFileRoute("/api/cron/collection-reminders")({
           if (!order.email) { summary.skipped++; continue; }
           try {
             const sent = await sendTemplateEmail("collection_reminder", order.email, {
-              templateData: { name: order.name, reference: order.print_reference || order.id.slice(0, 8).toUpperCase(), kind: "print job", service: order.service, reminderHours: 24 },
+              templateData: { name: order.name, reference: order.print_reference || order.id.slice(0, 8).toUpperCase(), kind: "print job", service: order.service, reminderHours: 24, trackingUrl: order.tracking_token_hash === createHash("sha256").update(createOrderTrackingToken(order.id, "print")).digest("hex") ? createPrintTrackingUrl(order.id) : null },
               idempotencyKey: `collection-reminder:print:${order.id}:${order.ready_for_collection_at}`,
             });
             if (sent.sent) {
@@ -77,7 +79,7 @@ export const Route = createFileRoute("/api/cron/collection-reminders")({
           if (!order.customer_email) { summary.skipped++; continue; }
           try {
             const sent = await sendTemplateEmail("collection_reminder", order.customer_email, {
-              templateData: { name: order.customer_name, reference: order.id.slice(0, 8).toUpperCase(), kind: "shop order", reminderHours: 48 },
+              templateData: { name: order.customer_name, reference: order.id.slice(0, 8).toUpperCase(), kind: "shop order", reminderHours: 48, trackingUrl: createShopTrackingUrl(order.id) },
               idempotencyKey: `collection-reminder:shop:48h:${order.id}:${order.ready_for_collection_at}`,
             });
             if (sent.sent) {
@@ -102,7 +104,7 @@ export const Route = createFileRoute("/api/cron/collection-reminders")({
           if (!order.email) { summary.skipped++; continue; }
           try {
             const sent = await sendTemplateEmail("collection_reminder", order.email, {
-              templateData: { name: order.name, reference: order.print_reference || order.id.slice(0, 8).toUpperCase(), kind: "print job", service: order.service, reminderHours: 48 },
+              templateData: { name: order.name, reference: order.print_reference || order.id.slice(0, 8).toUpperCase(), kind: "print job", service: order.service, reminderHours: 48, trackingUrl: order.tracking_token_hash === createHash("sha256").update(createOrderTrackingToken(order.id, "print")).digest("hex") ? createPrintTrackingUrl(order.id) : null },
               idempotencyKey: `collection-reminder:print:48h:${order.id}:${order.ready_for_collection_at}`,
             });
             if (sent.sent) {
