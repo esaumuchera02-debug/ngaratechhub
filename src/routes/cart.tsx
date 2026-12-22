@@ -11,6 +11,7 @@ import { MpesaStkCheckout } from "@/components/site/MpesaStkCheckout";
 import { CartRecommendations } from "@/components/site/CartRecommendations";
 import { FreeDeliveryProgress } from "@/components/site/FreeDeliveryProgress";
 import { onlinePrintingDiscountForCart } from "@/lib/online-printing-offer";
+import { DELIVERY_AREAS, calculateDeliveryFee, qualifiesForFreeNairobiDelivery } from "@/lib/delivery-rates";
 
 export const Route = createFileRoute("/cart")({
   head: () => {
@@ -39,6 +40,9 @@ function CartPage() {
   const nextRewardMilestone = (Math.floor(estimatedRewardSpend / 100) + 1) * 100;
   const checkoutRef = useRef<HTMLDivElement>(null);
   const [checkoutVisible, setCheckoutVisible] = useState(false);
+  const [deliveryZone, setDeliveryZone] = useState("");
+  const deliveryEstimate = deliveryZone ? calculateDeliveryFee(deliveryZone) : undefined;
+  const freeDeliveryPreview = !!deliveryZone && qualifiesForFreeNairobiDelivery(deliveryZone, eligibleOrderSubtotal);
 
   const clearCartWithUndo = () => {
     if (!items.length) return;
@@ -100,7 +104,22 @@ function CartPage() {
               <button type="button" onClick={clearCartWithUndo} className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive motion-reduce:transition-none lg:inline-flex">Clear cart</button>
             </div>
             <CartItemList items={items} highlightId={lastAddedId} roomy />
-            <div className="mt-4"><FreeDeliveryProgress items={items} compact /></div>
+            <div className="mt-4 space-y-3">
+              <FreeDeliveryProgress items={items} compact />
+              <section className="rounded-xl border bg-card p-3 sm:p-4" aria-label="Delivery estimate">
+                <label htmlFor="cart-delivery-estate" className="block text-sm font-bold">Estimate delivery to your estate</label>
+                <p className="mt-1 text-xs text-muted-foreground">Choose your area to preview the delivery fee before checkout.</p>
+                <select id="cart-delivery-estate" value={deliveryZone} onChange={(event) => setDeliveryZone(event.target.value)} className="mt-3 h-11 w-full rounded-md border bg-background px-3 text-sm">
+                  <option value="">Select Nairobi estate / destination</option>
+                  {DELIVERY_AREAS.map((area) => <option key={area.id} value={area.id}>{area.label}</option>)}
+                </select>
+                {deliveryEstimate && <div className="mt-3 flex items-center justify-between gap-3 rounded-lg bg-secondary/50 px-3 py-2.5 text-sm">
+                  <span className="text-muted-foreground">{freeDeliveryPreview ? "Eligible free delivery" : "Estimated delivery fee"}</span>
+                  <strong className="tabular-nums">{freeDeliveryPreview ? "FREE" : formatKES(deliveryEstimate.feeKes)}</strong>
+                </div>}
+                {deliveryZone && <p className="mt-2 text-[11px] text-muted-foreground">{freeDeliveryPreview ? "Your priced items meet the KES 3,000 threshold within 10 km. Final eligibility is confirmed at checkout." : "This is an estimate. Final fee and delivery availability are confirmed at checkout."}</p>}
+              </section>
+            </div>
             <CartRecommendations />
             <button type="button" onClick={clearCartWithUndo} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-md py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive motion-reduce:transition-none lg:hidden">Clear cart</button>
           </div>
@@ -129,7 +148,7 @@ function CartPage() {
             {eligibleOrderSubtotal > 0 && <p className="mt-2 text-xs font-medium text-muted-foreground">You'll earn <span className="font-bold text-foreground">{rewardPointsOnPayment} Ngara Rewards points</span> on payment.</p>}
           </aside>
           <div className="lg:col-span-2"><div id="online-checkout" ref={checkoutRef} className="mt-6 scroll-mt-24 rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
-              <MpesaStkCheckout items={items} />
+              <MpesaStkCheckout items={items} initialDeliveryZone={deliveryZone} />
               <div className="mt-4 border-t pt-4"><TrustBadges compact /></div>
             </div></div>
           {!checkoutVisible && <div className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-lg backdrop-blur sm:hidden">
