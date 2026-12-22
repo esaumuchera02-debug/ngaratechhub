@@ -103,8 +103,17 @@ export const Route = createFileRoute("/shop_/$productId")({
       ],
     };
 
+    const socialHead = pageHead(path, `${loaderData.name} | Ngara Tech Hub Shop`, desc, img);
+    const productMeta = [
+      { property: "og:type", content: "product" },
+      { property: "product:price:amount", content: loaderData.price !== null && Number.isFinite(loaderData.price) && loaderData.price > 0 ? loaderData.price.toFixed(2) : undefined },
+      { property: "product:price:currency", content: loaderData.price !== null && Number.isFinite(loaderData.price) && loaderData.price > 0 ? "KES" : undefined },
+      { property: "product:availability", content: loaderData.inStock ? "in stock" : "out of stock" },
+      ...(img ? [{ property: "og:image:alt", content: loaderData.name }] : []),
+    ].filter((meta): meta is { property: string; content: string } => Boolean(meta.content));
     return {
-      ...pageHead(path, `${loaderData.name} | Ngara Tech Hub Shop`, desc, img),
+      ...socialHead,
+      meta: [...socialHead.meta.filter((meta) => !("property" in meta && meta.property === "og:type")), ...productMeta],
       scripts: [
         { type: "application/ld+json", children: JSON.stringify(productData).replace(/</g, "\\u003c") },
         { type: "application/ld+json", children: JSON.stringify(breadcrumbData).replace(/</g, "\\u003c") },
