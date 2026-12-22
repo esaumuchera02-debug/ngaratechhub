@@ -17,7 +17,7 @@ export function AiCustomerSupportChat() {
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
-      content: "Hi! 👋 Welcome to Ngara Tech Hub. I can help with printing, phone accessories, delivery and checkout. What can I help you with today?",
+      content: "Hi! 👋 I’m Lulu, your Ngara Tech Hub assistant. I can help with printing, phone accessories, delivery and checkout. What can I help you with today?",
     },
   ]);
   const [loading, setLoading] = useState(false);
@@ -66,7 +66,7 @@ export function AiCustomerSupportChat() {
     <div className="fixed bottom-24 right-4 z-[60] flex flex-col items-end gap-3 md:bottom-24 md:right-6">
       {open && (
         <section
-          aria-label="Ngara Tech Hub AI customer support"
+          aria-label="Lulu, Ngara Tech Hub customer support"
           className="flex h-[min(620px,calc(100dvh-150px))] max-h-[min(620px,calc(100dvh-150px))] w-[min(390px,calc(100vw-32px))] flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-2xl"
         >
           <header className="flex items-center gap-3 border-b bg-primary px-4 py-3 text-primary-foreground">
@@ -74,10 +74,10 @@ export function AiCustomerSupportChat() {
               <Sparkles className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
-              <p className="font-semibold">Ngara Tech Hub Assistant</p>
+              <p className="font-semibold">Lulu</p>
               <p className="text-xs text-primary-foreground/80">AI support · Usually replies instantly</p>
             </div>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close chat" className="rounded-full p-2 transition hover:bg-primary-foreground/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground">
+            <button type="button" onClick={() => setOpen(false)} aria-label="Close Lulu chat" className="rounded-full p-2 transition hover:bg-primary-foreground/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground">
               <X className="h-5 w-5" />
             </button>
           </header>
@@ -142,7 +142,7 @@ export function AiCustomerSupportChat() {
       <Button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        aria-label={open ? "Close AI chat" : "Chat with Ngara Tech Hub"}
+        aria-label={open ? "Close Lulu chat" : "Chat with Lulu"}
         aria-expanded={open}
         className="h-14 rounded-full px-5 shadow-xl"
       >
