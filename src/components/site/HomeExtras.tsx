@@ -44,7 +44,7 @@ const WORK = [
 
 export function RealWorkGallery() {
   return (
-    <section className="container-site py-14 md:py-20">
+    <section className="below-fold-content container-site py-14 md:py-20">
       <p className="eyebrow">From our shop</p>
       <h2 className="display mt-2 text-3xl md:text-4xl">Jobs we've done</h2>
       <div className="mt-8 -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto overscroll-x-contain touch-auto px-5 pb-2 md:mx-0 md:px-0 md:grid md:grid-cols-4 md:overflow-visible">
