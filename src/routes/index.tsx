@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, FileText, GraduationCap, Palette, Wallet } from "lucide-react";
 import { PHOTOS } from "@/lib/photos";
 import { Button } from "@/components/ui/button";
@@ -33,11 +33,11 @@ export const Route = createFileRoute("/")({
     scripts: [{ type: "application/ld+json", children: JSON.stringify(localBusinessJsonLd) }],
     };
   },
-  // Load below-the-fold sections before render so they don't pop in and push the page (CLS).
-  loader: ({ context }) => Promise.all([
-    context.queryClient.ensureQueryData(productsQuery),
-    context.queryClient.prefetchQuery(homepageReviewsQuery),
-  ]),
+  // Fetch secondary homepage data without holding the hero's first paint.
+  loader: ({ context }) => {
+    void context.queryClient.prefetchQuery(productsQuery);
+    void context.queryClient.prefetchQuery(homepageReviewsQuery);
+  },
   component: Index,
   errorComponent: HomeError,
   notFoundComponent: () => <section className="container-site py-16"><h1 className="text-2xl font-bold">Page not found</h1><Button asChild className="mt-4"><Link to="/">Back to home</Link></Button></section>,
@@ -49,7 +49,7 @@ function HomeError() {
 }
 
 function Index() {
-  const { data: products } = useSuspenseQuery(productsQuery);
+  const { data: products = [], isLoading: productsLoading } = useQuery(productsQuery);
   const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   const holidayClosed = date >= "2026-12-20" && date < "2027-01-04";
   const flowRef = useFlowReveal<HTMLDivElement>();
@@ -98,7 +98,7 @@ function Index() {
       <CampusEssentials />
       <PopularServices />
       <SalesPackages />
-      <FeaturedProducts products={products} />
+      <FeaturedProducts products={products} loading={productsLoading} />
       <CustomerReviewWall />
       <RealWorkGallery />
 
