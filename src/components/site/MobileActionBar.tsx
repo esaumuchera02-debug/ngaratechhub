@@ -93,7 +93,7 @@ export function AnnouncementBar() {
         </a>
         <span aria-hidden className="hidden opacity-50 sm:inline">·</span>
         <span className="hidden sm:inline">Printing, photocopying &amp; phone accessories</span>
-        <span aria-hidden className="hidden font-extrabold lg:inline">· Free Nairobi delivery over KES 10,000</span>
+        <span aria-hidden className="hidden font-extrabold lg:inline">· Free eligible Nairobi delivery over KES 3,000 within 10 km</span>
       </div>
     </div>
   );
