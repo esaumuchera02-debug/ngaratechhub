@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 const TRACKING_ORIGIN = "https://www.ngaratech.co.ke";
-const TOKEN_LIFETIME_MS = 5 * 365 * 24 * 60 * 60 * 1000;
+// Stable expiry keeps the token reproducible for later status emails without storing it in plaintext.\nconst TRACKING_EXPIRY = Date.UTC(2100, 0, 1);
 
 function trackingSecret() {
   const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"];
@@ -13,7 +13,7 @@ export function createOrderTrackingToken(orderId: string, kind: "shop" | "print"
   const payload = Buffer.from(JSON.stringify({
     orderId,
     kind,
-    exp: Date.now() + TOKEN_LIFETIME_MS,
+    exp: TRACKING_EXPIRY,
   })).toString("base64url");
   const signature = createHmac("sha256", trackingSecret())
     .update("ngara-order-tracking:")
