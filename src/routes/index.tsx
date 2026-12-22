@@ -55,13 +55,13 @@ function Index() {
   const flowRef = useFlowReveal<HTMLDivElement>();
   return (
     <div ref={flowRef}>
-      <section className="relative isolate overflow-hidden">
+      <section className="relative isolate min-h-[660px] overflow-hidden sm:min-h-[580px]">
         <picture>
           <source media="(max-width: 767px)" srcSet={PHOTOS.heroMobile} sizes="100vw" width={1080} height={1350} />
           <img src={PHOTOS.heroDesktop} alt="Commercial printing press stacking freshly printed sheets" fetchPriority="high" loading="eager" decoding="async" sizes="100vw" width={2400} height={1142} className="absolute inset-0 -z-20 h-full w-full object-cover object-center" />
         </picture>
         <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-background/88 via-background/70 to-background/55 md:bg-gradient-to-r md:from-background md:via-background/78 md:to-background/20" />
-        <div className="container-site flex w-full items-center py-9 sm:py-12 md:min-h-[580px] md:py-14">
+        <div className="container-site flex min-h-[660px] w-full items-center py-9 sm:py-12 md:min-h-[580px] md:py-14">
           <div className="fade-up w-full max-w-2xl">
             <div className="mb-4 inline-flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1 rounded-full border bg-background/85 px-3 py-2 text-xs font-semibold shadow-sm">
               {holidayClosed ? <span className="holiday-badge text-destructive">Holiday closure · Reopening January 4, 2027</span> : <OpenStatus />}
