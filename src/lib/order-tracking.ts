@@ -1,8 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 const TRACKING_ORIGIN = "https://www.ngaratech.co.ke";
-// Stable expiry keeps the token reproducible for later status emails without storing it in plaintext.
-const TRACKING_EXPIRY = Date.UTC(2100, 0, 1);
+// A bounded stable expiry keeps the token reproducible for later status emails without storing it in plaintext.
+const TRACKING_EXPIRY = Date.UTC(2036, 0, 1);
 
 function trackingSecret() {
   const secret = process.env["SUPABASE_SERVICE_ROLE_KEY"];
