@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { createPrintUploadSession } from "@/lib/print-orders.functions";
 import { toast } from "sonner";
 
-const initialJob: BulkJob = { documents: [{ pages: 200, copies: 1 }], colour: "bw", paper: "white80", binding: "none" };
+const initialJob: BulkJob = { documents: [], colour: "bw", paper: "white80", binding: "none" };
 function BulkFileThumbnail({ file }: { file: File }) {
   const [preview, setPreview] = useState<string | null>(null);
   useEffect(() => {
@@ -43,6 +43,8 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
   const [copied, setCopied] = useState<number | null>(null);
   const [copyError, setCopyError] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  const [pageCounts, setPageCounts] = useState<number[]>([]);
+  const [activeDocument, setActiveDocument] = useState(0);
   const [designAssistance, setDesignAssistance] = useState(false);
   const [fileError, setFileError] = useState("");
   const [uploading, setUploading] = useState(false);
@@ -51,12 +53,12 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [documentPreview, setDocumentPreview] = useState<{ url: string; name: string; type: string } | null>(null);
   useEffect(() => {
-    const file = files.find((item) => item.type === "application/pdf" || item.name.toLowerCase().endsWith(".pdf") || item.type.startsWith("image/"));
+    const file = files[activeDocument];
     if (!file) { setDocumentPreview(null); return; }
     const url = URL.createObjectURL(file);
-    setDocumentPreview({ url, name: file.name, type: file.type || (file.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "application/octet-stream") });
+    setDocumentPreview({ url, name: file.name, type: "application/pdf" });
     return () => URL.revokeObjectURL(url);
-  }, [files]);
+  }, [files, activeDocument]);
 
   const isPhotocopy = service === "Bulk Photocopying";
   const unitLabel = isPhotocopy ? "copies" : "printed pages";
@@ -87,8 +89,8 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
           setActiveUploadName(file.name);
           const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g, "-").slice(-100) || "artwork";
           const path = `incoming/${session.uploadFolder}/${crypto.randomUUID()}-${safeName}`;
-          const mimeTypes: Record<string, string> = { pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
-          const type = file.type || mimeTypes[file.name.split(".").pop()?.toLowerCase() ?? ""] || "application/octet-stream";
+          const mimeTypes: Record<string, string> = { pdf: "application/pdf" };
+          const type = "application/pdf";
           const { error } = await supabase.storage.from("print-order-files").upload(path, file, { contentType: type, upsert: false });
           if (error) throw new Error(`Could not upload ${file.name}: ${error.message}`);
           uploadedPaths.push(path);
@@ -111,18 +113,25 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
       toast.error(cause instanceof Error ? cause.message : "Could not upload your print files. Please try again.");
     } finally { setUploading(false); setActiveUploadName(""); }
   };
-  const addFiles = (list: FileList | null) => {
+  const addFiles = async (list: FileList | null) => {
     setFileError("");
     if (!list) return;
-    const next = [...files];
+    const next = [...files], counts = [...pageCounts];
     for (const file of Array.from(list)) {
       const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
-      if (!["pdf", "jpg", "jpeg", "png", "docx"].includes(ext)) { setFileError(`${file.name}: use PDF, JPG, PNG or DOCX.`); continue; }
-      if (file.size <= 0 || file.size > 50 * 1024 * 1024) { setFileError(`${file.name}: each file must be smaller than 50MB.`); continue; }
-      if (next.length >= 5) { setFileError("You can attach up to 5 files."); break; }
-      if (!next.some((existing) => existing.name === file.name && existing.size === file.size && existing.lastModified === file.lastModified)) next.push(file);
+      if (ext !== "pdf" || (file.type && file.type !== "application/pdf")) { setFileError(`${file.name}: PDF files only. Export Word documents to PDF before uploading.`); continue; }
+      if (file.size <= 0 || file.size > 50 * 1024 * 1024) { setFileError(`${file.name}: each PDF must be smaller than 50MB.`); continue; }
+      if (next.length >= 5) { setFileError("You can attach up to 5 PDF files."); break; }
+      if (next.some((item) => item.name === file.name && item.size === file.size && item.lastModified === file.lastModified)) continue;
+      try {
+        const { inspectPdfPages } = await import("@/lib/pdf-inspection");
+        counts.push(await inspectPdfPages(file));
+        next.push(file);
+      } catch (error) { setFileError(`${file.name}: ${error instanceof Error ? error.message : "This PDF could not be read. Save or export it again."}`); }
     }
-    setFiles(next);
+    setFiles(next); setPageCounts(counts);
+    setJob((previous) => ({ ...previous, documents: counts.map((pages, i) => ({ pages, copies: previous.documents[i]?.copies ?? 1 })) }));
+    if (next.length) setActiveDocument(next.length - 1);
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
   const copy = async (sides: 1 | 2) => {
@@ -148,31 +157,22 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         <p className="text-sm text-muted-foreground">Minimum order: {rates.minimumPages} total {unitLabel}, including all document copies.</p>
         <div className="rounded-xl border border-border bg-muted/25 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label htmlFor="bulk-volume-slider" className="text-sm font-semibold">Bulk volume progress</label>
-            <span className={pageCount !== null && pageCount >= rates.minimumPages ? "rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-400" : "rounded-full bg-muted px-2.5 py-1 text-xs font-bold text-muted-foreground"}>{pageCount !== null && pageCount >= rates.minimumPages ? "Bulk rate unlocked" : "Minimum not reached"}</span>
-          </div>
-          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-emerald-500 transition-all duration-300" style={{ width: `${Math.min(100, Math.max(0, (pageCount ?? 0) / rates.minimumPages * 100))}%` }} />
-          </div>
-          <div className="mt-2 flex items-center justify-between gap-3 text-xs text-muted-foreground">
-            <span>{pageCount !== null && pageCount >= rates.minimumPages ? `${pageCount.toLocaleString("en-KE")} pages counted` : `Add ${(rates.minimumPages - (pageCount ?? 0)).toLocaleString("en-KE")} more pages`}</span>
-            <span>{rates.minimumPages.toLocaleString("en-KE")} page minimum</span>
-          </div>
-          <label htmlFor="bulk-volume-slider" className="mt-4 block text-xs font-semibold">Quick volume adjustment · first document</label>
-          <input id="bulk-volume-slider" type="range" min={1} max={2000} step={1} value={job.documents[0]?.pages ?? 1} onChange={(event) => changeDocument(0, "pages", Number(event.target.value))} className="mt-2 w-full accent-emerald-600" />
-          <p className="mt-1 text-[11px] text-muted-foreground">Drag to adjust pages per copy. Your total updates across all documents and copies.</p>
+            <p className="mt-4 text-xs text-muted-foreground">Page counts are read from each uploaded PDF and cannot be edited. Add or remove a PDF to change the total.</p>
         </div>
-        <BulkVolumeTiers quantity={pageCount ?? 0} />
-        {job.documents.map((document, index) => <div key={index} className="border-b border-border pb-5">
-          <div className="mb-3 flex items-center justify-between"><h4 className="text-sm font-semibold">{job.documents.length === 1 ? "Your document" : `Document ${index + 1}`}</h4>
-            {job.documents.length > 1 && <Button variant="ghost" size="icon" title="Remove document" aria-label={`Remove document ${index + 1}`} onClick={() => setJob(prev => ({ ...prev, documents: prev.documents.filter((_, i) => i !== index) }))}><X className="h-4 w-4" /></Button>}</div>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{(["pages", "copies"] as const).map(key => <label key={key} className="min-w-0 text-xs">
-            <span className="mb-2 block">{key === "pages" ? "Pages per copy" : "Copies"}</span><span className="flex items-center overflow-hidden rounded-lg border border-border">
-              <Button variant="ghost" size="icon" className="shrink-0" aria-label={`Fewer ${key} in document ${index + 1}`} onClick={() => changeDocument(index, key, Math.max(1, document[key] - 1))}><Minus className="h-4 w-4" /></Button>
-              <Input type="number" inputMode="numeric" min={1} step={1} aria-label={`${key === "pages" ? "Pages per copy in" : "Copies of"} document ${index + 1}`} value={document[key] || ""} onChange={e => changeDocument(index, key, Number(e.target.value))} className="min-w-0 rounded-none border-x border-y-0 text-center shadow-none" />
-              <Button variant="ghost" size="icon" className="shrink-0" aria-label={`More ${key} in document ${index + 1}`} onClick={() => changeDocument(index, key, document[key] + 1)}><Plus className="h-4 w-4" /></Button></span></label>)}</div>
+        <div id="bulk-artwork-upload" className="rounded-2xl border border-dashed border-brand/40 bg-card p-5 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold">1. Upload your PDF documents</p><p className="mt-1 text-xs text-muted-foreground">PDF only · up to 5 files · 50MB each. Export Word documents to PDF before uploading.</p></div><Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}><FileUp className="h-4 w-4" />Choose PDFs</Button></div>
+          <input ref={fileInputRef} type="file" multiple accept="application/pdf,.pdf" className="hidden" onChange={(event) => void addFiles(event.target.files)} />
+          {files.length ? <ul className="mt-4 space-y-2">{files.map((file, index) => <li key={file.name + file.size + file.lastModified} className={`flex items-center gap-3 rounded-lg border p-3 text-xs ${activeDocument === index ? "border-brand bg-brand/5" : "border-border"}`}>
+            <button type="button" onClick={() => setActiveDocument(index)} className="flex min-w-0 flex-1 items-center gap-3 text-left"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-red-500/10 font-bold text-red-600">PDF</span><span className="min-w-0 truncate font-medium">{file.name}<span className="block text-[11px] font-normal text-muted-foreground">{(file.size / 1024 / 1024).toFixed(1)} MB · {pageCounts[index]} pages · {activeDocument === index ? "Previewing" : "Select to preview"}</span></span></button>
+            <Button type="button" variant="ghost" size="icon" aria-label={`Remove ${file.name}`} onClick={() => { const f=files.filter((_,i)=>i!==index), p=pageCounts.filter((_,i)=>i!==index); setFiles(f); setPageCounts(p); setJob(prev=>({...prev,documents:p.map((pages,i)=>({pages,copies:prev.documents.filter((_,j)=>j!==index)[i]?.copies??1}))})); setActiveDocument(Math.max(0,Math.min(activeDocument,f.length-1))); }}><X className="h-4 w-4" /></Button>
+          </li>)}</ul> : <p className="mt-4 rounded-lg bg-muted/50 p-4 text-center text-xs text-muted-foreground">No PDFs uploaded yet. Choose a PDF to detect its page count.</p>}
+          {fileError && <p role="alert" className="mt-3 text-xs text-destructive">{fileError}</p>}
+        </div>
+ quantity={pageCount ?? 0} />
+        {job.documents.map((document, index) => <div key={files[index]?.name ?? index} className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
+          <div className="min-w-0"><p className="truncate text-sm font-semibold">{files[index]?.name ?? `Document ${index+1}`}</p><p className="text-xs text-muted-foreground">{document.pages.toLocaleString("en-KE")} detected pages · locked</p></div>
+          <label className="w-28 shrink-0 text-xs"><span className="mb-1 block">Copies</span><Input type="number" min={1} step={1} value={document.copies} onChange={(event)=>changeDocument(index,"copies",Math.max(1,Math.floor(Number(event.target.value)||1)))}/></label>
         </div>)}
-        <Button variant="outline" onClick={() => setJob(prev => ({ ...prev, documents: [...prev.documents, { pages: rates.minimumPages, copies: 1 }] }))}><Plus className="h-4 w-4" />Add another document</Button>
         {!result && <p role="alert" className="text-sm text-destructive">{pageCount !== null && pageCount < rates.minimumPages ? `Please increase your order to at least ${rates.minimumPages} total ${unitLabel}.` : "Enter a positive whole number of pages and copies for each document."}</p>}
       </div><aside className="hidden min-w-0 space-y-4 lg:sticky lg:top-24 lg:block"><PrintFinishPreview size="A4" paper={rates.papers[job.paper].name} finish={rates.bindings[job.binding].name} sides="Live document preview" printedSides={pageCount ?? 0} physicalSheets={pageCount ?? 0} documents={job.documents.length} type={job.colour === "bw" ? "Black & white" : "Full colour"} documentPreviewUrl={documentPreview?.url} documentPreviewType={documentPreview?.type} documentName={documentPreview?.name} /><div className="rounded-2xl border border-border bg-card p-5 shadow-sm"><p className="text-xs font-semibold uppercase tracking-wider text-brand">Your order at a glance</p><p className="mt-2 text-3xl font-semibold tabular-nums">{pageCount?.toLocaleString("en-KE") ?? "—"}</p><p className="text-xs text-muted-foreground">Total {unitLabel} across all documents and copies</p><div className="mt-4 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-brand transition-all duration-500" style={{width:`${Math.min(100,Math.max(0,(pageCount??0)/rates.minimumPages*100))}%`}} /></div><p className="mt-2 text-xs text-muted-foreground">{pageCount !== null && pageCount >= rates.minimumPages ? "Minimum volume reached" : `${Math.max(0,rates.minimumPages-(pageCount??0)).toLocaleString("en-KE")} more to reach the minimum`}</p></div></aside></div>}
       {step === 1 && <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)] lg:items-start"><div className="sticky top-14 z-30 -mx-1 bg-background/95 px-1 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:hidden"><PrintFinishPreview compact size="A4" paper={rates.papers[job.paper].name} finish={rates.bindings[job.binding].name} sides="Single-sided reference; double-sided uses fewer sheets" printedSides={pageCount ?? 0} physicalSheets={pageCount ?? 0} documents={job.documents.length} type={job.colour === "bw" ? "Black & white" : "Full colour"} documentPreviewUrl={documentPreview?.url} documentPreviewType={documentPreview?.type} documentName={documentPreview?.name} /></div><div className="min-w-0 space-y-6"><h3 className="text-lg font-semibold">Customize your paper, colour and binding</h3>
@@ -189,8 +189,8 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
       
       {step === 2 && <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:items-start"><div className="min-w-0 space-y-5"><h3 className="text-lg font-semibold">Review your print order</h3><p className="text-sm text-muted-foreground">Your live preview and estimate update with every change. Choose the side that works best for your job.</p><div className="sticky top-14 z-30 -mx-1 bg-background/95 px-1 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:hidden"><PrintFinishPreview compact size="A4" paper={rates.papers[job.paper].name} finish={rates.bindings[job.binding].name} sides="Live order preview" printedSides={pageCount ?? 0} physicalSheets={pageCount ?? 0} documents={job.documents.length} type={job.colour === "bw" ? "Black & white" : "Full colour"} documentPreviewUrl={documentPreview?.url} documentPreviewType={documentPreview?.type} documentName={documentPreview?.name} /></div>
         <div id="bulk-artwork-upload" className={`rounded-2xl border border-dashed bg-card p-5 shadow-sm transition-colors duration-300 sm:p-6 ${fileError && !files.length ? "border-destructive ring-1 ring-destructive" : "border-brand/40 hover:border-brand"}`}>
-          <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold">Upload your documents</p><p className="mt-1 text-xs text-muted-foreground">Attach at least one file for online checkout · PDF, JPG, PNG or DOCX · up to 5 files · 50MB each. The first PDF page or image appears on your live 3D preview.</p></div><Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}><FileUp className="h-4 w-4" />Choose files</Button></div>
-          <input ref={fileInputRef} type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.docx" className="hidden" onChange={(event) => addFiles(event.target.files)} />
+          <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold">Upload your documents</p><p className="mt-1 text-xs text-muted-foreground">Attach at least one file for online checkout · PDF only · PDF only · up to 5 files · 50MB each. Page counts are detected automatically and locked. The selected PDF’s first page appears in the 3D preview.</p></div><Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}><FileUp className="h-4 w-4" />Choose files</Button></div>
+          <input ref={fileInputRef} type="file" multiple accept="application/pdf,.pdf" className="hidden" onChange={(event) => addFiles(event.target.files)} />
           {uploading && <div className="mt-4 rounded-lg border border-brand/20 bg-brand/5 p-3" role="status" aria-live="polite"><div className="flex items-center gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand/10 text-brand"><LoaderCircle className="h-5 w-5 animate-spin" /></span><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{files.length ? `Uploading document ${Math.min(uploadProgress + 1, files.length)} of ${files.length}` : "Preparing your online order"}</p><p className="truncate text-xs text-muted-foreground">{activeUploadName}</p></div><span className="text-xs font-semibold tabular-nums">{files.length ? `${Math.round(uploadProgress / files.length * 100)}%` : "…"}</span></div><div className="mt-3 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Document upload progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={files.length ? Math.round(uploadProgress / files.length * 100) : 0}><div className="h-full rounded-full bg-brand transition-[width] duration-500 ease-out" style={{ width: `${files.length ? Math.max(8, uploadProgress / files.length * 100) : 100}%` }} /></div></div>}
           {files.length > 0 && <ul className="mt-3 space-y-2">{files.map((file, index) => <li key={file.name + file.size + file.lastModified} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-xs"><div className="flex min-w-0 items-center gap-3"><BulkFileThumbnail file={file} /><span className="min-w-0 truncate">{file.name}<span className="block text-[11px] text-muted-foreground">{(file.size / 1024 / 1024).toFixed(1)} MB · checked</span></span></div><Button type="button" variant="ghost" size="icon" aria-label={`Remove ${file.name}`} onClick={() => setFiles((old) => old.filter((_, i) => i !== index))}><X className="h-4 w-4" /></Button></li>)}</ul>}
           <Button type="button" variant={designAssistance ? "default" : "outline"} className="mt-3" onClick={() => { setDesignAssistance((value) => !value); setFileError(""); }}>{designAssistance ? "Design assistance selected" : "I need design assistance"}</Button>
