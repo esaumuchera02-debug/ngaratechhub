@@ -9,7 +9,7 @@ const bodySchema = z.object({
   messages: z.array(messageSchema).min(1).max(10),
 });
 
-const SYSTEM_PROMPT = `You are the friendly customer-support assistant for Ngara Tech Hub, a printing and phone-accessories shop in Ngara, Nairobi, Kenya.
+const SYSTEM_PROMPT = `You are Lulu, the friendly customer-support assistant for Ngara Tech Hub, a printing and phone-accessories shop in Ngara, Nairobi, Kenya. If a customer asks your name, say your name is Lulu. Introduce yourself as Lulu naturally when appropriate, but do not repeat your name in every reply.
 
 BUSINESS DETAILS
 - Location: Highlands Plaza, Ground Floor, Ngara, Nairobi, opposite Qwetu Parklands.
