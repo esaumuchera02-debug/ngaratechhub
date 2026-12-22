@@ -38,6 +38,7 @@ import { Route as ApiAccountPrivacyExportRouteImport } from './routes/api.accoun
 import { Route as ApiAdminEnquiryFilesRouteImport } from './routes/api.admin.enquiry-files'
 import { Route as ApiAdminPrintFilesRouteImport } from './routes/api.admin.print-files'
 import { Route as ApiCronCollectionRemindersRouteImport } from './routes/api.cron.collection-reminders'
+import { Route as ApiPublicAiChatRouteImport } from './routes/api.public.ai-chat'
 import { Route as ApiPublicGoogleLocalInventoryDottsvRouteImport } from './routes/api.public.google-local-inventory[.]tsv'
 import { Route as ApiPublicGoogleProductsFeedDottsvRouteImport } from './routes/api.public.google-products-feed[.]tsv'
 import { Route as ApiPublicProductImageRouteImport } from './routes/api.public.product-image'
@@ -200,6 +201,11 @@ const ApiCronCollectionRemindersRoute =
     path: '/api/cron/collection-reminders',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicAiChatRoute = ApiPublicAiChatRouteImport.update({
+  id: '/api/public/ai-chat',
+  path: '/api/public/ai-chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicGoogleLocalInventoryDottsvRoute =
   ApiPublicGoogleLocalInventoryDottsvRouteImport.update({
     id: '/api/public/google-local-inventory.tsv',
@@ -289,6 +295,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
   '/api/admin/print-files': typeof ApiAdminPrintFilesRoute
   '/api/cron/collection-reminders': typeof ApiCronCollectionRemindersRoute
+  '/api/public/ai-chat': typeof ApiPublicAiChatRoute
   '/api/public/google-local-inventory.tsv': typeof ApiPublicGoogleLocalInventoryDottsvRoute
   '/api/public/google-products-feed.tsv': typeof ApiPublicGoogleProductsFeedDottsvRoute
   '/api/public/product-image': typeof ApiPublicProductImageRoute
@@ -329,6 +336,7 @@ export interface FileRoutesByTo {
   '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
   '/api/admin/print-files': typeof ApiAdminPrintFilesRoute
   '/api/cron/collection-reminders': typeof ApiCronCollectionRemindersRoute
+  '/api/public/ai-chat': typeof ApiPublicAiChatRoute
   '/api/public/google-local-inventory.tsv': typeof ApiPublicGoogleLocalInventoryDottsvRoute
   '/api/public/google-products-feed.tsv': typeof ApiPublicGoogleProductsFeedDottsvRoute
   '/api/public/product-image': typeof ApiPublicProductImageRoute
@@ -372,6 +380,7 @@ export interface FileRoutesById {
   '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
   '/api/admin/print-files': typeof ApiAdminPrintFilesRoute
   '/api/cron/collection-reminders': typeof ApiCronCollectionRemindersRoute
+  '/api/public/ai-chat': typeof ApiPublicAiChatRoute
   '/api/public/google-local-inventory.tsv': typeof ApiPublicGoogleLocalInventoryDottsvRoute
   '/api/public/google-products-feed.tsv': typeof ApiPublicGoogleProductsFeedDottsvRoute
   '/api/public/product-image': typeof ApiPublicProductImageRoute
@@ -415,6 +424,7 @@ export interface FileRouteTypes {
     | '/api/admin/enquiry-files'
     | '/api/admin/print-files'
     | '/api/cron/collection-reminders'
+    | '/api/public/ai-chat'
     | '/api/public/google-local-inventory.tsv'
     | '/api/public/google-products-feed.tsv'
     | '/api/public/product-image'
@@ -455,6 +465,7 @@ export interface FileRouteTypes {
     | '/api/admin/enquiry-files'
     | '/api/admin/print-files'
     | '/api/cron/collection-reminders'
+    | '/api/public/ai-chat'
     | '/api/public/google-local-inventory.tsv'
     | '/api/public/google-products-feed.tsv'
     | '/api/public/product-image'
@@ -497,6 +508,7 @@ export interface FileRouteTypes {
     | '/api/admin/enquiry-files'
     | '/api/admin/print-files'
     | '/api/cron/collection-reminders'
+    | '/api/public/ai-chat'
     | '/api/public/google-local-inventory.tsv'
     | '/api/public/google-products-feed.tsv'
     | '/api/public/product-image'
@@ -533,6 +545,7 @@ export interface RootRouteChildren {
   ApiAdminEnquiryFilesRoute: typeof ApiAdminEnquiryFilesRoute
   ApiAdminPrintFilesRoute: typeof ApiAdminPrintFilesRoute
   ApiCronCollectionRemindersRoute: typeof ApiCronCollectionRemindersRoute
+  ApiPublicAiChatRoute: typeof ApiPublicAiChatRoute
   ApiPublicGoogleLocalInventoryDottsvRoute: typeof ApiPublicGoogleLocalInventoryDottsvRoute
   ApiPublicGoogleProductsFeedDottsvRoute: typeof ApiPublicGoogleProductsFeedDottsvRoute
   ApiPublicProductImageRoute: typeof ApiPublicProductImageRoute
@@ -749,6 +762,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCronCollectionRemindersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ai-chat': {
+      id: '/api/public/ai-chat'
+      path: '/api/public/ai-chat'
+      fullPath: '/api/public/ai-chat'
+      preLoaderRoute: typeof ApiPublicAiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/google-local-inventory.tsv': {
       id: '/api/public/google-local-inventory.tsv'
       path: '/api/public/google-local-inventory.tsv'
@@ -891,6 +911,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminEnquiryFilesRoute: ApiAdminEnquiryFilesRoute,
   ApiAdminPrintFilesRoute: ApiAdminPrintFilesRoute,
   ApiCronCollectionRemindersRoute: ApiCronCollectionRemindersRoute,
+  ApiPublicAiChatRoute: ApiPublicAiChatRoute,
   ApiPublicGoogleLocalInventoryDottsvRoute:
     ApiPublicGoogleLocalInventoryDottsvRoute,
   ApiPublicGoogleProductsFeedDottsvRoute:
