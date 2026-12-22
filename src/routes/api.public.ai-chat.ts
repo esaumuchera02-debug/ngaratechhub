@@ -64,7 +64,7 @@ export const Route = createFileRoute("/api/public/ai-chat")({
             body: JSON.stringify({
               model: "google/gemini-2.5-flash",
               temperature: 0.35,
-              max_tokens: 450,
+              max_tokens: 1000,
               messages: [
                 { role: "system", content: SYSTEM_PROMPT },
                 ...body.messages,
