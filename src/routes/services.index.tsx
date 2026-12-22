@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import accessoriesAsset from "@/assets/phone-accessories.jpg.asset.json";
 const accessories = accessoriesAsset.url;
 import { ArrowRight, Calculator, FileText, Minus, Plus, Search, X, CreditCard, Layers, Scissors, Image as ImageIcon, Ruler, ShieldCheck } from "lucide-react";
@@ -264,19 +264,36 @@ const FILTERS: Record<string, string[] | null> = {
 
 function ShowcaseGrid({ search, onSearchChange }: { search: string; onSearchChange: (value: string) => void }) {
   const [filter, setFilter] = useState("All");
+  const tabListRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [activeTabStyle, setActiveTabStyle] = useState({ left: 0, width: 0, ready: false });
+  useLayoutEffect(() => {
+    const updateIndicator = () => {
+      const active = tabRefs.current[filter];
+      if (!active) return;
+      setActiveTabStyle({ left: active.offsetLeft, width: active.offsetWidth, ready: true });
+    };
+    updateIndicator();
+    window.addEventListener("resize", updateIndicator);
+    return () => window.removeEventListener("resize", updateIndicator);
+  }, [filter]);
   const allowed = FILTERS[filter];
   const query = search.trim().toLowerCase();
   const filtered = (allowed ? SHOWCASE.filter((s) => allowed.includes(s.name)) : SHOWCASE)
     .filter((s) => !query || (s.name + " " + s.desc).toLowerCase().includes(query));
   return (
     <>
-      <div className="-mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Filter services">
-        {Object.keys(FILTERS).map((f) => (
-          <button key={f} type="button" role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}
-            className={"shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 active:scale-95 " + (filter === f ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:bg-secondary")}>
-            {f}
-          </button>
-        ))}
+      <div ref={tabListRef} className="-mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Filter services">
+        <span aria-hidden="true" className="pointer-events-none absolute hidden" />
+        <div className="relative flex shrink-0 gap-2">
+          {activeTabStyle.ready && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 z-0 rounded-full bg-primary shadow-sm transition-[left,width] duration-300 ease-out motion-reduce:transition-none" style={{ left: activeTabStyle.left, width: activeTabStyle.width }} />}
+          {Object.keys(FILTERS).map((f) => (
+            <button key={f} ref={(node) => { tabRefs.current[f] = node; }} type="button" role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}
+              className={"relative z-10 shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 active:scale-95 " + (filter === f ? "border-transparent bg-transparent text-primary-foreground" : "border-border bg-card hover:bg-secondary")}>
+              {f}
+            </button>
+          ))}
+        </div>
       </div>
       {query || filter !== "All" ? (
         filtered.length ? <ShowcaseCards key={filter + "-" + query} items={filtered} /> : (
