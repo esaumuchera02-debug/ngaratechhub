@@ -23,7 +23,6 @@ const printOrderInput = z.object({
   ageGuardianConfirmed: z.literal(true),
 });
 
-const TRACKING_ORIGIN = "https://www.ngaratech.co.ke";
 const uploadSessionSecret = () => process.env["SUPABASE_SERVICE_ROLE_KEY"] ?? "";
 
 function signPrintUploadToken(folder: string, expiresAt: number) {
