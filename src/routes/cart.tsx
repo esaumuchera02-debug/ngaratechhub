@@ -9,7 +9,7 @@ import { CartItemList } from "@/components/site/CartItems";
 import { TrustBadges } from "@/components/site/TrustBadges";
 import { MpesaStkCheckout } from "@/components/site/MpesaStkCheckout";
 import { CartRecommendations } from "@/components/site/CartRecommendations";
-import { FreeDeliveryProgress } from "@/components/site/FreeDeliveryProgress";
+import { FreeDeliveryProgress, getFreeDeliveryEligibleSubtotal } from "@/components/site/FreeDeliveryProgress";
 import { onlinePrintingDiscountForCart } from "@/lib/online-printing-offer";
 import { DELIVERY_AREAS, calculateDeliveryFee, qualifiesForFreeNairobiDelivery } from "@/lib/delivery-rates";
 
@@ -42,7 +42,7 @@ function CartPage() {
   const [checkoutVisible, setCheckoutVisible] = useState(false);
   const [deliveryZone, setDeliveryZone] = useState("");
   const deliveryEstimate = deliveryZone ? calculateDeliveryFee(deliveryZone) : undefined;
-  const freeDeliveryPreview = !!deliveryZone && qualifiesForFreeNairobiDelivery(deliveryZone, eligibleOrderSubtotal);
+  const freeDeliveryPreview = !!deliveryZone && qualifiesForFreeNairobiDelivery(deliveryZone, getFreeDeliveryEligibleSubtotal(items));
 
   const clearCartWithUndo = () => {
     if (!items.length) return;
