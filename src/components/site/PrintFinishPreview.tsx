@@ -88,11 +88,15 @@ export function PrintFinishPreview({ compact = false, size, paper, finish, sides
       <div className={`relative [transform-style:preserve-3d] ${compact ? "h-36 w-28" : "h-56 w-40 md:h-64 md:w-44"}`} style={{ transform: "rotateY(-22deg) rotateX(7deg)" }}>
         {layers.map(i => <div key={i} className="print-stack-layer absolute inset-0 rounded-sm border border-slate-300 shadow-sm" style={{ backgroundColor: cream ? "#f2e6c9" : "#fff", transform: "translateZ(" + (-i * depth / layers.length) + "px) translate(" + i * .5 + "px," + i * .45 + "px)" }} />)}
         <div className="print-stack-cover absolute inset-0 overflow-hidden rounded-sm border border-slate-300 shadow-xl" style={{ backgroundColor: cream ? "#f2e6c9" : "#fff", transform: "translateZ(3px)" }}>
-          <div className="absolute inset-[5%] overflow-hidden rounded-[2px] border border-slate-200 bg-white shadow-inner">
+          <div
+            data-paper={paper}
+            data-print-colour={type}
+            className={`absolute inset-[5%] overflow-hidden rounded-[2px] border border-slate-200 shadow-inner bg-white ${type === "Black & white" ? "[&_canvas]:grayscale [&_img]:grayscale" : "[&_canvas]:saturate-[1.2] [&_img]:saturate-[1.2]"}`}
+            style={{ backgroundColor: cream ? "#f2e6c9" : "#ffffff" }}
+          >
             <FirstPagePreview url={documentPreviewUrl} type={documentPreviewType} name={documentName} />
-            {cream && <div className="pointer-events-none absolute inset-0 bg-amber-100/20" />}
-            {glossy && <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/50 via-transparent to-transparent" />}
-            {type === "Black & white" && <div className="pointer-events-none absolute inset-0 bg-slate-900/[0.04] mix-blend-saturation" />}
+            {cream && <div className="pointer-events-none absolute inset-0 bg-amber-300/35 mix-blend-multiply" />}
+            {glossy && <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/70 via-transparent to-transparent" />}
           </div>
         </div>
         {spiral && <div className="print-binding-spine absolute -left-2 -top-1 bottom-0 flex w-3 flex-col justify-around" style={{ transform: "translateZ(8px)" }}>{Array.from({ length: 9 }, (_, i) => <span key={i} className="h-2 w-3 rounded-full border-2 border-slate-500 bg-transparent" />)}</div>}
