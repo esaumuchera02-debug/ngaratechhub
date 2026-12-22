@@ -524,7 +524,7 @@ export function MpesaStkCheckout({ items, initialDeliveryZone = "" }: { items: C
               <button type="button" onClick={() => setCheckoutStep(2)} className="text-xs font-semibold text-primary">Change</button>
             </div>
             {fulfilment === "delivery" && <p className="rounded-lg border bg-muted/30 p-3 text-xs text-muted-foreground">{isMatatuParcel ? `Matatu parcel: ${parcelDestination.trim()} · Preferred service: ${parcelService.trim()}` : isUpcountryDelivery ? `Destination: ${deliveryTown.trim()} · Parcel office: ${deliveryCourier.trim()}` : `Delivery location: ${deliveryAddress}`}</p>}
-          {(hasShopItems || hasPrinting || true) && <details className="rounded-lg border bg-card p-3 sm:hidden" open={hasRequestedFirstOrderOffer || redeemLoyalty}>
+          <details className="rounded-lg border bg-card p-3 sm:hidden" open={hasRequestedFirstOrderOffer || redeemLoyalty}>
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold [&::-webkit-details-marker]:hidden"><span>Your first-order savings &amp; rewards</span><span className="text-xs font-normal text-muted-foreground">Tap to view</span></summary>
             <div className="mt-3 space-y-3">
               <p className="text-xs text-muted-foreground">Choose your eligible savings. One email verification checks first-order discount eligibility for both offers.</p>
@@ -542,7 +542,7 @@ export function MpesaStkCheckout({ items, initialDeliveryZone = "" }: { items: C
             {redeemLoyalty && <div className="space-y-1.5"><Label htmlFor="mobile-loyalty-points">Points to redeem</Label><Input id="mobile-loyalty-points" type="number" min="10" max="250000" step="10" inputMode="numeric" value={pointsToRedeem} onChange={(event) => setPointsToRedeem(event.target.value.replace(/\\D/g, "").slice(0, 6))} /><p className="text-xs text-muted-foreground">Enter points in multiples of 10. Your selected points are worth <strong className="text-foreground">{formatKES(Math.floor((Number(pointsToRedeem) || 0) / 10))}</strong> off. Your balance, mobile ownership and eligible order total are checked securely.</p></div>}
           </div>
             </div>
-          </details>}
+          </details>
             {(hasShopItems || hasPrinting) && <div className="hidden space-y-3 rounded-lg border bg-card p-3 sm:block sm:p-4">
               <div><p className="text-sm font-semibold">Your first-order savings</p><p className="mt-1 text-xs text-muted-foreground">Choose either offer or claim both. One email verification checks your eligibility for both offers.</p></div>
               {hasShopItems && <div className="space-y-1"><label className="flex cursor-pointer items-start gap-3"><input type="checkbox" checked={requestShopFirstOrderDiscount} disabled={shopFirstOrderDiscountEligible === false} onChange={(event) => setRequestShopFirstOrderDiscount(event.target.checked)} className="mt-1 h-4 w-4 accent-primary" /><span><span className="block text-sm font-semibold">Claim 5% off phone accessories</span><span className="mt-0.5 block text-xs text-muted-foreground">First eligible online shop order. Applies only to phone accessories.</span></span></label>{shopFirstOrderDiscountEligible === false && <p role="status" className="pl-7 text-xs text-muted-foreground">This email or M-PESA number has already used the first-order shop offer.</p>}</div>}
