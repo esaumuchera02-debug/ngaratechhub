@@ -1,10 +1,46 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { MessageCircle, Send, Sparkles, X, Loader2, Headphones } from "lucide-react";
 import { BUSINESS, waLink } from "@/lib/business";
 import { Button } from "@/components/ui/button";
+import { productsQuery, productSlug, type Product } from "@/lib/products";
+import { cleanProductName } from "@/lib/shop-catalogue";
+import { serviceBySlug } from "@/lib/services";
+import { SERVICE_DETAILS, cardPrice } from "@/lib/service-details";
+import { formatKES } from "@/lib/business";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
+
+type Recommendation =
+  | { kind: "product"; product: Product }
+  | { kind: "service"; name: string; description: string; image: string; alt: string; slug: string; price?: number };
+
+function recommendationFromReply(content: string, products: Product[]): Recommendation | null {
+  const links = [...content.matchAll(/https?:\/\/[^\s<>()]+|\/(?:shop|services\/printing)\/[^\s<>()]+/gi)]
+    .map((match) => match[0].replace(/[.,!?;:]+$/, ""));
+  for (const raw of links) {
+    try {
+      const url = new URL(raw, "https://www.ngaratech.co.ke");
+      if (url.origin !== "https://www.ngaratech.co.ke") continue;
+      if (url.pathname.startsWith("/shop/")) {
+        const slug = decodeURIComponent(url.pathname.slice(6).replace(/\/$/, ""));
+        const product = products.find((item) => item.active && (productSlug(item) === slug || item.id === slug));
+        if (product) return { kind: "product", product };
+      }
+      if (url.pathname.startsWith("/services/printing/")) {
+        const slug = decodeURIComponent(url.pathname.slice(19).replace(/\/$/, ""));
+        const service = serviceBySlug(slug);
+        if (service) return {
+          kind: "service", name: service.name, description: service.desc,
+          image: service.img, alt: service.alt, slug,
+          price: SERVICE_DETAILS[service.name] ? cardPrice(SERVICE_DETAILS[service.name]) : undefined,
+        };
+      }
+    } catch { /* Ignore malformed or unrelated links. */ }
+  }
+  return null;
+}
 
 const SUGGESTIONS = [
   "What are your printing prices?",
@@ -14,6 +50,7 @@ const SUGGESTIONS = [
 
 export function AiCustomerSupportChat() {
   const [open, setOpen] = useState(false);
+  const { data: products = [] } = useQuery(productsQuery);
   const path = useRouterState({ select: (s) => s.location.pathname });
   // On phones, sit above the floating WhatsApp button (see MobileActionBar),
   // which is higher on product pages and absent on cart, checkout and order pages.
@@ -96,13 +133,40 @@ export function AiCustomerSupportChat() {
               <Headphones className="mt-0.5 h-4 w-4 shrink-0" />
               <span>Ask about printing, accessories, delivery or checkout. For order-specific help, contact our team directly.</span>
             </div>
-            {messages.map((message, index) => (
-              <div key={index} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
-                <div className={`max-w-[88%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${message.role === "user" ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md border bg-card text-card-foreground"}`}>
-                  {message.content}
+            {messages.map((message, index) => {
+              const recommendation = message.role === "assistant" ? recommendationFromReply(message.content, products) : null;
+              return (
+                <div key={index} className={`flex flex-col ${message.role === "user" ? "items-end" : "items-start"}`}>
+                  <div className={`max-w-[88%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${message.role === "user" ? "rounded-br-md bg-primary text-primary-foreground" : "rounded-bl-md border bg-card text-card-foreground"}`}>
+                    {message.content}
+                  </div>
+                  {recommendation?.kind === "product" && (
+                    <article className="mt-2 flex w-full max-w-[330px] gap-3 rounded-xl border bg-card p-2.5 shadow-sm">
+                      <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-muted">
+                        {recommendation.product.image_url ? <img src={recommendation.product.image_url} alt={cleanProductName(recommendation.product.name)} loading="lazy" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-[10px] text-muted-foreground">Product photo</div>}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="line-clamp-2 text-xs font-semibold">{cleanProductName(recommendation.product.name)}</p>
+                        <p className="mt-1 text-[11px] text-muted-foreground">{recommendation.product.compatible_models?.length ? "For " + recommendation.product.compatible_models.slice(0, 2).join(", ") : "Check phone compatibility"}</p>
+                        {recommendation.product.price !== null && recommendation.product.price > 0 && <span className="mt-1 inline-flex rounded-full bg-whatsapp/10 px-2 py-0.5 text-[11px] font-bold text-whatsapp}>KES {recommendation.product.price.toLocaleString("en-KE")}</span>}
+                        <Link to="/shop/$productId" params={{ productId: productSlug(recommendation.product) }} onClick={() => setOpen(false)} className="mt-2 flex min-h-8 items-center justify-center rounded-lg bg-primary px-2 text-center text-[11px] font-semibold text-primary-foreground hover:opacity-90">View &amp; Order Online</Link>
+                      </div>
+                    </article>
+                  )}
+                  {recommendation?.kind === "service" && (
+                    <article className="mt-2 flex w-full max-w-[330px] gap-3 rounded-xl border bg-card p-2.5 shadow-sm">
+                      <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-muted"><img src={recommendation.image} alt={recommendation.alt} loading="lazy" className="h-full w-full object-cover" /></div>
+                      <div className="min-w-0 flex-1">
+                        <p className="line-clamp-2 text-xs font-semibold">{recommendation.name}</p>
+                        <p className="mt-1 line-clamp-2 text-[11px] text-muted-foreground">{recommendation.description}</p>
+                        {recommendation.price !== undefined && <span className="mt-1 inline-flex rounded-full bg-whatsapp/10 px-2 py-0.5 text-[11px] font-bold text-whatsapp}>From {formatKES(recommendation.price)}</span>}
+                        <Link to="/services/printing/$slug" params={{ slug: recommendation.slug }} onClick={() => setOpen(false)} className="mt-2 flex min-h-8 items-center justify-center rounded-lg bg-primary px-2 text-center text-[11px] font-semibold text-primary-foreground hover:opacity-90">Calculate Price &amp; Order</Link>
+                      </div>
+                    </article>
+                  )}
                 </div>
-              </div>
-            ))}
+              );
+            })}
             {loading && (
               <div className="flex justify-start">
                 <div className="flex items-center gap-2 rounded-2xl rounded-bl-md border bg-card px-3.5 py-2.5 text-sm text-muted-foreground">
