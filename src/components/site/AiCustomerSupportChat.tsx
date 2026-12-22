@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { MessageCircle, Send, Sparkles, X, Loader2, Headphones } from "lucide-react";
+import { Bot, Send, X, Loader2, Headphones } from "lucide-react";
 import { BUSINESS, waLink } from "@/lib/business";
 import { Button } from "@/components/ui/button";
 import { productsQuery, productSlug, type Product } from "@/lib/products";
@@ -117,7 +117,7 @@ export function AiCustomerSupportChat() {
         >
           <header className="flex items-center gap-3 border-b bg-primary px-4 py-3 text-primary-foreground">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-foreground/15">
-              <Sparkles className="h-5 w-5" />
+              <Bot className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="font-semibold">Lulu</p>
@@ -148,7 +148,7 @@ export function AiCustomerSupportChat() {
                       <div className="min-w-0 flex-1">
                         <p className="line-clamp-2 text-xs font-semibold">{cleanProductName(recommendation.product.name)}</p>
                         <p className="mt-1 text-[11px] text-muted-foreground">{recommendation.product.compatible_models?.length ? "For " + recommendation.product.compatible_models.slice(0, 2).join(", ") : "Check phone compatibility"}</p>
-                        {recommendation.product.price !== null && recommendation.product.price > 0 && <span className="mt-1 inline-flex rounded-full bg-whatsapp/10 px-2 py-0.5 text-[11px] font-bold text-whatsapp}>KES {recommendation.product.price.toLocaleString("en-KE")}</span>}
+                        {recommendation.product.price !== null && recommendation.product.price > 0 && <span className="mt-1 inline-flex rounded-full bg-whatsapp/10 px-2 py-0.5 text-[11px] font-bold text-whatsapp">KES {recommendation.product.price.toLocaleString("en-KE")}</span>}
                         <Link to="/shop/$productId" params={{ productId: productSlug(recommendation.product) }} onClick={() => setOpen(false)} className="mt-2 flex min-h-8 items-center justify-center rounded-lg bg-primary px-2 text-center text-[11px] font-semibold text-primary-foreground hover:opacity-90">View &amp; Order Online</Link>
                       </div>
                     </article>
@@ -159,7 +159,7 @@ export function AiCustomerSupportChat() {
                       <div className="min-w-0 flex-1">
                         <p className="line-clamp-2 text-xs font-semibold">{recommendation.name}</p>
                         <p className="mt-1 line-clamp-2 text-[11px] text-muted-foreground">{recommendation.description}</p>
-                        {recommendation.price !== undefined && <span className="mt-1 inline-flex rounded-full bg-whatsapp/10 px-2 py-0.5 text-[11px] font-bold text-whatsapp}>From {formatKES(recommendation.price)}</span>}
+                        {recommendation.price !== undefined && <span className="mt-1 inline-flex rounded-full bg-whatsapp/10 px-2 py-0.5 text-[11px] font-bold text-whatsapp">From {formatKES(recommendation.price)}</span>}
                         <Link to="/services/printing/$slug" params={{ slug: recommendation.slug }} onClick={() => setOpen(false)} className="mt-2 flex min-h-8 items-center justify-center rounded-lg bg-primary px-2 text-center text-[11px] font-semibold text-primary-foreground hover:opacity-90">Calculate Price &amp; Order</Link>
                       </div>
                     </article>
@@ -219,7 +219,7 @@ export function AiCustomerSupportChat() {
         aria-expanded={open}
         className="h-11 w-11 rounded-full p-0 shadow-xl md:h-14 md:w-auto md:px-5"
       >
-        {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
+        {open ? <X className="h-5 w-5" /> : <Bot className="h-5 w-5" />}
         <span className="hidden md:inline">{open ? "Close" : "Ask us"}</span>
       </Button>
     </div>
