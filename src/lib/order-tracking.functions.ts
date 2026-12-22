@@ -1,6 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { createHash } from "node:crypto";
 import { verifyOrderTrackingToken } from "@/lib/order-tracking";
 
 export const getGuestShopOrderStatus = createServerFn({ method: "GET" })
