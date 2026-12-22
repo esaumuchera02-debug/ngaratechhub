@@ -49,6 +49,7 @@ export function MpesaStkCheckout({ items, initialDeliveryZone = "" }: { items: C
   const [deliveryStreet, setDeliveryStreet] = useState("");
   const [deliveryDirections, setDeliveryDirections] = useState("");
   const [deliveryZone, setDeliveryZone] = useState(() => initialPrintDelivery?.printOrder?.state.zone ?? initialDeliveryZone);
+  useEffect(() => { setDeliveryZone(initialPrintDelivery?.printOrder?.state.zone ?? initialDeliveryZone); }, [initialDeliveryZone]);
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>(() => initialPrintDelivery?.printOrder?.state.deliveryMethod ?? "doorstep_rider");
   const [parcelDestination, setParcelDestination] = useState(() => initialPrintDelivery?.printOrder?.state.parcelDestination ?? "");
   const [parcelService, setParcelService] = useState(() => initialPrintDelivery?.printOrder?.state.parcelService ?? "");
