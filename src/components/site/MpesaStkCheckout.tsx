@@ -48,8 +48,8 @@ export function MpesaStkCheckout({ items, initialDeliveryZone = "" }: { items: C
   const [fulfilment, setFulfilment] = useState<Fulfilment>(() => initialPrintDelivery ? "delivery" : "pickup");
   const [deliveryStreet, setDeliveryStreet] = useState("");
   const [deliveryDirections, setDeliveryDirections] = useState("");
-  const [deliveryZone, setDeliveryZone] = useState(() => initialPrintDelivery?.printOrder?.state.zone ?? initialDeliveryZone);
-  useEffect(() => { setDeliveryZone(initialPrintDelivery?.printOrder?.state.zone ?? initialDeliveryZone); }, [initialDeliveryZone, initialPrintDelivery?.printOrder?.state.zone]);
+  const [deliveryZone, setDeliveryZone] = useState(() => initialDeliveryZone || initialPrintDelivery?.printOrder?.state.zone || "");
+  useEffect(() => { setDeliveryZone(initialDeliveryZone || initialPrintDelivery?.printOrder?.state.zone || ""); }, [initialDeliveryZone, initialPrintDelivery?.printOrder?.state.zone]);
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>(() => initialPrintDelivery?.printOrder?.state.deliveryMethod ?? "doorstep_rider");
   const [parcelDestination, setParcelDestination] = useState(() => initialPrintDelivery?.printOrder?.state.parcelDestination ?? "");
   const [parcelService, setParcelService] = useState(() => initialPrintDelivery?.printOrder?.state.parcelService ?? "");
