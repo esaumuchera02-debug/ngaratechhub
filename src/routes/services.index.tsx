@@ -264,7 +264,6 @@ const FILTERS: Record<string, string[] | null> = {
 
 function ShowcaseGrid({ search, onSearchChange }: { search: string; onSearchChange: (value: string) => void }) {
   const [filter, setFilter] = useState("All");
-  const tabListRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [activeTabStyle, setActiveTabStyle] = useState({ left: 0, width: 0, ready: false });
   useLayoutEffect(() => {
@@ -283,8 +282,7 @@ function ShowcaseGrid({ search, onSearchChange }: { search: string; onSearchChan
     .filter((s) => !query || (s.name + " " + s.desc).toLowerCase().includes(query));
   return (
     <>
-      <div ref={tabListRef} className="-mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label="Filter services">
-        <span aria-hidden="true" className="pointer-events-none absolute hidden" />
+      <div className="-mx-5 mb-8 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:px-0" role="tablist" aria-label="Filter services">
         <div className="relative flex shrink-0 gap-2">
           {activeTabStyle.ready && <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 z-0 rounded-full bg-primary shadow-sm transition-[left,width] duration-300 ease-out motion-reduce:transition-none" style={{ left: activeTabStyle.left, width: activeTabStyle.width }} />}
           {Object.keys(FILTERS).map((f) => (
