@@ -17,6 +17,7 @@ import { parseRecentlyViewedProductIds, RECENTLY_VIEWED_PRODUCTS_KEY } from "@/l
 import { productSlug, type Product } from "@/lib/products";
 import { ShopWelcomePopup } from "@/components/site/ShopWelcomePopup";
 import { TrustHighlights } from "@/components/site/TrustHighlights";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { PHOTOS } from "@/lib/photos";
 
 const categoryIcons = {
@@ -54,6 +55,7 @@ function ShopPage() {
   const [q, setQ] = useState("");
   const [sort, setSort] = useState("newest");
   const [phoneFilter, setPhoneFilter] = useState<(typeof PHONE_FILTERS)[number]>("All phones");
+  const [filterOpen, setFilterOpen] = useState(false);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
@@ -144,18 +146,36 @@ function ShopPage() {
         </div>
 
         <div className="sticky top-[4.25rem] z-30 -mx-5 mt-4 border-y bg-background/95 px-5 py-2 shadow-sm backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:px-0 sm:py-0 sm:shadow-none"><p className="mb-2 hidden text-[11px] font-bold uppercase tracking-wide text-muted-foreground sm:block">Shop by category</p><div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap">{[{label:"All",value:"All"},{label:"Chargers",value:SHOP_CATEGORIES.find((c) => c.toLowerCase().includes("charger")) ?? "Chargers"},{label:"Screen Protectors",value:SHOP_CATEGORIES.find((c) => c.toLowerCase().includes("screen")) ?? "Screen Protectors"},{label:"Cases",value:SHOP_CATEGORIES.find((c) => c.toLowerCase().includes("case")) ?? "Phone Cases"},{label:"Audio",value:SHOP_CATEGORIES.find((c) => c.toLowerCase().includes("ear")) ?? "Earbuds & Earphones"}].map((item) => <button key={item.label} type="button" onClick={() => chooseCategory(item.value)} aria-pressed={cat === item.value} className={"min-h-10 shrink-0 rounded-full border px-4 text-xs font-bold transition " + (cat === item.value ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground")}>{item.label}</button>)}</div></div>
-        <div className="mt-4"><p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Find accessories for your device</p><div className="flex gap-2 overflow-x-auto pb-1">{availablePhoneFilters.filter((v) => v !== "All phones").map((v) => <button key={v} type="button" onClick={() => { setPhoneFilter(phoneFilter === v ? "All phones" : v as (typeof PHONE_FILTERS)[number]); }} aria-pressed={phoneFilter === v} className={"shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition " + (phoneFilter === v ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary/50")}>{v}</button>)}</div></div>
-        <div className="mt-4 flex flex-col gap-3 rounded-xl border bg-secondary/30 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
-          <div className="flex min-w-0 items-center gap-2"><SlidersHorizontal className="h-4 w-4 shrink-0 text-muted-foreground" /><span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Refine</span></div>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <label className="inline-flex items-center gap-2 text-sm font-medium"><input type="checkbox" checked={inStockOnly} onChange={(e) => setInStockOnly(e.target.checked)} className="h-4 w-4 accent-primary" /> In stock only</label>
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
-              <label className="text-[11px] font-medium text-muted-foreground">Min KES<input aria-label="Minimum price in KES" type="number" min="0" inputMode="numeric" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} placeholder="Any" className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm text-foreground sm:w-24" /></label>
-              <label className="text-[11px] font-medium text-muted-foreground">Max KES<input aria-label="Maximum price in KES" type="number" min="0" inputMode="numeric" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder="Any" className="mt-1 h-9 w-full rounded-md border bg-background px-2 text-sm text-foreground sm:w-24" /></label>
-            </div>
-          </div>
-          {invalidPriceRange && <p role="alert" className="mt-3 text-xs font-semibold text-destructive">Minimum price cannot be higher than maximum price. Adjust either amount to see matching products.</p>}
+        <div className="mt-4 flex items-center gap-2">
+          <Button type="button" variant="outline" onClick={() => setFilterOpen(true)} className="min-h-11 flex-1 justify-center gap-2 sm:flex-none">
+            <SlidersHorizontal className="h-4 w-4" /> Filter phone &amp; price
+            {(phoneFilter !== "All phones" || inStockOnly || minPrice.trim() || maxPrice.trim()) && <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-bold text-primary-foreground">On</span>}
+          </Button>
+          <span className="text-xs text-muted-foreground">{filtered.length} matching products</span>
         </div>
+        <Sheet open={filterOpen} onOpenChange={setFilterOpen}>
+          <SheetContent side="bottom" className="max-h-[82dvh] overflow-y-auto rounded-t-2xl px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+            <SheetHeader className="text-left"><SheetTitle>Filter accessories</SheetTitle></SheetHeader>
+            <div className="mt-5 space-y-5">
+              <fieldset>
+                <legend className="mb-2 text-sm font-semibold">Phone brand / device</legend>
+                <div className="flex flex-wrap gap-2">
+                  {availablePhoneFilters.map((v) => <button key={v} type="button" onClick={() => setPhoneFilter(v)} aria-pressed={phoneFilter === v} className={"min-h-9 rounded-full border px-3 py-1.5 text-xs font-semibold transition " + (phoneFilter === v ? "border-primary bg-primary text-primary-foreground" : "bg-card hover:border-primary/50")}>{v}</button>)}
+                </div>
+              </fieldset>
+              <label className="flex min-h-11 items-center gap-2 text-sm font-medium"><input type="checkbox" checked={inStockOnly} onChange={(e) => setInStockOnly(e.target.checked)} className="h-4 w-4 accent-primary" /> In stock only</label>
+              <div className="grid grid-cols-2 gap-3">
+                <label className="text-xs font-medium text-muted-foreground">Minimum price (KES)<input aria-label="Minimum price in KES" type="number" min="0" inputMode="numeric" value={minPrice} onChange={(e) => setMinPrice(e.target.value)} placeholder="Any" className="mt-1 h-11 w-full rounded-md border bg-background px-3 text-sm text-foreground" /></label>
+                <label className="text-xs font-medium text-muted-foreground">Maximum price (KES)<input aria-label="Maximum price in KES" type="number" min="0" inputMode="numeric" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder="Any" className="mt-1 h-11 w-full rounded-md border bg-background px-3 text-sm text-foreground" /></label>
+              </div>
+              {invalidPriceRange && <p role="alert" className="text-xs font-semibold text-destructive">Minimum price cannot be higher than maximum price.</p>}
+              <div className="grid grid-cols-2 gap-2 border-t pt-4">
+                <Button type="button" variant="outline" onClick={() => { setPhoneFilter("All phones"); setInStockOnly(false); setMinPrice(""); setMaxPrice(""); }}>Clear filters</Button>
+                <Button type="button" onClick={() => setFilterOpen(false)}>Show {filtered.length} products</Button>
+              </div>
+            </div>
+          </SheetContent>
+        </Sheet>
 
         {(cat !== "All" || phoneFilter !== "All phones" || inStockOnly || minPrice.trim() || maxPrice.trim() || q.trim()) && <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-xs font-semibold text-muted-foreground">Active:</span>{q.trim() && <button onClick={() => setQ("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{q} ×</button>}{cat !== "All" && <button onClick={() => chooseCategory("All")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{cat} ×</button>}{phoneFilter !== "All phones" && <button onClick={() => setPhoneFilter("All phones")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{phoneFilter} ×</button>}{inStockOnly && <button onClick={() => setInStockOnly(false)} className="rounded-full bg-secondary px-2.5 py-1 text-xs">In stock ×</button>}{minPrice.trim() && <button onClick={() => setMinPrice("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">Min KES {minPrice} ×</button>}{maxPrice.trim() && <button onClick={() => setMaxPrice("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">Max KES {maxPrice} ×</button>}<button onClick={resetFilters} className="px-2 py-1 text-xs font-bold text-primary underline underline-offset-2">Clear all</button></div>}
         {filtered.length === 0 ? (
