@@ -58,9 +58,9 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
     const base = bulkQuote(job, sides, service);
     const estimate = bulkEstimate(job, sides, service);
     if (!base || !estimate) return null;
-    if (turnaround === "Standard") return `${base}\\nTurnaround: Same-day or next-day, usually within 24 hours\\nTurnaround fee: No extra charge`;
+    if (turnaround === "Standard") return `${base}\nTurnaround: Same-day or next-day, usually within 24 hours\nTurnaround fee: No extra charge`;
     const rushTotal = estimate.total + 300;
-    return `${base.replace(/Estimated total: KES [\\d,]+/, `Printing and finishing: KES ${estimate.total.toLocaleString("en-KE")}`)}\\nTurnaround: Same-day, within 4 hours (Nairobi only)\\nRush fee: KES 300\\nEstimated total including Rush: KES ${rushTotal.toLocaleString("en-KE")}`;
+    return `${base.replace(/Estimated total: KES [\d,]+/, `Printing and finishing: KES ${estimate.total.toLocaleString("en-KE")}`)}\nTurnaround: Same-day, within 4 hours (Nairobi only)\nRush fee: KES 300\nEstimated total including Rush: KES ${rushTotal.toLocaleString("en-KE")}`;
   };
   const go = (next: number) => { setStep(next); setReached(prev => Math.max(prev, next)); };
   const setJob = (next: BulkJob | ((previous: BulkJob) => BulkJob)) => { setJobState(next); setCopied(null); setCopyError(""); };
