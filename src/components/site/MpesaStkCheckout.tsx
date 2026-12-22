@@ -23,7 +23,7 @@ const MAX_POLLS = 20;
 const PRODUCT_UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}/i;
 const cartProductId = (item: CartItem) => item.productId ?? item.id.match(PRODUCT_UUID)?.[0] ?? null;
 
-export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
+export function MpesaStkCheckout({ items, initialDeliveryZone = "" }: { items: CartItem[]; initialDeliveryZone?: string }) {
   const { clear } = useCart();
   const sendEmailCode = useServerFn(sendCheckoutEmailCode);
   const verifyEmailCode = useServerFn(verifyCheckoutEmailCode);
@@ -48,7 +48,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
   const [fulfilment, setFulfilment] = useState<Fulfilment>(() => initialPrintDelivery ? "delivery" : "pickup");
   const [deliveryStreet, setDeliveryStreet] = useState("");
   const [deliveryDirections, setDeliveryDirections] = useState("");
-  const [deliveryZone, setDeliveryZone] = useState(() => initialPrintDelivery?.printOrder?.state.zone ?? "");
+  const [deliveryZone, setDeliveryZone] = useState(() => initialPrintDelivery?.printOrder?.state.zone ?? initialDeliveryZone);
   const [deliveryMethod, setDeliveryMethod] = useState<DeliveryMethod>(() => initialPrintDelivery?.printOrder?.state.deliveryMethod ?? "doorstep_rider");
   const [parcelDestination, setParcelDestination] = useState(() => initialPrintDelivery?.printOrder?.state.parcelDestination ?? "");
   const [parcelService, setParcelService] = useState(() => initialPrintDelivery?.printOrder?.state.parcelService ?? "");
