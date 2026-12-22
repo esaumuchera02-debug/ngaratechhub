@@ -582,6 +582,7 @@ export function MpesaStkCheckout({ items }: { items: CartItem[] }) {
             {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Smartphone className="mr-2 h-4 w-4" />}
             {busy ? "Sending STK Push…" : hasRequestedFirstOrderOffer && !emailVerified ? "Continue to M-PESA payment" : "Pay " + formatKES(estimatedAmountAfterFirstOrderDiscount) + " via M-PESA STK"}
           </Button>
+          <p className="flex items-center justify-center gap-1.5 text-center text-[11px] leading-relaxed text-muted-foreground"><span aria-hidden="true">🔒</span> Secure Safaricom M-PESA STK Push · Free pickup at Highlands Plaza, Ngara · Nairobi delivery options and fees shown before payment.</p>
           {((hasRequestedFirstOrderOffer || redeemLoyalty) && (!emailVerified || !verificationToken)) && <p role="status" className="text-xs text-muted-foreground">Email verification is only required for the selected discounts. Guest checkout remains available without discounts or rewards.</p>}
           {redeemLoyalty && (!Number.isSafeInteger(Number(pointsToRedeem)) || Number(pointsToRedeem) < 1) && <p role="status" className="text-xs text-muted-foreground">Enter a valid number of Ngara Rewards points to redeem, or switch rewards redemption off.</p>}
           {!deliveryComplete && <p role="status" className="text-xs text-muted-foreground">{deliveryMissingReason}</p>}
