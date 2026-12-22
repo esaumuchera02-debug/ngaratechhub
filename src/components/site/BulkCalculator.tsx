@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Check, Copy, FileUp, MessageCircle, Minus, Plus, RotateCcw, ShoppingCart, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy, FileUp, LoaderCircle, MessageCircle, Minus, Plus, RotateCcw, ShoppingCart, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { bulkEstimate, bulkPageCount, bulkQuote, type BulkJob } from "@/lib/bulk-calculator";
@@ -46,6 +46,8 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
   const [designAssistance, setDesignAssistance] = useState(false);
   const [fileError, setFileError] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [activeUploadName, setActiveUploadName] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const isPhotocopy = service === "Bulk Photocopying";
   const unitLabel = isPhotocopy ? "copies" : "printed pages";
@@ -57,20 +59,23 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
   const addBulkToCart = async (sides: 1 | 2) => {
     const estimate = bulkEstimate(job, sides, service);
     if (!estimate || !estimate.bindingAllowed || pageCount === null || uploading) return;
-    if (!files.length && !designAssistance) {
-      setFileError("Please attach your document or choose “I need design assistance” before online checkout.");
+    if (!files.length) {
+      setFileError("Please attach at least one document before online checkout. WhatsApp ordering does not require an upload.");
       document.getElementById("bulk-artwork-upload")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
     const sideLabel = sides === 1 ? "Single-sided" : "Double-sided";
     const uploadedPaths: string[] = [];
     setUploading(true);
+    setUploadProgress(0);
+    setActiveUploadName(files[0]?.name ?? "Preparing your order");
     try {
       let uploadData: { attachments?: { path: string; name: string; size: number; type: string }[]; uploadFolder?: string; uploadToken?: string } = {};
       if (files.length) {
         const session = await createPrintUploadSession({ data: {} });
         const attachments: { path: string; name: string; size: number; type: string }[] = [];
-        for (const file of files) {
+        for (const [index, file] of files.entries()) {
+          setActiveUploadName(file.name);
           const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g, "-").slice(-100) || "artwork";
           const path = `incoming/${session.uploadFolder}/${crypto.randomUUID()}-${safeName}`;
           const mimeTypes: Record<string, string> = { pdf: "application/pdf", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" };
@@ -79,6 +84,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
           if (error) throw new Error(`Could not upload ${file.name}: ${error.message}`);
           uploadedPaths.push(path);
           attachments.push({ path, name: file.name, size: file.size, type });
+          setUploadProgress(index + 1);
         }
         uploadData = { attachments, uploadFolder: session.uploadFolder, uploadToken: session.uploadToken };
       }
@@ -94,7 +100,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
     } catch (cause) {
       if (uploadedPaths.length) await supabase.storage.from("print-order-files").remove(uploadedPaths);
       toast.error(cause instanceof Error ? cause.message : "Could not upload your print files. Please try again.");
-    } finally { setUploading(false); }
+    } finally { setUploading(false); setActiveUploadName(""); }
   };
   const addFiles = (list: FileList | null) => {
     setFileError("");
@@ -168,8 +174,9 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
       
       {step === 2 && <div className="space-y-5"><h3 className="text-lg font-semibold">Your price</h3>
         <div id="bulk-artwork-upload" className={`rounded-xl border border-dashed bg-background p-4 ${fileError && !files.length && !designAssistance ? "border-destructive ring-1 ring-destructive" : "border-border"}`}>
-          <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold">Upload your documents</p><p className="mt-1 text-xs text-muted-foreground">Required for M-PESA checkout · PDF, JPG, PNG or DOCX · up to 5 files · 50MB each</p></div><Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}><FileUp className="h-4 w-4" />Choose files</Button></div>
+          <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold">Upload your documents</p><p className="mt-1 text-xs text-muted-foreground">Attach at least one file for online checkout · PDF, JPG, PNG or DOCX · up to 5 files · 50MB each</p></div><Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}><FileUp className="h-4 w-4" />Choose files</Button></div>
           <input ref={fileInputRef} type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.docx" className="hidden" onChange={(event) => addFiles(event.target.files)} />
+          {uploading && <div className="mt-4 rounded-lg border border-brand/20 bg-brand/5 p-3" role="status" aria-live="polite"><div className="flex items-center gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand/10 text-brand"><LoaderCircle className="h-5 w-5 animate-spin" /></span><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{files.length ? `Uploading document ${Math.min(uploadProgress + 1, files.length)} of ${files.length}` : "Preparing your online order"}</p><p className="truncate text-xs text-muted-foreground">{activeUploadName}</p></div><span className="text-xs font-semibold tabular-nums">{files.length ? `${Math.round(uploadProgress / files.length * 100)}%` : "…"}</span></div><div className="mt-3 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Document upload progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={files.length ? Math.round(uploadProgress / files.length * 100) : 0}><div className="h-full rounded-full bg-brand transition-[width] duration-500 ease-out" style={{ width: `${files.length ? Math.max(8, uploadProgress / files.length * 100) : 100}%` }} /></div></div>}
           {files.length > 0 && <ul className="mt-3 space-y-2">{files.map((file, index) => <li key={file.name + file.size + file.lastModified} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-xs"><div className="flex min-w-0 items-center gap-3"><BulkFileThumbnail file={file} /><span className="min-w-0 truncate">{file.name}<span className="block text-[11px] text-muted-foreground">{(file.size / 1024 / 1024).toFixed(1)} MB · checked</span></span></div><Button type="button" variant="ghost" size="icon" aria-label={`Remove ${file.name}`} onClick={() => setFiles((old) => old.filter((_, i) => i !== index))}><X className="h-4 w-4" /></Button></li>)}</ul>}
           <Button type="button" variant={designAssistance ? "default" : "outline"} className="mt-3" onClick={() => { setDesignAssistance((value) => !value); setFileError(""); }}>{designAssistance ? "Design assistance selected" : "I need design assistance"}</Button>
           {designAssistance && <p className="mt-2 text-xs text-muted-foreground">Our team will contact you to confirm the design brief and any design fee before production.</p>}
@@ -189,7 +196,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
               <p className="my-4 text-3xl font-semibold tabular-nums text-brand"><span key={estimate.total} className="price-ticker">{money(estimate.total)}</span></p>
               <dl className="space-y-3 text-sm">{([["Per page", money(estimate.perPage)], ["Printing", money(estimate.printing)], ["Binding", money(estimate.binding)], ["Sheets", estimate.sheets.toLocaleString("en-KE")]] as const).map(([term, value]) => <div key={term} className="flex justify-between gap-3"><dt className="text-muted-foreground">{term}</dt><dd>{value}</dd></div>)}</dl>
               {sides === 2 && bulkEstimate(job, 1, service)?.bindingAllowed && bulkEstimate(job, 1, service)!.total > estimate.total && <p className="mt-4 text-sm font-semibold text-brand">Saves {money(bulkEstimate(job, 1, service)!.total - estimate.total)}</p>}
-              <div className="mt-5 space-y-2"><Button variant="default" className="h-auto min-h-12 w-full whitespace-normal" onClick={() => void addBulkToCart(sides)} disabled={!estimate.bindingAllowed || uploading}><ShoppingCart className="h-4 w-4 shrink-0" />{uploading ? "Uploading files…" : "Add to cart · Pay online"}</Button><Button variant="outline" className="h-auto min-h-12 w-full whitespace-normal" asChild><a href={waLink(quote ?? "")} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4 shrink-0" />Order on WhatsApp</a></Button>
+              <div className="mt-5 space-y-2"><Button variant="default" className="h-auto min-h-12 w-full whitespace-normal" onClick={() => void addBulkToCart(sides)} disabled={!estimate.bindingAllowed || uploading}>{uploading ? <><LoaderCircle className="h-4 w-4 shrink-0 animate-spin" />Preparing checkout…</> : <><ShoppingCart className="h-4 w-4 shrink-0" />Add to cart · Pay online</>}</Button><Button variant="outline" className="h-auto min-h-12 w-full whitespace-normal" asChild><a href={waLink(quote ?? "")} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4 shrink-0" />Order on WhatsApp</a></Button>
                 <Button variant="ghost" className="w-full" onClick={() => copy(sides)}>{copied === sides ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copied === sides ? "Quote copied" : `Copy formal ${label.toLowerCase()} quote`}</Button></div>
             </> : <p className="mt-4 text-sm text-muted-foreground">Too long for tape binding. Maximum 200 sheets per document. Choose double-sided or another binding.</p>}</article>;
         })}</div>
