@@ -40,7 +40,7 @@ function CartPage() {
   const nextRewardMilestone = (Math.floor(estimatedRewardSpend / 100) + 1) * 100;
   const checkoutRef = useRef<HTMLDivElement>(null);
   const [checkoutVisible, setCheckoutVisible] = useState(false);
-  const [deliveryZone, setDeliveryZone] = useState("");
+  const [deliveryZone, setDeliveryZone] = useState(() => items.find((item) => item.printOrder?.state.zone)?.printOrder?.state.zone ?? "");
   const deliveryEstimate = deliveryZone ? calculateDeliveryFee(deliveryZone) : undefined;
   const freeDeliveryPreview = !!deliveryZone && qualifiesForFreeNairobiDelivery(deliveryZone, getFreeDeliveryEligibleSubtotal(items));
 
