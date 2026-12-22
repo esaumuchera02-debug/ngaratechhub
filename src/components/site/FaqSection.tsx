@@ -12,7 +12,7 @@ export const FAQS = [
 
 export function FaqSection() {
   return (
-    <section className="flow-reveal container-site py-20">
+    <section className="below-fold-content flow-reveal container-site py-20">
       <p className="eyebrow">FAQ</p>
       <h2 className="display mt-3 text-3xl md:text-4xl">Questions we get a lot</h2>
       <Accordion type="single" collapsible className="mt-8 max-w-3xl">
