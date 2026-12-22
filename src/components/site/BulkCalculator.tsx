@@ -157,7 +157,12 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         <p className="text-sm text-muted-foreground">Minimum order: {rates.minimumPages} total {unitLabel}, including all document copies.</p>
         <div className="rounded-xl border border-border bg-muted/25 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="mt-4 text-xs text-muted-foreground">Page counts are read from each uploaded PDF and cannot be edited. Add or remove a PDF to change the total.</p>
+            <span className="text-sm font-semibold">Bulk volume progress</span>
+            <span className={pageCount !== null && pageCount >= rates.minimumPages ? "rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-400" : "rounded-full bg-muted px-2.5 py-1 text-xs font-bold text-muted-foreground"}>{pageCount !== null && pageCount >= rates.minimumPages ? "Bulk rate unlocked" : "Minimum not reached"}</span>
+          </div>
+          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-emerald-500 transition-all duration-300" style={{ width: `${Math.min(100, Math.max(0, (pageCount ?? 0) / rates.minimumPages * 100))}%` }} /></div>
+          <div className="mt-2 flex items-center justify-between gap-3 text-xs text-muted-foreground"><span>{pageCount !== null && pageCount >= rates.minimumPages ? `${pageCount.toLocaleString("en-KE")} pages counted` : `Add ${(rates.minimumPages - (pageCount ?? 0)).toLocaleString("en-KE")} more pages`}</span><span>{rates.minimumPages.toLocaleString("en-KE")} page minimum</span></div>
+          <p className="mt-4 text-xs text-muted-foreground">Page counts are read from each uploaded PDF and cannot be edited. Add or remove a PDF to change the total.</p>
         </div>
         <div id="bulk-artwork-upload" className="rounded-2xl border border-dashed border-brand/40 bg-card p-5 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold">1. Upload your PDF documents</p><p className="mt-1 text-xs text-muted-foreground">PDF only · up to 5 files · 50MB each. Export Word documents to PDF before uploading.</p></div><Button type="button" variant="outline" onClick={() => fileInputRef.current?.click()}><FileUp className="h-4 w-4" />Choose PDFs</Button></div>
@@ -168,7 +173,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
           </li>)}</ul> : <p className="mt-4 rounded-lg bg-muted/50 p-4 text-center text-xs text-muted-foreground">No PDFs uploaded yet. Choose a PDF to detect its page count.</p>}
           {fileError && <p role="alert" className="mt-3 text-xs text-destructive">{fileError}</p>}
         </div>
- quantity={pageCount ?? 0} />
+        <BulkVolumeTiers quantity={pageCount ?? 0} />
         {job.documents.map((document, index) => <div key={files[index]?.name ?? index} className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
           <div className="min-w-0"><p className="truncate text-sm font-semibold">{files[index]?.name ?? `Document ${index+1}`}</p><p className="text-xs text-muted-foreground">{document.pages.toLocaleString("en-KE")} detected pages · locked</p></div>
           <label className="w-28 shrink-0 text-xs"><span className="mb-1 block">Copies</span><Input type="number" min={1} step={1} value={document.copies} onChange={(event)=>changeDocument(index,"copies",Math.max(1,Math.floor(Number(event.target.value)||1)))}/></label>
