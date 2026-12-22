@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Check, Copy, FileUp, LoaderCircle, MessageCircle, Minus, Plus, RotateCcw, ShoppingCart, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy, FileUp, LoaderCircle, MessageCircle, RotateCcw, ShoppingCart, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { bulkEstimate, bulkPageCount, bulkQuote, type BulkJob } from "@/lib/bulk-calculator";
@@ -14,19 +14,6 @@ import { createPrintUploadSession } from "@/lib/print-orders.functions";
 import { toast } from "sonner";
 
 const initialJob: BulkJob = { documents: [], colour: "bw", paper: "white80", binding: "none" };
-function BulkFileThumbnail({ file }: { file: File }) {
-  const [preview, setPreview] = useState<string | null>(null);
-  useEffect(() => {
-    if (!file.type.startsWith("image/")) return;
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
-  return preview
-    ? <img src={preview} alt={file.name} className="h-12 w-12 shrink-0 rounded-md border object-cover" />
-    : <span aria-label="Document file" className="grid h-12 w-12 shrink-0 place-items-center rounded-md border bg-muted text-[10px] font-bold text-muted-foreground">PDF</span>;
-}
-
 const steps = ["Pages & copies", "Customize finish", "Your price"];
 const money = (amount: number) => `KES ${amount.toLocaleString("en-KE", { maximumFractionDigits: 2 })}`;
 function Option({ selected, title, detail, onClick }: { selected: boolean; title: string; detail?: string; onClick: () => void }) {
@@ -141,7 +128,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
     catch { setCopyError("Could not copy the quote. You can send it on WhatsApp instead."); }
   };
   return <section id="pl-calculator" aria-label={`${service.toLowerCase()} price calculator`} className="bulk-print-experience scroll-mt-24 border-y border-border bg-background py-8 text-foreground md:py-12">
-    <div className="container-site mx-auto max-w-7xl space-y-7 pb-24 md:space-y-9 md:pb-0">
+    <div className="container-site mx-auto max-w-screen-2xl space-y-7 pb-24 md:space-y-9 md:pb-0">
       <header className="relative overflow-hidden rounded-3xl border border-border bg-card px-5 py-6 shadow-sm transition-shadow duration-300 sm:px-8 sm:py-8 md:px-10">
         <div className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-brand/10 blur-3xl" />
         <div className="relative flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -219,7 +206,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         {copyError && <p role="alert" className="text-sm text-destructive">{copyError}</p>}</div><aside className="hidden min-w-0 space-y-4 lg:sticky lg:top-24 lg:block"><PrintFinishPreview size="A4" paper={rates.papers[job.paper].name} finish={rates.bindings[job.binding].name} sides="Final order preview" printedSides={pageCount ?? 0} physicalSheets={pageCount ?? 0} documents={job.documents.length} type={job.colour === "bw" ? "Black & white" : "Full colour"} documentPreviewUrl={documentPreview?.url} documentPreviewType={documentPreview?.type} documentName={documentPreview?.name} /><div className="rounded-2xl border border-border bg-card p-5 shadow-sm"><p className="text-xs font-semibold uppercase tracking-wider text-brand">Order summary</p><dl className="mt-4 space-y-3 text-sm"><div className="flex justify-between gap-3"><dt className="text-muted-foreground">Documents</dt><dd className="font-semibold">{job.documents.length}</dd></div><div className="flex justify-between gap-3"><dt className="text-muted-foreground">Printed sides</dt><dd className="font-semibold">{pageCount?.toLocaleString("en-KE") ?? "—"}</dd></div><div className="flex justify-between gap-3"><dt className="text-muted-foreground">Colour</dt><dd className="font-semibold">{job.colour === "bw" ? "Black & white" : "Full colour"}</dd></div><div className="flex justify-between gap-3"><dt className="text-muted-foreground">Paper</dt><dd className="font-semibold">{rates.papers[job.paper].name}</dd></div><div className="flex justify-between gap-3"><dt className="text-muted-foreground">Binding</dt><dd className="font-semibold">{rates.bindings[job.binding].name}</dd></div></dl><p className="mt-4 rounded-xl bg-muted/60 p-3 text-xs leading-5 text-muted-foreground">Choose single-sided or double-sided below to add this job to your Ngara Tech Hub cart.</p></div></aside></div>}
       <div className="flex flex-wrap justify-between gap-3 border-t border-border pt-5">
         {step > 0 ? <Button variant="outline" onClick={() => go(step - 1)}><ArrowLeft className="h-4 w-4" />Back</Button> : <span />}
-        <Button variant="default" className="h-auto min-h-12 whitespace-normal" disabled={!result} onClick={() => step === 2 ? (setJob(initialJob), setStep(0), setReached(0), setCopied(null)) : go(step + 1)}>{step === 2 ? <RotateCcw className="h-4 w-4" /> : null}{["Customize paper & finish", "See my price", "Start over"][step]}{step < 2 && <ArrowRight className="h-4 w-4" />}</Button>
+        <Button variant="default" className="h-auto min-h-12 whitespace-normal" disabled={!result} onClick={() => step === 2 ? (setJob(initialJob), setFiles([]), setPageCounts([]), setActiveDocument(0), setFileError(""), setStep(0), setReached(0), setCopied(null)) : go(step + 1)}>{step === 2 ? <RotateCcw className="h-4 w-4" /> : null}{["Customize paper & finish", "See my price", "Start over"][step]}{step < 2 && <ArrowRight className="h-4 w-4" />}</Button>
       </div>
     </div>
     <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl md:hidden" role="region" aria-label="Bulk print progress and next step">
