@@ -1434,3 +1434,14 @@ html.dark .account-portal a.bg-primary,
 @media (prefers-reduced-motion: reduce) {
   .holiday-theme .site-header::before { animation: none !important; }
 }
+
+
+/* Defer expensive homepage sections below the initial viewport without
+   reserving their space only after hydration. Intrinsic sizes limit scroll jumps. */
+.below-fold-content {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .below-fold-content { scroll-behavior: auto; }
+}
