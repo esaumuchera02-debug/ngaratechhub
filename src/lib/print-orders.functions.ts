@@ -151,7 +151,7 @@ export const submitPrintOrder = createServerFn({ method: "POST" })
   });
 
 export const getPrintOrderStatus = createServerFn({ method: "GET" })
-  .inputValidator((input: unknown) => z.object({ token: z.string().min(32).max(128) }).parse(input))
+  .inputValidator((input: unknown) => z.object({ token: z.string().min(40).max(1024) }).parse(input))
   .handler(async ({ data }) => {
     const { createHash } = await import("node:crypto");
     const tokenHash = createHash("sha256").update(data.token).digest("hex");
