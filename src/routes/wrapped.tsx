@@ -3,6 +3,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Download, Share2, Trophy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getNgaraWrapped2026 } from "@/lib/wrapped.functions";
+import { Logo } from "@/components/site/Logo";
 
 export const Route = createFileRoute("/wrapped")({
   staticData: { sitemap: "exclude-subtree" },
@@ -43,8 +44,9 @@ function downloadCard(p: Personal) {
   ctx.fillStyle = "#4AB1EC"; ctx.fillRect(0, 0, 1080, 1920);
   ctx.fillStyle = "#000"; ctx.fillRect(84, 224, 940, 1500);
   ctx.fillStyle = "#fff"; ctx.fillRect(56, 196, 940, 1500);
-  text("NgarA Tech HuB.", 300, 58);
-  text("ACCESSORIES AND PRINTS", 340, 22, "#1677a8");
+  ctx.fillStyle = "#fff"; ctx.fillRect(108, 92, 520, 190);
+  text("NgarA Tech HuB.", 210, 58);
+  text("Accessories and Prints", 252, 22, "#1677a8");
   text("WRAPPED 2026", 405, 34, "#1677a8");
   text(personaFor(p).name, 530, 84);
   const rows: Array<[string, string]> = [["ORDERS & PRINT JOBS", fmt(p.orders)], ["PAGES & COPIES", fmt(p.pages)],
@@ -112,7 +114,7 @@ function NgaraWrappedStories({ data }: { data: any }) {
         <span aria-hidden className="pointer-events-none absolute -right-24 -top-20 h-64 w-64 rounded-full border-[44px] border-[#4AB1EC]/40" />
         <span aria-hidden className="pointer-events-none absolute -bottom-24 -left-24 h-56 w-56 rounded-full bg-current opacity-10" />
         <div className="relative flex gap-1.5">{Array.from({ length: total }, (_, i) => <span key={i} className={`h-1 flex-1 rounded-full bg-current ${i <= index ? "" : "opacity-25"}`} />)}</div>
-        <div className="relative mt-5 inline-flex w-fit flex-col rounded-xl bg-white px-3 py-2 text-slate-950 shadow-md"><span className="text-base font-extrabold tracking-tight">NgarA Tech HuB<span className="text-brand">.</span></span><span className="mt-0.5 text-[9px] font-bold uppercase tracking-[.12em] text-brand">Accessories and Prints</span></div>
+        <div className="relative z-30 mt-5 w-fit rounded-xl bg-white px-3 py-2 text-slate-950 shadow-md"><Logo /></div>
         <div key={index} aria-live="polite" className="wrapped-story relative flex flex-1 flex-col justify-center py-8">
           {last ? <div className="rounded-3xl bg-white p-6 text-black shadow-[10px_10px_0_#000]">
             <p className="text-xs font-bold uppercase tracking-widest text-neutral-500">Your year</p>
