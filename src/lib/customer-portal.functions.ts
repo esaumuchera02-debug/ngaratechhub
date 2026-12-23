@@ -154,6 +154,7 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
             .eq("status", "success")
             .not("mpesa_receipt_number", "is", null)
             .order("created_at", { ascending: false })
+            .limit(orderIds.length * 10)
         : Promise.resolve({ data: [], error: null }),
       import("@/lib/documents/order-pdf.server"),
     ]);
