@@ -45,6 +45,7 @@ function recommendationFromReply(content: string, products: Product[]): Recommen
 }
 
 const SUGGESTIONS = [
+  "Where is my order?",
   "What are your printing prices?",
   "Do you deliver around Nairobi?",
   "Help me choose a phone accessory",
@@ -200,7 +201,7 @@ export function AiCustomerSupportChat() {
           <div className="flex-1 space-y-3 overflow-y-auto bg-background p-4" aria-live="polite">
             <div className="mb-2 flex items-start gap-2 text-xs text-muted-foreground">
               <Headphones className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>Ask about printing, accessories, delivery or checkout. For order-specific help, contact our team directly.</span>
+              <span>Ask about printing, accessories, delivery or checkout. To check an order, paste the private tracking link from your confirmation email.</span>
             </div>
             {messages.map((message, index) => {
               const recommendation = message.role === "assistant" ? recommendationFromReply(message.content, products) : null;
