@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Bot, Send, X, Loader2, Headphones } from "lucide-react";
-import { BUSINESS, waLink } from "@/lib/business";
+import { waLink } from "@/lib/business";
 import { Button } from "@/components/ui/button";
 import { productsQuery, productSlug, type Product } from "@/lib/products";
 import { cleanProductName } from "@/lib/shop-catalogue";
@@ -99,7 +99,6 @@ export function AiCustomerSupportChat() {
       setMessages(next);
       setInput("");
       setError("");
-      handoverRequestedRef.current = true;
       window.open(waLink(`Hello Ngara Tech Hub, Lulu could not resolve my issue. Please review this conversation:\n\n${next.slice(-10).map((message) => `${message.role === "user" ? "Customer" : "Lulu"}: ${message.content}`).join("\n\n")}`), "_blank", "noopener,noreferrer");
       return;
     }
