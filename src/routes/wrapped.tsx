@@ -8,7 +8,7 @@ export const Route = createFileRoute("/wrapped")({
   staticData: { sitemap: "exclude-subtree" },
   beforeLoad: async () => {
     const { data } = await supabase.auth.getUser();
-    if (!data.user) throw redirect({ to: "/auth" });
+    if (!data.user) throw redirect({ to: "/account" });
   },
   loader: () => getNgaraWrapped2026({ data: {} }),
   head: () => ({ meta: [{ title: "Ngara Tech Hub Wrapped 2026" }, { name: "robots", content: "noindex,nofollow" }] }),
