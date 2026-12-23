@@ -1,5 +1,5 @@
 import { OpenStatus } from "./OpenStatus";
-import { Home, Printer, ShoppingBag, ShoppingCart, UserRound, Sparkles } from "lucide-react";
+import { Home, Printer, ShoppingBag, ShoppingCart, UserRound } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { waLink } from "@/lib/business";
 import { WhatsAppIcon } from "./WhatsAppIcon";
@@ -29,7 +29,6 @@ export function MobileActionBar() {
   const printingActive = isPrintingRoute(path);
   const shopActive = path === "/shop" || path.startsWith("/shop/");
   const accountActive = path === "/account";
-  const wrappedActive = path === "/wrapped";
 
   return (
     <>
@@ -39,7 +38,7 @@ export function MobileActionBar() {
       >
         <nav
           aria-label="Main navigation"
-          className="glass-tabbar pointer-events-auto grid w-full max-w-md grid-cols-6 gap-1 rounded-[1.4rem] border border-border/60 bg-background/90 p-1.5 shadow-[0_12px_40px_-16px_rgba(0,0,0,.35)] backdrop-blur-xl"
+          className="glass-tabbar pointer-events-auto grid w-full max-w-md grid-cols-5 gap-1 rounded-[1.4rem] border border-border/60 bg-background/90 p-1.5 shadow-[0_12px_40px_-16px_rgba(0,0,0,.35)] backdrop-blur-xl"
         >
           <Link to="/" aria-current={homeActive ? "page" : undefined} data-active={homeActive}
             className={actionClass + " " + (homeActive ? activeClass : "text-muted-foreground hover:text-primary")}>
@@ -56,10 +55,6 @@ export function MobileActionBar() {
           <Link to="/account" aria-current={accountActive ? "page" : undefined} data-active={accountActive}
             className={actionClass + " " + (accountActive ? activeClass : "text-muted-foreground hover:text-primary")}>
             <UserRound className="h-5 w-5" /><span>My Orders</span>
-          </Link>
-          <Link to="/wrapped" aria-current={wrappedActive ? "page" : undefined} data-active={wrappedActive}
-            className={actionClass + " " + (wrappedActive ? activeClass : "text-muted-foreground hover:text-primary")}>
-            <Sparkles className="h-5 w-5" /><span>Wrapped</span>
           </Link>
           <Link to="/cart" aria-label={count > 0 ? `Cart: ${count} items, ${total} Kenyan shillings` : "Cart"}
             className={actionClass + " " + (count > 0 ? activeClass : "text-muted-foreground hover:text-primary")}>
