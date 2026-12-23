@@ -110,12 +110,12 @@ function NgaraWrappedStories({ data }: { data: any }) {
         aria-roledescription="carousel" aria-label="Your 2026 recap" tabIndex={0}
         onKeyDown={e => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); }}
         onClick={e => { if ((e.target as HTMLElement).closest("button")) return; const r = e.currentTarget.getBoundingClientRect(); go(e.clientX - r.left < r.width * 0.3 ? -1 : 1); }}
-        className={`wrapped-story relative flex min-h-[100svh] select-none flex-col overflow-hidden px-7 pb-7 pt-5 sm:min-h-[min(88svh,820px)] sm:rounded-[2rem] sm:px-8 sm:py-7 sm:ring-1 sm:ring-white/10 ${last ? "bg-gradient-to-br from-[#4AB1EC] via-[#8bd5f7] to-[#e4f6ff] text-[#061522]" : current.tone}`}>
+        className={`relative flex min-h-[100svh] select-none flex-col overflow-hidden px-7 pb-7 pt-5 sm:min-h-[min(88svh,820px)] sm:rounded-[2rem] sm:px-8 sm:py-7 sm:ring-1 sm:ring-white/10 ${last ? "bg-gradient-to-br from-[#4AB1EC] via-[#8bd5f7] to-[#e4f6ff] text-[#061522]" : current.tone}`}>
         <span aria-hidden className="pointer-events-none absolute -right-24 -top-20 h-72 w-72 rounded-full border-[42px] border-current/10" /><span aria-hidden className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-current opacity-[.06]" /><span aria-hidden className="pointer-events-none absolute right-8 top-32 -rotate-12 text-[10rem] font-black leading-none opacity-[.055]">{String(index+1).padStart(2,"0")}</span>
         <span aria-hidden className="pointer-events-none absolute -bottom-24 -left-24 h-56 w-56 rounded-full bg-current opacity-10" />
         <div className="relative z-20 flex gap-1.5" aria-label={`Story ${index+1} of ${total}`}>{Array.from({ length: total }, (_, i) => <span key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-current/20"><span className="block h-full rounded-full bg-current transition-all duration-300" style={{width:i<index?"100%":i===index?"100%":"0%",opacity:i<=index?1:.25}}/></span>)}</div>
         <div className="relative z-30 mt-5 flex items-center justify-between"><div className="w-fit rounded-xl bg-white px-3 py-2 text-slate-950 shadow-md"><Logo /></div><span className="rounded-full border border-current/20 px-3 py-1 text-[10px] font-black uppercase tracking-[.18em]">2026 / YOU</span></div>
-        <div key={index} aria-live="polite" className="relative z-10 flex flex-1 flex-col justify-center py-9">
+        <div key={index} aria-live="polite" className="wrapped-story relative z-10 flex flex-1 flex-col justify-center py-9">
           {last ? <div className="rounded-3xl bg-white p-6 text-black shadow-[10px_10px_0_#000]">
             <p className="text-xs font-bold uppercase tracking-widest text-neutral-500">Your year</p>
             <h2 className="mt-2 text-3xl font-black">{persona.name}</h2>
