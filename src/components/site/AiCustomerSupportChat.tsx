@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Bot, Send, X, Loader2, Headphones } from "lucide-react";
-import { BUSINESS, waLink } from "@/lib/business";
+import { waLink } from "@/lib/business";
 import { Button } from "@/components/ui/button";
 import { productsQuery, productSlug, type Product } from "@/lib/products";
 import { cleanProductName } from "@/lib/shop-catalogue";
@@ -67,6 +67,8 @@ export function AiCustomerSupportChat() {
   const [error, setError] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const unresolvedAttemptsRef = useRef(0);
+  const humanHandoverHref = waLink(`Hello Ngara Tech Hub, I need help from a person. Please review this conversation so I do not have to repeat myself:\n\n${messages.slice(-8).map((message) => `${message.role === "user" ? "Customer" : "Lulu"}: ${message.content}`).join("\n\n")}`);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -78,7 +80,28 @@ export function AiCustomerSupportChat() {
 
   async function sendMessage(value: string) {
     const content = value.trim();
-    if (!content || loading) return;
+    if (!content) return;
+    const wantsHuman = /\b(human|person|agent|real person|talk to someone|speak to someone|customer service|call me)\b/i.test(content);
+    const unresolved = /\b(not solved|not resolved|didn.t help|still stuck|same problem|not helpful|you are not helping)\b/i.test(content);
+    if (wantsHuman) {
+      const next = [...messages, { role: "user" as const, content }, { role: "assistant" as const, content: "Absolutely. You can speak to our team directly. I’ll include the recent chat so you don’t have to explain everything again." }];
+      setMessages(next);
+      setInput("");
+      setError("");
+      setLoading(false);
+      window.open(waLink(`Hello Ngara Tech Hub, I need help from a person. Please review this conversation:\n\n${next.slice(-10).map((message) => `${message.role === "user" ? "Customer" : "Lulu"}: ${message.content}`).join("\n\n")}`), "_blank", "noopener,noreferrer");
+      return;
+    }
+    if (loading) return;
+    unresolvedAttemptsRef.current = unresolved ? unresolvedAttemptsRef.current + 1 : 0;
+    if (unresolvedAttemptsRef.current >= 2) {
+      const next = [...messages, { role: "user" as const, content }, { role: "assistant" as const, content: "I’m sorry this is taking too much effort. Let’s get a person to help, and I’ll pass along this conversation." }];
+      setMessages(next);
+      setInput("");
+      setError("");
+      window.open(waLink(`Hello Ngara Tech Hub, Lulu could not resolve my issue. Please review this conversation:\n\n${next.slice(-10).map((message) => `${message.role === "user" ? "Customer" : "Lulu"}: ${message.content}`).join("\n\n")}`), "_blank", "noopener,noreferrer");
+      return;
+    }
     const next = [...messages, { role: "user" as const, content }];
     setMessages(next);
     setInput("");
@@ -206,8 +229,11 @@ export function AiCustomerSupportChat() {
               <Send className="h-4 w-4" />
             </Button>
           </form>
-          <div className="border-t bg-card px-4 pb-2 text-center text-[10px] text-muted-foreground">
-            AI can make mistakes. Need a person? <a href={waLink("Hello, I need help from Ngara Tech Hub.")} target="_blank" rel="noreferrer" className="font-semibold underline">{BUSINESS.phoneDisplay}</a>
+          <div className="border-t bg-card p-3">
+            <a href={humanHandoverHref} target="_blank" rel="noreferrer" className="flex min-h-10 w-full items-center justify-center gap-2 rounded-full border border-primary/30 bg-primary/5 px-4 text-sm font-semibold text-foreground transition hover:bg-primary/10">
+              <Headphones className="h-4 w-4" /> Talk to a human
+            </a>
+            <p className="mt-2 text-center text-[10px] text-muted-foreground">AI can make mistakes. A person can help with order-specific or unresolved issues.</p>
           </div>
         </section>
       )}
