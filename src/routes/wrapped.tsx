@@ -23,6 +23,25 @@ function downloadCard(orders: number, prints: number, pages: number) {
 
 function NgaraWrappedPage() {
   const data = Route.useLoaderData() as any;
+  if (data.verificationRequired) return <NgaraWrappedVerificationPrompt email={data.email} />;
+  return <NgaraWrappedStories data={data} />;
+}
+
+function NgaraWrappedVerificationPrompt({ email }: { email: string | null }) {
+  const [sending, setSending] = useState(false);
+  const [message, setMessage] = useState("");
+  const resend = async () => {
+    if (!email || sending) return;
+    setSending(true);
+    setMessage("");
+    const { error } = await supabase.auth.resend({ type: "signup", email });
+    setMessage(error ? error.message : "Verification email sent. Open the latest message and follow its confirmation link, then return here.");
+    setSending(false);
+  };
+  return <main className="grid min-h-[75svh] place-items-center bg-[#061522] px-4 py-10 text-white"><section className="w-full max-w-lg rounded-3xl border border-white/10 bg-white/[.06] p-7 shadow-2xl md:p-10"><div className="text-xs font-bold tracking-[.22em] text-sky-300">NGARA TECH HUB WRAPPED · 2026</div><h1 className="mt-5 text-3xl font-black md:text-4xl">Verify your account to see your recap.</h1><p className="mt-4 text-sm leading-6 text-white/70">We match your personal recap to a verified email address or mobile number so only you can see your order history.</p>{email && <p className="mt-4 rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-sm">{email}</p>}{email && <button type="button" onClick={resend} disabled={sending} className="mt-5 w-full rounded-full bg-sky-100 px-5 py-3 text-sm font-bold text-slate-950 disabled:opacity-50">{sending ? "Sending…" : "Resend verification email"}</button>}<a href="/account#account-preferences" className="mt-5 block rounded-full border border-white/20 px-5 py-3 text-center text-sm font-semibold">Open account settings to verify your mobile</a>{message && <p role="status" className="mt-4 text-sm text-sky-200">{message}</p>}<a href="/account" className="mt-5 block text-center text-sm text-white/60 underline underline-offset-4">Back to my account</a></section></main>;
+}
+
+function NgaraWrappedStories({ data }: { data: any }) {
   const [index, setIndex] = useState(0);
   const [businessView, setBusinessView] = useState(false);
   const p = data.personal;
