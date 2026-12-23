@@ -68,7 +68,6 @@ export function AiCustomerSupportChat() {
   const endRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const unresolvedAttemptsRef = useRef(0);
-  const handoverRequestedRef = useRef(false);
   const humanHandoverHref = waLink(`Hello Ngara Tech Hub, I need help from a person. Please review this conversation so I do not have to repeat myself:\n\n${messages.slice(-8).map((message) => `${message.role === "user" ? "Customer" : "Lulu"}: ${message.content}`).join("\n\n")}`);
 
   useEffect(() => {
@@ -82,16 +81,15 @@ export function AiCustomerSupportChat() {
   async function sendMessage(value: string) {
     const content = value.trim();
     if (!content) return;
-    const wantsHuman = /\\b(human|person|agent|real person|talk to someone|speak to someone|customer service|call me)\\b/i.test(content);
-    const unresolved = /\\b(not solved|not resolved|didn.t help|still stuck|same problem|not helpful|you are not helping)\\b/i.test(content);
+    const wantsHuman = /\b(human|person|agent|real person|talk to someone|speak to someone|customer service|call me)\b/i.test(content);
+    const unresolved = /\b(not solved|not resolved|didn.t help|still stuck|same problem|not helpful|you are not helping)\b/i.test(content);
     if (wantsHuman) {
       const next = [...messages, { role: "user" as const, content }, { role: "assistant" as const, content: "Absolutely. You can speak to our team directly. I’ll include the recent chat so you don’t have to explain everything again." }];
       setMessages(next);
       setInput("");
       setError("");
       setLoading(false);
-      handoverRequestedRef.current = true;
-      window.open(waLink(`Hello Ngara Tech Hub, I need help from a person. Please review this conversation:\\n\\n${next.slice(-10).map((message) => `${message.role === "user" ? "Customer" : "Lulu"}: ${message.content}`).join("\\n\\n")}`), "_blank", "noopener,noreferrer");
+      window.open(waLink(`Hello Ngara Tech Hub, I need help from a person. Please review this conversation:\n\n${next.slice(-10).map((message) => `${message.role === "user" ? "Customer" : "Lulu"}: ${message.content}`).join("\n\n")}`), "_blank", "noopener,noreferrer");
       return;
     }
     if (loading) return;
@@ -102,7 +100,7 @@ export function AiCustomerSupportChat() {
       setInput("");
       setError("");
       handoverRequestedRef.current = true;
-      window.open(waLink(`Hello Ngara Tech Hub, Lulu could not resolve my issue. Please review this conversation:\\n\\n${next.slice(-10).map((message) => `${message.role === "user" ? "Customer" : "Lulu"}: ${message.content}`).join("\\n\\n")}`), "_blank", "noopener,noreferrer");
+      window.open(waLink(`Hello Ngara Tech Hub, Lulu could not resolve my issue. Please review this conversation:\n\n${next.slice(-10).map((message) => `${message.role === "user" ? "Customer" : "Lulu"}: ${message.content}`).join("\n\n")}`), "_blank", "noopener,noreferrer");
       return;
     }
     const next = [...messages, { role: "user" as const, content }];
