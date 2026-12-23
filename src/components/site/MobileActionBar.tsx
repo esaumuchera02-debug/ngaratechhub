@@ -15,7 +15,7 @@ const isPrintingRoute = (path: string) =>
 
 const isCheckoutRoute = (path: string) => path.startsWith("/checkout");
 
-const actionClass = "flex min-w-0 min-h-12 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-[10px] font-bold leading-tight transition-all duration-200 active:scale-[0.96] sm:text-[11px]";
+const actionClass = "flex min-w-0 min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-0.5 py-2 text-[10px] font-bold leading-none whitespace-nowrap transition-all duration-200 active:scale-[0.96]";
 const activeClass = "bg-primary/10 text-primary";
 
 /** Persistent self-service destinations for customer-facing mobile routes. */
@@ -38,7 +38,7 @@ export function MobileActionBar() {
       >
         <nav
           aria-label="Main navigation"
-          className="glass-tabbar pointer-events-auto grid w-full max-w-md grid-cols-5 gap-1 rounded-[1.4rem] border border-border/60 bg-background/90 p-1.5 shadow-[0_12px_40px_-16px_rgba(0,0,0,.35)] backdrop-blur-xl"
+          className="glass-tabbar pointer-events-auto grid w-full max-w-md grid-cols-5 items-stretch gap-1 rounded-[1.25rem] border border-border/60 bg-background/90 p-1.5 shadow-[0_12px_40px_-16px_rgba(0,0,0,.35)] backdrop-blur-xl"
         >
           <Link to="/" aria-current={homeActive ? "page" : undefined} data-active={homeActive}
             className={actionClass + " " + (homeActive ? activeClass : "text-muted-foreground hover:text-primary")}>
