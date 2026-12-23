@@ -47,7 +47,7 @@ export const getNgaraWrapped2026 = createServerFn({ method: "GET" })
         .order("verified_at", { ascending: false }).limit(1).maybeSingle();
       if (verified?.phone) { try { phone = normalizeKenyanPhone(verified.phone); } catch { phone = null; } }
     }
-    if (!email && !phone) throw new Error("Verify your email address or mobile number before opening your personal recap.");
+    if (!email && !phone) return { year: 2026, brand: "Ngara Tech Hub", verificationRequired: true as const, email: user.email ?? null };
 
     const shopQuery = supabaseAdmin.from("orders")
       .select("id,status,amount_kes,items,created_at")
