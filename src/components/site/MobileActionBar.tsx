@@ -1,5 +1,5 @@
 import { OpenStatus } from "./OpenStatus";
-import { Home, Printer, ShoppingBag, ShoppingCart, UserRound, Sparkles } from "lucide-react";
+import { Home, Printer, ShoppingBag, ShoppingCart, UserRound } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { waLink } from "@/lib/business";
 import { WhatsAppIcon } from "./WhatsAppIcon";
