@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Download, Share2, Sparkles, Trophy } from "lucide-react";
+import { ArrowLeft, ArrowRight, Download, Share2, Trophy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getNgaraWrapped2026 } from "@/lib/wrapped.functions";
 
@@ -15,10 +15,43 @@ export const Route = createFileRoute("/wrapped")({
   component: NgaraWrappedPage,
 });
 
-function downloadCard(orders: number, prints: number, pages: number) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061b2d"/><stop offset=".55" stop-color="#075985"/><stop offset="1" stop-color="#0ea5e9"/></linearGradient></defs><rect width="1080" height="1350" rx="64" fill="url(#g)"/><circle cx="900" cy="220" r="230" fill="#fff" opacity=".12"/><circle cx="170" cy="1120" r="270" fill="#7dd3fc" opacity=".18"/><g fill="#fff" font-family="Arial,sans-serif"><text x="88" y="160" font-size="42" font-weight="700" letter-spacing="8">2026 RECAP</text><text x="88" y="350" font-size="92" font-weight="800">NGARA TECH HUB</text><text x="88" y="470" font-size="54">YOUR YEAR, YOUR IMPACT.</text><text x="88" y="700" font-size="150" font-weight="800">${orders.toLocaleString("en-KE")}</text><text x="96" y="770" font-size="42">ORDERS &amp; PRINT JOBS</text><text x="88" y="980" font-size="130" font-weight="800">${prints.toLocaleString("en-KE")}</text><text x="96" y="1045" font-size="42">PRINT JOBS</text><text x="88" y="1200" font-size="110" font-weight="800">${pages.toLocaleString("en-KE")}</text><text x="96" y="1260" font-size="36">PAGES &amp; COPIES · #NgaraWrapped2026</text></g></svg>`;
-  const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
-  const a = document.createElement("a"); a.href = url; a.download = "ngara-tech-hub-wrapped-2026.svg"; a.click(); URL.revokeObjectURL(url);
+type Personal = {
+  orders: number; shopOrders: number; printJobs: number; pages: number; spentKes: number;
+  favouriteService: string | null; busiestMonth: string | null;
+};
+
+const fmt = (n: number) => n.toLocaleString("en-KE");
+const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+
+function personaFor(p: Personal) {
+  if (p.orders === 0) return { name: "The Fresh Start", line: "Your story with us is just getting going." };
+  if (p.pages >= 500) return { name: "The Page Machine", line: "When there is paper to move, you move it." };
+  if (p.orders >= 10) return { name: "The Regular", line: "We probably know your order before you say it." };
+  if (p.printJobs > p.shopOrders) return { name: "The Print Pro", line: "Your ideas look best on paper." };
+  if (p.shopOrders > p.printJobs) return { name: "The Gear Collector", line: "Your phone has never been better equipped." };
+  return { name: "The All-Rounder", line: "Prints and accessories, you do both." };
+}
+
+function downloadCard(p: Personal) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1080; canvas.height = 1920;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const text = (value: string, y: number, size: number, color = "#000") => {
+    ctx.fillStyle = color; ctx.font = `800 ${size}px Manrope, sans-serif`; ctx.fillText(value, 110, y, 860);
+  };
+  ctx.fillStyle = "#4AB1EC"; ctx.fillRect(0, 0, 1080, 1920);
+  ctx.fillStyle = "#000"; ctx.fillRect(84, 224, 940, 1500);
+  ctx.fillStyle = "#fff"; ctx.fillRect(56, 196, 940, 1500);
+  text("NgarA Tech HuB.", 310, 56);
+  text("WRAPPED 2026", 375, 34, "#1677a8");
+  text(personaFor(p).name, 530, 84);
+  const rows: Array<[string, string]> = [["ORDERS & PRINT JOBS", fmt(p.orders)], ["PAGES & COPIES", fmt(p.pages)],
+    ["TOP PRINT SERVICE", p.favouriteService ?? "Still to discover"], ["BUSIEST MONTH", p.busiestMonth ?? "Still to come"]];
+  rows.forEach(([label, value], i) => { text(label, 700 + i * 210, 32, "#666"); text(value, 800 + i * 210, 84); });
+  text("Accessories and Prints \u00b7 Ngara, Nairobi", 1640, 36, "#1677a8");
+  const a = document.createElement("a");
+  a.href = canvas.toDataURL("image/png"); a.download = "ngara-tech-hub-wrapped-2026.png"; a.click();
 }
 
 function NgaraWrappedPage() {
@@ -44,20 +77,64 @@ function NgaraWrappedVerificationPrompt({ email }: { email: string | null }) {
 function NgaraWrappedStories({ data }: { data: any }) {
   const [index, setIndex] = useState(0);
   const [businessView, setBusinessView] = useState(false);
-  const p = data.personal;
+  const p: Personal = data.personal;
+  const persona = personaFor(p);
   const stories = useMemo(() => [
-    { eyebrow:"YOUR 2026, REWOUND",title:"You made things happen.",value:p.orders.toLocaleString("en-KE"),label:"orders and print jobs",note:"Every order was another task moved forward.",accent:"from-sky-300 to-cyan-400" },
-    { eyebrow:"PAPER POWER",title:"That is a lot of pages.",value:p.pages.toLocaleString("en-KE"),label:"pages and copies counted",note:"Based on available order specifications.",accent:"from-blue-300 to-sky-500" },
-    { eyebrow:"YOUR PRINT STORY",title:p.printJobs ? "You got it in print." : "Your next print job awaits.",value:p.printJobs.toLocaleString("en-KE"),label:"print jobs recorded",note:"A look back at your document and print activity.",accent:"from-cyan-200 to-teal-400" },
-    { eyebrow:"THANK YOU",title:"We were glad to be part of your year.",value:"NGARA",label:"Tech Hub · Ngara",note:"Thank you for trusting us with your work in 2026.",accent:"from-sky-200 to-blue-400" },
-  ],[p]);
-  const current=stories[index], b=data.business;
-  const share=async()=>{const text=`My Ngara Tech Hub Wrapped 2026: ${p.orders} orders/print jobs, ${p.pages.toLocaleString("en-KE")} pages/copies. #NgaraWrapped2026`;if(navigator.share)await navigator.share({title:"My Ngara Tech Hub Wrapped 2026",text,url:window.location.href});else if(navigator.clipboard)await navigator.clipboard.writeText(text+" "+window.location.href);};
-  return <main className="min-h-[calc(100svh-5rem)] bg-[#061522] px-4 py-8 text-white md:px-8"><style>{`@keyframes wrapped-enter{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}.wrapped-story{animation:wrapped-enter .36s ease-out both}@media(prefers-reduced-motion:reduce){.wrapped-story{animation:none}}`}</style><div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+    { tone: "bg-black text-white", eyebrow: "Your 2026, wrapped", title: "You made things happen.", value: "", note: "Tap to see your year with us." },
+    { tone: "bg-[#4AB1EC] text-black", eyebrow: "Orders and print jobs", title: p.orders ? "You came through" : "Your first order awaits.", value: fmt(p.orders), note: `${plural(p.orders, "time", "times")} this year.` },
+    ...(p.pages ? [{ tone: "bg-white text-black", eyebrow: "Paper power", title: "Off the printer:", value: fmt(p.pages), note: `${plural(p.pages, "page or copy", "pages and copies")}, based on your order details.` }] : []),
+    ...(p.favouriteService ? [{ tone: "bg-black text-white", eyebrow: "Your go-to print service", title: p.favouriteService, value: "", note: "The one you came back for." }] : []),
+    ...(p.busiestMonth ? [{ tone: "bg-[#4AB1EC] text-black", eyebrow: "Your busiest month", title: p.busiestMonth, value: "", note: "You kept us on our toes." }] : []),
+    { tone: "bg-white text-black", eyebrow: "Your persona", title: persona.name, value: "", note: persona.line },
+  ], [p, persona.name, persona.line]);
+  const total = stories.length + 1;
+  const current = stories[index] ?? stories[0]!;
+  const last = index === total - 1;
+  const b = data.business;
+  const go = (step: number) => setIndex(i => Math.min(total - 1, Math.max(0, i + step)));
+  const share = async () => {
+    const text = `My Ngara Tech Hub Wrapped 2026: I'm ${persona.name}, with ${p.orders} ${plural(p.orders, "order", "orders")}. #NgaraWrapped2026`;
+    const url = window.location.origin;
+    try {
+      if (navigator.share) await navigator.share({ title: "My Ngara Tech Hub Wrapped 2026", text, url });
+      else await navigator.clipboard.writeText(`${text} ${url}`);
+    } catch { /* the visitor closed the share sheet */ }
+  };
+  return <main className="min-h-[calc(100svh-5rem)] bg-neutral-950 px-4 py-8 text-white md:px-8"><style>{`@keyframes wrapped-enter{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}.wrapped-story{animation:wrapped-enter .36s ease-out both}@media(prefers-reduced-motion:reduce){.wrapped-story{animation:none}}`}</style><div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
     <header className="flex flex-wrap items-center justify-between gap-3"><a href="/" className="inline-flex items-center gap-2 text-sm text-white/70 hover:text-white"><ArrowLeft className="h-4 w-4"/> Ngara Tech Hub</a><div className="text-xs font-bold tracking-[.22em] text-sky-300">NGARA WRAPPED · 2026</div>{data.isAdmin&&<button onClick={()=>setBusinessView(v=>!v)} className="rounded-full border border-white/20 px-4 py-2 text-sm">{businessView?"My personal recap":"Business owner recap"}</button>}</header>
-    {businessView&&b?<section className="grid gap-5 md:grid-cols-[.8fr_1.2fr]"><div className="rounded-3xl bg-gradient-to-br from-sky-700 via-blue-900 to-slate-950 p-7 md:p-10"><Trophy className="mb-8 h-9 w-9 text-sky-200"/><p className="text-sm font-bold tracking-[.2em] text-sky-200">PRIVATE OWNER RECAP</p><h1 className="mt-4 text-4xl font-black md:text-6xl">Your year at Ngara Tech Hub.</h1><p className="mt-4 text-white/70">Aggregated, verified business activity for 2026.</p></div><div className="grid grid-cols-2 gap-3">{[["Orders & jobs",b.orders],["Shop orders",b.shopOrders],["Print jobs",b.printJobs],["Pages & copies",b.pages.toLocaleString("en-KE")],["Collected (KES)",b.collectedKes.toLocaleString("en-KE")],["Unique customers",b.customers]].map(([label,value])=><div key={String(label)} className="rounded-3xl border border-white/10 bg-white/[.06] p-5"><p className="text-sm text-white/60">{label}</p><p className="mt-3 text-3xl font-black md:text-4xl">{value}</p></div>)}<div className="col-span-2 rounded-3xl border border-white/10 bg-white/[.06] p-5"><p className="mb-4 text-sm text-white/60">Monthly order activity</p><div className="flex h-40 items-end gap-2">{b.monthly.map(([month,count]:[string,number])=><div key={month} className="flex min-w-0 flex-1 flex-col items-center gap-2"><div className="w-full rounded-t-lg bg-gradient-to-t from-sky-700 to-cyan-300" style={{height:`${Math.max(8,count/Math.max(1,...b.monthly.map((x:any)=>x[1]))*112)}px`}}/><span className="text-[10px] text-white/60">{month}</span></div>)}</div><p className="mt-3 text-sm text-sky-200">Busiest month: {b.busiestMonth??"No activity recorded"}</p>{b.dataNote&&<p className="mt-2 text-xs text-amber-200">{b.dataNote}</p>}</div></div></section>:<div className="grid gap-5 lg:grid-cols-[1fr_320px]">
-      <section className="relative flex min-h-[590px] flex-col justify-between overflow-hidden rounded-[2rem] border border-sky-200/10 bg-gradient-to-br from-[#0b4266] via-[#092b46] to-[#061522] p-7 shadow-2xl md:min-h-[680px] md:p-12"><div className="pointer-events-none absolute -right-20 -top-24 h-80 w-80 rounded-full bg-sky-400/20 blur-3xl"/><div className="relative flex items-center justify-between gap-3"><div className="flex flex-1 gap-1.5">{stories.map((s,i)=><span key={s.eyebrow} className="h-1.5 flex-1 rounded-full bg-white/15"><span className={`block h-full rounded-full ${i<=index?"bg-sky-200":"bg-transparent"}`}/></span>)}</div><span className="ml-3 text-xs text-white/50">{index+1}/{stories.length}</span></div><div key={index} className="wrapped-story relative py-12"><p className="text-xs font-bold tracking-[.24em] text-sky-200">{current.eyebrow}</p><h1 className="mt-6 max-w-3xl text-4xl font-black leading-[1.02] tracking-tight md:text-6xl">{current.title}</h1><div className={`mt-12 inline-block bg-gradient-to-r ${current.accent} bg-clip-text text-7xl font-black tracking-tight text-transparent md:text-9xl`}>{current.value}</div><p className="mt-3 text-lg font-semibold">{current.label}</p><p className="mt-4 max-w-xl text-sm leading-6 text-white/55">{current.note}</p></div><div className="relative flex items-center justify-between gap-3"><button onClick={()=>setIndex(i=>Math.max(0,i-1))} disabled={index===0} className="inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-sm disabled:opacity-30"><ArrowLeft className="h-4 w-4"/> Back</button><button onClick={()=>setIndex(i=>Math.min(stories.length-1,i+1))} disabled={index===stories.length-1} className="inline-flex items-center gap-2 rounded-full bg-sky-100 px-5 py-3 text-sm font-bold text-slate-950 disabled:opacity-30">Next <ArrowRight className="h-4 w-4"/></button></div></section>
-      <aside className="flex flex-col gap-3"><div className="rounded-3xl border border-white/10 bg-white/[.05] p-6"><Sparkles className="h-6 w-6 text-sky-300"/><h2 className="mt-4 text-xl font-bold">Your year at a glance</h2><div className="mt-5 space-y-4">{[["Orders & jobs",p.orders],["Shop orders",p.shopOrders],["Print jobs",p.printJobs],["Pages & copies",p.pages.toLocaleString("en-KE")],["Recorded spend",`KES ${p.spentKes.toLocaleString("en-KE")}`]].map(([label,value])=><div key={String(label)} className="flex items-center justify-between gap-3 border-b border-white/10 pb-3 text-sm"><span className="text-white/55">{label}</span><strong>{value}</strong></div>)}</div></div><div className="rounded-3xl border border-white/10 bg-white/[.05] p-6"><h2 className="font-bold">Share your recap</h2><p className="mt-2 text-sm text-white/55">Your share card includes your order, print-job and page totals. Spending details stay private.</p><button onClick={share} className="mt-5 flex w-full items-center justify-center gap-2 rounded-full bg-sky-100 px-4 py-3 text-sm font-bold text-slate-950"><Share2 className="h-4 w-4"/> Share recap</button><button onClick={()=>downloadCard(p.orders,p.printJobs,p.pages)} className="mt-2 flex w-full items-center justify-center gap-2 rounded-full border border-white/20 px-4 py-3 text-sm"><Download className="h-4 w-4"/> Download share card</button></div></aside>
+    {businessView&&b?<section className="grid gap-5 md:grid-cols-[.8fr_1.2fr]"><div className="rounded-3xl bg-gradient-to-br from-sky-700 via-blue-900 to-slate-950 p-7 md:p-10"><Trophy className="mb-8 h-9 w-9 text-sky-200"/><p className="text-sm font-bold tracking-[.2em] text-sky-200">PRIVATE OWNER RECAP</p><h1 className="mt-4 text-4xl font-black md:text-6xl">Your year at Ngara Tech Hub.</h1><p className="mt-4 text-white/70">Aggregated, verified business activity for 2026.</p></div><div className="grid grid-cols-2 gap-3">{[["Orders & jobs",b.orders],["Shop orders",b.shopOrders],["Print jobs",b.printJobs],["Pages & copies",b.pages.toLocaleString("en-KE")],["Collected (KES)",b.collectedKes.toLocaleString("en-KE")],["Unique customers",b.customers]].map(([label,value])=><div key={String(label)} className="rounded-3xl border border-white/10 bg-white/[.06] p-5"><p className="text-sm text-white/60">{label}</p><p className="mt-3 text-3xl font-black md:text-4xl">{value}</p></div>)}<div className="col-span-2 rounded-3xl border border-white/10 bg-white/[.06] p-5"><p className="mb-4 text-sm text-white/60">Monthly order activity</p><div className="flex h-40 items-end gap-2">{b.monthly.map(([month,count]:[string,number])=><div key={month} className="flex min-w-0 flex-1 flex-col items-center gap-2"><div className="w-full rounded-t-lg bg-gradient-to-t from-sky-700 to-cyan-300" style={{height:`${Math.max(8,count/Math.max(1,...b.monthly.map((x:any)=>x[1]))*112)}px`}}/><span className="text-[10px] text-white/60">{month}</span></div>)}</div><p className="mt-3 text-sm text-sky-200">Busiest month: {b.busiestMonth??"No activity recorded"}</p>{b.dataNote&&<p className="mt-2 text-xs text-amber-200">{b.dataNote}</p>}</div></div></section>:<div className="mx-auto w-full max-w-md">
+      <section
+        aria-roledescription="carousel" aria-label="Your 2026 recap" tabIndex={0}
+        onKeyDown={e => { if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); }}
+        onClick={e => { if ((e.target as HTMLElement).closest("button")) return; const r = e.currentTarget.getBoundingClientRect(); go(e.clientX - r.left < r.width * 0.3 ? -1 : 1); }}
+        className={`relative flex min-h-[560px] select-none flex-col overflow-hidden rounded-[2rem] p-7 ${last ? "bg-[#4AB1EC] text-black" : current.tone}`}>
+        <span aria-hidden className="pointer-events-none absolute -right-24 -top-20 h-64 w-64 rounded-full border-[44px] border-[#4AB1EC]/40" />
+        <span aria-hidden className="pointer-events-none absolute -bottom-24 -left-24 h-56 w-56 rounded-full bg-current opacity-10" />
+        <div className="relative flex gap-1.5">{Array.from({ length: total }, (_, i) => <span key={i} className={`h-1 flex-1 rounded-full bg-current ${i <= index ? "" : "opacity-25"}`} />)}</div>
+        <p className="relative mt-5 text-sm font-extrabold">NgarA Tech HuB. <span className="font-semibold opacity-60">Wrapped 2026</span></p>
+        <div key={index} aria-live="polite" className="wrapped-story relative flex flex-1 flex-col justify-center py-8">
+          {last ? <div className="rounded-3xl bg-white p-6 text-black shadow-[10px_10px_0_#000]">
+            <p className="text-xs font-bold uppercase tracking-widest text-neutral-500">Your year</p>
+            <h2 className="mt-2 text-3xl font-black">{persona.name}</h2>
+            <dl className="mt-5 grid grid-cols-2 gap-4">{[["Orders & jobs", fmt(p.orders)], ["Pages & copies", fmt(p.pages)], ["Shop orders", fmt(p.shopOrders)], ["Print jobs", fmt(p.printJobs)]].map(([label, value]) => <div key={label}><dt className="text-xs text-neutral-500">{label}</dt><dd className="text-2xl font-black">{value}</dd></div>)}</dl>
+            <p className="mt-5 border-t pt-3 text-xs text-neutral-500">Only you can see this: recorded spend KES {fmt(p.spentKes)}</p>
+          </div> : <>
+            <p className="text-xs font-bold uppercase tracking-[.2em] opacity-70">{current.eyebrow}</p>
+            <h1 className="mt-4 text-4xl font-black leading-tight tracking-tight">{current.title}</h1>
+            {current.value && <p className="mt-4 break-words text-8xl font-black tracking-tighter">{current.value}</p>}
+            <p className="mt-4 text-lg">{current.note}</p>
+          </>}
+        </div>
+        <div className="relative flex items-center justify-between gap-3">
+          <button type="button" onClick={() => go(-1)} disabled={index === 0} aria-label="Previous" className="rounded-full border border-current p-3 disabled:opacity-30"><ArrowLeft className="h-4 w-4" /></button>
+          {last && <button type="button" onClick={() => setIndex(0)} className="text-sm font-bold underline underline-offset-4">Replay</button>}
+          <button type="button" onClick={() => go(1)} disabled={last} aria-label="Next" className="rounded-full border border-current p-3 disabled:opacity-30"><ArrowRight className="h-4 w-4" /></button>
+        </div>
+      </section>
+      {last && <div className="mt-4 grid grid-cols-2 gap-3">
+        <button type="button" onClick={share} className="flex items-center justify-center gap-2 rounded-full bg-[#4AB1EC] px-4 py-3 text-sm font-bold text-black"><Share2 className="h-4 w-4" /> Share</button>
+        <button type="button" onClick={() => downloadCard(p)} className="flex items-center justify-center gap-2 rounded-full border border-white/30 px-4 py-3 text-sm font-bold"><Download className="h-4 w-4" /> Save card</button>
+      </div>}
     </div>}
     <footer className="text-center text-xs text-white/35">Only your verified account can see your personal recap. Business-wide analytics are restricted to authorised administrators. Figures use available records dated within 2026 and update as new activity is recorded.</footer>
   </div></main>;

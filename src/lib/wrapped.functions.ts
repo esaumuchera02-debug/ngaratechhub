@@ -72,7 +72,13 @@ export const getNgaraWrapped2026 = createServerFn({ method: "GET" })
     if (shopError || printResult.error) throw new Error("Your 2026 Ngara order history is temporarily unavailable. Please try again.");
     const orders = [...new Map(shopResults.flatMap(result => result.data ?? []).map(row => [row.id, row] as const)).values()];
     const prints = printResult.data ?? [];
+    const monthCounts = new Map<string, number>();
+    for (const row of [...orders, ...prints]) {
+      const month = new Intl.DateTimeFormat("en", { month: "long", timeZone: "Africa/Nairobi" }).format(new Date(row.created_at));
+      monthCounts.set(month, (monthCounts.get(month) ?? 0) + 1);
+    }
     const personal = {
+      busiestMonth: [...monthCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
       orders: orders.length + prints.length,
       shopOrders: orders.length,
       printJobs: prints.length,
@@ -82,7 +88,7 @@ export const getNgaraWrapped2026 = createServerFn({ method: "GET" })
         const key = String(row.service ?? "Printing");
         map.set(key, (map.get(key) ?? 0) + 1);
         return map;
-      }, new Map<string, number>()).entries()],
+      }, new Map<string, number>()).entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
       latestOrderAt: [...orders, ...prints].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())[0]?.created_at ?? null,
     };
     const { data: adminResult, error: roleError } = await context.supabase.rpc("has_role", {
