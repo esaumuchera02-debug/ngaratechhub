@@ -23,7 +23,7 @@ const jsonLd = {
   name: "Bulk Printing Services in Ngara, Nairobi",
   serviceType: "Bulk printing",
   description:
-    "Bulk printing in Ngara, Nairobi — high-volume document printing in black & white or colour for students, offices, NGOs and businesses.",
+    "Bulk document printing in Ngara, Nairobi for tender submissions, procurement packs, business records, reports, manuals, schools, NGOs and offices. Choose black & white or colour and request a quote.",
   areaServed: [
     { "@type": "Place", name: "Ngara, Nairobi" },
     { "@type": "City", name: "Nairobi" },
@@ -36,8 +36,8 @@ export const Route = createFileRoute("/services/bulk-printing-ngara")({
   head: () => ({
     ...pageHead(
       PATH,
-      "Bulk Printing Services in Ngara, Nairobi | Ngara Tech Hub",
-      "Bulk printing in Ngara, Nairobi. High-volume document printing in black & white or colour for students, offices and businesses. Request a quotation on WhatsApp.",
+      "Bulk Printing & Tender Document Printing in Nairobi | Ngara Tech Hub",
+      "Need bulk printing in Nairobi? Print tender documents, procurement packs, reports, manuals and office records in Ngara. Black & white or colour. Request a quote.",
       pexelsShare(357514),
     ),
     scripts: [{ type: "application/ld+json", children: JSON.stringify(jsonLd) }],
@@ -55,9 +55,9 @@ const INCLUDED = [
 ];
 
 const AUDIENCES = [
-  { title: "University & college students", text: "Bulk printing and photocopying for notes, assignments, projects and revision materials, with pricing based on quantity and specifications.", img: audStudents, alt: "University students studying together with printed notes" },
+  { title: "University & college students", text: "Bulk printing for tender packs, procurement submissions, reports, proposals, manuals and other institutional documents. Share the required sets and deadline for a confirmed quote.", img: audStudents, alt: "University students studying together with printed notes" },
   { title: "Businesses & offices", text: "Bulk document printing and photocopying in Nairobi for reports, manuals, forms and day-to-day office paperwork.", img: audOffice, alt: "Colleagues reviewing printed office documents" },
-  { title: "Corporate clients & NGOs", text: "High-volume printing and photocopying for trainings, events and programmes, in black & white or colour.", img: audCorporate, alt: "Printed contract being reviewed and signed" },
+  { title: "Corporate clients & NGOs", text: "Bulk printing for NGO programmes, training materials, project reports, procurement packs and organisational records in black & white or colour.", img: audCorporate, alt: "Printed contract being reviewed and signed" },
   { title: "The general public", text: "Anyone in Ngara and the surrounding areas with a big printing or photocopying job — walk in or send your file on WhatsApp.", img: audPublic, alt: "Customer paying at a shop counter" },
 ];
 
@@ -66,9 +66,9 @@ function BulkPrintingPage() {
     <>
       <section className="relative isolate overflow-hidden border-b border-border bg-gradient-to-br from-surface via-background to-brand/5"><div className="container-site relative grid gap-10 py-14 md:grid-cols-[minmax(0,1.1fr)_minmax(280px,0.9fr)] md:items-center md:py-24">
         <div className="max-w-2xl"><p className="eyebrow">NGARA TECH HUB · PRINT STUDIO · NAIROBI</p>
-        <h1 className="display mt-3 max-w-3xl text-4xl leading-[1.05] md:text-6xl">Bulk printing that works as hard as your project.</h1>
+        <h1 className="display mt-3 max-w-3xl text-4xl leading-[1.05] md:text-6xl">Bulk Document Printing for Tenders, Offices & Institutions</h1>
         <p className="mt-6 max-w-2xl text-base leading-7 text-muted-foreground md:text-lg">
-          Need a large document run? Ngara Tech Hub offers bulk printing in Ngara, Nairobi — high-volume document printing in black &amp; white or colour. We confirm specifications, pricing and turnaround before production.
+          Need bulk printing in Nairobi? Ngara Tech Hub prints tender submissions, procurement packs, business reports, training manuals, school materials and office documents from digital files. Choose black &amp; white or colour, single- or double-sided output, then confirm your page count, number of sets and finishing before production.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button asChild size="lg">

@@ -6,14 +6,17 @@ export type ServiceFaq = { q: string; a: string };
 const specific: Record<string, ServiceFaq[]> = {
   "Bulk Printing": [
     { q: "What is the minimum for bulk printing in Ngara?", a: "Bulk printing starts at 200 total pages. Combine pages across multiple documents and copies in the bulk calculator." },
+    { q: "Can you print tender documents and procurement submissions?", a: "Yes. We can quote for tender packs, bid documents, procurement schedules, supporting reports and institutional submissions from your supplied digital files. Share the page count, number of sets, colour, sides, binding and deadline. We confirm the price and production timing before printing. You remain responsible for checking tender requirements and submitting the completed documents." },
     { q: "How much does bulk printing cost?", a: "Rates depend on volume, colour and single- or double-sided printing. Use the calculator for an estimate; we confirm the final price before printing." },
   ],
   "Bulk Photocopying": [
     { q: "What is the minimum for bulk photocopying?", a: "Bulk photocopying starts at 200 total pages. You can combine multiple documents and copies in the calculator." },
+    { q: "Can you photocopy tender documents, registers and procurement files?", a: "Yes. Bring paper originals for bulk copying of tender packs, procurement records, registers, contracts, reports and other office documents. Tell us the page count, number of sets, colour and sides so we can confirm the quotation." },
     { q: "Can I photocopy in colour or double-sided?", a: "Yes. Choose black & white or colour and single- or double-sided options in the calculator." },
   ],
   "Bulk Scanning": [
-    { q: "What is the minimum bulk scanning quantity?", a: "Bulk scanning starts at 200 pages. We can scan documents, photos, books, registers and records." },
+    { q: "What is the minimum bulk scanning quantity?", a: "Bulk scanning starts at 200 pages. We can scan tender files, procurement records, documents, photos, books, registers and archives." },
+    { q: "Can you digitise business and institutional archives?", a: "Yes. Ask about scanning contracts, financial records, employee files, registers, reports and older paper archives. Share the approximate volume and document condition so we can confirm handling and turnaround." },
     { q: "Which file formats can I receive?", a: "Choose searchable PDF, PDF or JPEG images in the order builder." },
   ],
   "Photocopying": [

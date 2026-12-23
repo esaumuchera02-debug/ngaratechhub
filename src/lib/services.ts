@@ -8,7 +8,7 @@ import {
 export type Service = { name: string; desc: string; icon: LucideIcon };
 
 export const PRINTING: Service[] = [
-  { name: "Bulk Printing & Photocopying", desc: "High-volume document printing and photocopying in black & white or colour — notes, assignments, reports, manuals and office documents with bulk rates based on quantity and specifications.", icon: Layers },
+  { name: "Bulk Printing & Photocopying", desc: "Bulk document printing from digital files and photocopying from paper originals in Ngara, Nairobi — tender submissions, procurement packs, office records, reports, training manuals, school materials and institutional documents.", icon: Layers },
   { name: "Document Printing", desc: "Crisp black & white and colour prints for school, office and personal documents.", icon: FileText },
   { name: "Photocopying", desc: "Quick, clean copies in single or bulk runs while you wait.", icon: Copy },
   { name: "Business Cards", desc: "Business cards printed on selected card-stock options, with design and finishing confirmed in your quotation.", icon: IdCard },

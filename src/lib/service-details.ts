@@ -114,7 +114,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   },
 
   "Bulk Printing": {
-    about: "High-volume printing for notes, assignments, past papers, reports, manuals and office documents — handled in one visit.",
+    about: "High-volume document printing from digital files for tender submissions, procurement packs, bid documents, business reports, contracts, training manuals, school materials and office records. Confirm page counts, number of sets, print options and finishing before production.",
     unit: "page", units: "pages",
     price: 2,
     options: [{ label: "Print colour", choices: [{ label: "Black & white", price: 4 }, { label: "Colour", price: 10 }] }, SIDES],
@@ -126,7 +126,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     binding: [{ label: "No binding", fee: 0 }, { label: "Tape binding", fee: TAPE_BINDING_FEE }, { label: "Stapled" }, { label: "Spiral binding" }],
   },
   "Bulk Photocopying": {
-    about: "High-volume photocopying for notes, past papers, handouts, forms and office documents — large runs handled in one visit. Priced the same as bulk printing.",
+    about: "High-volume photocopying from paper originals for tender submissions, procurement records, contracts, registers, reports, handouts, forms and office documents. Share the number of pages and sets so the final copying specification can be confirmed.",
     unit: "copy", units: "copies",
     price: 2,
     options: [{ label: "Copy colour", choices: [{ label: "Black & white", price: 4 }, { label: "Colour", price: 10 }] }, SIDES],
@@ -139,7 +139,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
   },
   "Bulk Scanning": {
     price: 5,
-    about: "High-volume scanning of files, records, registers, photos and ID documents into searchable PDFs or image files — large runs handled in one visit.",
+    about: "Bulk document scanning in Ngara, Nairobi for tender files, procurement records, business archives, contracts, registers, photographs, books and institutional records. Choose searchable PDF, PDF or JPEG output and confirm the scan size and page count.",
     unit: "page", units: "pages",
     options: [
       { label: "What to scan", choices: [{ label: "Documents & files" }, { label: "Photos & pictures" }, { label: "Books & registers" }, { label: "Records & archives" }] },
