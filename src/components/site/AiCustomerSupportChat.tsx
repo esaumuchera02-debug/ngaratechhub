@@ -104,8 +104,8 @@ export function AiCustomerSupportChat() {
       window.open(waLink(`Hello Ngara Tech Hub, Lulu could not resolve my issue. Please review this conversation:\n\n${next.slice(-10).map((message) => `${message.role === "user" ? "Customer" : "Lulu"}: ${message.content}`).join("\n\n")}`), "_blank", "noopener,noreferrer");
       return;
     }
-    const orderQuestion = /\\b(where is my order|track my order|order status|check my order|my order status|has my order|is my order ready|ready for collection|has it been dispatched|order payment status)\\b/i.test(content);
-    const trackingUrlText = content.match(/https?:\\/\\/[^\\s]+/i)?.[0]?.replace(/[),.!?]+$/, "");
+    const orderQuestion = /\b(where is my order|track my order|order status|check my order|my order status|has my order|is my order ready|ready for collection|has it been dispatched|order payment status)\b/i.test(content);
+    const trackingUrlText = content.match(/https?:\/\/[^\s]+/i)?.[0]?.replace(/[),.!?]+$/, "");
     if (orderQuestion || trackingUrlText) {
       if (loading) return;
       setMessages((current) => [...current, { role: "user", content }]);
@@ -120,22 +120,22 @@ export function AiCustomerSupportChat() {
           }
           const url = new URL(trackingUrlText);
           if (url.hostname !== "ngaratech.co.ke" && url.hostname !== "www.ngaratech.co.ke") throw new Error("Please use the secure tracking link from your Ngara Tech Hub confirmation email.");
-          const printMatch = url.pathname.match(/^\\/print\\/track\\/([^/]+)/);
-          const shopMatch = url.pathname.match(/^\\/track\\/([^/]+)/);
+          const printMatch = url.pathname.match(/^\/print\/track\/([^/]+)/);
+          const shopMatch = url.pathname.match(/^\/track\/([^/]+)/);
           if (printMatch?.[1]) {
             const order = await getPrintOrderStatus({ data: { token: decodeURIComponent(printMatch[1]) } });
             if (!order) throw new Error("I couldn't verify that tracking link. Please use the original link from your confirmation email.");
             const status = order.print_status.replace(/_/g, " ");
-            const quote = order.quote_kes === null ? "" : "\\nQuoted amount: KES " + Number(order.quote_kes).toLocaleString("en-KE");
-            const deposit = Number(order.deposit_kes) > 0 ? "\\nDeposit recorded: KES " + Number(order.deposit_kes).toLocaleString("en-KE") : "";
-            setMessages((current) => [...current, { role: "assistant", content: "Here’s the latest update for print order " + order.print_reference + ":\\n\\n• Service: " + order.service + "\\n• Status: " + status + quote + deposit + "\\n\\nThis is the latest status recorded in our order system." }]);
+            const quote = order.quote_kes === null ? "" : "\nQuoted amount: KES " + Number(order.quote_kes).toLocaleString("en-KE");
+            const deposit = Number(order.deposit_kes) > 0 ? "\nDeposit recorded: KES " + Number(order.deposit_kes).toLocaleString("en-KE") : "";
+            setMessages((current) => [...current, { role: "assistant", content: "Here’s the latest update for print order " + order.print_reference + ":\n\n• Service: " + order.service + "\n• Status: " + status + quote + deposit + "\n\nThis is the latest status recorded in our order system." }]);
           } else if (shopMatch?.[1]) {
             const order = await getGuestShopOrderStatus({ data: { token: decodeURIComponent(shopMatch[1]) } });
             if (!order) throw new Error("I couldn't verify that tracking link. Please use the original link from your confirmation email.");
             const payment = order.paymentStatus === "success" ? "confirmed" : order.paymentStatus === "failed" ? "not completed" : "awaiting confirmation";
             const fulfilment = order.fulfilmentMethod === "delivery" ? "delivery" : "collection";
-            const receipt = order.receiptNumber ? "\\nM-PESA receipt: " + order.receiptNumber : "";
-            setMessages((current) => [...current, { role: "assistant", content: "Here’s the latest update for order " + order.reference + ":\\n\\n• Order status: " + order.status.replace(/_/g, " ") + "\\n• Payment: " + payment + "\\n• Total: KES " + Number(order.amountKes).toLocaleString("en-KE") + "\\n• Fulfilment: " + fulfilment + receipt + "\\n\\nThis is the latest status recorded in our order system." }]);
+            const receipt = order.receiptNumber ? "\nM-PESA receipt: " + order.receiptNumber : "";
+            setMessages((current) => [...current, { role: "assistant", content: "Here’s the latest update for order " + order.reference + ":\n\n• Order status: " + order.status.replace(/_/g, " ") + "\n• Payment: " + payment + "\n• Total: KES " + Number(order.amountKes).toLocaleString("en-KE") + "\n• Fulfilment: " + fulfilment + receipt + "\n\nThis is the latest status recorded in our order system." }]);
           } else {
             throw new Error("That doesn't look like a Ngara Tech Hub tracking link. Please paste the full link from your order confirmation email.");
           }
