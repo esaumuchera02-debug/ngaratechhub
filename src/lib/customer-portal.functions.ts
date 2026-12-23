@@ -144,16 +144,31 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
       : { data: [] as Array<{id:string;name:string;price:number|null;in_stock:boolean;active:boolean}> };
     const currentProductById = new Map((currentProducts ?? []).map((product) => [product.id, product]));
 
-    const orders = await Promise.all((shopOrders ?? []).map(async (order) => {
-      const { createDocumentUrl } = await import("@/lib/documents/order-pdf.server");
-      const { data: payments, error: paymentError } = await supabaseAdmin.from("mpesa_payments")
-        .select("id,mpesa_receipt_number")
-        .eq("order_id", order.id)
-        .eq("status", "success")
-        .not("mpesa_receipt_number", "is", null)
-        .order("created_at", { ascending: false })
-        .limit(10);
-      if (paymentError) console.error("[CUSTOMER PORTAL] Receipt lookup failed", { orderId: order.id, code: paymentError.code });
+    // Fetch receipts for the whole page in one request instead of one query per order.
+    const orderIds = (shopOrders ?? []).map((order) => order.id);
+    const [paymentsResult, { createDocumentUrl }] = await Promise.all([
+      orderIds.length
+        ? supabaseAdmin.from("mpesa_payments")
+            .select("id,order_id,mpesa_receipt_number")
+            .in("order_id", orderIds)
+            .eq("status", "success")
+            .not("mpesa_receipt_number", "is", null)
+            .order("created_at", { ascending: false })
+        : Promise.resolve({ data: [], error: null }),
+      import("@/lib/documents/order-pdf.server"),
+    ]);
+    if (paymentsResult.error) {
+      console.error("[CUSTOMER PORTAL] Receipt lookup failed", { code: paymentsResult.error.code });
+    }
+    const receiptsByOrder = new Map<string, Array<{ id: string; mpesa_receipt_number: string | null }>>();
+    for (const payment of paymentsResult.data ?? []) {
+      const existing = receiptsByOrder.get(payment.order_id) ?? [];
+      if (existing.length < 10) existing.push(payment);
+      receiptsByOrder.set(payment.order_id, existing);
+    }
+
+    const orders = (shopOrders ?? []).map((order) => {
+      const payments = receiptsByOrder.get(order.id) ?? [];
       return {
         id: order.id,
         reference: order.id.slice(0, 8).toUpperCase(),
@@ -179,14 +194,14 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
         fulfilmentMethod: order.fulfilment_method,
         createdAt: order.created_at,
         invoiceUrl: createDocumentUrl({ type: "invoice", orderId: order.id }),
-        receiptUrls: (payments ?? []).map((payment) => ({
+        receiptUrls: payments.map((payment) => ({
           receipt: payment.mpesa_receipt_number,
           url: createDocumentUrl({ type: "receipt", orderId: order.id, paymentId: payment.id }),
         })),
       };
-    }));
+    });
 
-    const jobs = await Promise.all((printOrders ?? []).map(async (job) => {
+    const jobs = (printOrders ?? []).map((job) => {
       const storedAttachments = job.attachments;
       const rawAttachments = Array.isArray(storedAttachments) ? storedAttachments as Array<{path?: string;name?: string;size?: number;type?: string}> : [];
       const attachments = rawAttachments.slice(0, 5).flatMap((file) => {
@@ -205,7 +220,7 @@ export const getCustomerPortalData = createServerFn({ method: "GET" })
         updatedAt: job.print_updated_at,
         attachments: attachments.filter((file): file is NonNullable<typeof file> => Boolean(file)),
       };
-    }));
+    });
 
     return { email: verifiedEmail, phone, orders, printJobs: jobs, loyalty };
   });
