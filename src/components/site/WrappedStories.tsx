@@ -122,22 +122,31 @@ const valueSize = (value: string, big: number) => (value.length > 14 ? big * 0.4
 
 function Intro({ slide, theme, year }: { slide: Extract<StorySlide, { kind: "intro" }>; theme: WrappedTheme; year: number }) {
   return (
-      <div className="absolute inset-0 text-white" style={{ background: theme.deep }}>
-        <Watermark text={theme.brand.split(" ")[0]!} />
-        <div className="absolute inset-x-7 top-[126px] bottom-[126px] flex items-center justify-center">
-          <div className="wr-editorial-frame relative flex h-full w-full flex-col items-center justify-center px-6 py-7 text-center">
-            <span className="wr-rise rounded-full border border-white/35 px-4 py-2 text-[11px] font-extrabold tracking-[.2em]">{year} · WRAPPED</span>
-            <p className="wr-rise mt-7 text-lg font-semibold leading-snug sm:text-xl">{slide.kicker}</p>
-            <h1 className="wr-rise mt-4 max-w-full break-words text-[clamp(2.8rem,13vw,3.75rem)] font-semibold leading-[.96] tracking-tight">{slide.title}</h1>
-            <div aria-hidden className="wr-rise mt-7 flex h-2 w-36 overflow-hidden rounded-full">
-              {[theme.accent, theme.pop, theme.sun, theme.pale].map((color, i) => <span key={i} className="flex-1" style={{ background: color }} />)}
-            </div>
-            <p className="wr-rise mt-6 max-w-[25ch] text-base leading-relaxed opacity-90 sm:text-lg">Products, print &amp; everything in between.</p>
-            <p className="wr-rise mt-auto pt-5 text-[10px] font-bold uppercase leading-relaxed tracking-[.18em] text-white/65">{theme.edition ?? "The Blue Hour Edition"}<br/>HIGHLANDS PLAZA · NGARA</p>
+    <div className="absolute inset-0 overflow-hidden text-white" style={{ background: theme.deep }}>
+      <Watermark text={theme.brand.split(" ")[0]!} />
+      <div aria-hidden className="absolute -right-24 top-[170px] h-[390px] w-[390px] rounded-full border-[1px] opacity-20" style={{ borderColor: theme.pale, boxShadow: `0 0 0 28px ${theme.accent}22, 0 0 0 58px ${theme.pop}22` }} />
+      <div aria-hidden className="absolute left-7 top-[150px] h-24 w-24 rotate-12 border border-white/20" />
+      <div className="absolute inset-x-7 top-[126px] bottom-[126px] flex flex-col justify-between">
+        <div className="wr-rise flex items-center justify-between text-[10px] font-black uppercase tracking-[.22em] text-white/65">
+          <span>NGARA TECH HUB</span><span>{year} / 01</span>
+        </div>
+        <div className="wr-editorial-frame relative flex min-h-0 flex-1 flex-col justify-center px-6 py-8">
+          <span className="wr-rise inline-flex w-fit items-center gap-2 rounded-full border border-white/35 px-4 py-2 text-[10px] font-extrabold tracking-[.2em]"><span className="h-1.5 w-1.5 rounded-full" style={{background:theme.sun}} /> THE YEAR IN REVIEW</span>
+          <p className="wr-rise mt-8 text-lg font-semibold leading-snug text-white/80">{slide.kicker}</p>
+          <h1 className="wr-rise mt-4 max-w-full break-words text-[clamp(3.2rem,15vw,4.35rem)] font-semibold leading-[.88] tracking-[-.06em]">{slide.title}</h1>
+          <div aria-hidden className="wr-rise mt-8 flex h-2 w-40 overflow-hidden rounded-full">
+            {[theme.accent, theme.pop, theme.sun, theme.pale].map((color, i) => <span key={i} className="flex-1" style={{ background: color }} />)}
+          </div>
+          <p className="wr-rise mt-6 max-w-[24ch] text-base leading-relaxed text-white/85">Products, print &amp; everything in between.</p>
+          <div className="wr-rise mt-10 flex items-end justify-between border-t border-white/20 pt-5">
+            <p className="max-w-[19ch] text-[10px] font-bold uppercase leading-relaxed tracking-[.16em] text-white/65">{theme.edition ?? "The Blue Hour Edition"}<br/>HIGHLANDS PLAZA · NGARA</p>
+            <span className="font-serif text-5xl italic leading-none text-white/75">✳</span>
           </div>
         </div>
+        <p className="wr-rise text-center text-[9px] font-bold uppercase tracking-[.3em] text-white/45">A little look back. A lot to celebrate.</p>
       </div>
-    );
+    </div>
+  );
 }
 
 /** A counter job ticket: punched, perforated, with a stub. */
@@ -493,6 +502,9 @@ export function WrappedStories({
         .wr-fan-a{transform:rotate(9deg)}.wr-fan-b{transform:rotate(-7deg)}
         .wr-pop{animation:wr-pop .6s .3s cubic-bezier(.3,1.5,.5,1) both}
         @media(prefers-reduced-motion:reduce){.wr-rise,.wr-drop,.wr-pop,.wr-feed,.wr-stamp{animation:none}}
+        /* Hide the native scroll tracks inside story artwork while retaining touch/keyboard scrolling. */
+        .wr-editorial,.wr-editorial *{scrollbar-width:none;-ms-overflow-style:none}
+        .wr-editorial *::-webkit-scrollbar{display:none;width:0;height:0}
         .wr-editorial{isolation:isolate;animation:wr-editorial-in .72s cubic-bezier(.2,.75,.25,1) both}
         .wr-editorial:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:10;opacity:.13;background-image:radial-gradient(rgba(255,255,255,.48) .55px,transparent .7px);background-size:5px 5px;mix-blend-mode:soft-light}
         .wr-editorial-frame{border:1px solid rgba(255,255,255,.28);border-radius:2px;box-shadow:inset 0 0 0 5px rgba(255,255,255,.035)}
