@@ -43,7 +43,8 @@ const editionThemes: Record<number, Omit<WrappedTheme, "brand" | "font"> & { edi
   2028: { edition: "The Circuit Edition", deep: "#102b2a", pale: "#e7f8ef", accent: "#0f766e", pop: "#f59e0b", sun: "#5eead4" },
 };
 function themeForYear(year: number): WrappedTheme {
-  const edition = editionThemes[year] ?? editionThemes[2028]!;
+  const hue = (year * 47 + 196) % 360;
+  const edition = editionThemes[year] ?? { edition: `The ${year} Signal Edition`, deep: `hsl(${hue} 42% 11%)`, pale: `hsl(${hue} 58% 94%)`, accent: `hsl(${hue} 76% 54%)`, pop: `hsl(${(hue + 31) % 360} 78% 59%)`, sun: `hsl(${(hue + 68) % 360} 88% 72%)` };
   return { brand: "Ngara Tech Hub", font: "Manrope, sans-serif", ...edition };
 }
 
