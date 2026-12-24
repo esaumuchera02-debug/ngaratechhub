@@ -22,8 +22,9 @@ export const Route = createFileRoute("/services/printing/$slug")({
     if (!service || !d) return { meta: [{ title: "Service unavailable | Ngara Tech Hub" }, { name: "robots", content: "noindex" }] };
     const start = cardPrice(d);
     const path = `/services/printing/${params.slug}`;
-    const title = `${service.name} in Ngara, Nairobi${start !== undefined ? ` — from ${formatKES(start)}` : ""} | Ngara Tech Hub`;
-    const desc = `${service.desc} ${start !== undefined ? "Choose options and order" : "Request a personalised quote"} on WhatsApp at Ngara Tech Hub, Ngara, Nairobi.`;
+    const title = `${service.name} in Ngara, Nairobi${start !== undefined ? ` | From ${formatKES(start)}` : ""} | Ngara Tech Hub`;
+    const action = start !== undefined ? "Choose your specifications and request an order" : "Share your requirements for a tailored quote";
+    const desc = `${service.name} at Ngara Tech Hub, Ngara, Nairobi. ${d.about} ${action}; final specifications, price and timing are confirmed before work begins.`;
     const h = pageHead(path, title, desc);
     return {
       ...h,
@@ -45,7 +46,8 @@ export const Route = createFileRoute("/services/printing/$slug")({
           "@type": "Service",
           "@id": `${SITE_URL}${path}#service`,
           name: service.name,
-          description: service.desc,
+          serviceType: service.name,
+          description: d.about,
           url: `${SITE_URL}${path}`,
           provider: { "@id": `${SITE_URL}/#business` },
           areaServed: { "@type": "City", name: "Nairobi" },

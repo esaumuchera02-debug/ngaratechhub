@@ -14,8 +14,8 @@ const payment = { amount_kes: 400, payment_method: "cash", payment_reference: "C
 describe("online printing discount on customer documents", () => {
   it("prints the dedicated online printing discount on invoices and receipts", () => {
     const discountedOrder = { ...order, online_printing_discount_kes: 350 };
-    const invoice = Buffer.from(createOrderPdf(discountedOrder, "invoice"), "latin1").toString("latin1");
-    const receipt = Buffer.from(createOrderPdf(discountedOrder, "receipt", payment), "latin1").toString("latin1");
+    const invoice = Buffer.from(createOrderPdf(discountedOrder, "invoice")).toString("latin1");
+    const receipt = Buffer.from(createOrderPdf(discountedOrder, "receipt", payment)).toString("latin1");
     expect(invoice).toContain("First online print order discount");
     expect(receipt).toContain("First online print order discount");
     expect(invoice).toContain("350");

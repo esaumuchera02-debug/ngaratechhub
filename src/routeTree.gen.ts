@@ -25,6 +25,7 @@ import { Route as ServicesRouteImport } from './routes/services'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as WrappedRouteImport } from './routes/wrapped'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesAcademicPrintingNgaraRouteImport } from './routes/services.academic-printing-ngara'
@@ -32,6 +33,7 @@ import { Route as ServicesBooksPublishingRouteImport } from './routes/services.b
 import { Route as ServicesBulkPrintingNgaraRouteImport } from './routes/services.bulk-printing-ngara'
 import { Route as ServicesPhotocopyingNgaraRouteImport } from './routes/services.photocopying-ngara'
 import { Route as ShopProductIdRouteImport } from './routes/shop_.$productId'
+import { Route as TrackTokenRouteImport } from './routes/track.$token'
 import { Route as AuthenticatedAdminPrivacyRequestsRouteImport } from './routes/_authenticated/admin_.privacy-requests'
 import { Route as ApiAccountPrintFilesRouteImport } from './routes/api.account.print-files'
 import { Route as ApiAccountPrivacyExportRouteImport } from './routes/api.account.privacy-export'
@@ -131,6 +133,11 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WrappedRoute = WrappedRouteImport.update({
+  id: '/wrapped',
+  path: '/wrapped',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -167,6 +174,11 @@ const ServicesPhotocopyingNgaraRoute =
 const ShopProductIdRoute = ShopProductIdRouteImport.update({
   id: '/shop_/$productId',
   path: '/shop/$productId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TrackTokenRoute = TrackTokenRouteImport.update({
+  id: '/track/$token',
+  path: '/track/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminPrivacyRequestsRoute =
@@ -282,12 +294,14 @@ export interface FileRoutesByFullPath {
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/wrapped': typeof WrappedRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/services/academic-printing-ngara': typeof ServicesAcademicPrintingNgaraRoute
   '/services/books-publishing': typeof ServicesBooksPublishingRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
   '/shop/$productId': typeof ShopProductIdRoute
+  '/track/$token': typeof TrackTokenRoute
   '/services/': typeof ServicesIndexRoute
   '/admin/privacy-requests': typeof AuthenticatedAdminPrivacyRequestsRoute
   '/api/account/print-files': typeof ApiAccountPrintFilesRoute
@@ -323,12 +337,14 @@ export interface FileRoutesByTo {
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/wrapped': typeof WrappedRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/services/academic-printing-ngara': typeof ServicesAcademicPrintingNgaraRoute
   '/services/books-publishing': typeof ServicesBooksPublishingRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
   '/shop/$productId': typeof ShopProductIdRoute
+  '/track/$token': typeof TrackTokenRoute
   '/services': typeof ServicesIndexRoute
   '/admin/privacy-requests': typeof AuthenticatedAdminPrivacyRequestsRoute
   '/api/account/print-files': typeof ApiAccountPrintFilesRoute
@@ -367,12 +383,14 @@ export interface FileRoutesById {
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/wrapped': typeof WrappedRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/services/academic-printing-ngara': typeof ServicesAcademicPrintingNgaraRoute
   '/services/books-publishing': typeof ServicesBooksPublishingRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
   '/services/photocopying-ngara': typeof ServicesPhotocopyingNgaraRoute
   '/shop_/$productId': typeof ShopProductIdRoute
+  '/track/$token': typeof TrackTokenRoute
   '/services/': typeof ServicesIndexRoute
   '/_authenticated/admin_/privacy-requests': typeof AuthenticatedAdminPrivacyRequestsRoute
   '/api/account/print-files': typeof ApiAccountPrintFilesRoute
@@ -411,12 +429,14 @@ export interface FileRouteTypes {
     | '/shop'
     | '/sitemap.xml'
     | '/terms'
+    | '/wrapped'
     | '/admin'
     | '/services/academic-printing-ngara'
     | '/services/books-publishing'
     | '/services/bulk-printing-ngara'
     | '/services/photocopying-ngara'
     | '/shop/$productId'
+    | '/track/$token'
     | '/services/'
     | '/admin/privacy-requests'
     | '/api/account/print-files'
@@ -452,12 +472,14 @@ export interface FileRouteTypes {
     | '/shop'
     | '/sitemap.xml'
     | '/terms'
+    | '/wrapped'
     | '/admin'
     | '/services/academic-printing-ngara'
     | '/services/books-publishing'
     | '/services/bulk-printing-ngara'
     | '/services/photocopying-ngara'
     | '/shop/$productId'
+    | '/track/$token'
     | '/services'
     | '/admin/privacy-requests'
     | '/api/account/print-files'
@@ -495,12 +517,14 @@ export interface FileRouteTypes {
     | '/shop'
     | '/sitemap.xml'
     | '/terms'
+    | '/wrapped'
     | '/_authenticated/admin'
     | '/services/academic-printing-ngara'
     | '/services/books-publishing'
     | '/services/bulk-printing-ngara'
     | '/services/photocopying-ngara'
     | '/shop_/$productId'
+    | '/track/$token'
     | '/services/'
     | '/_authenticated/admin_/privacy-requests'
     | '/api/account/print-files'
@@ -539,7 +563,9 @@ export interface RootRouteChildren {
   ShopRoute: typeof ShopRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  WrappedRoute: typeof WrappedRoute
   ShopProductIdRoute: typeof ShopProductIdRoute
+  TrackTokenRoute: typeof TrackTokenRoute
   ApiAccountPrintFilesRoute: typeof ApiAccountPrintFilesRoute
   ApiAccountPrivacyExportRoute: typeof ApiAccountPrivacyExportRoute
   ApiAdminEnquiryFilesRoute: typeof ApiAdminEnquiryFilesRoute
@@ -671,6 +697,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/wrapped': {
+      id: '/wrapped'
+      path: '/wrapped'
+      fullPath: '/wrapped'
+      preLoaderRoute: typeof WrappedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
       path: '/admin'
@@ -718,6 +751,13 @@ declare module '@tanstack/react-router' {
       path: '/shop/$productId'
       fullPath: '/shop/$productId'
       preLoaderRoute: typeof ShopProductIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/track/$token': {
+      id: '/track/$token'
+      path: '/track/$token'
+      fullPath: '/track/$token'
+      preLoaderRoute: typeof TrackTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin_/privacy-requests': {
@@ -905,7 +945,9 @@ const rootRouteChildren: RootRouteChildren = {
   ShopRoute: ShopRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  WrappedRoute: WrappedRoute,
   ShopProductIdRoute: ShopProductIdRoute,
+  TrackTokenRoute: TrackTokenRoute,
   ApiAccountPrintFilesRoute: ApiAccountPrintFilesRoute,
   ApiAccountPrivacyExportRoute: ApiAccountPrivacyExportRoute,
   ApiAdminEnquiryFilesRoute: ApiAdminEnquiryFilesRoute,

@@ -82,16 +82,31 @@ describe("checkout email request isolation", () => {
   });
 });
 
-describe("guest checkout email recipient", () => {
-  it("allows a guest to request a code for the normalized checkout email", async () => {
+describe("verified checkout account recipient", () => {
+  it("sends only to the normalized verified account email", async () => {
     await expect(request("123e4567-e89b-42d3-a456-426614174001", "Customer@Example.com")).resolves.toEqual({ sent: true });
     expect(mocks.send).toHaveBeenCalledWith("checkout_email_verification", "customer@example.com", expect.any(Object));
-    expect(mocks.getUser).not.toHaveBeenCalled();
+    expect(mocks.getUser).toHaveBeenCalledOnce();
   });
-  it("does not require a signed-in account to send a code", async () => {
-    mocks.getUser.mockResolvedValue({ data: { user: null }, error: { message: "not signed in" } });
-    await expect(request("123e4567-e89b-42d3-a456-426614174001")).resolves.toEqual({ sent: true });
-    expect(mocks.send).toHaveBeenCalledOnce();
+  it.each([
+    { data: { user: null }, error: null },
+    { data: { user: { email: "customer@example.com", email_confirmed_at: null } }, error: null },
+    { data: { user: { email: "customer@example.com", email_confirmed_at: "2026-12-21", is_anonymous: true } }, error: null },
+    { data: { user: { email: "customer@example.com", email_confirmed_at: "2026-12-21" } }, error: { message: "invalid session" } },
+  ])("rejects missing, unverified or invalid accounts before sending", async (result) => {
+    mocks.getUser.mockResolvedValue(result);
+    await expect(request("123e4567-e89b-42d3-a456-426614174001")).rejects.toThrow("Sign in with a verified account email");
+    expect(mocks.send).not.toHaveBeenCalled();
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+  it("rejects an arbitrary recipient before reserving or sending", async () => {
+    await expect(request("123e4567-e89b-42d3-a456-426614174001", "outsider@example.com")).rejects.toThrow("only use your verified account email");
+    expect(mocks.send).not.toHaveBeenCalled();
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+  it("also rejects another recipient when confirming a code", async () => {
+    await expect(verifyCheckoutEmailCode({ data: { email: "outsider@example.com", phone: "0712345678", sessionId: "123e4567-e89b-42d3-a456-426614174001", code: "123456" } })).rejects.toThrow("only use your verified account email");
+    expect(mocks.from).not.toHaveBeenCalled();
   });
 });
 
@@ -104,6 +119,12 @@ describe("counter receipt saved recipient", () => {
       return chain;
     });
   }
+  it("refuses a non-admin before loading the receipt", async () => {
+    mocks.role.mockResolvedValue({ data: false, error: null });
+    await expect(emailWalkInReceipt({ data: { orderId: "123e4567-e89b-42d3-a456-426614174001" } })).rejects.toThrow("Only administrators");
+    expect(mocks.from).not.toHaveBeenCalled();
+    expect(mocks.send).not.toHaveBeenCalled();
+  });
   it("does not capture an initial recipient after payment", async () => {
     setOrder(null);
     await expect(emailWalkInReceipt({ data: { orderId: "123e4567-e89b-42d3-a456-426614174001", email: "outsider@example.com" } } as any)).rejects.toThrow("No customer email was saved");

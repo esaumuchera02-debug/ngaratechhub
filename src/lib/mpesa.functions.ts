@@ -143,15 +143,22 @@ function validateEmailVerification(token: string, email: string, phone: string, 
 }
 
 export const sendCheckoutEmailCode = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({
     email: z.string().trim().email().max(255),
     phone: z.string().trim().min(10).max(16),
     sessionId: z.string().uuid(),
   }).parse(input))
-  .handler(async ({ data }) => {
-    // Guest checkout is supported. Bind each code to an opaque browser checkout
-    // session, while independently limiting the IP, email and session.
-    const email = normalizeCheckoutEmail(data.email);
+  .handler(async ({ data, context }) => {
+    const { data: authResult, error: authError } = await context.supabase.auth.getUser();
+    const user = authResult?.user;
+    if (authError || !user || user.is_anonymous || !user.email || !user.email_confirmed_at) {
+      throw new Error("Sign in with a verified account email to use checkout email verification. You can still purchase as a guest without first-order discounts.");
+    }
+    const email = normalizeCheckoutEmail(user.email);
+    if (normalizeCheckoutEmail(data.email) !== email) {
+      throw new Error("Checkout verification can only use your verified account email. Enter that address for this order.");
+    }
     const phone = normalizeKenyanPhone(data.phone);
     const sessionHash = checkoutSessionHash(data.sessionId);
     await Promise.all([
@@ -195,14 +202,23 @@ export const sendCheckoutEmailCode = createServerFn({ method: "POST" })
   });
 
 export const verifyCheckoutEmailCode = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => z.object({
     email: z.string().trim().email().max(255),
     phone: z.string().trim().min(10).max(16),
     sessionId: z.string().uuid(),
     code: z.string().regex(/^\d{6}$/),
   }).parse(input))
-  .handler(async ({ data }) => {
-    const email = normalizeCheckoutEmail(data.email);
+  .handler(async ({ data, context }) => {
+    const { data: authResult, error: authError } = await context.supabase.auth.getUser();
+    const user = authResult?.user;
+    if (authError || !user || user.is_anonymous || !user.email || !user.email_confirmed_at) {
+      throw new Error("Sign in with a verified account email to use checkout email verification. You can still purchase as a guest without first-order discounts.");
+    }
+    const email = normalizeCheckoutEmail(user.email);
+    if (normalizeCheckoutEmail(data.email) !== email) {
+      throw new Error("Checkout verification can only use your verified account email. Enter that address for this order.");
+    }
     await enforcePublicRateLimit("checkout_email_verify_ip", 10, 3600);
     const phone = normalizeKenyanPhone(data.phone);
     const sessionHash = checkoutSessionHash(data.sessionId);

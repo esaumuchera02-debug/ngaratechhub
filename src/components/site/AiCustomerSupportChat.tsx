@@ -16,7 +16,7 @@ type ChatMessage = { role: "user" | "assistant"; content: string };
 
 type Recommendation =
   | { kind: "product"; product: Product }
-  | { kind: "service"; name: string; description: string; image: string; alt: string; slug: string; price?: number };
+  | { kind: "service"; name: string; description: string; image: string; alt: string; slug: string; price?: number | undefined };
 
 function recommendationFromReply(content: string, products: Product[]): Recommendation | null {
   const links = [...content.matchAll(/https?:\/\/[^\s<>()]+|\/(?:shop|services\/printing)\/[^\s<>()]+/gi)]
@@ -33,10 +33,11 @@ function recommendationFromReply(content: string, products: Product[]): Recommen
       if (url.pathname.startsWith("/services/printing/")) {
         const slug = decodeURIComponent(url.pathname.slice(19).replace(/\/$/, ""));
         const service = serviceBySlug(slug);
+        const detail = service ? SERVICE_DETAILS[service.name] : undefined;
         if (service) return {
           kind: "service", name: service.name, description: service.desc,
           image: service.img, alt: service.alt, slug,
-          price: SERVICE_DETAILS[service.name] ? cardPrice(SERVICE_DETAILS[service.name]) : undefined,
+          price: detail ? cardPrice(detail) : undefined,
         };
       }
     } catch { /* Ignore malformed or unrelated links. */ }
@@ -126,7 +127,7 @@ export function AiCustomerSupportChat() {
           if (printMatch?.[1]) {
             const order = await getPrintOrderStatus({ data: { token: decodeURIComponent(printMatch[1]) } });
             if (!order) throw new Error("I couldn't verify that tracking link. Please use the original link from your confirmation email.");
-            const status = order.print_status.replace(/_/g, " ");
+            const status = (order.print_status ?? "pending").replace(/_/g, " ");
             const quote = order.quote_kes === null ? "" : "\nQuoted amount: KES " + Number(order.quote_kes).toLocaleString("en-KE");
             const deposit = Number(order.deposit_kes) > 0 ? "\nDeposit recorded: KES " + Number(order.deposit_kes).toLocaleString("en-KE") : "";
             setMessages((current) => [...current, { role: "assistant", content: "Here’s the latest update for print order " + order.print_reference + ":\n\n• Service: " + order.service + "\n• Status: " + status + quote + deposit + "\n\nThis is the latest status recorded in our order system." }]);

@@ -108,19 +108,19 @@ export function MpesaStkCheckout({ items, initialDeliveryZone = "" }: { items: C
       const raw = window.sessionStorage.getItem("nth-checkout-details-v1");
       if (raw) {
         const saved = JSON.parse(raw) as Record<string, unknown>;
-        if (typeof saved.name === "string") setName(saved.name.slice(0, 100));
-        if (typeof saved.email === "string") setEmail(saved.email.slice(0, 255));
-        if (typeof saved.phone === "string") setPhone(saved.phone.slice(0, 20));
-        if (saved.fulfilment === "pickup" || saved.fulfilment === "delivery") setFulfilment(saved.fulfilment);
-        if (typeof saved.deliveryStreet === "string") setDeliveryStreet(saved.deliveryStreet.slice(0, 140));
-        if (typeof saved.deliveryDirections === "string") setDeliveryDirections(saved.deliveryDirections.slice(0, 50));
-        if (typeof saved.deliveryZone === "string") setDeliveryZone(saved.deliveryZone.slice(0, 80));
-        if (saved.deliveryMethod === "doorstep_rider" || saved.deliveryMethod === "matatu_parcel") setDeliveryMethod(saved.deliveryMethod);
-        if (typeof saved.parcelDestination === "string") setParcelDestination(saved.parcelDestination.slice(0, 100));
-        if (typeof saved.parcelService === "string") setParcelService(saved.parcelService.slice(0, 120));
-        if (typeof saved.deliveryTown === "string") setDeliveryTown(saved.deliveryTown.slice(0, 100));
-        if (typeof saved.deliveryCourier === "string") setDeliveryCourier(saved.deliveryCourier.slice(0, 120));
-        if (saved.checkoutStep === 1 || saved.checkoutStep === 2 || saved.checkoutStep === 3) setCheckoutStep(saved.checkoutStep);
+        if (typeof saved["name"] === "string") setName(saved["name"].slice(0, 100));
+        if (typeof saved["email"] === "string") setEmail(saved["email"].slice(0, 255));
+        if (typeof saved["phone"] === "string") setPhone(saved["phone"].slice(0, 20));
+        if (saved["fulfilment"] === "pickup" || saved["fulfilment"] === "delivery") setFulfilment(saved["fulfilment"]);
+        if (typeof saved["deliveryStreet"] === "string") setDeliveryStreet(saved["deliveryStreet"].slice(0, 140));
+        if (typeof saved["deliveryDirections"] === "string") setDeliveryDirections(saved["deliveryDirections"].slice(0, 50));
+        if (typeof saved["deliveryZone"] === "string") setDeliveryZone(saved["deliveryZone"].slice(0, 80));
+        if (saved["deliveryMethod"] === "doorstep_rider" || saved["deliveryMethod"] === "matatu_parcel") setDeliveryMethod(saved["deliveryMethod"]);
+        if (typeof saved["parcelDestination"] === "string") setParcelDestination(saved["parcelDestination"].slice(0, 100));
+        if (typeof saved["parcelService"] === "string") setParcelService(saved["parcelService"].slice(0, 120));
+        if (typeof saved["deliveryTown"] === "string") setDeliveryTown(saved["deliveryTown"].slice(0, 100));
+        if (typeof saved["deliveryCourier"] === "string") setDeliveryCourier(saved["deliveryCourier"].slice(0, 120));
+        if (saved["checkoutStep"] === 1 || saved["checkoutStep"] === 2 || saved["checkoutStep"] === 3) setCheckoutStep(saved["checkoutStep"]);
       }
     } catch {
       // Ignore malformed or unavailable tab storage.
@@ -229,6 +229,7 @@ export function MpesaStkCheckout({ items, initialDeliveryZone = "" }: { items: C
   );
 
   const requestEmailCode = async () => {
+    if (!customerSignedIn) { setMessage("Sign in with a verified account email to claim first-order discounts. Guest checkout is still available without discounts."); return; }
     if (emailRequestInFlight.current) return;
     emailRequestInFlight.current = true;
     setVerifyingEmail(true); setMessage("");
@@ -552,12 +553,12 @@ export function MpesaStkCheckout({ items, initialDeliveryZone = "" }: { items: C
           {hasRequestedFirstOrderOffer && <div className="space-y-2 border-t pt-3">
             <div className="flex items-center justify-between gap-2"><p className="text-sm font-semibold">Verify your email to claim your discounts</p>{emailVerified && <span className="text-xs font-semibold text-green-700 dark:text-emerald-400">Verified</span>}</div>
             {!emailVerified && <>
-              <Button type="button" variant="outline" onClick={() => void requestEmailCode()} disabled={verifyingEmail || !checkoutSessionId || !email.includes("@") || phone.trim().length < 10} className="w-full">
+              <Button type="button" variant="outline" onClick={() => void requestEmailCode()} disabled={!customerSignedIn || verifyingEmail || !checkoutSessionId || !email.includes("@") || phone.trim().length < 10} className="w-full">
                 {verifyingEmail ? "Please wait…" : emailCodeSent ? "Resend verification code" : "Email me a verification code"}
               </Button>
               {emailCodeSent && <div className="flex gap-2"><Input aria-label="Email verification code" inputMode="numeric" autoComplete="one-time-code" placeholder="6-digit code" maxLength={6} value={emailCode} onChange={(event) => setEmailCode(event.target.value.replace(/\\D/g, "").slice(0, 6))} /><Button type="button" onClick={() => void confirmEmailCode()} disabled={verifyingEmail || emailCode.length !== 6}>Verify</Button></div>}
             </>}
-            <p className="text-xs text-muted-foreground">Codes expire after 10 minutes. Rewards redemption also requires a signed-in account with verified mobile ownership. Guest checkout remains available without rewards.</p>
+            <p className="text-xs text-muted-foreground">Sign in and enter your verified account email to receive a code. Codes expire after 10 minutes. Guest checkout remains available without first-order discounts.</p>
           </div>}
           <div className="hidden space-y-3 border-t border-primary/20 bg-primary/[0.035] py-3 sm:block sm:rounded-lg sm:border sm:p-3">
             <label className="flex cursor-pointer items-start gap-3">

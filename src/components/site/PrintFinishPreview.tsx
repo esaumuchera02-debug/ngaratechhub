@@ -10,9 +10,9 @@ type Props = {
   physicalSheets: number;
   documents: number;
   type: string;
-  documentPreviewUrl?: string;
-  documentPreviewType?: string;
-  documentName?: string;
+  documentPreviewUrl?: string | undefined;
+  documentPreviewType?: string | undefined;
+  documentName?: string | undefined;
 };
 
 type PdfPage = {
@@ -25,7 +25,7 @@ type PdfJs = {
   getDocument: (source: { url: string }) => { promise: Promise<PdfDocument>; destroy?: () => void };
 };
 
-function FirstPagePreview({ url, type, name }: { url?: string; type?: string; name?: string }) {
+function FirstPagePreview({ url, type, name }: { url?: string | undefined; type?: string | undefined; name?: string | undefined }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [status, setStatus] = useState<"idle" | "loading" | "ready" | "error">("idle");
   useEffect(() => {
@@ -39,7 +39,8 @@ function FirstPagePreview({ url, type, name }: { url?: string; type?: string; na
     setStatus("loading");
     void (async () => {
       try {
-        const pdfjs = await import(/* @vite-ignore */ "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs") as unknown as PdfJs;
+        const moduleUrl = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs";
+        const pdfjs = await import(/* @vite-ignore */ moduleUrl) as unknown as PdfJs;
         if (cancelled) return;
         pdfjs.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
         loadingTask = pdfjs.getDocument({ url });
