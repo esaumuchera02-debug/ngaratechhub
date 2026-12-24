@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Trophy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getNgaraWrapped } from "@/lib/wrapped.functions";
@@ -9,10 +9,6 @@ import { wrappedPeriod } from "@/lib/wrapped-year";
 
 export const Route = createFileRoute("/wrapped")({
   staticData: { sitemap: "exclude-subtree" },
-  beforeLoad: async () => {
-    const { data } = await supabase.auth.getUser();
-    if (!data.user) throw redirect({ to: "/account" });
-  },
   loader: () => getNgaraWrapped({ data: {} }),
   head: () => ({ meta: [{ title: "Ngara Tech Hub Wrapped" }, { name: "robots", content: "noindex,nofollow" }] }),
   component: NgaraWrappedPage,
