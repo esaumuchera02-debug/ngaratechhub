@@ -23,12 +23,15 @@ const fmt = (n: number) => n.toLocaleString("en-KE");
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 function personaFor(p: Personal) {
+  const pick = (p.favouriteService ?? "").toLowerCase();
+  if (/event|flyer|banner|invitation|poster|programme/.test(pick)) return { name: "The Event Plug", line: "If there's an occasion, you're already sorting the print." };
+  if (/brand|logo|business card|letterhead|identity|launch/.test(pick)) return { name: "The Launch Architect", line: "You don't just have an idea. You give it a proper entrance." };
+  if (p.pages >= 500) return { name: "The Ink Collector", line: "Your printer knows your name. At this point, you two are colleagues." };
+  if (p.orders >= 10) return { name: "The Regular", line: "Basically family. You know the counter by heart." };
+  if (p.printJobs > p.shopOrders) return { name: "The Print Pro", line: "From screen to paper — you make things happen." };
+  if (p.shopOrders > p.printJobs) return { name: "The Gear Curator", line: "You know your setup. No random picks over here." };
   if (p.orders === 0) return { name: "The Fresh Start", line: "New here? Karibu. Your story is just getting started." };
-  if (p.pages >= 500) return { name: "The Page Machine", line: "Big idea energy — just getting started." };
-  if (p.orders >= 10) return { name: "The Regular", line: "Basically family. We know you by name." };
-  if (p.printJobs > p.shopOrders) return { name: "The Print Pro", line: "Your brand iko rada. People notice." };
-  if (p.shopOrders > p.printJobs) return { name: "The Gear Collector", line: "You know what you like. Your top pick says it all." };
-  return { name: "The All-Rounder", line: "Your brand iko rada. People notice." };
+  return { name: "The All-Rounder", line: "A little bit of everything. Noma combination." };
 }
 
 const theme: WrappedTheme = {
@@ -113,7 +116,7 @@ function NgaraWrappedStories({ data }: { data: any }) {
   const [businessView, setBusinessView] = useState(false);
   const p: Personal = data.personal;
   const year = data.year as number;
-  const b = data.business;
+  const b = data.business;\n  const persona = personaFor(p);\n  const shareLine = p.pages >= 100 ? `Your print stack would stand about ${Math.max(1, Math.round(p.pages / 500 * 5))} cm tall.` : persona.line;
 
   if (businessView && b) {
     return (
@@ -131,7 +134,7 @@ function NgaraWrappedStories({ data }: { data: any }) {
       slides={slidesFor(p, year)}
       theme={theme}
       logo={<Logo />}
-      shareText={`My Ngara Tech Hub Wrapped ${year}: ${personaFor(p).name} energy! #NgaraWrapped${year}`}
+      shareText={`My Ngara Tech Hub Wrapped ${year}: ${persona.name} energy! ${persona.line} #NgaraWrapped${year}`}\n      shareLine={shareLine}
       fileName={`ngara-tech-hub-wrapped-${year}.png`}
       ownerButton={
         data.isAdmin ? (
