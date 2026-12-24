@@ -198,6 +198,7 @@ function NgaraWrappedStories({ data }: { data: any }) {
 
   return (
     <WrappedStories
+      year={year}
       slides={slidesFor(p, year)}
       theme={themeForYear(year)}
       logo={<Logo />}

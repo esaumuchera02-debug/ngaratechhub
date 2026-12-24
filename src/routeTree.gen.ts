@@ -27,6 +27,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WrappedRouteImport } from './routes/wrapped'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedWrappedStudioRouteImport } from './routes/_authenticated/admin_.wrapped-studio'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesAcademicPrintingNgaraRouteImport } from './routes/services.academic-printing-ngara'
 import { Route as ServicesBooksPublishingRouteImport } from './routes/services.books-publishing'
@@ -141,6 +142,11 @@ const WrappedRoute = WrappedRouteImport.update({
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedWrappedStudioRoute = AuthenticatedWrappedStudioRouteImport.update({
+  id: '/admin_/wrapped-studio',
+  path: '/admin/wrapped-studio',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const ServicesIndexRoute = ServicesIndexRouteImport.update({
@@ -296,6 +302,8 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/wrapped': typeof WrappedRoute
   '/admin': typeof AuthenticatedAdminRoute
+  '/admin/wrapped-studio': typeof AuthenticatedWrappedStudioRoute
+  '/admin/wrapped-studio': typeof AuthenticatedWrappedStudioRoute
   '/services/academic-printing-ngara': typeof ServicesAcademicPrintingNgaraRoute
   '/services/books-publishing': typeof ServicesBooksPublishingRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
@@ -385,6 +393,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/wrapped': typeof WrappedRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/admin_/wrapped-studio': typeof AuthenticatedWrappedStudioRoute
   '/services/academic-printing-ngara': typeof ServicesAcademicPrintingNgaraRoute
   '/services/books-publishing': typeof ServicesBooksPublishingRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
@@ -431,6 +440,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/wrapped'
     | '/admin'
+    | '/admin/wrapped-studio'
     | '/services/academic-printing-ngara'
     | '/services/books-publishing'
     | '/services/bulk-printing-ngara'
@@ -519,6 +529,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/wrapped'
     | '/_authenticated/admin'
+    | '/_authenticated/admin_/wrapped-studio'
     | '/services/academic-printing-ngara'
     | '/services/books-publishing'
     | '/services/bulk-printing-ngara'
@@ -891,11 +902,13 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedWrappedStudioRoute: typeof AuthenticatedWrappedStudioRoute
   AuthenticatedAdminPrivacyRequestsRoute: typeof AuthenticatedAdminPrivacyRequestsRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedWrappedStudioRoute: AuthenticatedWrappedStudioRoute,
   AuthenticatedAdminPrivacyRequestsRoute:
     AuthenticatedAdminPrivacyRequestsRoute,
 }
