@@ -144,6 +144,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedWrappedStudioRoute = AuthenticatedWrappedStudioRouteImport.update({
+  id: '/admin_/wrapped-studio',
+  path: '/admin/wrapped-studio',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ServicesIndexRoute = ServicesIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -388,6 +393,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/wrapped': typeof WrappedRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/admin_/wrapped-studio': typeof AuthenticatedWrappedStudioRoute
   '/services/academic-printing-ngara': typeof ServicesAcademicPrintingNgaraRoute
   '/services/books-publishing': typeof ServicesBooksPublishingRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
