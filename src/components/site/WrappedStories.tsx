@@ -120,15 +120,13 @@ type StatSlide = Extract<StorySlide, { kind: "stat" }>;
 
 const valueSize = (value: string, big: number) => (value.length > 14 ? big * 0.45 : value.length > 8 ? big * 0.6 : value.length > 4 ? big * 0.85 : big);
 
-function Intro({ slide, theme }: { slide: Extract<StorySlide, { kind: "intro" }>; theme: WrappedTheme }) {
+function Intro({ slide, theme, year }: { slide: Extract<StorySlide, { kind: "intro" }>; theme: WrappedTheme; year: number }) {
   return (
       <div className="absolute inset-0 text-white" style={{ background: theme.deep }}>
         <Watermark text={theme.brand.split(" ")[0]!} />
-        <div aria-hidden className="absolute -left-24 top-24 h-72 w-72" style={{ background: theme.accent, clipPath: scallop(14, 45) }} />
-        <div aria-hidden className="absolute -bottom-28 -right-20 h-64 w-64 rounded-[45%_55%_40%_60%]" style={{ background: theme.pop }} />
         <div className="absolute inset-x-7 top-[126px] bottom-[126px] flex items-center justify-center">
           <div className="wr-editorial-frame relative flex h-full w-full flex-col items-center justify-center px-6 py-7 text-center">
-            <span className="wr-rise rounded-full border border-white/35 px-4 py-2 text-[11px] font-extrabold tracking-[.2em]">2026 · WRAPPED</span>
+            <span className="wr-rise rounded-full border border-white/35 px-4 py-2 text-[11px] font-extrabold tracking-[.2em]">{year} · WRAPPED</span>
             <p className="wr-rise mt-7 text-lg font-semibold leading-snug sm:text-xl">{slide.kicker}</p>
             <h1 className="wr-rise mt-4 max-w-full break-words text-[clamp(2.8rem,13vw,3.75rem)] font-semibold leading-[.96] tracking-tight">{slide.title}</h1>
             <div aria-hidden className="wr-rise mt-7 flex h-2 w-36 overflow-hidden rounded-full">
@@ -221,7 +219,7 @@ function Stamp({ slide, theme }: { slide: StatSlide; theme: WrappedTheme }) {
         <p className="text-base font-bold">{slide.kicker}</p>
         <h1 className="wr-rise mt-1 text-[30px] font-black leading-[1.1]">{slide.title}</h1>
       </div>
-      <div className="wr-stamp absolute left-[45px] top-[198px] h-[300px] w-[300px]">
+      <div className="wr-stamp absolute left-[50px] top-[198px] h-[290px] w-[290px]">
         <svg aria-hidden viewBox="-100 -100 200 200" className="absolute inset-0 h-full w-full" fill="none" stroke={theme.deep}>
           <circle r="97" strokeWidth="4" />
           <circle r="90" strokeWidth="1" />
@@ -232,7 +230,7 @@ function Stamp({ slide, theme }: { slide: StatSlide; theme: WrappedTheme }) {
           </text>
         </svg>
         <p className="absolute inset-0 grid place-items-center">
-          <span className="block w-[322px] border-y-4 px-3 py-3 text-center font-black uppercase leading-[1.05]" style={{ background: theme.deep, borderColor: theme.accent, color: "#fff", fontSize: slide.value.length > 16 ? 24 : 30 }}>
+          <span className="block w-[282px] border-y-4 px-3 py-3 text-center font-black uppercase leading-[1.05]" style={{ background: theme.deep, borderColor: theme.accent, color: "#fff", fontSize: slide.value.length > 16 ? 24 : 30 }}>
             {slide.value}
           </span>
         </p>
@@ -251,7 +249,7 @@ function Stamp({ slide, theme }: { slide: StatSlide; theme: WrappedTheme }) {
 function Poster({ slide, theme, year }: { slide: Extract<StorySlide, { kind: "summary" }>; theme: WrappedTheme; year: number }) {
   return (
     <div className="absolute inset-0 text-neutral-900" style={{ background: theme.deep }}>
-      <div className="absolute inset-x-5 top-[78px] bottom-[104px] flex flex-col overflow-hidden border border-black/15 px-4 pb-4 pt-4 shadow-xl sm:inset-x-6 sm:px-5" style={{ background: theme.pale }}>
+      <div className="absolute inset-x-5 top-[78px] bottom-[154px] flex flex-col overflow-hidden border border-black/15 px-4 pb-4 pt-4 shadow-xl sm:inset-x-6 sm:px-5" style={{ background: theme.pale }}>
         <p className="text-center text-[9px] font-extrabold uppercase tracking-[.2em] opacity-70">{theme.brand} · {year} WRAPPED</p>
         <h1 className="mt-2 text-center text-[clamp(1.65rem,8vw,2.1rem)] font-black leading-none tracking-tight">{slide.title}</h1>
         <div className="mt-3 rounded-xl px-3 py-2 text-center text-sm font-extrabold text-white" style={{ background: theme.deep }}>
@@ -283,12 +281,12 @@ function Monthly({ slide, theme }: { slide: Extract<StorySlide, { kind: "monthly
       <div className="flex h-[205px] items-end gap-1.5">{slide.months.map(([month, value]) => <div key={month} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-2"><span className="text-[10px] font-bold text-white/75">{value || ""}</span><div className="w-full rounded-t-md" style={{ height: `${Math.max(value ? 7 : 2, value / max * 190)}px`, background: slide.busiestMonth === month ? theme.sun : theme.accent, opacity: value ? 1 : .2 }} /><span className="text-[9px] font-semibold text-white/65">{month}</span></div>)}</div>
       <p className="mt-5 border-t border-white/15 pt-4 text-sm font-extrabold" style={{ color: theme.sun }}>Busiest month: {slide.busiestMonth ?? "Still to come"}</p>
     </div>
-    <p className="absolute inset-x-7 bottom-[70px] text-center text-base font-extrabold leading-snug" style={{ color: theme.pale }}>{slide.tip}</p>
+    <p className="absolute inset-x-7 bottom-[104px] text-center text-base font-extrabold leading-snug" style={{ color: theme.pale }}>{slide.tip}</p>
   </div>;
 }
 
 function Slide({ slide, theme, year }: { slide: StorySlide; theme: WrappedTheme; year: number }) {
-  if (slide.kind === "intro") return <Intro slide={slide} theme={theme} />;
+  if (slide.kind === "intro") return <Intro slide={slide} theme={theme} year={year} />;
   if (slide.kind === "persona") return <Kanga slide={slide} theme={theme} />;
   if (slide.kind === "summary") return <Poster slide={slide} theme={theme} year={year} />;
   if (slide.kind === "monthly") return <Monthly slide={slide} theme={theme} />;
