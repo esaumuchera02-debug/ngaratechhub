@@ -5,11 +5,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { getNgaraWrapped } from "@/lib/wrapped.functions";
 import { Logo } from "@/components/site/Logo";
 import { WrappedStories, type StorySlide, type WrappedTheme } from "@/components/site/WrappedStories";
-import { wrappedPeriod } from "@/lib/wrapped-year";
+import { wrappedPeriod, wrappedSeason, nairobiYear } from "@/lib/wrapped-year";
 
 export const Route = createFileRoute("/wrapped")({
   staticData: { sitemap: "exclude-subtree" },
-  loader: () => getNgaraWrapped({ data: {} }),
+  loader: () => wrappedSeason() === null ? { available: false as const, year: nairobiYear() } : getNgaraWrapped({ data: {} }),
   head: () => ({ meta: [{ title: "Ngara Tech Hub Wrapped" }, { name: "robots", content: "noindex,nofollow" }] }),
   component: NgaraWrappedPage,
 });
