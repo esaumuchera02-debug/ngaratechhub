@@ -182,7 +182,7 @@ function Ticket({ slide, theme }: { slide: StatSlide; theme: WrappedTheme }) {
         </dl>
         <div aria-hidden className="mx-5 mb-4 h-9" style={{ background: "repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 6px,#000 6px 7px,transparent 7px 12px)" }} />
       </div>
-      <p className="absolute inset-x-7 bottom-[104px] text-center text-base font-extrabold leading-snug">{slide.tip}</p>
+      <p className="absolute inset-x-7 bottom-[104px] line-clamp-2 text-center text-sm font-extrabold leading-snug">{slide.tip}</p>
     </div>
   );
 }
@@ -215,7 +215,7 @@ function Stack({ slide, theme }: { slide: StatSlide; theme: WrappedTheme }) {
           ))}
         </div>
       </div>
-      <p className="absolute inset-x-7 bottom-[104px] text-center text-base font-extrabold leading-snug" style={{ color: theme.pale }}>{slide.tip}</p>
+      <p className="absolute inset-x-7 bottom-[104px] line-clamp-2 text-center text-sm font-extrabold leading-snug" style={{ color: theme.pale }}>{slide.tip}</p>
     </div>
   );
 }
@@ -290,7 +290,7 @@ function Monthly({ slide, theme }: { slide: Extract<StorySlide, { kind: "monthly
       <div className="flex h-[174px] items-end gap-1.5">{slide.months.map(([month, value]) => <div key={month} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-2"><span className="text-[10px] font-bold text-white/75">{value || ""}</span><div className="w-full rounded-t-md" style={{ height: `${Math.max(value ? 7 : 2, value / max * 160)}px`, background: slide.busiestMonth === month ? theme.sun : theme.accent, opacity: value ? 1 : .2 }} /><span className="text-[9px] font-semibold text-white/65">{month}</span></div>)}</div>
       <p className="mt-5 border-t border-white/15 pt-4 text-sm font-extrabold" style={{ color: theme.sun }}>Busiest month: {slide.busiestMonth ?? "Still to come"}</p>
     </div>
-    <p className="absolute inset-x-7 bottom-[104px] text-center text-base font-extrabold leading-snug" style={{ color: theme.pale }}>{slide.tip}</p>
+    <p className="absolute inset-x-7 bottom-[104px] line-clamp-2 text-center text-sm font-extrabold leading-snug" style={{ color: theme.pale }}>{slide.tip}</p>
   </div>;
 }
 
