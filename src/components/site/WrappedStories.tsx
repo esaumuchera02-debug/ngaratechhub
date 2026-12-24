@@ -351,14 +351,30 @@ async function downloadRenderedSlide(element: HTMLElement, fileName: string) {
   const clone = element.cloneNode(true) as HTMLElement;
   const sourceNodes = [element, ...Array.from(element.querySelectorAll<HTMLElement>("*"))];
   const cloneNodes = [clone, ...Array.from(clone.querySelectorAll<HTMLElement>("*"))];
-  sourceNodes.forEach((source, index) => {
-    const target = cloneNodes[index];
+  const inlineComputedStyles = (sourceRoot: HTMLElement, cloneRoot: HTMLElement) => {
+    const sources = [sourceRoot, ...Array.from(sourceRoot.querySelectorAll<HTMLElement>("*"))];
+    const targets = [cloneRoot, ...Array.from(cloneRoot.querySelectorAll<HTMLElement>("*"))];
+    sources.forEach((source, index) => {
+    const target = targets[index];
     if (!target) return;
     const computed = window.getComputedStyle(source);
     target.setAttribute("style", Array.from(computed).map((property) =>
       `${property}:${computed.getPropertyValue(property)};`
     ).join(""));
-  });
+    });
+  };
+  inlineComputedStyles(element, clone);
+  const brand = element.parentElement?.querySelector<HTMLElement>(".wr-header-brand");
+  if (brand) {
+    const brandClone = brand.cloneNode(true) as HTMLElement;
+    inlineComputedStyles(brand, brandClone);
+    brandClone.style.position = "absolute";
+    brandClone.style.top = "28px";
+    brandClone.style.left = "16px";
+    brandClone.style.zIndex = "40";
+    brandClone.style.maxWidth = "70%";
+    clone.appendChild(brandClone);
+  }
   clone.style.position = "relative";
   clone.style.inset = "auto";
   clone.style.width = `${WIDTH}px`;
