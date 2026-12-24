@@ -356,12 +356,37 @@ async function downloadRenderedSlide(element: HTMLElement, fileName: string) {
       const target = targets[index];
       if (!target) return;
       const computed = window.getComputedStyle(source);
-      target.setAttribute("style", Array.from(computed).map((property) =>
-        `${property}:${computed.getPropertyValue(property)};`
-      ).join(""));
+      // A remote image or CSS image URL inside the cloned SVG taints the
+      // raster canvas and makes toBlob() fail. Keep self-contained data URLs
+      // (including the inline kanga pattern), but omit external image paints.
+      target.setAttribute("style", Array.from(computed).map((property) => {
+        const value = computed.getPropertyValue(property);
+        if (/url\(/i.test(value) && !/url\(\s*["']?data:image\//i.test(value)) {
+          if (/^(background|background-image|border-image|list-style-image|mask|mask-image)$/i.test(property)) return `${property}:none;`;
+        }
+        return `${property}:${value};`;
+      }).join(""));
     });
   };
   inlineComputedStyles(element, clone);
+
+  // Strip any cross-origin raster assets from the export-only clone. The live
+  // story remains unchanged; the download still contains all vector artwork
+  // and text, without allowing third-party image hosts to taint its canvas.
+  clone.querySelectorAll<HTMLImageElement>("img").forEach((image) => {
+    const source = image.getAttribute("src") ?? "";
+    if (source && !source.startsWith("data:image/") && !source.startsWith("blob:")) {
+      const replacement = document.createElement("span");
+      replacement.textContent = image.alt || "";
+      replacement.setAttribute("style", image.getAttribute("style") ?? "");
+      image.replaceWith(replacement);
+    }
+  });
+  clone.querySelectorAll<SVGImageElement>("image").forEach((image) => {
+    const href = image.getAttribute("href") ?? image.getAttributeNS("http://www.w3.org/1999/xlink", "href") ?? "";
+    if (href && !href.startsWith("data:image/") && !href.startsWith("blob:")) image.remove();
+  });
+
   const brand = element.parentElement?.querySelector<HTMLElement>(".wr-header-brand");
   if (brand) {
     const brandClone = brand.cloneNode(true) as HTMLElement;
