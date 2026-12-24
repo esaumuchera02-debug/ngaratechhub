@@ -346,6 +346,56 @@ function saveCard(slide: Extract<StorySlide, { kind: "summary" }>, theme: Wrappe
   link.click();
 }
 
+/** Export the actual rendered story artwork as a crisp, scalable SVG. */
+async function downloadRenderedSlide(element: HTMLElement, fileName: string) {
+  const clone = element.cloneNode(true) as HTMLElement;
+  const inlineComputedStyles = (sourceRoot: HTMLElement, cloneRoot: HTMLElement) => {
+    const sources = [sourceRoot, ...Array.from(sourceRoot.querySelectorAll<HTMLElement>("*"))];
+    const targets = [cloneRoot, ...Array.from(cloneRoot.querySelectorAll<HTMLElement>("*"))];
+    sources.forEach((source, index) => {
+    const target = targets[index];
+    if (!target) return;
+    const computed = window.getComputedStyle(source);
+    target.setAttribute("style", Array.from(computed).map((property) =>
+      `${property}:${computed.getPropertyValue(property)};`
+    ).join(""));
+    });
+  };
+  inlineComputedStyles(element, clone);
+  const brand = element.parentElement?.querySelector<HTMLElement>(".wr-header-brand");
+  if (brand) {
+    const brandClone = brand.cloneNode(true) as HTMLElement;
+    inlineComputedStyles(brand, brandClone);
+    brandClone.style.position = "absolute";
+    brandClone.style.top = "28px";
+    brandClone.style.left = "16px";
+    brandClone.style.zIndex = "40";
+    brandClone.style.maxWidth = "70%";
+    clone.appendChild(brandClone);
+  }
+  clone.style.position = "relative";
+  clone.style.inset = "auto";
+  clone.style.width = `${WIDTH}px`;
+  clone.style.height = `${HEIGHT}px`;
+  clone.style.transform = "none";
+  clone.style.animation = "none";
+  clone.querySelectorAll<HTMLElement>(".wr-rise,.wr-feed,.wr-pop,.wr-stamp,.wr-editorial").forEach((node) => {
+    node.style.animation = "none";
+    node.style.transform = "none";
+  });
+  const serialized = new XMLSerializer().serializeToString(clone);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="1170" height="2160" viewBox="0 0 1170 2160"><foreignObject width="390" height="720" transform="scale(3)"><div xmlns="http://www.w3.org/1999/xhtml" style="width:390px;height:720px;overflow:hidden">${serialized}</div></foreignObject></svg>`;
+  const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 const buttonStyle = "flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-sm font-extrabold";
 
 export function WrappedStories({
@@ -373,6 +423,8 @@ export function WrappedStories({
   const [scale, setScale] = useState(1);
   const [copied, setCopied] = useState(false);
   const [musicOn, setMusicOn] = useState(false);
+  const slideArtworkRef = useRef<HTMLDivElement>(null);
+  const [downloadingSlide, setDownloadingSlide] = useState(false);
   const [theme, setTheme] = useState(initialTheme);
   useEffect(() => {
     setTheme(initialTheme);
@@ -474,6 +526,17 @@ export function WrappedStories({
 
   const onLight = slide.kind === "stat" && slide.object !== "stack";
 
+  const downloadCurrentSlide = async () => {
+    if (!slideArtworkRef.current || downloadingSlide) return;
+    setDownloadingSlide(true);
+    try {
+      const safeName = fileName.replace(/\\.png$/i, "").replace(/[^a-z0-9-_]+/gi, "-");
+      await downloadRenderedSlide(slideArtworkRef.current, `${safeName}-slide-${String(index + 1).padStart(2, "0")}.svg`);
+    } finally {
+      setDownloadingSlide(false);
+    }
+  };
+
   const share = async () => {
     const url = window.location.origin;
     try {
@@ -547,7 +610,7 @@ export function WrappedStories({
             go(event.clientX - box.left < box.width * 0.3 ? index - 1 : index + 1);
           }}
         >
-          <div key={index} aria-live="polite" className="wr-editorial absolute inset-0 overflow-hidden" data-slide-kind={slide.kind}>
+          <div ref={slideArtworkRef} key={index} aria-live="polite" className="wr-editorial absolute inset-0 overflow-hidden" data-slide-kind={slide.kind}>
             <Slide slide={slide} theme={theme} year={year} />
             <div aria-hidden className="wr-editorial-frame pointer-events-none absolute inset-[13px] z-20" />
             <div aria-hidden className="wr-editorial-corner wr-editorial-corner-tl pointer-events-none absolute left-[20px] top-[20px] z-20" />
@@ -591,21 +654,25 @@ export function WrappedStories({
               <button type="button" onClick={share} className={`${buttonStyle} bg-white text-neutral-900`}>
                 <Share2 className="h-4 w-4" /> {copied ? "Copied" : "Share"}
               </button>
+              <button type="button" onClick={() => void downloadCurrentSlide()} disabled={downloadingSlide} className={buttonStyle} style={{ background: theme.deep, color: "#fff" }}>
+                <Download className="h-4 w-4" /> {downloadingSlide ? "Preparing…" : "Download slide"}
+              </button>
               <button type="button" onClick={() => saveCard(slide, theme, year, fileName, shareLine)} className={buttonStyle} style={{ background: theme.pale, color: theme.deep }}>
-                <Download className="h-4 w-4" /> Save card
+                <Download className="h-4 w-4" /> Save summary card
               </button>
               <button type="button" onClick={() => go(0)} aria-label="Replay" className="col-span-2 flex h-10 items-center justify-center gap-2 rounded-full border border-white/60 text-sm font-extrabold text-white">
                 <RotateCcw className="h-4 w-4" /> Replay
               </button>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={() => go(index + 1)}
-              className={`absolute inset-x-0 bottom-5 mx-auto w-40 rounded-full py-3 text-sm font-bold ${onLight ? "text-neutral-900" : "text-white"}`}
-            >
-              {index === 0 ? "Tap to start" : "Tap to continue"}
-            </button>
+            <div className="absolute inset-x-5 bottom-5 flex gap-2">
+              <button type="button" onClick={() => void downloadCurrentSlide()} disabled={downloadingSlide} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-sm font-extrabold" style={{ background: theme.pale, color: theme.deep }}>
+                <Download className="h-4 w-4" /> {downloadingSlide ? "Preparing…" : "Download slide"}
+              </button>
+              <button type="button" onClick={() => go(index + 1)} className={`flex h-12 flex-1 items-center justify-center rounded-full text-sm font-bold ${onLight ? "bg-neutral-900 text-white" : "bg-white text-neutral-900"}`}>
+                {index === 0 ? "Tap to start" : "Tap to continue"}
+              </button>
+            </div>
           )}
         </section>
       </div>
