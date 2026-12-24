@@ -361,7 +361,7 @@ async function downloadRenderedSlide(element: HTMLElement, fileName: string) {
       // (including the inline kanga pattern), but omit external image paints.
       target.setAttribute("style", Array.from(computed).map((property) => {
         const value = computed.getPropertyValue(property);
-        if (/url\\(/i.test(value) && !/url\\(\\s*["']?data:image\\//i.test(value)) {
+        if (/url\(/i.test(value) && !/url\(\s*["']?data:image\//i.test(value)) {
           if (/^(background|background-image|border-image|list-style-image|mask|mask-image)$/i.test(property)) return `${property}:none;`;
         }
         return `${property}:${value};`;
