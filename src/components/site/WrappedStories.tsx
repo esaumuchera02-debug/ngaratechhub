@@ -349,8 +349,6 @@ function saveCard(slide: Extract<StorySlide, { kind: "summary" }>, theme: Wrappe
 /** Export the actual rendered story artwork as a crisp, scalable SVG. */
 async function downloadRenderedSlide(element: HTMLElement, fileName: string) {
   const clone = element.cloneNode(true) as HTMLElement;
-  const sourceNodes = [element, ...Array.from(element.querySelectorAll<HTMLElement>("*"))];
-  const cloneNodes = [clone, ...Array.from(clone.querySelectorAll<HTMLElement>("*"))];
   const inlineComputedStyles = (sourceRoot: HTMLElement, cloneRoot: HTMLElement) => {
     const sources = [sourceRoot, ...Array.from(sourceRoot.querySelectorAll<HTMLElement>("*"))];
     const targets = [cloneRoot, ...Array.from(cloneRoot.querySelectorAll<HTMLElement>("*"))];
