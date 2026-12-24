@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
-import { wrappedPeriod } from "@/lib/wrapped-year";
+import { wrappedPeriod, wrappedSeason, nairobiYear } from "@/lib/wrapped-year";
 
 const EMPTY = z.object({});
 const PAID = ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"];
@@ -31,6 +31,7 @@ export const getNgaraWrapped = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => EMPTY.parse(input))
   .handler(async ({ context }) => {
+    if (wrappedSeason() === null) return { available: false as const, year: nairobiYear() };
     const { year, start, end } = wrappedPeriod();
     const { data: auth, error: authError } = await context.supabase.auth.getUser();
     const user = auth?.user;

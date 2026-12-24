@@ -5,11 +5,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { getNgaraWrapped } from "@/lib/wrapped.functions";
 import { Logo } from "@/components/site/Logo";
 import { WrappedStories, type StorySlide, type WrappedTheme } from "@/components/site/WrappedStories";
-import { wrappedPeriod } from "@/lib/wrapped-year";
+import { wrappedPeriod, wrappedSeason, nairobiYear } from "@/lib/wrapped-year";
 
 export const Route = createFileRoute("/wrapped")({
   staticData: { sitemap: "exclude-subtree" },
-  loader: () => getNgaraWrapped({ data: {} }),
+  loader: () => wrappedSeason() === null ? { available: false as const, year: nairobiYear() } : getNgaraWrapped({ data: {} }),
   head: () => ({ meta: [{ title: "Ngara Tech Hub Wrapped" }, { name: "robots", content: "noindex,nofollow" }] }),
   component: NgaraWrappedPage,
 });
@@ -23,12 +23,15 @@ const fmt = (n: number) => n.toLocaleString("en-KE");
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 function personaFor(p: Personal) {
+  const pick = (p.favouriteService ?? "").toLowerCase();
+  if (/event|flyer|banner|invitation|poster|programme/.test(pick)) return { name: "The Event Plug", line: "If there's an occasion, you're already sorting the print." };
+  if (/brand|logo|business card|letterhead|identity|launch/.test(pick)) return { name: "The Launch Architect", line: "You don't just have an idea. You give it a proper entrance." };
+  if (p.pages >= 500) return { name: "The Ink Collector", line: "Your printer knows your name. At this point, you two are colleagues." };
+  if (p.orders >= 10) return { name: "The Regular", line: "Basically family. You know the counter by heart." };
+  if (p.printJobs > p.shopOrders) return { name: "The Print Pro", line: "From screen to paper — you make things happen." };
+  if (p.shopOrders > p.printJobs) return { name: "The Gear Curator", line: "You know your setup. No random picks over here." };
   if (p.orders === 0) return { name: "The Fresh Start", line: "New here? Karibu. Your story is just getting started." };
-  if (p.pages >= 500) return { name: "The Page Machine", line: "Big idea energy — just getting started." };
-  if (p.orders >= 10) return { name: "The Regular", line: "Basically family. We know you by name." };
-  if (p.printJobs > p.shopOrders) return { name: "The Print Pro", line: "Your brand iko rada. People notice." };
-  if (p.shopOrders > p.printJobs) return { name: "The Gear Collector", line: "You know what you like. Your top pick says it all." };
-  return { name: "The All-Rounder", line: "Your brand iko rada. People notice." };
+  return { name: "The All-Rounder", line: "A little bit of everything. Noma combination." };
 }
 
 const theme: WrappedTheme = {
@@ -84,8 +87,13 @@ function slidesFor(p: Personal, year: number): StorySlide[] {
   return slides;
 }
 
+function WrappedUnavailable() {
+  return <main className="grid min-h-[70svh] place-items-center bg-[#061522] px-5 text-center text-white"><section className="max-w-md"><p className="text-xs font-bold tracking-[.22em] text-sky-300">NGARA TECH HUB · ANNUAL RECAP</p><h1 className="mt-4 text-3xl font-black">Your story returns on 1 December.</h1><p className="mt-3 text-sm leading-6 text-white/70">Wrapped is a once-a-year event, open from 1 December to 31 January. Check back when the next story drops.</p><a href="/" className="mt-6 inline-flex rounded-full bg-sky-200 px-5 py-3 text-sm font-bold text-slate-950">Back to Ngara Tech Hub</a></section></main>;
+}
+
 function NgaraWrappedPage() {
   const data = Route.useLoaderData() as any;
+  if (data.available === false) return <WrappedUnavailable />;
   if (data.verificationRequired) return <NgaraWrappedVerificationPrompt email={data.email} year={data.year ?? wrappedPeriod().year} />;
   return <NgaraWrappedStories data={data} />;
 }
@@ -109,6 +117,8 @@ function NgaraWrappedStories({ data }: { data: any }) {
   const p: Personal = data.personal;
   const year = data.year as number;
   const b = data.business;
+  const persona = personaFor(p);
+  const shareLine = p.pages >= 100 ? `Your print stack would stand about ${Math.max(1, Math.round(p.pages / 500 * 5))} cm tall.` : persona.line;
 
   if (businessView && b) {
     return (
@@ -126,7 +136,8 @@ function NgaraWrappedStories({ data }: { data: any }) {
       slides={slidesFor(p, year)}
       theme={theme}
       logo={<Logo />}
-      shareText={`My Ngara Tech Hub Wrapped ${year}: ${personaFor(p).name} energy! #NgaraWrapped${year}`}
+      shareText={`My Ngara Tech Hub Wrapped ${year}: ${persona.name} energy! ${persona.line} #NgaraWrapped${year}`}
+      shareLine={shareLine}
       fileName={`ngara-tech-hub-wrapped-${year}.png`}
       ownerButton={
         data.isAdmin ? (

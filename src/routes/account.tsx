@@ -114,6 +114,19 @@ function PrintJobProgress({ status }: { status: string }) {
   return <MilestoneStepper steps={steps} currentIndex={currentIndex} selectedStep={selectedStep} onSelect={(index) => setSelectedStep(selectedStep === index ? null : index)} label="Print job progress. Select a milestone for details." />;
 }
 
+function MonthlyActivityLine({ orders, printJobs }: { orders: Array<{ createdAt: string }>; printJobs: Array<{ createdAt: string }> }) {
+  const monthKey = (value: string | Date) => {
+    const parts = new Intl.DateTimeFormat("en", { year: "numeric", month: "2-digit", timeZone: "Africa/Nairobi" }).formatToParts(new Date(value));
+    return `${parts.find(part => part.type === "year")?.value}-${parts.find(part => part.type === "month")?.value}`;
+  };
+  const currentMonth = monthKey(new Date());
+  const orderCount = orders.filter(order => monthKey(order.createdAt) === currentMonth).length;
+  const printCount = printJobs.filter(job => monthKey(job.createdAt) === currentMonth).length;
+  const nextYear = Number(currentMonth.slice(0, 4)) + 1;
+  if (orderCount + printCount === 0) return null;
+  return <p className="mt-3 rounded-lg bg-muted/45 px-3 py-2 text-xs text-muted-foreground">This month: <span className="font-semibold text-foreground">{orderCount} shop orders · {printCount} print jobs.</span> Building your {nextYear} story.</p>;
+}
+
 function CustomerAccountPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
@@ -711,6 +724,7 @@ function CustomerAccountPage() {
                 </div>
                 {portal.loyalty.available && <div className="shrink-0 rounded-lg bg-primary/5 px-2.5 py-1.5 text-right"><p className="text-[10px] font-semibold text-muted-foreground">Rewards</p><p className="text-sm font-extrabold text-primary">{portal.loyalty.balance.toLocaleString("en-KE")} pts</p></div>}
               </section>
+              <MonthlyActivityLine orders={portal.orders} printJobs={portal.printJobs} />
           <div className="min-w-0 space-y-5">
             <section id="shop-orders" className={`min-w-0 account-tab-panel rounded-xl px-1 py-2 sm:px-2 sm:py-3 ${accountTab === "orders" ? "block" : "hidden"}`}>
               <div className="mb-4 flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between"><h2 className="text-xl font-bold">Shop orders</h2><div className="flex max-w-full flex-wrap gap-1 rounded-xl bg-muted p-1" aria-label="Filter shop orders">{([{id:"all",label:"All"},{id:"active",label:"In progress"},{id:"ready",label:"Ready for pickup"},{id:"completed",label:"Completed"}] as const).map((filter) => <button key={filter.id} type="button" onClick={() => setShopFilter(filter.id)} aria-pressed={shopFilter === filter.id} className={shopFilter === filter.id ? "rounded-lg bg-background px-3 py-1.5 text-xs font-bold shadow-sm" : "rounded-lg px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground"}>{filter.label}<span className="ml-1 tabular-nums">{portal.orders.filter((order) => filter.id === "all" || (filter.id === "ready" ? ["ready_for_collection","ready_for_dispatch"].includes(order.status) : filter.id === "completed" ? ["delivered","completed"].includes(order.status) : ["pending_payment","paid","processing","shipped"].includes(order.status))).length}</span></button>)}</div></div>
