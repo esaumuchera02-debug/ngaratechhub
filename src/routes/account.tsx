@@ -115,9 +115,10 @@ function PrintJobProgress({ status }: { status: string }) {
 }
 
 function MonthlyActivityLine({ orders, printJobs }: { orders: Array<{ createdAt: string }>; printJobs: Array<{ createdAt: string }> }) {
-  const monthKey = (value: string | Date) => new Intl.DateTimeFormat("en-CA", {
-    year: "numeric", month: "2-digit", timeZone: "Africa/Nairobi",
-  }).format(new Date(value));
+  const monthKey = (value: string | Date) => {
+    const parts = new Intl.DateTimeFormat("en", { year: "numeric", month: "2-digit", timeZone: "Africa/Nairobi" }).formatToParts(new Date(value));
+    return `${parts.find(part => part.type === "year")?.value}-${parts.find(part => part.type === "month")?.value}`;
+  };
   const currentMonth = monthKey(new Date());
   const orderCount = orders.filter(order => monthKey(order.createdAt) === currentMonth).length;
   const printCount = printJobs.filter(job => monthKey(job.createdAt) === currentMonth).length;
