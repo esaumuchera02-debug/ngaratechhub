@@ -6,5 +6,5 @@ alter table public.orders add constraint orders_delivery_zone_valid check (
  'westlands','eastleigh','upper-hill','parklands-5th-avenue',
  'kilimani','hurlingham','kileleshwa','south-b','lavington','south-c','madaraka','industrial-area',
  'roysambu','kasarani','muthaiga-north','donholm','kahawa-wendani','embakasi','utawala','langata',
- 'karen','ruiru','rongai','syokimau','outside-nairobi'
+ 'karen','ruiru','rongai','syokimau','kitengela','outside-nairobi'
  ));
