@@ -24,11 +24,11 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 function personaFor(p: Personal) {
   if (p.orders === 0) return { name: "The Fresh Start", line: "New here? Karibu. Your story is just getting started." };
-  if (p.pages >= 500) return { name: "The Page Machine", line: "Wueh, you and paper? Mko pamoja kabisa." };
-  if (p.orders >= 10) return { name: "The Regular", line: "At this point, tunajua order yako kabla useme." };
-  if (p.printJobs > p.shopOrders) return { name: "The Print Pro", line: "Ideas zako? Zinafaa kuwa kwa paper." };
-  if (p.shopOrders > p.printJobs) return { name: "The Gear Collector", line: "Simu yako iko drip. No debate." };
-  return { name: "The All-Rounder", line: "Printing na accessories? You understood the assignment." };
+  if (p.pages >= 500) return { name: "The Page Machine", line: "Fresh, you and paper? Mko pamoja kabisa." };
+  if (p.orders >= 10) return { name: "The Regular", line: "Basically family. We know you by name." };
+  if (p.printJobs > p.shopOrders) return { name: "The Print Pro", line: "Your brand iko rada. People notice." };
+  if (p.shopOrders > p.printJobs) return { name: "The Gear Collector", line: "You know what you like. Your top pick says it all." };
+  return { name: "The All-Rounder", line: "Your brand iko rada. People notice." };
 }
 
 const theme: WrappedTheme = {
@@ -46,30 +46,30 @@ function slidesFor(p: Personal, year: number): StorySlide[] {
   const service = p.favouriteService ?? "Still to discover";
   const month = p.busiestMonth ?? "Still to come";
   const slides: StorySlide[] = [
-    { kind: "intro", kicker: `${year} yako, in stories`, title: "Ulifanya mambo, manze.", note: "Ma-order, ma-idea na tu-win tudogo. Twende rewind." },
+    { kind: "intro", kicker: `Niaje,`, title: "Here's how your year rolled.", note: "Your ${year} with Ngara Tech Hub, story by story." },
     {
       kind: "stat",
-      kicker: "Ulitueka busy", title: p.orders ? "Ulikuwa rada!" : "First order bado? Karibu.", object: "ticket", sticker: "Jumla",
+      kicker: "You stayed ready", title: p.orders ? "Every order started with a plan." : "Every order started with a plan.", object: "ticket", sticker: "Total",
       label: "Orders and print jobs", value: fmt(p.orders), sub: `In ${year}`,
       rows: [["Shop + print", `${fmt(p.shopOrders)} + ${fmt(p.printJobs)}`], ["Your spend (private)", `KES ${fmt(p.spentKes)}`]],
-      tip: "Asante kwa kutuamini, maze.",
+      tip: "Asante for trusting us with your ideas.",
     },
   ];
   if (p.pages)
     slides.push({
       kind: "stat",
-      kicker: "Mambo ya print", title: "Ulipeleka ideas kwa paper.", object: "stack", sticker: "Wueh",
+      kicker: "Print life", title: "From your head to your hands.", object: "stack", sticker: "Wueh",
       label: "Pages and copies", value: fmt(p.pages), sub: `Printed in ${year}`,
       rows: [["Print jobs", fmt(p.printJobs)]],
-      tip: "Kila page ni part ya story yako.",
+      tip: "Printed, packed, and ready to go.",
     });
   if (p.favouriteService || p.busiestMonth)
     slides.push({
       kind: "stat",
-      kicker: "Signature yako", title: "Unajua mahali ni place.", object: "stamp", sticker: "Noma",
-      label: "Top print service", value: service, sub: "Ndio ulirudia sana",
+      kicker: "Your top pick", title: "You know what you like.", object: "stamp", sticker: "Noma",
+      label: "Top print service", value: service, sub: "Your favourite service this year",
       rows: [["Busiest month", month]],
-      tip: p.busiestMonth ? `${p.busiestMonth} ulikuwa main character kabisa.` : "Mwezi yako ya moto bado inakuja.",
+      tip: p.busiestMonth ? `${p.busiestMonth} ulikuwa main character kabisa.` : "Your big month is still coming.",
     });
   slides.push(
     {
@@ -77,7 +77,7 @@ function slidesFor(p: Personal, year: number): StorySlide[] {
       facts: [[fmt(p.orders), p.orders === 1 ? "order" : "orders"], [fmt(p.pages), "pages"], [p.busiestMonth?.slice(0, 3) ?? "-", "mwezi wa moto"]],
     },
     {
-      kind: "summary", title: "Hiyo ndio mwaka yako", pill: persona.name,
+      kind: "summary", title: "That's your ${year},", pill: persona.name,
       tiles: [["Orders & jobs", fmt(p.orders)], ["Pages & copies", fmt(p.pages)], ["Top service", service], ["Busiest month", month]],
     },
   );
