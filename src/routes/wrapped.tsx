@@ -84,8 +84,13 @@ function slidesFor(p: Personal, year: number): StorySlide[] {
   return slides;
 }
 
+function WrappedUnavailable() {
+  return <main className="grid min-h-[70svh] place-items-center bg-[#061522] px-5 text-center text-white"><section className="max-w-md"><p className="text-xs font-bold tracking-[.22em] text-sky-300">NGARA TECH HUB · ANNUAL RECAP</p><h1 className="mt-4 text-3xl font-black">Your story returns on 1 December.</h1><p className="mt-3 text-sm leading-6 text-white/70">Wrapped is a once-a-year event, open from 1 December to 31 January. Check back when the next story drops.</p><a href="/" className="mt-6 inline-flex rounded-full bg-sky-200 px-5 py-3 text-sm font-bold text-slate-950">Back to Ngara Tech Hub</a></section></main>;
+}
+
 function NgaraWrappedPage() {
   const data = Route.useLoaderData() as any;
+  if (data.available === false) return <WrappedUnavailable />;
   if (data.verificationRequired) return <NgaraWrappedVerificationPrompt email={data.email} year={data.year ?? wrappedPeriod().year} />;
   return <NgaraWrappedStories data={data} />;
 }
