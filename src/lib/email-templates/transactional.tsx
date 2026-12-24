@@ -128,7 +128,7 @@ function Totals({ subtotal, discountKes = 0, deliveryFeeKes = 0, total, paid }: 
   </Section>
 }
 
-function TrackingLink({ href }: { href?: string | null }) {
+function TrackingLink({ href }: { href?: string | null | undefined }) {
   if (!href) return null;
   return <Section style={{ marginTop: '18px' }}>
     <Text style={{ ...copy, fontWeight: 700, margin: '0 0 7px' }}>Track your order online</Text>

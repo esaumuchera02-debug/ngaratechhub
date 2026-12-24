@@ -3,9 +3,9 @@
 ## Selected security fixes
 
 - [x] Isolate checkout email request allowances by checkout session instead of recipient email
-- [ ] Restrict verification emails to an authenticated, verified customer address — approved; implementation and checks in progress
-- [ ] Restrict counter receipt emails to the saved sale address — approved; implementation and checks in progress
-- [x] Run focused security tests and update the fixed finding; leave the two approval-dependent findings active
+- [x] Restrict verification emails to an authenticated, verified customer address — tested and selected finding resolved
+- [x] Restrict counter receipt emails to the saved sale address — tested and selected finding resolved
+- [x] Run focused security tests and checkout browser checks; resolve only the two selected findings
 
 ## Current bug-fix pass
 

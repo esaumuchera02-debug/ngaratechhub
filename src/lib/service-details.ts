@@ -345,8 +345,8 @@ export function unitPrice(d: ServiceDetail, selected: Record<string, string>): n
   if (d === SERVICE_DETAILS["Posters & Flyers"]) {
     const flyerRates: Record<string, number> = { A6: 5, A5: 10, A4: 20, A3: 40 };
     const posterRates: Record<string, number> = { A6: 10, A5: 15, A4: 30, A3: 50 };
-    const rates = selected.Type === "Posters" ? posterRates : flyerRates;
-    return rates[selected.Size] ?? rates.A6;
+    const rates = selected["Type"] === "Posters" ? posterRates : flyerRates;
+    return rates[selected["Size"] ?? "A6"] ?? rates["A6"];
   }
   for (const g of d.options) {
     const c = g.choices.find((x) => x.label === selected[g.label]);

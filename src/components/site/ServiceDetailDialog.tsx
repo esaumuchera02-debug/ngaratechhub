@@ -485,7 +485,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
                     <div className={`grid transition-all duration-300 ease-out ${deliveryOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
                       <div className="overflow-hidden">
                         <div className="space-y-2 border-t p-3">
-                          {[{ id: undefined as string | undefined, label: "No delivery — I'll pick up in Ngara", fee: 0 as number | undefined }, ...DELIVERY_ZONES].map((z) => {
+                          {[{ id: undefined as string | undefined, label: "No delivery — I'll pick up in Ngara", distanceKm: undefined, fee: 0 as number | undefined }, ...DELIVERY_ZONES].map((z) => {
                             const on = zone === z.id;
                             return (
                               <button key={z.label} type="button" aria-pressed={on} onClick={() => pickZone(z.id)} className={`${choiceBtn(on)} flex w-full items-center justify-between gap-3`}>

@@ -20,10 +20,10 @@ function pagesFromItems(items: unknown) {
   return items.reduce((sum, raw) => {
     if (!raw || typeof raw !== "object") return sum;
     const item = raw as Record<string, unknown>;
-    const bulk = item.bulkDetails as { job?: { documents?: Array<{ pages?: number; copies?: number }> } } | undefined;
+    const bulk = item["bulkDetails"] as { job?: { documents?: Array<{ pages?: number; copies?: number }> } } | undefined;
     if (bulk?.job?.documents?.length) return sum + bulk.job.documents.reduce((n, doc) => n + Math.max(0, Number(doc.pages) || 0) * Math.max(0, Number(doc.copies) || 0), 0);
-    const qty = Math.max(0, Number(item.quantity) || 0);
-    const unit = String(item.unit ?? "").toLowerCase();
+    const qty = Math.max(0, Number(item["quantity"]) || 0);
+    const unit = String(item["unit"] ?? "").toLowerCase();
     return sum + (unit.includes("page") || unit.includes("copy") ? qty : 0);
   }, 0);
 }

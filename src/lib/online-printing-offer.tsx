@@ -25,7 +25,7 @@ export function onlinePrintingDiscountForAmount(serviceKey: string | null | unde
   return Math.min(ONLINE_PRINTING_DISCOUNT_CAP_KES, Math.round(amountKes * ONLINE_PRINTING_DISCOUNT_RATE));
 }
 
-export function onlinePrintingDiscountForCart(items: Array<{ price: number | null; qty: number; printOrder?: { serviceKey: string } }>): number {
+export function onlinePrintingDiscountForCart(items: Array<{ price: number | null; qty: number; printOrder?: { serviceKey: string } | undefined }>): number {
   const eligibleSubtotal = items.reduce((sum, item) => {
     if (!item.printOrder || item.price == null) return sum;
     return sum + (isOnlinePrintingDiscountEligible(item.printOrder.serviceKey) ? item.price * item.qty : 0);

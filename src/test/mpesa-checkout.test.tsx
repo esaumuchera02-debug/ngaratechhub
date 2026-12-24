@@ -3,13 +3,23 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MpesaStkCheckout } from "@/components/site/MpesaStkCheckout";
 import { CartProvider, type CartItem } from "@/lib/cart";
 
-const mocks = vi.hoisted(() => ({ initiate: vi.fn(), retry: vi.fn(), status: vi.fn(), sendCode: vi.fn(), verifyCode: vi.fn() }));
+const mocks = vi.hoisted(() => ({ initiate: vi.fn(), retry: vi.fn(), status: vi.fn(), sendCode: vi.fn(), verifyCode: vi.fn(), signedIn: true }));
 vi.mock("@/lib/mpesa.functions", () => ({
   initiateMpesaCheckout: mocks.initiate,
   retryMpesaOrderPayment: mocks.retry,
   getMpesaOrderStatus: mocks.status,
   sendCheckoutEmailCode: mocks.sendCode,
   verifyCheckoutEmailCode: mocks.verifyCode,
+}));
+
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: { auth: {
+    getSession: async () => ({ data: { session: mocks.signedIn ? { access_token: "test-session" } : null } }),
+    onAuthStateChange: (callback: (event: string, session: unknown) => void) => {
+      callback(mocks.signedIn ? "SIGNED_IN" : "SIGNED_OUT", mocks.signedIn ? { access_token: "test-session" } : null);
+      return { data: { subscription: { unsubscribe: () => {} } } };
+    },
+  } },
 }));
 
 const items: CartItem[] = [{
@@ -74,6 +84,7 @@ async function startPayment() {
 }
 
 beforeEach(() => {
+  mocks.signedIn = true;
   window.localStorage.clear();
   window.sessionStorage.clear();
   window.sessionStorage.setItem("nth-checkout-session", "123e4567-e89b-42d3-a456-426614174002");
@@ -205,6 +216,20 @@ describe("first online print order incentive at M-PESA checkout", () => {
 });
 
 describe("discount and rewards verification separation", () => {
+  it("blocks guest email requests while allowing checkout without discounts", async () => {
+    mocks.signedIn = false;
+    render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
+    fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Guest Customer" } });
+    fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "guest@example.com" } });
+    fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
+    fireEvent.click(mobileSavings().getByRole("checkbox", { name: /Claim 5% off phone accessories/ }));
+    expect(screen.getByRole("button", { name: "Email me a verification code" })).toBeDisabled();
+    expect(mocks.sendCode).not.toHaveBeenCalled();
+    fireEvent.click(mobileSavings().getByRole("checkbox", { name: /Claim 5% off phone accessories/ }));
+    expect(screen.getByRole("button", { name: "Pay KES 600 via M-PESA STK" })).toBeEnabled();
+  });
   it("keeps the email OTP prompt hidden when only rewards redemption is selected", () => {
     render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
     fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Rewards Customer" } });
@@ -384,7 +409,7 @@ describe("M-PESA checkout status feedback", () => {
     expect(screen.getByText("Payment confirmed by Safaricom. Thank you — your order is paid.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Clear paid cart" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Track Order in My Account" })).toHaveAttribute("href", "/account");
-    expect(screen.getByText(/Sign in or create an account using the email and phone number you entered at checkout/)).toBeInTheDocument();
+    expect(screen.getByText(/You’re signed in|You're signed in/)).toBeInTheDocument();
   });
 
   it("shows cancellation feedback and stops automatic checks", async () => {
