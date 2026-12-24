@@ -2,10 +2,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
+import { wrappedPeriod } from "@/lib/wrapped-year";
 
 const EMPTY = z.object({});
-const YEAR_START = "2026-01-01T00:00:00.000Z";
-const YEAR_END = "2027-01-01T00:00:00.000Z";
 const PAID = ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"];
 
 function phoneValues(phone: string | null) {
@@ -28,10 +27,11 @@ function pagesFromItems(items: unknown) {
   }, 0);
 }
 
-export const getNgaraWrapped2026 = createServerFn({ method: "GET" })
+export const getNgaraWrapped = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => EMPTY.parse(input))
   .handler(async ({ context }) => {
+    const { year, start, end } = wrappedPeriod();
     const { data: auth, error: authError } = await context.supabase.auth.getUser();
     const user = auth?.user;
     if (authError || !user || user.is_anonymous) throw new Error("Sign in to open your Ngara Tech Hub Wrapped.");
@@ -47,16 +47,16 @@ export const getNgaraWrapped2026 = createServerFn({ method: "GET" })
         .order("verified_at", { ascending: false }).limit(1).maybeSingle();
       if (verified?.phone) { try { phone = normalizeKenyanPhone(verified.phone); } catch { phone = null; } }
     }
-    if (!email && !phone) return { year: 2026, brand: "Ngara Tech Hub", verificationRequired: true as const, email: user.email ?? null };
+    if (!email && !phone) return { year, brand: "Ngara Tech Hub", verificationRequired: true as const, email: user.email ?? null };
 
     const shopQuery = supabaseAdmin.from("orders")
       .select("id,status,amount_kes,items,created_at")
-      .in("status", PAID).gte("created_at", YEAR_START).lt("created_at", YEAR_END)
+      .in("status", PAID).gte("created_at", start).lt("created_at", end)
       .order("created_at", { ascending: false }).limit(5000);
     const shopQueries = [
       ...(email ? [shopQuery.eq("customer_email", email)] : []),
       ...(phone ? [supabaseAdmin.from("orders").select("id,status,amount_kes,items,created_at")
-        .in("status", PAID).gte("created_at", YEAR_START).lt("created_at", YEAR_END)
+        .in("status", PAID).gte("created_at", start).lt("created_at", end)
         .in("customer_phone", phoneValues(phone)).order("created_at", { ascending: false }).limit(5000)] : []),
     ];
     const [shopResults, printResult] = await Promise.all([
@@ -64,12 +64,12 @@ export const getNgaraWrapped2026 = createServerFn({ method: "GET" })
       email ? supabaseAdmin.from("enquiries")
         .select("id,service,print_status,deposit_kes,created_at")
         .eq("kind", "print_order").eq("email", email)
-        .gte("created_at", YEAR_START).lt("created_at", YEAR_END)
+        .gte("created_at", start).lt("created_at", end)
         .order("created_at", { ascending: false }).limit(1000)
         : Promise.resolve({ data: [], error: null }),
     ]);
     const shopError = shopResults.find(result => result.error)?.error;
-    if (shopError || printResult.error) throw new Error("Your 2026 Ngara order history is temporarily unavailable. Please try again.");
+    if (shopError || printResult.error) throw new Error(`Your ${year} Ngara order history is temporarily unavailable. Please try again.`);
     const orders = [...new Map(shopResults.flatMap(result => result.data ?? []).map(row => [row.id, row] as const)).values()];
     const prints = printResult.data ?? [];
     const monthCounts = new Map<string, number>();
@@ -95,15 +95,15 @@ export const getNgaraWrapped2026 = createServerFn({ method: "GET" })
       _user_id: context.userId, _role: "admin",
     });
     const isAdmin = !roleError && adminResult === true;
-    if (!isAdmin) return { year: 2026, brand: "Ngara Tech Hub", personal, isAdmin: false };
+    if (!isAdmin) return { year, brand: "Ngara Tech Hub", personal, isAdmin: false };
 
     const { data: allOrders, error: allOrdersError } = await supabaseAdmin.from("orders")
       .select("id,status,amount_kes,items,created_at,customer_email,customer_phone")
-      .in("status", PAID).gte("created_at", YEAR_START).lt("created_at", YEAR_END)
+      .in("status", PAID).gte("created_at", start).lt("created_at", end)
       .order("created_at", { ascending: false }).limit(10000);
     const { data: allPrints, error: allPrintsError } = await supabaseAdmin.from("enquiries")
       .select("id,service,print_status,deposit_kes,created_at,email")
-      .eq("kind", "print_order").gte("created_at", YEAR_START).lt("created_at", YEAR_END)
+      .eq("kind", "print_order").gte("created_at", start).lt("created_at", end)
       .order("created_at", { ascending: false }).limit(5000);
     if (allOrdersError || allPrintsError) throw new Error("The private Ngara business recap could not be loaded.");
     const businessOrders = allOrders ?? [];
@@ -118,7 +118,7 @@ export const getNgaraWrapped2026 = createServerFn({ method: "GET" })
       ...businessPrints.map(row => row.email?.toLowerCase()).filter(Boolean),
     ]);
     return {
-      year: 2026, brand: "Ngara Tech Hub", personal, isAdmin: true,
+      year, brand: "Ngara Tech Hub", personal, isAdmin: true,
       business: {
         orders: businessOrders.length + businessPrints.length,
         shopOrders: businessOrders.length,

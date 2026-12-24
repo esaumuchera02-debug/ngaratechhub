@@ -16,7 +16,6 @@ import "../accessibility.css";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { CartProvider } from "@/lib/cart";
 import { SiteHeader } from "@/components/site/SiteHeader";
-import { WrappedPromoBanner } from "@/components/site/WrappedPromoBanner";
 import { CartDrawer } from "@/components/site/CartDrawer";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { Toaster } from "@/components/ui/sonner";
@@ -151,7 +150,6 @@ function RootComponent() {
         <HolidayNotice />
         <AnnouncementBar />
         <SiteHeader />
-        <WrappedPromoBanner />
         <CartDrawer />
         <main id="main-content" tabIndex={-1}>
           <Outlet />

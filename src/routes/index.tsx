@@ -1,3 +1,4 @@
+import { WrappedPromoBanner } from "@/components/site/WrappedPromoBanner";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, FileText, GraduationCap, Palette, Wallet } from "lucide-react";
@@ -55,6 +56,7 @@ function Index() {
   const flowRef = useFlowReveal<HTMLDivElement>();
   return (
     <div ref={flowRef}>
+      <WrappedPromoBanner />
       <section className="relative isolate min-h-[660px] overflow-hidden sm:min-h-[580px]">
         <picture>
           <source media="(max-width: 767px)" type="image/webp" srcSet={PHOTOS.heroMobileWebp} sizes="100vw" />
