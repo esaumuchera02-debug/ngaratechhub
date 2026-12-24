@@ -17,6 +17,9 @@ export const Route = createFileRoute("/wrapped")({
 type Personal = {
   orders: number; shopOrders: number; printJobs: number; pages: number; spentKes: number;
   favouriteService: string | null; busiestMonth: string | null;
+  monthly: Array<[string, number]>; busiestDay: string | null; orderingVibe: string;
+  firstActivityAt: string | null; latestActivityAt: string | null; activeDays: number;
+  topThree: Array<{ name: string; count: number }>;
 };
 
 const fmt = (n: number) => n.toLocaleString("en-KE");
@@ -34,47 +37,67 @@ function personaFor(p: Personal) {
   return { name: "The All-Rounder", line: "A little bit of everything. Noma combination." };
 }
 
-const theme: WrappedTheme = {
-  brand: "Ngara Tech Hub",
-  font: "Manrope, sans-serif",
-  deep: "#0a2a43",
-  pale: "#d4effd",
-  accent: "#4AB1EC",
-  pop: "#ff6b57",
-  sun: "#4AB1EC",
+const editionThemes: Record<number, Omit<WrappedTheme, "brand" | "font"> & { edition: string }> = {
+  2026: { edition: "The Blue Hour Edition", deep: "#0a2a43", pale: "#d4effd", accent: "#4AB1EC", pop: "#ff6b57", sun: "#4AB1EC" },
+  2027: { edition: "The Signal Edition", deep: "#071a32", pale: "#e5f2ff", accent: "#2563eb", pop: "#22d3ee", sun: "#a3e635" },
+  2028: { edition: "The Circuit Edition", deep: "#102b2a", pale: "#e7f8ef", accent: "#0f766e", pop: "#f59e0b", sun: "#5eead4" },
 };
+function themeForYear(year: number): WrappedTheme {
+  const hue = (year * 47 + 196) % 360;
+  const edition = editionThemes[year] ?? { edition: `The ${year} Signal Edition`, deep: `hsl(${hue} 42% 11%)`, pale: `hsl(${hue} 58% 94%)`, accent: `hsl(${hue} 76% 54%)`, pop: `hsl(${(hue + 31) % 360} 78% 59%)`, sun: `hsl(${(hue + 68) % 360} 88% 72%)` };
+  return { brand: "Ngara Tech Hub", font: "Manrope, sans-serif", ...edition };
+}
+
+function dateLabel(value: string | null) {
+  return value ? new Intl.DateTimeFormat("en-KE", { day: "numeric", month: "short", timeZone: "Africa/Nairobi" }).format(new Date(value)) : "Not yet";
+}
 
 function slidesFor(p: Personal, year: number): StorySlide[] {
   const persona = personaFor(p);
   const service = p.favouriteService ?? "Still to discover";
   const month = p.busiestMonth ?? "Still to come";
-  const slides: StorySlide[] = [
-    { kind: "intro", kicker: "Niaje,", title: "Here's how your year rolled.", note: `Your ${year} with Ngara Tech Hub, story by story.` },
+  const topThree = p.topThree?.length ? p.topThree : [{ name: service, count: 0 }];
+  const spanDays = p.firstActivityAt && p.latestActivityAt
+    ? Math.max(1, Math.ceil((Date.parse(p.latestActivityAt) - Date.parse(p.firstActivityAt)) / 86400000) + 1) : 0;
+  return [
+    { kind: "intro", kicker: "Niaje,", title: "Your year had a signal.", note: `Your ${year} with Ngara Tech Hub — products, print and everything in between.` },
     {
-      kind: "stat",
-      kicker: "You stayed ready", title: p.orders ? "Every order started with a plan." : "Every order started with a plan.", object: "ticket", sticker: "Total",
-      label: "Orders and print jobs", value: fmt(p.orders), sub: `In ${year}`,
-      rows: [["Shop + print", `${fmt(p.shopOrders)} + ${fmt(p.printJobs)}`], ["Your spend (private)", `KES ${fmt(p.spentKes)}`]],
-      tip: "Asante for trusting us with your ideas.",
+      kind: "stat", kicker: "You stayed ready", title: "You kept things moving.", object: "ticket", sticker: "Your year",
+      label: "Orders and print jobs", value: fmt(p.orders), sub: `Across ${year}`,
+      rows: [["Shop orders", fmt(p.shopOrders)], ["Print jobs", fmt(p.printJobs)]],
+      tip: "Asante for choosing Ngara when it mattered.",
     },
-  ];
-  if (p.pages)
-    slides.push({
-      kind: "stat",
-      kicker: "Print life", title: "From your head to your hands.", object: "stack", sticker: "Fresh",
+    {
+      kind: "stat", kicker: "The timeline", title: "Your first move. Your latest move.", object: "ticket", sticker: "Timeline",
+      label: "Your Ngara year", value: `${spanDays} days`, sub: `${fmt(p.activeDays)} active days`,
+      rows: [["First activity", dateLabel(p.firstActivityAt)], ["Latest activity", dateLabel(p.latestActivityAt)]],
+      tip: "Consistency is its own kind of flex.",
+    },
+    {
+      kind: "stat", kicker: "Print life", title: "Your ideas made it to paper.", object: "stack", sticker: "Fresh",
       label: "Pages and copies", value: fmt(p.pages), sub: `Printed in ${year}`,
-      rows: [["Print jobs", fmt(p.printJobs)]],
-      tip: "Printed, packed, and ready to go.",
-    });
-  if (p.favouriteService || p.busiestMonth)
-    slides.push({
-      kind: "stat",
-      kicker: "Your top pick", title: "You know what you like.", object: "stamp", sticker: "Noma",
-      label: "Top print service", value: service, sub: "Your favourite service this year",
-      rows: [["Busiest month", month]],
+      rows: [["Print jobs", fmt(p.printJobs)], ["Approx. stack height", `${Math.round(p.pages / 100)} cm`], ["Shop orders", fmt(p.shopOrders)]],
+      tip: "From files to finished work — that's the move.",
+    },
+    {
+      kind: "stat", kicker: "Your top three", title: "Your repeat favourites.", object: "ticket", sticker: "Top 3",
+      label: "Most requested", value: topThree[0]?.name ?? "Still discovering", sub: "Ranked from recorded product and service activity",
+      rows: topThree.map((item, index) => [`#${index + 1} ${item.name}`, fmt(item.count)]),
+      tip: "These are the things you came back for.",
+    },
+    {
+      kind: "stat", kicker: "Your creative clock", title: "You had your own rhythm.", object: "ticket", sticker: "Nairobi time",
+      label: "Your ordering vibe", value: p.orderingVibe, sub: "Based on recorded order times",
+      rows: [["Busiest day", p.busiestDay ?? "Still to discover"], ["Active days", fmt(p.activeDays)]],
+      tip: p.orderingVibe === "Early Bird" ? "You got ahead before the day got loud." : p.orderingVibe === "Night-Owl Creator" ? "Late-hour energy. We see you." : "Midday momentum. You made it count.",
+    },
+    { kind: "monthly", kicker: "A year in motion", title: "Twelve months. One story.", months: p.monthly, busiestMonth: month, tip: "Every month added something to the story." },
+    {
+      kind: "stat", kicker: "Your top pick", title: "You know what works.", object: "stamp", sticker: "Noma",
+      label: "Your number one", value: service, sub: "Your most requested print service",
+      rows: [["Busiest month", month], ["Total print jobs", fmt(p.printJobs)]],
       tip: p.busiestMonth ? `${p.busiestMonth} was your busiest month. Noma!` : "Your big month is still coming.",
-    });
-  slides.push(
+    },
     {
       kind: "persona", name: persona.name, saying: persona.line,
       facts: [[fmt(p.orders), p.orders === 1 ? "order" : "orders"], [fmt(p.pages), "pages"], [p.busiestMonth?.slice(0, 3) ?? "-", "top month"]],
@@ -83,8 +106,7 @@ function slidesFor(p: Personal, year: number): StorySlide[] {
       kind: "summary", title: `That's your ${year}`, pill: persona.name,
       tiles: [["Orders & jobs", fmt(p.orders)], ["Pages & copies", fmt(p.pages)], ["Top service", service], ["Busiest month", month]],
     },
-  );
-  return slides;
+  ];
 }
 
 function WrappedUnavailable() {
@@ -177,7 +199,7 @@ function NgaraWrappedStories({ data }: { data: any }) {
   return (
     <WrappedStories
       slides={slidesFor(p, year)}
-      theme={theme}
+      theme={themeForYear(year)}
       logo={<Logo />}
       shareText={`My Ngara Tech Hub Wrapped ${year}: ${persona.name} energy! ${persona.line} #NgaraWrapped${year}`}
       shareLine={shareLine}

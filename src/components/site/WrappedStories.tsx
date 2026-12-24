@@ -3,6 +3,7 @@ import { Download, Music2, RotateCcw, Share2, VolumeX, X } from "lucide-react";
 
 export type WrappedTheme = {
   brand: string;
+  edition?: string;
   font: string;
   /** Dark brand ground. */
   deep: string;
@@ -30,6 +31,7 @@ export type StorySlide =
       tip: string;
     }
   | { kind: "persona"; name: string; saying: string; facts: Array<[string, string]> }
+  | { kind: "monthly"; kicker: string; title: string; months: Array<[string, number]>; busiestMonth: string | null; tip: string }
   | { kind: "summary"; title: string; pill: string; tiles: Array<[string, string]> };
 
 const WIDTH = 390;
@@ -265,10 +267,23 @@ function Poster({ slide, theme }: { slide: Extract<StorySlide, { kind: "summary"
   );
 }
 
+function Monthly({ slide, theme }: { slide: Extract<StorySlide, { kind: "monthly" }>; theme: WrappedTheme }) {
+  const max = Math.max(1, ...slide.months.map(([, value]) => value));
+  return <div className="absolute inset-0 text-white" style={{ background: theme.deep }}>
+    <div className="absolute inset-x-7 top-[88px]"><p className="text-base font-bold" style={{ color: theme.pale }}>{slide.kicker}</p><h1 className="wr-rise mt-1 text-[32px] font-black leading-[1.05]">{slide.title}</h1></div>
+    <div className="absolute inset-x-7 top-[230px] rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
+      <div className="flex h-[260px] items-end gap-1.5">{slide.months.map(([month, value]) => <div key={month} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-2"><span className="text-[10px] font-bold text-white/75">{value || ""}</span><div className="w-full rounded-t-md" style={{ height: `${Math.max(value ? 7 : 2, value / max * 190)}px`, background: slide.busiestMonth === month ? theme.sun : theme.accent, opacity: value ? 1 : .2 }} /><span className="text-[9px] font-semibold text-white/65">{month}</span></div>)}</div>
+      <p className="mt-5 border-t border-white/15 pt-4 text-sm font-extrabold" style={{ color: theme.sun }}>Busiest month: {slide.busiestMonth ?? "Still to come"}</p>
+    </div>
+    <p className="absolute inset-x-7 bottom-[70px] text-center text-base font-extrabold leading-snug" style={{ color: theme.pale }}>{slide.tip}</p>
+  </div>;
+}
+
 function Slide({ slide, theme }: { slide: StorySlide; theme: WrappedTheme }) {
   if (slide.kind === "intro") return <Intro slide={slide} theme={theme} />;
   if (slide.kind === "persona") return <Kanga slide={slide} theme={theme} />;
   if (slide.kind === "summary") return <Poster slide={slide} theme={theme} />;
+  if (slide.kind === "monthly") return <Monthly slide={slide} theme={theme} />;
   if (slide.object === "ticket") return <Ticket slide={slide} theme={theme} />;
   if (slide.object === "stack") return <Stack slide={slide} theme={theme} />;
   return <Stamp slide={slide} theme={theme} />;
@@ -459,6 +474,21 @@ export function WrappedStories({
         .wr-fan-a{transform:rotate(9deg)}.wr-fan-b{transform:rotate(-7deg)}
         .wr-pop{animation:wr-pop .6s .3s cubic-bezier(.3,1.5,.5,1) both}
         @media(prefers-reduced-motion:reduce){.wr-rise,.wr-drop,.wr-pop,.wr-feed,.wr-stamp{animation:none}}
+        .wr-editorial{isolation:isolate;animation:wr-editorial-in .72s cubic-bezier(.2,.75,.25,1) both}
+        .wr-editorial:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:10;opacity:.13;background-image:radial-gradient(rgba(255,255,255,.48) .55px,transparent .7px);background-size:5px 5px;mix-blend-mode:soft-light}
+        .wr-editorial-frame{border:1px solid rgba(255,255,255,.28);border-radius:2px;box-shadow:inset 0 0 0 5px rgba(255,255,255,.035)}
+        .wr-editorial-corner{width:19px;height:19px;border-color:rgba(255,255,255,.78);border-style:solid}
+        .wr-editorial-corner-tl{border-width:1px 0 0 1px}.wr-editorial-corner-tr{border-width:1px 1px 0 0}.wr-editorial-corner-bl{border-width:0 0 1px 1px}.wr-editorial-corner-br{border-width:0 1px 1px 0}
+        .wr-editorial-index{font:italic 18px/1 Georgia,serif;color:rgba(255,255,255,.7)}
+        .wr-editorial h1{font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:-.045em}
+        .wr-editorial p{text-wrap:pretty}
+        .wr-editorial [class*="shadow"]{filter:drop-shadow(0 12px 18px rgba(0,0,0,.12))}
+        .wr-editorial[data-slide-kind="intro"] .wr-editorial-frame{border-color:rgba(255,255,255,.4)}
+        .wr-editorial[data-slide-kind="persona"] .wr-editorial-frame,.wr-editorial[data-slide-kind="summary"] .wr-editorial-frame{border-color:rgba(10,42,67,.42)}
+        .wr-editorial[data-slide-kind="summary"] .wr-editorial-index,.wr-editorial[data-slide-kind="persona"] .wr-editorial-index{color:rgba(10,42,67,.5)}
+        @keyframes wr-editorial-in{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+        @media(prefers-reduced-motion:reduce){.wr-editorial{animation:none}}
+
       `}</style>
       <div style={{ width: WIDTH * scale, height: HEIGHT * scale }}>
         <section
@@ -484,8 +514,14 @@ export function WrappedStories({
             go(event.clientX - box.left < box.width * 0.3 ? index - 1 : index + 1);
           }}
         >
-          <div key={index} aria-live="polite" className="absolute inset-0">
+          <div key={index} aria-live="polite" className="wr-editorial absolute inset-0 overflow-hidden" data-slide-kind={slide.kind}>
             <Slide slide={slide} theme={theme} />
+            <div aria-hidden className="wr-editorial-frame pointer-events-none absolute inset-[13px] z-20" />
+            <div aria-hidden className="wr-editorial-corner wr-editorial-corner-tl pointer-events-none absolute left-[20px] top-[20px] z-20" />
+            <div aria-hidden className="wr-editorial-corner wr-editorial-corner-tr pointer-events-none absolute right-[20px] top-[20px] z-20" />
+            <div aria-hidden className="wr-editorial-corner wr-editorial-corner-bl pointer-events-none absolute bottom-[20px] left-[20px] z-20" />
+            <div aria-hidden className="wr-editorial-corner wr-editorial-corner-br pointer-events-none absolute bottom-[20px] right-[20px] z-20" />
+            <div aria-hidden className="wr-editorial-index pointer-events-none absolute bottom-[34px] right-[35px] z-20">✳</div>
           </div>
 
           <div className={`absolute inset-x-4 top-3 flex gap-1.5 ${onLight ? "text-neutral-900" : "text-white"}`}>
@@ -497,7 +533,7 @@ export function WrappedStories({
             ))}
           </div>
           <div className="absolute inset-x-4 top-7 flex items-center justify-between">
-            <div className="px-2 py-1 text-white drop-shadow-sm">{logo}</div>
+            <div className="flex items-center gap-2 px-2 py-1 text-white drop-shadow-sm">{logo}{theme.edition && <span className="hidden text-[9px] font-bold uppercase tracking-[.18em] text-white/70 sm:inline">{theme.edition}</span>}</div>
             <div className="flex items-center gap-2">
               {ownerButton}
               <button
