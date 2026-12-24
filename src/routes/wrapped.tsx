@@ -76,7 +76,7 @@ function slidesFor(p: Personal, year: number): StorySlide[] {
     {
       kind: "stat", kicker: "Print life", title: "Your ideas made it to paper.", object: "stack", sticker: "Fresh",
       label: "Pages and copies", value: fmt(p.pages), sub: `Printed in ${year}`,
-      rows: [["Print jobs", fmt(p.printJobs)], ["Shop orders", fmt(p.shopOrders)]],
+      rows: [["Print jobs", fmt(p.printJobs)], ["Approx. stack height", `${Math.round(p.pages / 100)} cm`], ["Shop orders", fmt(p.shopOrders)]],
       tip: "From files to finished work — that's the move.",
     },
     {
