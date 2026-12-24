@@ -9,6 +9,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { installGlobalHaptics } from "@/lib/haptics";
 
 import appCss from "../styles.css?url";
 import "../ux-polish.css";
@@ -142,6 +143,7 @@ function HolidayNotice() {
 }
 
 function RootComponent() {
+  useEffect(() => installGlobalHaptics(), []);
   const { queryClient } = Route.useRouteContext();
   return (
     <QueryClientProvider client={queryClient}>
