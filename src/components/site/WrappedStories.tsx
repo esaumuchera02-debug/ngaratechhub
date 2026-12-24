@@ -419,7 +419,7 @@ async function downloadRenderedSlide(element: HTMLElement, fileName: string) {
     const pngUrl = URL.createObjectURL(pngBlob);
     const link = document.createElement("a");
     link.href = pngUrl;
-    link.download = fileName.replace(/\\.svg$/i, ".png");
+    link.download = fileName.replace(/\.svg$/i, ".png");
     document.body.appendChild(link);
     link.click();
     link.remove();
