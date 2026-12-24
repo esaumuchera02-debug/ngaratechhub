@@ -27,6 +27,55 @@ function pagesFromItems(items: unknown) {
   }, 0);
 }
 
+
+function activityInsights(rows: Array<{ created_at: string }>) {
+  const monthLabels = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat("en", { month: "short", timeZone: "Africa/Nairobi" }).format(new Date(Date.UTC(2026, i, 1))));
+  const monthly = new Map(monthLabels.map(month => [month, 0]));
+  const weekdays = new Map<string, number>();
+  const hours = new Map<number, number>();
+  const activeDays = new Set<string>();
+  for (const row of rows) {
+    const date = new Date(row.created_at);
+    const month = new Intl.DateTimeFormat("en", { month: "short", timeZone: "Africa/Nairobi" }).format(date);
+    monthly.set(month, (monthly.get(month) ?? 0) + 1);
+    const weekday = new Intl.DateTimeFormat("en", { weekday: "long", timeZone: "Africa/Nairobi" }).format(date);
+    weekdays.set(weekday, (weekdays.get(weekday) ?? 0) + 1);
+    const parts = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Africa/Nairobi" }).formatToParts(date);
+    const hour = Number(parts.find(part => part.type === "hour")?.value ?? 0);
+    hours.set(hour, (hours.get(hour) ?? 0) + 1);
+    activeDays.add(new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit" }).format(date));
+  }
+  const busiestHour = [...hours.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  const orderingVibe = busiestHour === null ? "Still to discover" : busiestHour >= 5 && busiestHour < 11 ? "Early Bird" : busiestHour >= 11 && busiestHour < 17 ? "Midday Hustler" : "Night-Owl Creator";
+  const ordered = [...rows].sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
+  return {
+    monthly: [...monthly.entries()],
+    busiestDay: [...weekdays.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
+    orderingVibe,
+    firstActivityAt: ordered[0]?.created_at ?? null,
+    latestActivityAt: ordered.at(-1)?.created_at ?? null,
+    activeDays: activeDays.size,
+  };
+}
+
+function topThreeServices(orders: Array<{ items: unknown }>, prints: Array<{ service: string | null }>) {
+  const counts = new Map<string, number>();
+  for (const row of prints) {
+    const name = String(row.service ?? "Printing").trim();
+    if (name) counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  for (const row of orders) {
+    if (!Array.isArray(row.items)) continue;
+    for (const raw of row.items) {
+      if (!raw || typeof raw !== "object") continue;
+      const item = raw as Record<string, unknown>;
+      const name = String(item["name"] ?? item["title"] ?? item["product_name"] ?? "").trim();
+      if (name) counts.set(name, (counts.get(name) ?? 0) + Math.max(1, Number(item["quantity"]) || 1));
+    }
+  }
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name, count]) => ({ name, count }));
+}
+
 export const getNgaraWrapped = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => EMPTY.parse(input))
@@ -73,13 +122,13 @@ export const getNgaraWrapped = createServerFn({ method: "GET" })
     if (shopError || printResult.error) throw new Error(`Your ${year} Ngara order history is temporarily unavailable. Please try again.`);
     const orders = [...new Map(shopResults.flatMap(result => result.data ?? []).map(row => [row.id, row] as const)).values()];
     const prints = printResult.data ?? [];
-    const monthCounts = new Map<string, number>();
-    for (const row of [...orders, ...prints]) {
-      const month = new Intl.DateTimeFormat("en", { month: "long", timeZone: "Africa/Nairobi" }).format(new Date(row.created_at));
-      monthCounts.set(month, (monthCounts.get(month) ?? 0) + 1);
-    }
+    const activityRows = [...orders, ...prints].map(row => ({ created_at: row.created_at }));
+    const insights = activityInsights(activityRows);
+    const monthly = insights.monthly;
     const personal = {
-      busiestMonth: [...monthCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
+      ...insights,
+      topThree: topThreeServices(orders, prints),
+      busiestMonth: [...monthly].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
       orders: orders.length + prints.length,
       shopOrders: orders.length,
       printJobs: prints.length,
@@ -90,7 +139,7 @@ export const getNgaraWrapped = createServerFn({ method: "GET" })
         map.set(key, (map.get(key) ?? 0) + 1);
         return map;
       }, new Map<string, number>()).entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
-      latestOrderAt: [...orders, ...prints].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())[0]?.created_at ?? null,
+      latestOrderAt: insights.latestActivityAt,
     };
     const { data: adminResult, error: roleError } = await context.supabase.rpc("has_role", {
       _user_id: context.userId, _role: "admin",
