@@ -116,7 +116,9 @@ function NgaraWrappedStories({ data }: { data: any }) {
   const [businessView, setBusinessView] = useState(false);
   const p: Personal = data.personal;
   const year = data.year as number;
-  const b = data.business;\n  const persona = personaFor(p);\n  const shareLine = p.pages >= 100 ? `Your print stack would stand about ${Math.max(1, Math.round(p.pages / 500 * 5))} cm tall.` : persona.line;
+  const b = data.business;
+  const persona = personaFor(p);
+  const shareLine = p.pages >= 100 ? `Your print stack would stand about ${Math.max(1, Math.round(p.pages / 500 * 5))} cm tall.` : persona.line;
 
   if (businessView && b) {
     return (
@@ -134,7 +136,8 @@ function NgaraWrappedStories({ data }: { data: any }) {
       slides={slidesFor(p, year)}
       theme={theme}
       logo={<Logo />}
-      shareText={`My Ngara Tech Hub Wrapped ${year}: ${persona.name} energy! ${persona.line} #NgaraWrapped${year}`}\n      shareLine={shareLine}
+      shareText={`My Ngara Tech Hub Wrapped ${year}: ${persona.name} energy! ${persona.line} #NgaraWrapped${year}`}
+      shareLine={shareLine}
       fileName={`ngara-tech-hub-wrapped-${year}.png`}
       ownerButton={
         data.isAdmin ? (
