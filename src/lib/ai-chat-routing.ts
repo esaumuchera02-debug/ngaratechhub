@@ -1,5 +1,5 @@
 export function isExplicitHumanHandover(message: string): boolean {
-  return /\b(?:talk|speak|connect|transfer|put me through)\s+(?:to|with)\s+(?:a\s+)?(?:human|person|real person|agent|someone)\b|\b(?:i need|i want)\s+(?:a\s+)?(?:human|person|real person|agent)\b|\b(?:customer service|call me|human support|live support)\b/i.test(message);
+  return /\b(?:talk|speak|connect|transfer|put me through)\s+(?:(?:me|to|with)\s+)*(?:(?:a|an|the)\s+)?(?:human|person|real person|agent|someone)\b|\b(?:i need|i want)\s+(?:(?:a|an|the)\s+)?(?:human|person|real person|agent)\b|\b(?:customer service|call me|human support|live support)\b/i.test(message);
 }
 
 /** Return only first-party Ngara order-tracking URLs; all other links belong to Lulu. */
