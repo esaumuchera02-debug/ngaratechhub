@@ -37,10 +37,8 @@ function personaFor(p: Personal) {
 
 const theme: WrappedTheme = {
   brand: "Ngara Tech Hub",
-  watermark: "NgarA",
   font: "Manrope, sans-serif",
   deep: "#0a2a43",
-  shape: "#123a5a",
   pale: "#d4effd",
   accent: "#4AB1EC",
   pop: "#ff6b57",
@@ -54,8 +52,8 @@ function slidesFor(p: Personal, year: number): StorySlide[] {
   const slides: StorySlide[] = [
     { kind: "intro", kicker: `${year} yako, in stories`, title: "Ulifanya mambo, manze.", note: "Ma-order, ma-idea na tu-win tudogo. Twende rewind." },
     {
-      kind: "stat", colors: ["#0b5c8a", "#11699b"],
-      kicker: "Ulitueka busy", title: p.orders ? "Ulikuwa rada!" : "First order bado? Karibu.", sticker: "Jumla",
+      kind: "stat",
+      kicker: "Ulitueka busy", title: p.orders ? "Ulikuwa rada!" : "First order bado? Karibu.", object: "ticket", sticker: "Jumla",
       label: "Orders and print jobs", value: fmt(p.orders), sub: `In ${year}`,
       rows: [["Shop + print", `${fmt(p.shopOrders)} + ${fmt(p.printJobs)}`], ["Your spend (private)", `KES ${fmt(p.spentKes)}`]],
       tip: "Asante kwa kutuamini, maze.",
@@ -64,15 +62,15 @@ function slidesFor(p: Personal, year: number): StorySlide[] {
   if (p.pages)
     slides.push({
       kind: "stat",
-      kicker: "Mambo ya print", title: "Ulipeleka ideas kwa paper.", sticker: "Wueh",
+      kicker: "Mambo ya print", title: "Ulipeleka ideas kwa paper.", object: "stack", sticker: "Wueh",
       label: "Pages and copies", value: fmt(p.pages), sub: `Printed in ${year}`,
       rows: [["Print jobs", fmt(p.printJobs)]],
       tip: "Kila page ni part ya story yako.",
     });
   if (p.favouriteService || p.busiestMonth)
     slides.push({
-      kind: "stat", colors: ["#3b2a7a", "#48348f"],
-      kicker: "Signature yako", title: "Unajua mahali ni place.", sticker: "Noma",
+      kind: "stat",
+      kicker: "Signature yako", title: "Unajua mahali ni place.", object: "stamp", sticker: "Noma",
       label: "Top print service", value: service, sub: "Ndio ulirudia sana",
       rows: [["Busiest month", month]],
       tip: p.busiestMonth ? `${p.busiestMonth} ulikuwa main character kabisa.` : "Mwezi yako ya moto bado inakuja.",
