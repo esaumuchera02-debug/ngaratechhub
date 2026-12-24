@@ -24,11 +24,11 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 
 function personaFor(p: Personal) {
   if (p.orders === 0) return { name: "The Fresh Start", line: "New here? Karibu. Your story is just getting started." };
-  if (p.pages >= 500) return { name: "The Page Machine", line: "Wueh, you and paper? Mko pamoja kabisa." };
-  if (p.orders >= 10) return { name: "The Regular", line: "At this point, tunajua order yako kabla useme." };
-  if (p.printJobs > p.shopOrders) return { name: "The Print Pro", line: "Ideas zako? Zinafaa kuwa kwa paper." };
-  if (p.shopOrders > p.printJobs) return { name: "The Gear Collector", line: "Simu yako iko drip. No debate." };
-  return { name: "The All-Rounder", line: "Printing na accessories? You understood the assignment." };
+  if (p.pages >= 500) return { name: "The Page Machine", line: "Big idea energy — just getting started." };
+  if (p.orders >= 10) return { name: "The Regular", line: "Basically family. We know you by name." };
+  if (p.printJobs > p.shopOrders) return { name: "The Print Pro", line: "Your brand iko rada. People notice." };
+  if (p.shopOrders > p.printJobs) return { name: "The Gear Collector", line: "You know what you like. Your top pick says it all." };
+  return { name: "The All-Rounder", line: "Your brand iko rada. People notice." };
 }
 
 const theme: WrappedTheme = {
@@ -46,38 +46,38 @@ function slidesFor(p: Personal, year: number): StorySlide[] {
   const service = p.favouriteService ?? "Still to discover";
   const month = p.busiestMonth ?? "Still to come";
   const slides: StorySlide[] = [
-    { kind: "intro", kicker: `${year} yako, in stories`, title: "Ulifanya mambo, manze.", note: "Ma-order, ma-idea na tu-win tudogo. Twende rewind." },
+    { kind: "intro", kicker: "Niaje,", title: "Here's how your year rolled.", note: `Your ${year} with Ngara Tech Hub, story by story.` },
     {
       kind: "stat",
-      kicker: "Ulitueka busy", title: p.orders ? "Ulikuwa rada!" : "First order bado? Karibu.", object: "ticket", sticker: "Jumla",
+      kicker: "You stayed ready", title: p.orders ? "Every order started with a plan." : "Every order started with a plan.", object: "ticket", sticker: "Total",
       label: "Orders and print jobs", value: fmt(p.orders), sub: `In ${year}`,
       rows: [["Shop + print", `${fmt(p.shopOrders)} + ${fmt(p.printJobs)}`], ["Your spend (private)", `KES ${fmt(p.spentKes)}`]],
-      tip: "Asante kwa kutuamini, maze.",
+      tip: "Asante for trusting us with your ideas.",
     },
   ];
   if (p.pages)
     slides.push({
       kind: "stat",
-      kicker: "Mambo ya print", title: "Ulipeleka ideas kwa paper.", object: "stack", sticker: "Wueh",
+      kicker: "Print life", title: "From your head to your hands.", object: "stack", sticker: "Fresh",
       label: "Pages and copies", value: fmt(p.pages), sub: `Printed in ${year}`,
       rows: [["Print jobs", fmt(p.printJobs)]],
-      tip: "Kila page ni part ya story yako.",
+      tip: "Printed, packed, and ready to go.",
     });
   if (p.favouriteService || p.busiestMonth)
     slides.push({
       kind: "stat",
-      kicker: "Signature yako", title: "Unajua mahali ni place.", object: "stamp", sticker: "Noma",
-      label: "Top print service", value: service, sub: "Ndio ulirudia sana",
+      kicker: "Your top pick", title: "You know what you like.", object: "stamp", sticker: "Noma",
+      label: "Top print service", value: service, sub: "Your favourite service this year",
       rows: [["Busiest month", month]],
-      tip: p.busiestMonth ? `${p.busiestMonth} ulikuwa main character kabisa.` : "Mwezi yako ya moto bado inakuja.",
+      tip: p.busiestMonth ? `${p.busiestMonth} was your busiest month. Noma!` : "Your big month is still coming.",
     });
   slides.push(
     {
       kind: "persona", name: persona.name, saying: persona.line,
-      facts: [[fmt(p.orders), p.orders === 1 ? "order" : "orders"], [fmt(p.pages), "pages"], [p.busiestMonth?.slice(0, 3) ?? "-", "mwezi wa moto"]],
+      facts: [[fmt(p.orders), p.orders === 1 ? "order" : "orders"], [fmt(p.pages), "pages"], [p.busiestMonth?.slice(0, 3) ?? "-", "top month"]],
     },
     {
-      kind: "summary", title: "Hiyo ndio mwaka yako", pill: persona.name,
+      kind: "summary", title: `That's your ${year}`, pill: persona.name,
       tiles: [["Orders & jobs", fmt(p.orders)], ["Pages & copies", fmt(p.pages)], ["Top service", service], ["Busiest month", month]],
     },
   );
@@ -101,7 +101,7 @@ function NgaraWrappedVerificationPrompt({ email, year }: { email: string | null;
     setMessage(error ? error.message : "Verification email sent. Open the latest message and follow its confirmation link, then return here.");
     setSending(false);
   };
-  return <main className="grid min-h-[75svh] place-items-center bg-[#061522] px-4 py-10 text-white"><section className="w-full max-w-lg rounded-3xl border border-white/10 bg-white/[.06] p-7 shadow-2xl md:p-10"><div className="text-xs font-bold tracking-[.22em] text-sky-300">NGARA TECH HUB WRAPPED · {year}</div><h1 className="mt-5 text-3xl font-black md:text-4xl">Quick check kwanza, then tuna-rewind.</h1><p className="mt-4 text-sm leading-6 text-white/70">We confirm your email or mobile number so your personal recap stays yours tu.</p>{email && <p className="mt-4 rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-sm">{email}</p>}{email && <button type="button" onClick={resend} disabled={sending} className="mt-5 w-full rounded-full bg-sky-100 px-5 py-3 text-sm font-bold text-slate-950 disabled:opacity-50">{sending ? "Sending…" : "Resend verification email"}</button>}<a href="/account#account-preferences" className="mt-5 block rounded-full border border-white/20 px-5 py-3 text-center text-sm font-semibold">Open account settings to verify your mobile</a>{message && <p role="status" className="mt-4 text-sm text-sky-200">{message}</p>}<a href="/account" className="mt-5 block text-center text-sm text-white/60 underline underline-offset-4">Back to my account</a></section></main>;
+  return <main className="grid min-h-[75svh] place-items-center bg-[#061522] px-4 py-10 text-white"><section className="w-full max-w-lg rounded-3xl border border-white/10 bg-white/[.06] p-7 shadow-2xl md:p-10"><div className="text-xs font-bold tracking-[.22em] text-sky-300">NGARA TECH HUB WRAPPED · {year}</div><h1 className="mt-5 text-3xl font-black md:text-4xl">One quick check first, then your story.</h1><p className="mt-4 text-sm leading-6 text-white/70">We confirm your email or mobile number so your personal recap stays private.</p>{email && <p className="mt-4 rounded-2xl border border-white/10 bg-black/20 px-4 py-3 text-sm">{email}</p>}{email && <button type="button" onClick={resend} disabled={sending} className="mt-5 w-full rounded-full bg-sky-100 px-5 py-3 text-sm font-bold text-slate-950 disabled:opacity-50">{sending ? "Sending…" : "Resend verification email"}</button>}<a href="/account#account-preferences" className="mt-5 block rounded-full border border-white/20 px-5 py-3 text-center text-sm font-semibold">Open account settings to verify your mobile</a>{message && <p role="status" className="mt-4 text-sm text-sky-200">{message}</p>}<a href="/account" className="mt-5 block text-center text-sm text-white/60 underline underline-offset-4">Back to my account</a></section></main>;
 }
 
 function NgaraWrappedStories({ data }: { data: any }) {
