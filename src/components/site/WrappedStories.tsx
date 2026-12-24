@@ -510,7 +510,7 @@ export function WrappedStories({
         .wr-editorial-frame{border:1px solid rgba(255,255,255,.28);border-radius:2px;box-shadow:inset 0 0 0 5px rgba(255,255,255,.035)}
         .wr-editorial-corner{width:19px;height:19px;border-color:rgba(255,255,255,.78);border-style:solid}
         .wr-editorial-corner-tl{border-width:1px 0 0 1px}.wr-editorial-corner-tr{border-width:1px 1px 0 0}.wr-editorial-corner-bl{border-width:0 0 1px 1px}.wr-editorial-corner-br{border-width:0 1px 1px 0}
-        .wr-editorial-index{font:italic 18px/1 Georgia,serif;color:rgba(255,255,255,.7)}
+        .wr-header-brand-dark{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.72)}.wr-header-brand-light{color:#111827;text-shadow:0 1px 2px rgba(255,255,255,.8)}.wr-header-brand-dark img{filter:brightness(0) invert(1) drop-shadow(0 1px 2px rgba(0,0,0,.55))}.wr-header-brand-light img{filter:brightness(0) saturate(100%) drop-shadow(0 1px 1px rgba(255,255,255,.65))}.wr-header-brand .wr-header-edition{color:inherit;opacity:.82}.wr-editorial-index{font:italic 18px/1 Georgia,serif;color:rgba(255,255,255,.7)}
         .wr-editorial h1{font-family:Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:-.045em}
         .wr-editorial p{text-wrap:pretty}
         .wr-editorial [class*="shadow"]{filter:drop-shadow(0 12px 18px rgba(0,0,0,.12))}
@@ -566,7 +566,7 @@ export function WrappedStories({
             ))}
           </div>
           <div className="wr-header absolute inset-x-3 top-7 flex min-w-0 items-center justify-between gap-2">
-            <div className="wr-header-brand flex min-w-0 items-center gap-2 px-1 py-1 text-white drop-shadow-sm">{logo}{theme.edition && <span className="wr-header-edition hidden truncate text-[9px] font-bold uppercase tracking-[.12em] text-white/70 sm:inline">{theme.edition}</span>}</div>
+            <div className={`wr-header-brand flex min-w-0 items-center gap-2 px-1 py-1 drop-shadow-sm ${onLight ? "wr-header-brand-light" : "wr-header-brand-dark"}`}>{logo}{theme.edition && <span className="wr-header-edition hidden truncate text-[9px] font-bold uppercase tracking-[.12em] sm:inline">{theme.edition}</span>}</div>
             <div className="wr-header-actions flex shrink-0 items-center gap-1.5">
               {ownerButton && <div className="wr-header-owner shrink-0">{ownerButton}</div>}
               <button
