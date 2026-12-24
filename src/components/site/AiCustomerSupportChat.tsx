@@ -11,6 +11,7 @@ import { SERVICE_DETAILS, cardPrice } from "@/lib/service-details";
 import { formatKES } from "@/lib/business";
 import { getGuestShopOrderStatus } from "@/lib/order-tracking.functions";
 import { getPrintOrderStatus } from "@/lib/print-orders.functions";
+import { getNgaraTrackingUrl, isExplicitHumanHandover } from "@/lib/ai-chat-routing";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
@@ -85,7 +86,7 @@ export function AiCustomerSupportChat() {
   async function sendMessage(value: string) {
     const content = value.trim();
     if (!content) return;
-    const wantsHuman = /\b(human|person|agent|real person|talk to someone|speak to someone|customer service|call me)\b/i.test(content);
+    const wantsHuman = isExplicitHumanHandover(content);
     const unresolved = /\b(not solved|not resolved|didn.t help|still stuck|same problem|not helpful|you are not helping)\b/i.test(content);
     if (wantsHuman) {
       const next = [...messages, { role: "user" as const, content }, { role: "assistant" as const, content: "Absolutely. You can speak to our team directly. I’ll include the recent chat so you don’t have to explain everything again." }];
@@ -107,7 +108,7 @@ export function AiCustomerSupportChat() {
       return;
     }
     const orderQuestion = /\b(where is my order|track my order|order status|check my order|my order status|has my order|is my order ready|ready for collection|has it been dispatched|order payment status)\b/i.test(content);
-    const trackingUrlText = content.match(/https?:\/\/[^\s]+/i)?.[0]?.replace(/[),.!?]+$/, "");
+    const trackingUrlText = getNgaraTrackingUrl(content);
     if (orderQuestion || trackingUrlText) {
       if (loading) return;
       setMessages((current) => [...current, { role: "user", content }]);
