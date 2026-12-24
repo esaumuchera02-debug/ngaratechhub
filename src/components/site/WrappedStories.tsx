@@ -77,12 +77,12 @@ function Kanga({ slide, theme }: { slide: Extract<StorySlide, { kind: "persona" 
   return (
     <div className="absolute inset-0 text-neutral-900" style={{ background: theme.deep }}>
       <div
-        className="absolute inset-x-3 bottom-[148px] top-[78px] p-[22px]"
+        className="absolute inset-x-3 bottom-[156px] top-[82px] p-[18px]"
         style={{ backgroundColor: theme.sun, backgroundImage: pindo(theme.deep, theme.pale) }}
       >
         <div className="flex h-full flex-col items-center justify-between border-[5px] p-3 text-center" style={{ background: theme.pale, borderColor: theme.deep }}>
           <p className="text-2xl font-extrabold">You are</p>
-          <div className="wr-pop relative grid h-[232px] w-[232px] shrink-0 place-items-center">
+          <div className="wr-pop relative grid h-[194px] w-[194px] shrink-0 place-items-center">
             <svg aria-hidden viewBox="-100 -100 200 200" className="absolute inset-0 h-full w-full">
               {Array.from({ length: 16 }, (_, i) => (
                 <path
@@ -97,7 +97,7 @@ function Kanga({ slide, theme }: { slide: Extract<StorySlide, { kind: "persona" 
               <circle r="71" fill={theme.deep} />
               <circle r="64" fill="none" stroke={theme.sun} strokeWidth="2.5" strokeDasharray="1 7" strokeLinecap="round" />
             </svg>
-            <h1 className="relative w-[170px] text-[27px] font-extrabold leading-[1.1] text-white">{slide.name}</h1>
+            <h1 className="relative w-[156px] text-[24px] font-extrabold leading-[1.1] text-white">{slide.name}</h1>
           </div>
           <dl className="grid w-full grid-cols-3 gap-1">
             {slide.facts.map(([value, label]) => (
@@ -158,7 +158,7 @@ function Ticket({ slide, theme }: { slide: StatSlide; theme: WrappedTheme }) {
         <p className="text-sm font-bold leading-snug">{slide.kicker}</p>
         <h1 className="wr-rise mt-1 max-w-full break-words text-[clamp(1.45rem,7vw,1.875rem)] font-black leading-[1.05]">{slide.title}</h1>
       </div>
-      <div className="wr-feed absolute inset-x-7 bottom-[162px] top-[176px] overflow-y-auto overscroll-contain bg-white shadow-[8px_10px_0_rgba(0,0,0,.25)]">
+      <div className="wr-feed absolute inset-x-7 bottom-[174px] top-[170px] overflow-hidden overscroll-contain bg-white shadow-[8px_10px_0_rgba(0,0,0,.25)]">
         <div className="flex items-center justify-between px-5 py-3 text-sm font-extrabold text-white" style={{ background: theme.deep }}>
           <span>Job ticket</span>
           <span>{slide.sticker}</span>
@@ -195,10 +195,10 @@ function Stack({ slide, theme }: { slide: StatSlide; theme: WrappedTheme }) {
         <p className="text-base font-bold" style={{ color: theme.pale }}>{slide.kicker}</p>
         <h1 className="wr-rise mt-1 text-[30px] font-black leading-[1.1]">{slide.title}</h1>
       </div>
-      <div className="absolute left-10 right-10 bottom-[178px] top-[190px] text-neutral-900">
+      <div className="absolute left-10 right-10 bottom-[186px] top-[184px] text-neutral-900">
         <div aria-hidden className="wr-fan-a absolute inset-0" style={{ background: theme.pop }} />
         <div aria-hidden className="wr-fan-b absolute inset-0" style={{ background: theme.accent }} />
-        <div className="wr-feed absolute inset-0 flex flex-col items-center justify-center gap-1 overflow-y-auto bg-white px-4 py-5 text-center shadow-2xl">
+        <div className="wr-feed absolute inset-0 flex flex-col items-center justify-center gap-1 overflow-hidden bg-white px-3 py-3 text-center shadow-2xl">
           {["left-3 top-3 border-l-2 border-t-2", "right-3 top-3 border-r-2 border-t-2", "bottom-3 left-3 border-b-2 border-l-2", "bottom-3 right-3 border-b-2 border-r-2"].map((corner) => (
             <span key={corner} aria-hidden className={`absolute h-5 w-5 border-neutral-900 ${corner}`} />
           ))}
@@ -228,7 +228,7 @@ function Stamp({ slide, theme }: { slide: StatSlide; theme: WrappedTheme }) {
         <p className="text-base font-bold">{slide.kicker}</p>
         <h1 className="wr-rise mt-1 text-[30px] font-black leading-[1.1]">{slide.title}</h1>
       </div>
-      <div className="wr-stamp absolute left-[50px] top-[198px] h-[290px] w-[290px]">
+      <div className="wr-stamp absolute left-[66px] top-[202px] h-[258px] w-[258px]">
         <svg aria-hidden viewBox="-100 -100 200 200" className="absolute inset-0 h-full w-full" fill="none" stroke={theme.deep}>
           <circle r="97" strokeWidth="4" />
           <circle r="90" strokeWidth="1" />
@@ -286,8 +286,8 @@ function Monthly({ slide, theme }: { slide: Extract<StorySlide, { kind: "monthly
   const max = Math.max(1, ...slide.months.map(([, value]) => value));
   return <div className="absolute inset-0 text-white" style={{ background: theme.deep }}>
     <div className="absolute inset-x-7 top-[88px]"><p className="text-base font-bold" style={{ color: theme.pale }}>{slide.kicker}</p><h1 className="wr-rise mt-1 text-[32px] font-black leading-[1.05]">{slide.title}</h1></div>
-    <div className="absolute inset-x-7 top-[230px] bottom-[158px] rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
-      <div className="flex h-[205px] items-end gap-1.5">{slide.months.map(([month, value]) => <div key={month} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-2"><span className="text-[10px] font-bold text-white/75">{value || ""}</span><div className="w-full rounded-t-md" style={{ height: `${Math.max(value ? 7 : 2, value / max * 190)}px`, background: slide.busiestMonth === month ? theme.sun : theme.accent, opacity: value ? 1 : .2 }} /><span className="text-[9px] font-semibold text-white/65">{month}</span></div>)}</div>
+    <div className="absolute inset-x-7 top-[218px] bottom-[166px] rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur-sm">
+      <div className="flex h-[174px] items-end gap-1.5">{slide.months.map(([month, value]) => <div key={month} className="flex min-w-0 flex-1 flex-col items-center justify-end gap-2"><span className="text-[10px] font-bold text-white/75">{value || ""}</span><div className="w-full rounded-t-md" style={{ height: `${Math.max(value ? 7 : 2, value / max * 160)}px`, background: slide.busiestMonth === month ? theme.sun : theme.accent, opacity: value ? 1 : .2 }} /><span className="text-[9px] font-semibold text-white/65">{month}</span></div>)}</div>
       <p className="mt-5 border-t border-white/15 pt-4 text-sm font-extrabold" style={{ color: theme.sun }}>Busiest month: {slide.busiestMonth ?? "Still to come"}</p>
     </div>
     <p className="absolute inset-x-7 bottom-[104px] text-center text-base font-extrabold leading-snug" style={{ color: theme.pale }}>{slide.tip}</p>
@@ -346,114 +346,109 @@ function saveCard(slide: Extract<StorySlide, { kind: "summary" }>, theme: Wrappe
   link.click();
 }
 
-/** Export the actual rendered story artwork as a crisp, scalable SVG. */
-async function downloadRenderedSlide(element: HTMLElement, fileName: string) {
-  const clone = element.cloneNode(true) as HTMLElement;
-  const inlineComputedStyles = (sourceRoot: HTMLElement, cloneRoot: HTMLElement) => {
-    const sources = [sourceRoot, ...Array.from(sourceRoot.querySelectorAll<HTMLElement>("*"))];
-    const targets = [cloneRoot, ...Array.from(cloneRoot.querySelectorAll<HTMLElement>("*"))];
-    sources.forEach((source, index) => {
-      const target = targets[index];
-      if (!target) return;
-      const computed = window.getComputedStyle(source);
-      // A remote image or CSS image URL inside the cloned SVG taints the
-      // raster canvas and makes toBlob() fail. Keep self-contained data URLs
-      // (including the inline kanga pattern), but omit external image paints.
-      target.setAttribute("style", Array.from(computed).map((property) => {
-        const value = computed.getPropertyValue(property);
-        if (/url\(/i.test(value) && !/url\(\s*["']?data:image\//i.test(value)) {
-          if (/^(background|background-image|border-image|list-style-image|mask|mask-image)$/i.test(property)) return `${property}:none;`;
-        }
-        return `${property}:${value};`;
-      }).join(""));
-    });
+/** Paint each slide from local data and vector primitives; never capture the DOM. */
+function downloadRenderedSlide(slide: StorySlide, theme: WrappedTheme, year: number, fileName: string) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1170; canvas.height = 2160;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Your browser could not prepare the PNG image. Please try again.");
+  ctx.scale(3, 3);
+  const rect = (x:number,y:number,w:number,h:number,color:string) => { ctx.fillStyle=color; ctx.fillRect(x,y,w,h); };
+  const round = (x:number,y:number,w:number,h:number,r:number,color:string,stroke?:string) => {
+    ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.fillStyle=color; ctx.fill();
+    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
   };
-  inlineComputedStyles(element, clone);
+  const fit = (v:string,max:number,size:number,weight=800) => {
+    let n=size; ctx.font=weight+" "+n+"px "+theme.font;
+    while(ctx.measureText(v).width>max && n>10){n--;ctx.font=weight+" "+n+"px "+theme.font;}
+    return n;
+  };
+  const txt = (v:string,x:number,y:number,size:number,color:string,max:number,align:CanvasTextAlign="left",weight=800) => {
+    ctx.fillStyle=color;ctx.textAlign=align;ctx.font=weight+" "+fit(v,max,size,weight)+"px "+theme.font;ctx.fillText(v,x,y,max);
+  };
+  const wrap = (v:string,x:number,y:number,max:number,size:number,color:string,line= size*1.2,count=2,align:CanvasTextAlign="center",weight=800) => {
+    const words=String(v||"").split(/\s+/).filter(Boolean);const out:string[]=[];let current="";
+    ctx.font=weight+" "+size+"px "+theme.font;
+    words.forEach(word=>{const candidate=current?current+" "+word:word;if(current&&ctx.measureText(candidate).width>max){out.push(current);current=word;}else current=candidate;});
+    if(current)out.push(current);
+    const shown=out.slice(0,count);
+    if(out.length>count&&shown.length){let last=shown[shown.length-1]!;while(last&&ctx.measureText(last+"…").width>max)last=last.slice(0,-1);shown[shown.length-1]=last.trimEnd()+"…";}
+    ctx.fillStyle=color;ctx.textAlign=align;ctx.font=weight+" "+size+"px "+theme.font;
+    shown.forEach((lineText,i)=>ctx.fillText(lineText,x,y+i*line,max));
+  };
+  const brand=(light:boolean)=>{txt(theme.brand.toUpperCase(),24,42,12,light?"#fff":theme.deep,230,"left",900);txt(String(year)+" · WRAPPED",366,42,9,light?"#ffffffbb":theme.deep+"99",100,"right",800);};
+  const foot=(v:string,color:string,y=650)=>wrap(v,195,y,330,12,color,15,2,"center",800);
+  const head=(k:string,t:string,color:string,y=112)=>{txt(k,28,y,13,color,334,"left",800);wrap(t,28,y+34,334,28,color,31,2,"left",900);};
+  const barcode=(x:number,y:number,w:number,h:number)=>{let p=x,seed=23;while(p<x+w){seed=(seed*17+13)%97;const bw=seed%3===0?3:seed%2===0?2:1;rect(p,y,bw,h,"#111827");p+=bw+(seed%3===0?3:2);}};
 
-  // Strip any cross-origin raster assets from the export-only clone. The live
-  // story remains unchanged; the download still contains all vector artwork
-  // and text, without allowing third-party image hosts to taint its canvas.
-  clone.querySelectorAll<HTMLImageElement>("img").forEach((image) => {
-    const source = image.getAttribute("src") ?? "";
-    if (source && !source.startsWith("data:image/") && !source.startsWith("blob:")) {
-      const replacement = document.createElement("span");
-      replacement.textContent = image.alt || "";
-      replacement.setAttribute("style", image.getAttribute("style") ?? "");
-      image.replaceWith(replacement);
-    }
-  });
-  clone.querySelectorAll<SVGImageElement>("image").forEach((image) => {
-    const href = image.getAttribute("href") ?? image.getAttributeNS("http://www.w3.org/1999/xlink", "href") ?? "";
-    if (href && !href.startsWith("data:image/") && !href.startsWith("blob:")) image.remove();
-  });
-
-  const brand = element.parentElement?.querySelector<HTMLElement>(".wr-header-brand");
-  if (brand) {
-    const brandClone = brand.cloneNode(true) as HTMLElement;
-    inlineComputedStyles(brand, brandClone);
-    brandClone.style.position = "absolute";
-    brandClone.style.top = "28px";
-    brandClone.style.left = "16px";
-    brandClone.style.zIndex = "40";
-    brandClone.style.maxWidth = "70%";
-    clone.appendChild(brandClone);
+  if(slide.kind==="intro"){
+    rect(0,0,390,720,theme.deep);ctx.save();ctx.globalAlpha=.07;
+    for(let y=105;y<720;y+=82)txt(theme.brand.split(" ")[0]||"NGARA",195,y,68,"#fff",500,"center",900);ctx.restore();
+    ctx.strokeStyle=theme.pale+"44";[190,218].forEach(r=>{ctx.beginPath();ctx.arc(360,340,r,0,Math.PI*2);ctx.stroke();});
+    brand(true);round(28,112,334,496,3,theme.deep,theme.pale+"88");round(42,126,306,468,2,theme.pale+"08",theme.pale+"22");
+    round(48,164,172,28,14,"rgba(255,255,255,.10)","rgba(255,255,255,.45)");
+    txt("2026 · WRAPPED",134,182,10,"#fff",150,"center",900);
+    wrap(slide.kicker,52,252,286,19,theme.pale+"dd",24,2,"left",700);
+    wrap(slide.title,52,332,286,52,"#fff",48,3,"left",900);
+    [theme.accent,theme.pop,theme.sun,theme.pale].forEach((c,i)=>round(52+i*39,492,39,7,3,c));
+    wrap("Products, print & everything in between.",52,536,270,15,theme.pale+"e8",19,2,"left",600);
+    ctx.strokeStyle=theme.pale+"44";ctx.beginPath();ctx.moveTo(52,566);ctx.lineTo(338,566);ctx.stroke();
+    wrap(theme.edition||"The Blue Hour Edition",52,586,220,10,theme.pale+"bb",13,1,"left",800);
+    txt("HIGHLANDS PLAZA · NGARA",52,605,9,theme.pale+"bb",220,"left",800);txt("✳",328,589,36,theme.pale+"cc",30,"center",700);
+    foot("A little look back. A lot to celebrate.",theme.pale+"bb",670);
+  } else if(slide.kind==="persona"){
+    rect(0,0,390,720,theme.deep);brand(true);round(12,76,366,548,2,theme.sun);
+    ctx.strokeStyle=theme.deep;ctx.lineWidth=4;ctx.strokeRect(22,86,346,528);round(30,96,330,508,1,theme.pale);
+    txt("YOU ARE",195,137,19,theme.deep,260,"center",900);
+    ctx.fillStyle=theme.deep;ctx.beginPath();ctx.arc(195,280,100,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle=theme.sun;ctx.lineWidth=3;ctx.setLineDash([2,7]);ctx.beginPath();ctx.arc(195,280,88,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
+    wrap(slide.name,195,272,154,24,"#fff",28,3,"center",900);
+    slide.facts.slice(0,3).forEach(([v,l],i)=>{const x=82+i*113;txt(v,x,422,18,theme.deep,100,"center",900);wrap(l,x,440,96,9,theme.deep,11,2,"center",800);});
+    round(46,484,298,88,2,"#fff",theme.deep);wrap(slide.saying,195,518,264,15,theme.deep,19,2,"center",900);
+    foot("NGARA TECH HUB · THE BLUE HOUR EDITION",theme.pale,666);
+  } else if(slide.kind==="summary"){
+    rect(0,0,390,720,theme.deep);brand(true);round(20,78,350,548,2,theme.pale,theme.deep+"44");
+    txt((theme.brand+" · "+year+" WRAPPED").toUpperCase(),195,110,9,theme.deep,300,"center",900);
+    wrap(slide.title,195,151,310,30,theme.deep,32,2,"center",900);round(42,194,306,42,10,theme.deep);
+    txt(slide.pill,195,220,13,"#fff",278,"center",900);txt("A YEAR OF MAKING THINGS HAPPEN.",195,258,10,theme.deep+"bb",300,"center",800);
+    const pos=[[38,280],[201,280],[38,430],[201,430]];
+    slide.tiles.slice(0,4).forEach(([label,value],i)=>{const [x,y]=pos[i]!;round(x,y,151,132,9,i===2?theme.sun+"66":"rgba(255,255,255,.58)",theme.deep+"44");wrap(label.toUpperCase(),x+75,y+34,130,10,theme.deep+"bb",12,2,"center",800);wrap(value,x+75,y+78,130,20,theme.deep,22,3,"center",900);});
+    [theme.accent,theme.sun,theme.pop,theme.deep].forEach((c,i)=>rect(44+i*76,578,76,7,c));foot("Thanks for creating with us — Highlands Plaza, Ngara.",theme.deep,610);
+  } else if(slide.kind==="monthly"){
+    rect(0,0,390,720,theme.deep);brand(true);head(slide.kicker,slide.title,theme.pale,112);
+    round(24,218,342,372,16,"rgba(255,255,255,.10)","rgba(255,255,255,.22)");
+    const max=Math.max(1,...slide.months.map(([,v])=>v)),top=276,height=174,gap=5,bw=Math.max(8,(306-gap*(slide.months.length-1))/slide.months.length);
+    slide.months.forEach(([month,value],i)=>{const x=42+i*(bw+gap),h=Math.max(value?6:2,value/max*height);txt(value?String(value):"",x+bw/2,top+height-h-7,8,theme.pale+"dd",bw+2,"center",800);round(x,top+height-h,bw,h,3,slide.busiestMonth===month?theme.sun:theme.accent);txt(month,x+bw/2,474,8,theme.pale+"bb",bw+5,"center",700);});
+    ctx.strokeStyle="rgba(255,255,255,.2)";ctx.beginPath();ctx.moveTo(42,500);ctx.lineTo(348,500);ctx.stroke();
+    txt("BUSIEST MONTH",44,526,9,theme.pale+"aa",130,"left",800);txt(slide.busiestMonth||"Still to come",44,552,16,theme.sun,280,"left",900);foot(slide.tip,theme.pale,648);
+  } else if(slide.object==="ticket"){
+    rect(0,0,390,720,theme.sun);brand(false);head(slide.kicker,slide.title,theme.deep,104);
+    round(27,178,336,420,2,"#fff",theme.deep+"55");round(27,178,336,43,2,theme.deep);
+    txt("JOB TICKET",46,205,12,"#fff",150,"left",900);txt(slide.sticker,344,205,10,"#fff",120,"right",900);
+    txt(slide.label,195,260,15,theme.deep,292,"center",800);wrap(slide.value,195,330,292,42,theme.deep,44,2,"center",900);txt(slide.sub,195,365,11,"#737373",292,"center",600);
+    ctx.strokeStyle="#d4d4d4";ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(42,386);ctx.lineTo(348,386);ctx.stroke();ctx.setLineDash([]);
+    slide.rows.slice(0,4).forEach(([l,v],i)=>{const y=418+i*31;txt(l,48,y,11,"#737373",140,"left",700);txt(v,342,y,11,theme.deep,190,"right",900);});
+    barcode(48,552,294,22);foot(slide.tip,theme.deep,632);
+  } else if(slide.object==="stack"){
+    rect(0,0,390,720,theme.deep);brand(true);head(slide.kicker,slide.title,theme.pale,110);
+    ctx.save();ctx.translate(195,390);ctx.rotate(.07);round(-154,-186,308,372,1,theme.pop);ctx.restore();
+    ctx.save();ctx.translate(195,390);ctx.rotate(-.06);round(-154,-186,308,372,1,theme.accent);ctx.restore();
+    round(38,214,314,350,2,"#fff",theme.deep+"55");ctx.strokeStyle=theme.deep;
+    [[50,226],[340,226],[50,550],[340,550]].forEach(([x,y])=>{ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(x<100?16:-16),y);ctx.moveTo(x,y);ctx.lineTo(x,y+(y<300?16:-16));ctx.stroke();});
+    txt(slide.label,195,292,14,theme.deep,270,"center",800);wrap(slide.value,195,365,274,37,theme.deep,40,2,"center",900);
+    txt(slide.sub,195,410,11,"#737373",270,"center",600);[theme.accent,theme.pop,theme.sun,theme.deep].forEach((c,i)=>round(113+i*41,438,41,8,1,c));
+    slide.rows.slice(0,3).forEach(([l,v],i)=>wrap(l+": "+v,195,476+i*19,270,10,theme.deep,12,1,"center",800));foot(slide.tip,theme.pale,632);
+  } else {
+    rect(0,0,390,720,theme.pale);brand(false);head(slide.kicker,slide.title,theme.deep,110);
+    ctx.strokeStyle=theme.deep;ctx.lineWidth=3;[96,88,65].forEach(r=>{ctx.beginPath();ctx.arc(195,370,r,0,Math.PI*2);ctx.stroke();});
+    ctx.fillStyle=theme.deep;ctx.fillRect(50,337,290,66);ctx.strokeStyle=theme.accent;ctx.lineWidth=4;ctx.strokeRect(50,337,290,66);
+    wrap(slide.value,195,366,260,22,"#fff",26,2,"center",900);
+    slide.rows.slice(0,2).forEach(([l,v],i)=>txt(l+": "+v,195,510+i*22,11,theme.deep,320,"center",800));foot(slide.tip,theme.deep,632);
   }
-
-  clone.style.position = "relative";
-  clone.style.inset = "auto";
-  clone.style.width = `${WIDTH}px`;
-  clone.style.height = `${HEIGHT}px`;
-  clone.style.transform = "none";
-  clone.style.animation = "none";
-  clone.querySelectorAll<HTMLElement>(".wr-rise,.wr-feed,.wr-pop,.wr-stamp,.wr-editorial").forEach((node) => {
-    node.style.animation = "none";
-    node.style.transform = "none";
-  });
-
-  // Rasterise the complete slide before downloading. SVG files containing
-  // foreignObject markup are not reliably previewed by Android gallery apps.
-  const serialized = new XMLSerializer().serializeToString(clone);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="1170" height="2160" viewBox="0 0 1170 2160"><foreignObject width="390" height="720" transform="scale(3)"><div xmlns="http://www.w3.org/1999/xhtml" style="width:390px;height:720px;overflow:hidden">${serialized}</div></foreignObject></svg>`;
-  const svgBlob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
-  const svgUrl = URL.createObjectURL(svgBlob);
-
-  try {
-    const image = new Image();
-    image.decoding = "async";
-    image.src = svgUrl;
-    await new Promise<void>((resolve, reject) => {
-      image.onload = () => resolve();
-      image.onerror = () => reject(new Error("This browser could not render the Wrapped slide. Please try Chrome or Safari."));
-    });
-
-    const canvas = document.createElement("canvas");
-    canvas.width = 1170;
-    canvas.height = 2160;
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("Your browser could not prepare the PNG image. Please try again.");
-    context.fillStyle = "#ffffff";
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-
-    const pngBlob = await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob((blob) => {
-        if (blob) resolve(blob);
-        else reject(new Error("The PNG could not be created. Please try again or use another browser."));
-      }, "image/png");
-    });
-    const pngUrl = URL.createObjectURL(pngBlob);
-    const link = document.createElement("a");
-    link.href = pngUrl;
-    link.download = fileName.replace(/\.svg$/i, ".png");
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(pngUrl), 1500);
-  } finally {
-    URL.revokeObjectURL(svgUrl);
-  }
+  const link=document.createElement("a");link.href=canvas.toDataURL("image/png");
+  link.download=fileName.replace(/\.svg$/i,"").replace(/\.png$/i,"")+".png";
+  document.body.appendChild(link);link.click();link.remove();
 }
-
 const buttonStyle = "flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-sm font-extrabold";
 
 export function WrappedStories({
@@ -589,7 +584,7 @@ export function WrappedStories({
     setDownloadingSlide(true);
     try {
       const safeName = fileName.replace(/\.png$/i, "").replace(/[^a-z0-9-_]+/gi, "-");
-      await downloadRenderedSlide(slideArtworkRef.current, `${safeName}-slide-${String(index + 1).padStart(2, "0")}.png`);
+      downloadRenderedSlide(slide, theme, year, `${safeName}-slide-${String(index + 1).padStart(2, "0")}.png`);
     } catch (cause) {
       window.alert(cause instanceof Error ? cause.message : "The slide could not be downloaded. Please try again.");
     } finally {
@@ -677,7 +672,7 @@ export function WrappedStories({
             <div aria-hidden className="wr-editorial-corner wr-editorial-corner-tr pointer-events-none absolute right-[20px] top-[20px] z-20" />
             <div aria-hidden className="wr-editorial-corner wr-editorial-corner-bl pointer-events-none absolute bottom-[20px] left-[20px] z-20" />
             <div aria-hidden className="wr-editorial-corner wr-editorial-corner-br pointer-events-none absolute bottom-[20px] right-[20px] z-20" />
-            <div aria-hidden className="wr-editorial-index pointer-events-none absolute right-[35px] top-[88px] z-20">✳</div>
+            <div aria-hidden className="wr-editorial-index pointer-events-none absolute right-[24px] top-[78px] z-20">✳</div>
           </div>
 
           <div className={`absolute inset-x-4 top-3 flex gap-1.5 ${onLight ? "text-neutral-900" : "text-white"}`}>
