@@ -353,12 +353,12 @@ async function downloadRenderedSlide(element: HTMLElement, fileName: string) {
     const sources = [sourceRoot, ...Array.from(sourceRoot.querySelectorAll<HTMLElement>("*"))];
     const targets = [cloneRoot, ...Array.from(cloneRoot.querySelectorAll<HTMLElement>("*"))];
     sources.forEach((source, index) => {
-    const target = targets[index];
-    if (!target) return;
-    const computed = window.getComputedStyle(source);
-    target.setAttribute("style", Array.from(computed).map((property) =>
-      `${property}:${computed.getPropertyValue(property)};`
-    ).join(""));
+      const target = targets[index];
+      if (!target) return;
+      const computed = window.getComputedStyle(source);
+      target.setAttribute("style", Array.from(computed).map((property) =>
+        `${property}:${computed.getPropertyValue(property)};`
+      ).join(""));
     });
   };
   inlineComputedStyles(element, clone);
@@ -373,6 +373,7 @@ async function downloadRenderedSlide(element: HTMLElement, fileName: string) {
     brandClone.style.maxWidth = "70%";
     clone.appendChild(brandClone);
   }
+
   clone.style.position = "relative";
   clone.style.inset = "auto";
   clone.style.width = `${WIDTH}px`;
@@ -383,17 +384,49 @@ async function downloadRenderedSlide(element: HTMLElement, fileName: string) {
     node.style.animation = "none";
     node.style.transform = "none";
   });
+
+  // Rasterise the complete slide before downloading. SVG files containing
+  // foreignObject markup are not reliably previewed by Android gallery apps.
   const serialized = new XMLSerializer().serializeToString(clone);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="1170" height="2160" viewBox="0 0 1170 2160"><foreignObject width="390" height="720" transform="scale(3)"><div xmlns="http://www.w3.org/1999/xhtml" style="width:390px;height:720px;overflow:hidden">${serialized}</div></foreignObject></svg>`;
-  const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const svgBlob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
+  const svgUrl = URL.createObjectURL(svgBlob);
+
+  try {
+    const image = new Image();
+    image.decoding = "async";
+    image.src = svgUrl;
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => reject(new Error("This browser could not render the Wrapped slide. Please try Chrome or Safari."));
+    });
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 1170;
+    canvas.height = 2160;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Your browser could not prepare the PNG image. Please try again.");
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+    const pngBlob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error("The PNG could not be created. Please try again or use another browser."));
+      }, "image/png");
+    });
+    const pngUrl = URL.createObjectURL(pngBlob);
+    const link = document.createElement("a");
+    link.href = pngUrl;
+    link.download = fileName.replace(/\.svg$/i, ".png");
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(pngUrl), 1500);
+  } finally {
+    URL.revokeObjectURL(svgUrl);
+  }
 }
 
 const buttonStyle = "flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-sm font-extrabold";
@@ -530,8 +563,10 @@ export function WrappedStories({
     if (!slideArtworkRef.current || downloadingSlide) return;
     setDownloadingSlide(true);
     try {
-      const safeName = fileName.replace(/\\.png$/i, "").replace(/[^a-z0-9-_]+/gi, "-");
-      await downloadRenderedSlide(slideArtworkRef.current, `${safeName}-slide-${String(index + 1).padStart(2, "0")}.svg`);
+      const safeName = fileName.replace(/\.png$/i, "").replace(/[^a-z0-9-_]+/gi, "-");
+      await downloadRenderedSlide(slideArtworkRef.current, `${safeName}-slide-${String(index + 1).padStart(2, "0")}.png`);
+    } catch (cause) {
+      window.alert(cause instanceof Error ? cause.message : "The slide could not be downloaded. Please try again.");
     } finally {
       setDownloadingSlide(false);
     }
