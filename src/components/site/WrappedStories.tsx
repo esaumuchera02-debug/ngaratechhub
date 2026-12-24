@@ -563,8 +563,10 @@ export function WrappedStories({
     if (!slideArtworkRef.current || downloadingSlide) return;
     setDownloadingSlide(true);
     try {
-      const safeName = fileName.replace(/\\.png$/i, "").replace(/[^a-z0-9-_]+/gi, "-");
+      const safeName = fileName.replace(/\.png$/i, "").replace(/[^a-z0-9-_]+/gi, "-");
       await downloadRenderedSlide(slideArtworkRef.current, `${safeName}-slide-${String(index + 1).padStart(2, "0")}.png`);
+    } catch (cause) {
+      window.alert(cause instanceof Error ? cause.message : "The slide could not be downloaded. Please try again.");
     } finally {
       setDownloadingSlide(false);
     }
