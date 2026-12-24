@@ -304,151 +304,144 @@ function Slide({ slide, theme, year }: { slide: StorySlide; theme: WrappedTheme;
   return <Stamp slide={slide} theme={theme} />;
 }
 
-/** A 1080×1920 picture of the poster slide. */
-function saveCard(slide: Extract<StorySlide, { kind: "summary" }>, theme: WrappedTheme, year: number, fileName: string, shareLine: string) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1080;
-  canvas.height = 1920;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  const box = (color: string, x: number, y: number, w: number, h: number) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
-  const fitText = (value: string, maxWidth: number, start: number, min: number) => {
-    let size = start;
-    do { ctx.font = `900 ${size}px ${theme.font}`; if (ctx.measureText(value).width <= maxWidth) break; size -= 2; } while (size > min);
-    return size;
-  };
-  const write = (value: string, x: number, y: number, size: number, max: number, color: string, align: CanvasTextAlign = "center") => {
-    ctx.fillStyle = color; ctx.textAlign = align; ctx.font = `900 ${fitText(value, max, size, 24)}px ${theme.font}`; ctx.fillText(value, x, y, max);
-  };
-  box(theme.deep, 0, 0, 1080, 1920);
-  box(theme.pale, 70, 150, 940, 1620);
-  write(`${theme.brand} · ${year} WRAPPED`.toUpperCase(), 540, 250, 34, 850, theme.deep);
-  write(slide.title, 540, 365, 82, 850, theme.deep);
-  box(theme.deep, 130, 420, 820, 116);
-  write(slide.pill, 540, 492, 54, 760, "#fff");
-  write("A YEAR OF MAKING THINGS HAPPEN.", 540, 590, 27, 820, theme.deep);
-  const tiles = slide.tiles.slice(0, 4);
-  const positions = [[130, 680], [560, 680], [130, 1110], [560, 1110]];
-  tiles.forEach(([label, value], i) => {
-    const [x, y] = positions[i]!;
-    box("#ffffff88", x, y, 390, 350);
-    ctx.strokeStyle = `${theme.deep}55`; ctx.lineWidth = 4; ctx.strokeRect(x, y, 390, 350);
-    write(label.toUpperCase(), x + 195, y + 112, 32, 340, theme.deep);
-    write(value, x + 195, y + 220, 58, 340, theme.deep);
+/** Convert an image resource into an embedded data URL so the SVG image
+ * drawn to canvas contains no external resources that can taint the canvas. */
+async function inlineWrappedResource(rawUrl: string): Promise<string> {
+  const value = rawUrl.trim();
+  if (!value || value.startsWith("data:") || value.startsWith("#")) return value;
+  const url = new URL(value, document.baseURI);
+  if (url.protocol !== "http:" && url.protocol !== "https:") return value;
+  const response = await fetch(url.href, {
+    mode: "cors",
+    credentials: url.origin === window.location.origin ? "same-origin" : "omit",
   });
-  [theme.accent, theme.sun, theme.pop, theme.deep].forEach((color, i) => box(color, 130 + i * 205, 1540, 205, 24));
-  write("THANKS FOR CREATING WITH US", 540, 1630, 30, 820, theme.deep);
-  write("HIGHLANDS PLAZA · NGARA", 540, 1680, 25, 820, theme.deep);
-  if (shareLine) write(shareLine, 540, 1730, 22, 820, theme.deep);
-  const link = document.createElement("a");
-  link.href = canvas.toDataURL("image/png");
-  link.download = fileName;
-  link.click();
-}
-
-/** Paint each slide from local data and vector primitives; never capture the DOM. */
-function downloadRenderedSlide(slide: StorySlide, theme: WrappedTheme, year: number, fileName: string) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 1170; canvas.height = 2160;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) throw new Error("Your browser could not prepare the PNG image. Please try again.");
-  ctx.scale(3, 3);
-  const rect = (x:number,y:number,w:number,h:number,color:string) => { ctx.fillStyle=color; ctx.fillRect(x,y,w,h); };
-  const round = (x:number,y:number,w:number,h:number,r:number,color:string,stroke?:string) => {
-    ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.fillStyle=color; ctx.fill();
-    if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}
-  };
-  const fit = (v:string,max:number,size:number,weight=800) => {
-    let n=size; ctx.font=weight+" "+n+"px "+theme.font;
-    while(ctx.measureText(v).width>max && n>10){n--;ctx.font=weight+" "+n+"px "+theme.font;}
-    return n;
-  };
-  const txt = (v:string,x:number,y:number,size:number,color:string,max:number,align:CanvasTextAlign="left",weight=800) => {
-    ctx.fillStyle=color;ctx.textAlign=align;ctx.font=weight+" "+fit(v,max,size,weight)+"px "+theme.font;ctx.fillText(v,x,y,max);
-  };
-  const wrap = (v:string,x:number,y:number,max:number,size:number,color:string,line= size*1.2,count=2,align:CanvasTextAlign="center",weight=800) => {
-    const words=String(v||"").split(/\s+/).filter(Boolean);const out:string[]=[];let current="";
-    ctx.font=weight+" "+size+"px "+theme.font;
-    words.forEach(word=>{const candidate=current?current+" "+word:word;if(current&&ctx.measureText(candidate).width>max){out.push(current);current=word;}else current=candidate;});
-    if(current)out.push(current);
-    const shown=out.slice(0,count);
-    if(out.length>count&&shown.length){let last=shown[shown.length-1]!;while(last&&ctx.measureText(last+"…").width>max)last=last.slice(0,-1);shown[shown.length-1]=last.trimEnd()+"…";}
-    ctx.fillStyle=color;ctx.textAlign=align;ctx.font=weight+" "+size+"px "+theme.font;
-    shown.forEach((lineText,i)=>ctx.fillText(lineText,x,y+i*line,max));
-  };
-  const brand=(light:boolean)=>{txt(theme.brand.toUpperCase(),24,42,12,light?"#fff":theme.deep,230,"left",900);txt(String(year)+" · WRAPPED",366,42,9,light?"#ffffffbb":theme.deep+"99",100,"right",800);};
-  const foot=(v:string,color:string,y=650)=>wrap(v,195,y,330,12,color,15,2,"center",800);
-  const head=(k:string,t:string,color:string,y=112)=>{txt(k,28,y,13,color,334,"left",800);wrap(t,28,y+34,334,28,color,31,2,"left",900);};
-  const barcode=(x:number,y:number,w:number,h:number)=>{let p=x,seed=23;while(p<x+w){seed=(seed*17+13)%97;const bw=seed%3===0?3:seed%2===0?2:1;rect(p,y,bw,h,"#111827");p+=bw+(seed%3===0?3:2);}};
-
-  if(slide.kind==="intro"){
-    rect(0,0,390,720,theme.deep);ctx.save();ctx.globalAlpha=.07;
-    for(let y=105;y<720;y+=82)txt(theme.brand.split(" ")[0]||"NGARA",195,y,68,"#fff",500,"center",900);ctx.restore();
-    ctx.strokeStyle=theme.pale+"44";[190,218].forEach(r=>{ctx.beginPath();ctx.arc(360,340,r,0,Math.PI*2);ctx.stroke();});
-    brand(true);round(28,112,334,496,3,theme.deep,theme.pale+"88");round(42,126,306,468,2,theme.pale+"08",theme.pale+"22");
-    round(48,164,172,28,14,"rgba(255,255,255,.10)","rgba(255,255,255,.45)");
-    txt("2026 · WRAPPED",134,182,10,"#fff",150,"center",900);
-    wrap(slide.kicker,52,252,286,19,theme.pale+"dd",24,2,"left",700);
-    wrap(slide.title,52,332,286,52,"#fff",48,3,"left",900);
-    [theme.accent,theme.pop,theme.sun,theme.pale].forEach((c,i)=>round(52+i*39,492,39,7,3,c));
-    wrap("Products, print & everything in between.",52,536,270,15,theme.pale+"e8",19,2,"left",600);
-    ctx.strokeStyle=theme.pale+"44";ctx.beginPath();ctx.moveTo(52,566);ctx.lineTo(338,566);ctx.stroke();
-    wrap(theme.edition||"The Blue Hour Edition",52,586,220,10,theme.pale+"bb",13,1,"left",800);
-    txt("HIGHLANDS PLAZA · NGARA",52,605,9,theme.pale+"bb",220,"left",800);txt("✳",328,589,36,theme.pale+"cc",30,"center",700);
-    foot("A little look back. A lot to celebrate.",theme.pale+"bb",670);
-  } else if(slide.kind==="persona"){
-    rect(0,0,390,720,theme.deep);brand(true);round(12,76,366,548,2,theme.sun);
-    ctx.strokeStyle=theme.deep;ctx.lineWidth=4;ctx.strokeRect(22,86,346,528);round(30,96,330,508,1,theme.pale);
-    txt("YOU ARE",195,137,19,theme.deep,260,"center",900);
-    ctx.fillStyle=theme.deep;ctx.beginPath();ctx.arc(195,280,100,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle=theme.sun;ctx.lineWidth=3;ctx.setLineDash([2,7]);ctx.beginPath();ctx.arc(195,280,88,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);
-    wrap(slide.name,195,272,154,24,"#fff",28,3,"center",900);
-    slide.facts.slice(0,3).forEach(([v,l],i)=>{const x=82+i*113;txt(v,x,422,18,theme.deep,100,"center",900);wrap(l,x,440,96,9,theme.deep,11,2,"center",800);});
-    round(46,484,298,88,2,"#fff",theme.deep);wrap(slide.saying,195,518,264,15,theme.deep,19,2,"center",900);
-    foot("NGARA TECH HUB · THE BLUE HOUR EDITION",theme.pale,666);
-  } else if(slide.kind==="summary"){
-    rect(0,0,390,720,theme.deep);brand(true);round(20,78,350,548,2,theme.pale,theme.deep+"44");
-    txt((theme.brand+" · "+year+" WRAPPED").toUpperCase(),195,110,9,theme.deep,300,"center",900);
-    wrap(slide.title,195,151,310,30,theme.deep,32,2,"center",900);round(42,194,306,42,10,theme.deep);
-    txt(slide.pill,195,220,13,"#fff",278,"center",900);txt("A YEAR OF MAKING THINGS HAPPEN.",195,258,10,theme.deep+"bb",300,"center",800);
-    const pos=[[38,280],[201,280],[38,430],[201,430]];
-    slide.tiles.slice(0,4).forEach(([label,value],i)=>{const [x,y]=pos[i]!;round(x,y,151,132,9,i===2?theme.sun+"66":"rgba(255,255,255,.58)",theme.deep+"44");wrap(label.toUpperCase(),x+75,y+34,130,10,theme.deep+"bb",12,2,"center",800);wrap(value,x+75,y+78,130,20,theme.deep,22,3,"center",900);});
-    [theme.accent,theme.sun,theme.pop,theme.deep].forEach((c,i)=>rect(44+i*76,578,76,7,c));foot("Thanks for creating with us — Highlands Plaza, Ngara.",theme.deep,610);
-  } else if(slide.kind==="monthly"){
-    rect(0,0,390,720,theme.deep);brand(true);head(slide.kicker,slide.title,theme.pale,112);
-    round(24,218,342,372,16,"rgba(255,255,255,.10)","rgba(255,255,255,.22)");
-    const max=Math.max(1,...slide.months.map(([,v])=>v)),top=276,height=174,gap=5,bw=Math.max(8,(306-gap*(slide.months.length-1))/slide.months.length);
-    slide.months.forEach(([month,value],i)=>{const x=42+i*(bw+gap),h=Math.max(value?6:2,value/max*height);txt(value?String(value):"",x+bw/2,top+height-h-7,8,theme.pale+"dd",bw+2,"center",800);round(x,top+height-h,bw,h,3,slide.busiestMonth===month?theme.sun:theme.accent);txt(month,x+bw/2,474,8,theme.pale+"bb",bw+5,"center",700);});
-    ctx.strokeStyle="rgba(255,255,255,.2)";ctx.beginPath();ctx.moveTo(42,500);ctx.lineTo(348,500);ctx.stroke();
-    txt("BUSIEST MONTH",44,526,9,theme.pale+"aa",130,"left",800);txt(slide.busiestMonth||"Still to come",44,552,16,theme.sun,280,"left",900);foot(slide.tip,theme.pale,648);
-  } else if(slide.object==="ticket"){
-    rect(0,0,390,720,theme.sun);brand(false);head(slide.kicker,slide.title,theme.deep,104);
-    round(27,178,336,420,2,"#fff",theme.deep+"55");round(27,178,336,43,2,theme.deep);
-    txt("JOB TICKET",46,205,12,"#fff",150,"left",900);txt(slide.sticker,344,205,10,"#fff",120,"right",900);
-    txt(slide.label,195,260,15,theme.deep,292,"center",800);wrap(slide.value,195,330,292,42,theme.deep,44,2,"center",900);txt(slide.sub,195,365,11,"#737373",292,"center",600);
-    ctx.strokeStyle="#d4d4d4";ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(42,386);ctx.lineTo(348,386);ctx.stroke();ctx.setLineDash([]);
-    slide.rows.slice(0,4).forEach(([l,v],i)=>{const y=418+i*31;txt(l,48,y,11,"#737373",140,"left",700);txt(v,342,y,11,theme.deep,190,"right",900);});
-    barcode(48,552,294,22);foot(slide.tip,theme.deep,632);
-  } else if(slide.object==="stack"){
-    rect(0,0,390,720,theme.deep);brand(true);head(slide.kicker,slide.title,theme.pale,110);
-    ctx.save();ctx.translate(195,390);ctx.rotate(.07);round(-154,-186,308,372,1,theme.pop);ctx.restore();
-    ctx.save();ctx.translate(195,390);ctx.rotate(-.06);round(-154,-186,308,372,1,theme.accent);ctx.restore();
-    round(38,214,314,350,2,"#fff",theme.deep+"55");ctx.strokeStyle=theme.deep;
-    [[50,226],[340,226],[50,550],[340,550]].forEach(([x,y])=>{ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+(x<100?16:-16),y);ctx.moveTo(x,y);ctx.lineTo(x,y+(y<300?16:-16));ctx.stroke();});
-    txt(slide.label,195,292,14,theme.deep,270,"center",800);wrap(slide.value,195,365,274,37,theme.deep,40,2,"center",900);
-    txt(slide.sub,195,410,11,"#737373",270,"center",600);[theme.accent,theme.pop,theme.sun,theme.deep].forEach((c,i)=>round(113+i*41,438,41,8,1,c));
-    slide.rows.slice(0,3).forEach(([l,v],i)=>wrap(l+": "+v,195,476+i*19,270,10,theme.deep,12,1,"center",800));foot(slide.tip,theme.pale,632);
-  } else {
-    rect(0,0,390,720,theme.pale);brand(false);head(slide.kicker,slide.title,theme.deep,110);
-    ctx.strokeStyle=theme.deep;ctx.lineWidth=3;[96,88,65].forEach(r=>{ctx.beginPath();ctx.arc(195,370,r,0,Math.PI*2);ctx.stroke();});
-    ctx.fillStyle=theme.deep;ctx.fillRect(50,337,290,66);ctx.strokeStyle=theme.accent;ctx.lineWidth=4;ctx.strokeRect(50,337,290,66);
-    wrap(slide.value,195,366,260,22,"#fff",26,2,"center",900);
-    slide.rows.slice(0,2).forEach(([l,v],i)=>txt(l+": "+v,195,510+i*22,11,theme.deep,320,"center",800));foot(slide.tip,theme.deep,632);
+  if (!response.ok) {
+    throw new Error(`A Wrapped image resource could not be embedded (HTTP ${response.status}). Check that the image is publicly accessible and allows cross-origin use.`);
   }
-  const link=document.createElement("a");link.href=canvas.toDataURL("image/png");
-  link.download=fileName.replace(/\.svg$/i,"").replace(/\.png$/i,"")+".png";
-  document.body.appendChild(link);link.click();link.remove();
+  const blob = await response.blob();
+  return await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("An image resource could not be prepared for download."));
+    reader.onerror = () => reject(new Error("An image resource could not be read for download."));
+    reader.readAsDataURL(blob);
+  });
 }
+
+async function inlineWrappedCssUrls(value: string): Promise<string> {
+  const matches = Array.from(value.matchAll(/url\((?:"([^"]*)"|'([^']*)'|([^)]*))\)/gi));
+  if (!matches.length) return value;
+  let result = value;
+  for (const match of matches.reverse()) {
+    const rawUrl = (match[1] ?? match[2] ?? match[3] ?? "").trim();
+    const embedded = await inlineWrappedResource(rawUrl);
+    result = result.slice(0, match.index) + `url("${embedded}")` + result.slice(match.index! + match[0].length);
+  }
+  return result;
+}
+
+/** Export the exact rendered slide as a crisp, 3× PNG (1170×2160). */
+async function captureWrappedCard(source: HTMLElement): Promise<Blob> {
+  await document.fonts.ready;
+  const clone = source.cloneNode(true) as HTMLElement;
+  const copyComputedStyles = (from: Element, to: Element) => {
+    const computed = window.getComputedStyle(from);
+    let declarations = "";
+    for (let i = 0; i < computed.length; i += 1) {
+      const property = computed.item(i);
+      declarations += `${property}:${computed.getPropertyValue(property)};`;
+    }
+    (to as HTMLElement).style.cssText = declarations;
+    Array.from(from.children).forEach((child, index) => {
+      const target = to.children.item(index);
+      if (target) copyComputedStyles(child, target);
+    });
+    const styled = to as HTMLElement;
+    styled.style.animation = "none";
+    styled.style.transition = "none";
+    if (styled.classList.contains("wr-editorial") || styled.classList.contains("wr-rise") || styled.classList.contains("wr-feed") || styled.classList.contains("wr-pop")) {
+      styled.style.opacity = "1";
+      styled.style.transform = "none";
+    }
+    if (styled.classList.contains("wr-drop")) {
+      styled.style.opacity = "1";
+      styled.style.transform = "rotate(-2deg)";
+    }
+    if (styled.classList.contains("wr-stamp")) {
+      styled.style.opacity = "1";
+      styled.style.transform = "rotate(-8deg)";
+    }
+    if (styled.classList.contains("wr-fan-a")) styled.style.transform = "rotate(9deg)";
+    if (styled.classList.contains("wr-fan-b")) styled.style.transform = "rotate(-7deg)";
+  };
+
+  copyComputedStyles(source, clone);
+
+  // The slide includes the site logo and may inherit CSS image URLs. When the
+  // serialized SVG is drawn onto canvas, any external image resource can make
+  // the canvas non-origin-clean and cause toBlob() to throw a security error.
+  // Embed every image and computed CSS URL in the export-only clone.
+  const sourceElements = [source, ...Array.from(source.querySelectorAll<HTMLElement>("*"))];
+  const cloneElements = [clone, ...Array.from(clone.querySelectorAll<HTMLElement>("*"))];
+  await Promise.all(sourceElements.map(async (element, index) => {
+    const target = cloneElements[index];
+    if (!target) return;
+    const computed = window.getComputedStyle(element);
+    for (let propertyIndex = 0; propertyIndex < computed.length; propertyIndex += 1) {
+      const property = computed.item(propertyIndex);
+      const value = computed.getPropertyValue(property);
+      if (!value.includes("url(")) continue;
+      target.style.setProperty(property, await inlineWrappedCssUrls(value), computed.getPropertyPriority(property));
+    }
+  }));
+
+  const sourceImages = Array.from(source.querySelectorAll<HTMLImageElement>("img"));
+  const cloneImages = Array.from(clone.querySelectorAll<HTMLImageElement>("img"));
+  await Promise.all(sourceImages.map(async (image, index) => {
+    const target = cloneImages[index];
+    if (!target) return;
+    if (typeof image.decode === "function") await image.decode();
+    const imageUrl = image.currentSrc || image.src;
+    if (imageUrl) target.src = await inlineWrappedResource(imageUrl);
+    target.removeAttribute("srcset");
+    target.removeAttribute("sizes");
+  }));
+
+  clone.style.cssText += ";position:relative!important;inset:auto!important;width:390px!important;height:720px!important;min-width:390px!important;max-width:390px!important;overflow:hidden!important;transform:none!important;animation:none!important;";
+  const texture = document.createElement("div");
+  texture.setAttribute("aria-hidden", "true");
+  texture.style.cssText = "position:absolute;inset:0;pointer-events:none;z-index:10;opacity:.13;background-image:radial-gradient(rgba(255,255,255,.48) .55px,transparent .7px);background-size:5px 5px;mix-blend-mode:soft-light;";
+  clone.appendChild(texture);
+
+  const markup = new XMLSerializer().serializeToString(clone);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xhtml="http://www.w3.org/1999/xhtml" width="1170" height="2160" viewBox="0 0 390 720"><foreignObject x="0" y="0" width="390" height="720">${markup}</foreignObject></svg>`;
+  const objectUrl = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+  try {
+    const image = new Image();
+    image.decoding = "sync";
+    image.src = objectUrl;
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => reject(new Error("The card preview could not be rendered for download."));
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = 1170;
+    canvas.height = 2160;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("High-resolution image export is unavailable in this browser.");
+    context.imageSmoothingEnabled = true;
+    context.imageSmoothingQuality = "high";
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((value) => value ? resolve(value) : reject(new Error("PNG export failed.")), "image/png");
+    });
+    return blob;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+
+
 const buttonStyle = "flex h-12 flex-1 items-center justify-center gap-2 rounded-full text-sm font-extrabold";
 
 export function WrappedStories({
@@ -583,9 +576,11 @@ export function WrappedStories({
     if (!slideArtworkRef.current || downloadingSlide) return;
     setDownloadingSlide(true);
     try {
+      const png = await captureWrappedCard(slideArtworkRef.current);
       const safeName = fileName.replace(/\.png$/i, "").replace(/[^a-z0-9-_]+/gi, "-");
-      downloadRenderedSlide(slide, theme, year, `${safeName}-slide-${String(index + 1).padStart(2, "0")}.png`);
+      downloadBlob(png, `${safeName}-slide-${String(index + 1).padStart(2, "0")}.png`);
     } catch (cause) {
+      console.error("Wrapped slide export failed", cause);
       window.alert(cause instanceof Error ? cause.message : "The slide could not be downloaded. Please try again.");
     } finally {
       setDownloadingSlide(false);
@@ -712,9 +707,7 @@ export function WrappedStories({
               <button type="button" onClick={() => void downloadCurrentSlide()} disabled={downloadingSlide} className={buttonStyle} style={{ background: theme.deep, color: "#fff" }}>
                 <Download className="h-4 w-4" /> {downloadingSlide ? "Preparing…" : "Download slide"}
               </button>
-              <button type="button" onClick={() => saveCard(slide, theme, year, fileName, shareLine)} className={buttonStyle} style={{ background: theme.pale, color: theme.deep }}>
-                <Download className="h-4 w-4" /> Save summary card
-              </button>
+
               <button type="button" onClick={() => go(0)} aria-label="Replay" className="col-span-2 flex h-10 items-center justify-center gap-2 rounded-full border border-white/60 text-sm font-extrabold text-white">
                 <RotateCcw className="h-4 w-4" /> Replay
               </button>
