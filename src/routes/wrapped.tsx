@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Trophy } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -9,7 +9,7 @@ import { wrappedPeriod, wrappedSeason, nairobiYear } from "@/lib/wrapped-year";
 
 export const Route = createFileRoute("/wrapped")({
   staticData: { sitemap: "exclude-subtree" },
-  loader: () => wrappedSeason() === null ? { available: false as const, year: nairobiYear() } : getNgaraWrapped({ data: {} }),
+  loader: () => ({ available: wrappedSeason() !== null, year: wrappedSeason() === null ? nairobiYear() : wrappedPeriod().year }),
   head: () => ({ meta: [{ title: "Ngara Tech Hub Wrapped" }, { name: "robots", content: "noindex,nofollow" }] }),
   component: NgaraWrappedPage,
 });
@@ -92,9 +92,52 @@ function WrappedUnavailable() {
 }
 
 function NgaraWrappedPage() {
-  const data = Route.useLoaderData() as any;
-  if (data.available === false) return <WrappedUnavailable />;
-  if (data.verificationRequired) return <NgaraWrappedVerificationPrompt email={data.email} year={data.year ?? wrappedPeriod().year} />;
+  const period = Route.useLoaderData();
+  const [data, setData] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [needsSignIn, setNeedsSignIn] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      if (!period.available) {
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
+      setError("");
+      setNeedsSignIn(false);
+      try {
+        // Protected TanStack server functions do not inherit the browser's
+        // Supabase session automatically. Forward the current access token.
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        const accessToken = sessionData.session?.access_token;
+        if (sessionError || !accessToken) {
+          if (active) setNeedsSignIn(true);
+          return;
+        }
+        const result = await getNgaraWrapped({
+          data: {},
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        if (active) setData(result);
+      } catch (cause) {
+        if (active) setError(cause instanceof Error ? cause.message : "Your Wrapped could not be loaded. Please try again.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    void load();
+    return () => { active = false; };
+  }, [period.available]);
+
+  if (!period.available) return <WrappedUnavailable />;
+  if (loading) return <main className="grid min-h-[75svh] place-items-center bg-[#061522] px-5 text-center text-white"><p className="text-sm text-white/70">Preparing your Ngara Wrapped…</p></main>;
+  if (needsSignIn) return <main className="grid min-h-[75svh] place-items-center bg-[#061522] px-5 text-center text-white"><section className="max-w-md"><h1 className="text-3xl font-black">Sign in to see your story.</h1><p className="mt-3 text-sm leading-6 text-white/70">Your personal Ngara Wrapped is private to your account. Sign in, then return here.</p><a href="/account" className="mt-6 inline-flex rounded-full bg-sky-100 px-5 py-3 text-sm font-bold text-slate-950">Sign in to your account</a></section></main>;
+  if (error) return <main className="grid min-h-[75svh] place-items-center bg-[#061522] px-5 text-center text-white"><section className="max-w-md"><h1 className="text-2xl font-black">Your story couldn't load.</h1><p role="alert" className="mt-3 text-sm leading-6 text-white/70">{error}</p><button type="button" onClick={() => window.location.reload()} className="mt-6 rounded-full bg-sky-100 px-5 py-3 text-sm font-bold text-slate-950">Try again</button></section></main>;
+  if (!data) return null;
+  if (data.verificationRequired) return <NgaraWrappedVerificationPrompt email={data.email} year={data.year ?? period.year} />;
   return <NgaraWrappedStories data={data} />;
 }
 
