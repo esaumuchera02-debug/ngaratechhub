@@ -6,7 +6,7 @@ import type { WrappedTheme } from "@/components/site/WrappedStories";
 
 type ThemeDraft = WrappedTheme & { year: number; status: "draft" | "approved" };
 export function WrappedStudio() {
-  const brand = "NGARA TECH HUB";
+  const brand: string = "NGARA TECH HUB";
   const [year, setYear] = useState(() => {
     const requested = Number(new URLSearchParams(window.location.search).get("year"));
     return Number.isInteger(requested) && requested >= 2020 && requested <= 2100 ? requested : new Date().getFullYear() + (new Date().getMonth() >= 11 ? 1 : 0);

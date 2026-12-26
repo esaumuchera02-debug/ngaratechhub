@@ -27,7 +27,6 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WrappedRouteImport } from './routes/wrapped'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
-import { Route as AuthenticatedWrappedStudioRouteImport } from './routes/_authenticated/admin_.wrapped-studio'
 import { Route as ServicesIndexRouteImport } from './routes/services.index'
 import { Route as ServicesAcademicPrintingNgaraRouteImport } from './routes/services.academic-printing-ngara'
 import { Route as ServicesBooksPublishingRouteImport } from './routes/services.books-publishing'
@@ -36,6 +35,7 @@ import { Route as ServicesPhotocopyingNgaraRouteImport } from './routes/services
 import { Route as ShopProductIdRouteImport } from './routes/shop_.$productId'
 import { Route as TrackTokenRouteImport } from './routes/track.$token'
 import { Route as AuthenticatedAdminPrivacyRequestsRouteImport } from './routes/_authenticated/admin_.privacy-requests'
+import { Route as AuthenticatedAdminWrappedStudioRouteImport } from './routes/_authenticated/admin_.wrapped-studio'
 import { Route as ApiAccountPrintFilesRouteImport } from './routes/api.account.print-files'
 import { Route as ApiAccountPrivacyExportRouteImport } from './routes/api.account.privacy-export'
 import { Route as ApiAdminEnquiryFilesRouteImport } from './routes/api.admin.enquiry-files'
@@ -144,11 +144,6 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedWrappedStudioRoute = AuthenticatedWrappedStudioRouteImport.update({
-  id: '/admin_/wrapped-studio',
-  path: '/admin/wrapped-studio',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const ServicesIndexRoute = ServicesIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -191,6 +186,12 @@ const AuthenticatedAdminPrivacyRequestsRoute =
   AuthenticatedAdminPrivacyRequestsRouteImport.update({
     id: '/admin_/privacy-requests',
     path: '/admin/privacy-requests',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminWrappedStudioRoute =
+  AuthenticatedAdminWrappedStudioRouteImport.update({
+    id: '/admin_/wrapped-studio',
+    path: '/admin/wrapped-studio',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const ApiAccountPrintFilesRoute = ApiAccountPrintFilesRouteImport.update({
@@ -302,8 +303,6 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/wrapped': typeof WrappedRoute
   '/admin': typeof AuthenticatedAdminRoute
-  '/admin/wrapped-studio': typeof AuthenticatedWrappedStudioRoute
-  '/admin/wrapped-studio': typeof AuthenticatedWrappedStudioRoute
   '/services/academic-printing-ngara': typeof ServicesAcademicPrintingNgaraRoute
   '/services/books-publishing': typeof ServicesBooksPublishingRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
@@ -312,6 +311,7 @@ export interface FileRoutesByFullPath {
   '/track/$token': typeof TrackTokenRoute
   '/services/': typeof ServicesIndexRoute
   '/admin/privacy-requests': typeof AuthenticatedAdminPrivacyRequestsRoute
+  '/admin/wrapped-studio': typeof AuthenticatedAdminWrappedStudioRoute
   '/api/account/print-files': typeof ApiAccountPrintFilesRoute
   '/api/account/privacy-export': typeof ApiAccountPrivacyExportRoute
   '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
@@ -355,6 +355,7 @@ export interface FileRoutesByTo {
   '/track/$token': typeof TrackTokenRoute
   '/services': typeof ServicesIndexRoute
   '/admin/privacy-requests': typeof AuthenticatedAdminPrivacyRequestsRoute
+  '/admin/wrapped-studio': typeof AuthenticatedAdminWrappedStudioRoute
   '/api/account/print-files': typeof ApiAccountPrintFilesRoute
   '/api/account/privacy-export': typeof ApiAccountPrivacyExportRoute
   '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
@@ -393,7 +394,6 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/wrapped': typeof WrappedRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
-  '/_authenticated/admin_/wrapped-studio': typeof AuthenticatedWrappedStudioRoute
   '/services/academic-printing-ngara': typeof ServicesAcademicPrintingNgaraRoute
   '/services/books-publishing': typeof ServicesBooksPublishingRoute
   '/services/bulk-printing-ngara': typeof ServicesBulkPrintingNgaraRoute
@@ -402,6 +402,7 @@ export interface FileRoutesById {
   '/track/$token': typeof TrackTokenRoute
   '/services/': typeof ServicesIndexRoute
   '/_authenticated/admin_/privacy-requests': typeof AuthenticatedAdminPrivacyRequestsRoute
+  '/_authenticated/admin_/wrapped-studio': typeof AuthenticatedAdminWrappedStudioRoute
   '/api/account/print-files': typeof ApiAccountPrintFilesRoute
   '/api/account/privacy-export': typeof ApiAccountPrivacyExportRoute
   '/api/admin/enquiry-files': typeof ApiAdminEnquiryFilesRoute
@@ -440,7 +441,6 @@ export interface FileRouteTypes {
     | '/terms'
     | '/wrapped'
     | '/admin'
-    | '/admin/wrapped-studio'
     | '/services/academic-printing-ngara'
     | '/services/books-publishing'
     | '/services/bulk-printing-ngara'
@@ -449,6 +449,7 @@ export interface FileRouteTypes {
     | '/track/$token'
     | '/services/'
     | '/admin/privacy-requests'
+    | '/admin/wrapped-studio'
     | '/api/account/print-files'
     | '/api/account/privacy-export'
     | '/api/admin/enquiry-files'
@@ -492,6 +493,7 @@ export interface FileRouteTypes {
     | '/track/$token'
     | '/services'
     | '/admin/privacy-requests'
+    | '/admin/wrapped-studio'
     | '/api/account/print-files'
     | '/api/account/privacy-export'
     | '/api/admin/enquiry-files'
@@ -529,7 +531,6 @@ export interface FileRouteTypes {
     | '/terms'
     | '/wrapped'
     | '/_authenticated/admin'
-    | '/_authenticated/admin_/wrapped-studio'
     | '/services/academic-printing-ngara'
     | '/services/books-publishing'
     | '/services/bulk-printing-ngara'
@@ -538,6 +539,7 @@ export interface FileRouteTypes {
     | '/track/$token'
     | '/services/'
     | '/_authenticated/admin_/privacy-requests'
+    | '/_authenticated/admin_/wrapped-studio'
     | '/api/account/print-files'
     | '/api/account/privacy-export'
     | '/api/admin/enquiry-files'
@@ -778,6 +780,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminPrivacyRequestsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin_/wrapped-studio': {
+      id: '/_authenticated/admin_/wrapped-studio'
+      path: '/admin/wrapped-studio'
+      fullPath: '/admin/wrapped-studio'
+      preLoaderRoute: typeof AuthenticatedAdminWrappedStudioRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/account/print-files': {
       id: '/api/account/print-files'
       path: '/api/account/print-files'
@@ -902,15 +911,15 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
-  AuthenticatedWrappedStudioRoute: typeof AuthenticatedWrappedStudioRoute
   AuthenticatedAdminPrivacyRequestsRoute: typeof AuthenticatedAdminPrivacyRequestsRoute
+  AuthenticatedAdminWrappedStudioRoute: typeof AuthenticatedAdminWrappedStudioRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
-  AuthenticatedWrappedStudioRoute: AuthenticatedWrappedStudioRoute,
   AuthenticatedAdminPrivacyRequestsRoute:
     AuthenticatedAdminPrivacyRequestsRoute,
+  AuthenticatedAdminWrappedStudioRoute: AuthenticatedAdminWrappedStudioRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
