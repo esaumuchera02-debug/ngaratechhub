@@ -1009,6 +1009,28 @@ export type Database = {
         }
         Relationships: []
       }
+      wrapped_themes: {
+        Row: {
+          status: string
+          theme: NonNullable<Json>
+          updated_at: string
+          year: number
+        }
+        ComputedFields: never
+        Insert: {
+          status?: string
+          theme: NonNullable<Json>
+          updated_at?: string
+          year: number
+        }
+        Update: {
+          status?: string
+          theme?: NonNullable<Json>
+          updated_at?: string
+          year?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
