@@ -35,14 +35,27 @@ export const Route = createFileRoute("/shop")({
   validateSearch: (search: Record<string, unknown>): { category?: string } => ({
     ...(typeof search["category"] === "string" && SHOP_CATEGORIES.includes(search["category"] as (typeof SHOP_CATEGORIES)[number]) ? { category: search["category"] } : {}),
   }),
-  loader: async ({ context }) => { await context.queryClient.ensureQueryData(productsQuery); },
+  loader: async ({ context }) => {
+    try {
+      await context.queryClient.ensureQueryData(productsQuery);
+      return { unavailable: false };
+    } catch {
+      // A temporary catalogue outage is recoverable, not an empty catalogue.
+      return { unavailable: true };
+    }
+  },
   head: () => ({
     ...pageHead("/shop", "Buy Phone Accessories in Ngara, Nairobi — Chargers, Earbuds, Oraimo | Ngara Tech Hub", "Shop phone chargers, earbuds, screen protectors, phone cases, cables and Oraimo accessories in Ngara, Nairobi. Prices in KES with online M-PESA checkout."),
   }),
-  component: ShopPage,
+  component: ShopContent,
   errorComponent: ShopError,
   notFoundComponent: () => <section className="container-site py-16"><h1 className="text-2xl font-bold">Shop not found</h1><Link to="/shop">Back to shop</Link></section>,
 });
+
+function ShopContent() {
+  const { unavailable } = Route.useLoaderData();
+  return unavailable ? <ShopError reset={() => {}} /> : <ShopPage />;
+}
 
 function ShopError({ reset }: { reset: () => void }) {
   const router = useRouter();

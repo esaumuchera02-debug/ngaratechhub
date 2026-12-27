@@ -3,8 +3,8 @@
 ## Shop loading recovery
 
 - [x] Confirm Cloud status and stop failed catalogue reads appearing as an empty shop
-- [ ] Verify catalogue failure and retry in the preview and run focused checks
-- [ ] Restore real product loading — waiting for permission to wake paused Lovable Cloud
+- [x] Verify catalogue failure and retry in the preview and run focused checks (11 tests and build checks passed)
+- [ ] Restore real product loading — wake-up authorized and attempted, blocked until workspace Cloud credits are added
 
 ## Selected security fixes
 
