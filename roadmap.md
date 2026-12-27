@@ -1,5 +1,11 @@
 # Roadmap
 
+## Shop loading recovery
+
+- [x] Confirm Cloud status and stop failed catalogue reads appearing as an empty shop
+- [ ] Verify catalogue failure and retry in the preview and run focused checks
+- [ ] Restore real product loading — waiting for permission to wake paused Lovable Cloud
+
 ## Selected security fixes
 
 - [x] Isolate checkout email request allowances by checkout session instead of recipient email

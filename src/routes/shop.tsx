@@ -1,5 +1,5 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { useQueryErrorResetBoundary, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { Search, X, Zap, Headphones, ShieldCheck, Smartphone, Cable, Package, ArrowUpDown, SlidersHorizontal, ArrowLeftRight } from "lucide-react";
 import { productsQuery } from "@/lib/products";
@@ -35,17 +35,41 @@ export const Route = createFileRoute("/shop")({
   validateSearch: (search: Record<string, unknown>): { category?: string } => ({
     ...(typeof search["category"] === "string" && SHOP_CATEGORIES.includes(search["category"] as (typeof SHOP_CATEGORIES)[number]) ? { category: search["category"] } : {}),
   }),
-  loader: ({ context }) => { void context.queryClient.prefetchQuery(productsQuery); },
+  loader: async ({ context }) => { await context.queryClient.ensureQueryData(productsQuery); },
   head: () => ({
     ...pageHead("/shop", "Buy Phone Accessories in Ngara, Nairobi — Chargers, Earbuds, Oraimo | Ngara Tech Hub", "Shop phone chargers, earbuds, screen protectors, phone cases, cables and Oraimo accessories in Ngara, Nairobi. Prices in KES with online M-PESA checkout."),
   }),
   component: ShopPage,
-  errorComponent: ({ reset }) => <section className="container-site py-16"><h1 className="text-2xl font-bold">Couldn’t load the shop</h1><Button className="mt-4" onClick={reset}>Try again</Button></section>,
+  errorComponent: ShopError,
   notFoundComponent: () => <section className="container-site py-16"><h1 className="text-2xl font-bold">Shop not found</h1><Link to="/shop">Back to shop</Link></section>,
 });
 
+function ShopError({ reset }: { reset: () => void }) {
+  const router = useRouter();
+  const queryErrorBoundary = useQueryErrorResetBoundary();
+  const [retrying, setRetrying] = useState(false);
+  const retry = async () => {
+    setRetrying(true);
+    queryErrorBoundary.reset();
+    try {
+      await router.invalidate();
+      reset();
+    } finally {
+      setRetrying(false);
+    }
+  };
+  return <section className="container-site py-16" role="alert">
+    <h1 className="text-2xl font-bold">Couldn’t load the shop</h1>
+    <p className="mt-3 text-muted-foreground">Products are temporarily unavailable. Please try again shortly or contact us for availability.</p>
+    <div className="mt-4 flex flex-wrap gap-3">
+      <Button disabled={retrying} onClick={() => { void retry(); }}>{retrying ? "Trying again…" : "Try again"}</Button>
+      <Button asChild variant="outline"><a href={waLink("Hello, I couldn’t load the Shop. Please help me check accessory availability.")} target="_blank" rel="noreferrer">Ask on WhatsApp</a></Button>
+    </div>
+  </section>;
+}
+
 function ShopPage() {
-  const { data = [], isLoading } = useQuery(productsQuery);
+  const { data } = useSuspenseQuery(productsQuery);
   const [recentlyViewedIds, setRecentlyViewedIds] = useState<string[]>([]);
   useEffect(() => {
     try { setRecentlyViewedIds(parseRecentlyViewedProductIds(window.localStorage.getItem(RECENTLY_VIEWED_PRODUCTS_KEY))); } catch { setRecentlyViewedIds([]); }
@@ -178,11 +202,7 @@ function ShopPage() {
         </Sheet>
 
         {(cat !== "All" || phoneFilter !== "All phones" || inStockOnly || minPrice.trim() || maxPrice.trim() || q.trim()) && <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-xs font-semibold text-muted-foreground">Active:</span>{q.trim() && <button onClick={() => setQ("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{q} ×</button>}{cat !== "All" && <button onClick={() => chooseCategory("All")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{cat} ×</button>}{phoneFilter !== "All phones" && <button onClick={() => setPhoneFilter("All phones")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">{phoneFilter} ×</button>}{inStockOnly && <button onClick={() => setInStockOnly(false)} className="rounded-full bg-secondary px-2.5 py-1 text-xs">In stock ×</button>}{minPrice.trim() && <button onClick={() => setMinPrice("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">Min KES {minPrice} ×</button>}{maxPrice.trim() && <button onClick={() => setMaxPrice("")} className="rounded-full bg-secondary px-2.5 py-1 text-xs">Max KES {maxPrice} ×</button>}<button onClick={resetFilters} className="px-2 py-1 text-xs font-bold text-primary underline underline-offset-2">Clear all</button></div>}
-        {isLoading ? (
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4" aria-label="Loading accessories" aria-busy="true">
-            {Array.from({ length: 8 }, (_, index) => <div key={index} className="overflow-hidden rounded-xl border bg-card"><div className="aspect-square animate-pulse bg-muted" /><div className="space-y-2 p-3"><div className="h-4 w-4/5 animate-pulse rounded bg-muted" /><div className="h-4 w-2/5 animate-pulse rounded bg-muted" /><div className="h-10 animate-pulse rounded bg-muted" /></div></div>)}
-          </div>
-        ) : filtered.length === 0 ? (
+        {filtered.length === 0 ? (
           <div className="mt-8 rounded-xl border border-dashed bg-card px-6 py-14 text-center">
             <Package className="mx-auto h-9 w-9 text-muted-foreground" />
             <p className="mt-4 font-semibold">{data.length === 0 ? "Products are being added soon." : "No products match these filters."}</p>
