@@ -25,7 +25,7 @@ export const Route = createFileRoute("/services/printing/$slug")({
     const isPhotoPrinting = service.name === "Photo Printing";
     const title = isPhotoPrinting ? "Photo Printing in Ngara, Nairobi | Glossy Prints from KES 50 | Ngara Tech Hub" : `${service.name} in Ngara, Nairobi${start !== undefined ? ` | From ${formatKES(start)}` : ""} | Ngara Tech Hub`;
     const action = start !== undefined ? "Choose your specifications and request an order" : "Share your requirements for a tailored quote";
-    const desc = isPhotoPrinting ? "Order glossy photo prints in Ngara, Nairobi. 4×6 inch and A5 KES 50; A4 KES 200 and A3 KES 100. Polaroid-style retro sets, photo strips, collages and photo mounting available. Ngara Tech Hub is opposite Qwetu Parklands." : `${service.name} at Ngara Tech Hub, Ngara, Nairobi. ${d.about} ${action}; final specifications, price and timing are confirmed before work begins.`;
+    const desc = isPhotoPrinting ? "Order glossy photo prints in Ngara, Nairobi. 4×6 inch and A5 KES 50; A4 KES 100 and A3 KES 200. Polaroid-style retro sets, photo strips, collages and photo mounting available. Ngara Tech Hub is opposite Qwetu Parklands." : `${service.name} at Ngara Tech Hub, Ngara, Nairobi. ${d.about} ${action}; final specifications, price and timing are confirmed before work begins.`;
     const h = pageHead(path, title, desc);
     return {
       ...h,
