@@ -50,7 +50,7 @@ const specific: Record<string, ServiceFaq[]> = {
   ],
   "Photo Printing": [
     { q: "Can I send photos directly from my phone?", a: "Yes. Send the original, full-resolution photo files on WhatsApp or bring them on a flash drive. Avoid screenshots or compressed copies where possible." },
-    { q: "How much does glossy photo printing cost in Ngara?", a: "4 × 6 inch prints cost KES 50 each, A5 costs KES 50, A4 costs KES 100 and A3 costs KES 100. Polaroid-style retro sets cost KES 400 per 10 prints." },
+    { q: "How much does glossy photo printing cost in Ngara?", a: "4 × 6 inch prints cost KES 50 each, A5 costs KES 50, A4 costs KES 200 and A3 costs KES 100. Polaroid-style retro sets cost KES 400 per 10 prints." },
     { q: "Do you offer Polaroid prints, photo strips and collages?", a: "Yes. We offer Polaroid-style retro sets, photo strips, wallet-size layouts, collages and enlargements. Send your preferred layout and quantity for confirmation." },
     { q: "Can you print and mount my photo?", a: "Yes. Photo mounting is available as an add-on: A5 from KES 300, A4 from KES 400 and A3 from KES 700. Confirm the mount finish before ordering." },
   ],
