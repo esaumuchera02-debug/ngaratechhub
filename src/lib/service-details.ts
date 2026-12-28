@@ -348,7 +348,7 @@ export function unitPrice(d: ServiceDetail, selected: Record<string, string>): n
   if (d.customSize) return undefined;
   if (d === SERVICE_DETAILS["Photo Printing"]) {
     const format = selected["Photo format"] ?? "Standard glossy photo print";
-    if (format !== "Standard glossy photo print") return undefined;
+    if (format !== "Standard glossy photo print" || ["Custom mount (quote)", "Photo framing (quote)"].includes(selected["Photo mounting"] ?? "")) return undefined;
     const size = d.options.find((group) => group.label === "Photo size")?.choices.find((choice) => choice.label === (selected["Photo size"] ?? "4 × 6 inch"))?.price;
     const mount = d.options.find((group) => group.label === "Photo mounting")?.choices.find((choice) => choice.label === (selected["Photo mounting"] ?? "No mounting"))?.price ?? 0;
     return size === undefined ? undefined : size + mount;
