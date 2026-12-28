@@ -94,7 +94,7 @@ describe("owner-supplied printing prices (KES)", () => {
   });
   it("photo printing starts at 50 for 4 × 6 inch glossy prints", () => {
     expect(startingPrice(get("Photo Printing"))).toBe(50);
-    expect(quoteOrder(get("Photo Printing"), { selected: {}, quantity: 3 }).total).toBe(300);
+    expect(quoteOrder(get("Photo Printing"), { selected: {}, quantity: 3 }).total).toBe(150);
   });
   it("colour printing was renamed to photo printing", () => {
     expect(SHOWCASE.some((s) => s.name === "Colour Printing")).toBe(false);
