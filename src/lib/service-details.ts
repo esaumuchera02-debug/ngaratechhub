@@ -192,7 +192,7 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     price: 50, unit: "photo", units: "photos",
     options: [
       { label: "Photo size", choices: [{ label: "4 × 6 inch", price: 50 }, { label: "A5", price: 50 }, { label: "A4", price: 100 }, { label: "A3", price: 200 }] },
-      { label: "Photo mounting", choices: [{ label: "No mounting" }, { label: "A5 mount", price: 400 }, { label: "A4 mount", price: 600 }, { label: "A3 mount", price: 1000 }, { label: "Photo framing (quote)" }] },
+      { label: "Photo mounting", choices: [{ label: "No mounting" }, { label: "A5 mount", price: 400 }, { label: "A4 mount", price: 600 }, { label: "A3 mount", price: 1000 }, { label: "Custom mount (quote)" }, { label: "Photo framing (quote)" }] },
       { label: "Photo format", choices: [{ label: "Standard glossy photo print" }, { label: "Polaroid-style retro set (10 prints) — KES 400" }, { label: "Retro photo strip — quote" }, { label: "Wallet-size layout — quote" }, { label: "Photo collage — quote" }, { label: "Large photo enlargement — quote" }] },
     ],
     quantities: [1, 5, 10, 20, 50],
