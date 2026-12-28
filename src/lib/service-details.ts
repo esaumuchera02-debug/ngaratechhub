@@ -346,6 +346,13 @@ export function stickerPricing(size?: string, quantity = 1): { piecesPerSheet: n
 /** Unit price for the current selection: a priced choice wins, else the base price. */
 export function unitPrice(d: ServiceDetail, selected: Record<string, string>): number | undefined {
   if (d.customSize) return undefined;
+  if (d === SERVICE_DETAILS["Photo Printing"]) {
+    const format = selected["Photo format"] ?? "Standard glossy photo print";
+    if (format !== "Standard glossy photo print") return undefined;
+    const size = d.options.find((group) => group.label === "Photo size")?.choices.find((choice) => choice.label === (selected["Photo size"] ?? "4 × 6 inch"))?.price;
+    const mount = d.options.find((group) => group.label === "Photo mounting")?.choices.find((choice) => choice.label === (selected["Photo mounting"] ?? "No mounting"))?.price ?? 0;
+    return size === undefined ? undefined : size + mount;
+  }
   if (d === SERVICE_DETAILS["Posters & Flyers"]) {
     const flyerRates: Record<string, number> = { A6: 5, A5: 10, A4: 20, A3: 40 };
     const posterRates: Record<string, number> = { A6: 10, A5: 15, A4: 30, A3: 50 };
