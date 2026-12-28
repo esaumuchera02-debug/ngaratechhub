@@ -188,15 +188,15 @@ export const SERVICE_DETAILS: Record<string, ServiceDetail> = {
     printJob: true,
   },
   "Photo Printing": {
-    about: "Glossy photo printing in Ngara, Nairobi for family pictures, portraits, events and keepsakes. Choose 4 × 6 inch, A5, A4 or A3 prints, Polaroid-style retro sets, photo strips, wallet prints, collages and enlargements. Outsourced photo mounting and framing are available as optional add-ons; final framing quote depends on frame size and finish.",
+    about: "Glossy photo printing in Ngara, Nairobi for family pictures, portraits, events and keepsakes. Choose 4 × 6 inch, A5, A4 or A3 prints, Polaroid-style retro sets, photo strips, wallet prints, collages and enlargements. Outsourced photo mounting and framing are available as optional add-ons; standard A4 framing is KES 750 and A3 framing is KES 1,500; other sizes and finishes are quoted separately.",
     price: 50, unit: "photo", units: "photos",
     options: [
       { label: "Photo size", choices: [{ label: "4 × 6 inch", price: 50 }, { label: "A5", price: 50 }, { label: "A4", price: 100 }, { label: "A3", price: 200 }] },
-      { label: "Photo mounting", choices: [{ label: "No mounting" }, { label: "A5 mount", price: 400 }, { label: "A4 mount", price: 600 }, { label: "A3 mount", price: 1000 }, { label: "Custom mount (quote)" }, { label: "Photo framing (quote)" }] },
+      { label: "Photo mounting", choices: [{ label: "No mounting" }, { label: "A5 mount", price: 400 }, { label: "A4 mount", price: 600 }, { label: "A3 mount", price: 1000 }, { label: "A4 frame", price: 750 }, { label: "A3 frame", price: 1500 }, { label: "Custom mount (quote)" }, { label: "Photo framing (custom quote)" }] },
       { label: "Photo format", choices: [{ label: "Standard glossy photo print" }, { label: "Polaroid-style retro set (10 prints) — KES 400" }, { label: "Retro photo strip — quote" }, { label: "Wallet-size layout — quote" }, { label: "Photo collage — quote" }, { label: "Large photo enlargement — quote" }] },
     ],
     quantities: [1, 5, 10, 20, 50],
-    includes: ["Glossy photo paper", "4 × 6 inch KES 50 · A5 KES 50 · A4 KES 100 · A3 KES 200", "Polaroid-style retro set: KES 400 per 10 prints", "Outsourced photo mounting: A5 KES 400 · A4 KES 600 · A3 KES 1,000; photo framing by quote", "Send original, full-resolution files for best print quality"],
+    includes: ["Glossy photo paper", "4 × 6 inch KES 50 · A5 KES 50 · A4 KES 100 · A3 KES 200", "Polaroid-style retro set: KES 400 per 10 prints", "Outsourced photo mounting: A5 KES 400 · A4 KES 600 · A3 KES 1,000; A4 framing KES 750 · A3 framing KES 1,500", "Send original, full-resolution files for best print quality"],
     printJob: true,
   },
   Lamination: {
@@ -348,7 +348,7 @@ export function unitPrice(d: ServiceDetail, selected: Record<string, string>): n
   if (d.customSize) return undefined;
   if (d === SERVICE_DETAILS["Photo Printing"]) {
     const format = selected["Photo format"] ?? "Standard glossy photo print";
-    if (format !== "Standard glossy photo print" || ["Custom mount (quote)", "Photo framing (quote)"].includes(selected["Photo mounting"] ?? "")) return undefined;
+    if (format !== "Standard glossy photo print" || ["Custom mount (quote)", "Photo framing (custom quote)"].includes(selected["Photo mounting"] ?? "")) return undefined;
     const size = d.options.find((group) => group.label === "Photo size")?.choices.find((choice) => choice.label === (selected["Photo size"] ?? "4 × 6 inch"))?.price;
     const mount = d.options.find((group) => group.label === "Photo mounting")?.choices.find((choice) => choice.label === (selected["Photo mounting"] ?? "No mounting"))?.price ?? 0;
     return size === undefined ? undefined : size + mount;
