@@ -49,8 +49,10 @@ const specific: Record<string, ServiceFaq[]> = {
     { q: "Can you make water-resistant bottle labels?", a: "Yes. Tell us the labels are for bottles and share the size, quantity and finish you need." },
   ],
   "Photo Printing": [
-    { q: "Can I send photos directly from my phone?", a: "Yes. Send the original photo files on WhatsApp or bring them on a flash drive. Tell us the size and quantity." },
-    { q: "How much does photo printing cost?", a: "Photo printing starts at KES 100 per photo. Share the required size and quantity to confirm the final price." },
+    { q: "Can I send photos directly from my phone?", a: "Yes. Send the original, full-resolution photo files on WhatsApp or bring them on a flash drive. Avoid screenshots or compressed copies where possible." },
+    { q: "How much does glossy photo printing cost in Ngara?", a: "4 × 6 inch prints cost KES 50 each, A5 costs KES 50, A4 costs KES 100 and A3 costs KES 100. Polaroid-style retro sets cost KES 400 per 10 prints." },
+    { q: "Do you offer Polaroid prints, photo strips and collages?", a: "Yes. We offer Polaroid-style retro sets, photo strips, wallet-size layouts, collages and enlargements. Send your preferred layout and quantity for confirmation." },
+    { q: "Can you print and mount my photo?", a: "Yes. Photo mounting is available as an add-on: A5 from KES 300, A4 from KES 400 and A3 from KES 700. Confirm the mount finish before ordering." },
   ],
   "Envelopes": [{ q: "Can you print our company logo and address on envelopes?", a: "Yes. Share your logo, address details, envelope size and quantity for a quote." }],
   "Certificates": [{ q: "Can you personalise certificates with different names?", a: "Yes. Provide the artwork or design brief and the list of names. We will confirm the layout and production timing." }],
