@@ -52,7 +52,7 @@ const specific: Record<string, ServiceFaq[]> = {
     { q: "Can I send photos directly from my phone?", a: "Yes. Send the original, full-resolution photo files on WhatsApp or bring them on a flash drive. Avoid screenshots or compressed copies where possible." },
     { q: "How much does glossy photo printing cost in Ngara?", a: "4 × 6 inch prints cost KES 50 each, A5 costs KES 50, A4 costs KES 100 and A3 costs KES 200. Polaroid-style retro sets cost KES 400 per 10 prints." },
     { q: "Do you offer Polaroid prints, photo strips and collages?", a: "Yes. We offer Polaroid-style retro sets, photo strips, wallet-size layouts, collages and enlargements. Send your preferred layout and quantity for confirmation." },
-    { q: "Can you print and mount my photo?", a: "Yes. Photo mounting is an outsourced add-on: A5 KES 400, A4 KES 600 and A3 KES 1,000. Photo framing is also available by quote because frame size, material and finish affect the supplier price. We confirm the final price and delivery time before proceeding." },
+    { q: "Can you print and mount my photo?", a: "Yes. Photo mounting is an outsourced add-on: A5 KES 400, A4 KES 600 and A3 KES 1,000. Standard A4 framing is KES 750 and A3 framing is KES 1,500. Other sizes and custom finishes are quoted separately. We confirm the final price and delivery time before proceeding." },
   ],
   "Envelopes": [{ q: "Can you print our company logo and address on envelopes?", a: "Yes. Share your logo, address details, envelope size and quantity for a quote." }],
   "Certificates": [{ q: "Can you personalise certificates with different names?", a: "Yes. Provide the artwork or design brief and the list of names. We will confirm the layout and production timing." }],
