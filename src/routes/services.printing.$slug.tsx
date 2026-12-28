@@ -22,9 +22,10 @@ export const Route = createFileRoute("/services/printing/$slug")({
     if (!service || !d) return { meta: [{ title: "Service unavailable | Ngara Tech Hub" }, { name: "robots", content: "noindex" }] };
     const start = cardPrice(d);
     const path = `/services/printing/${params.slug}`;
-    const title = `${service.name} in Ngara, Nairobi${start !== undefined ? ` | From ${formatKES(start)}` : ""} | Ngara Tech Hub`;
+    const isPhotoPrinting = service.name === "Photo Printing";
+    const title = isPhotoPrinting ? "Photo Printing in Ngara, Nairobi | Glossy Prints from KES 50 | Ngara Tech Hub" : `${service.name} in Ngara, Nairobi${start !== undefined ? ` | From ${formatKES(start)}` : ""} | Ngara Tech Hub`;
     const action = start !== undefined ? "Choose your specifications and request an order" : "Share your requirements for a tailored quote";
-    const desc = `${service.name} at Ngara Tech Hub, Ngara, Nairobi. ${d.about} ${action}; final specifications, price and timing are confirmed before work begins.`;
+    const desc = isPhotoPrinting ? "Order glossy photo prints in Ngara, Nairobi. 4×6 inch and A5 KES 50; A4 and A3 KES 100. Polaroid-style retro sets, photo strips, collages and photo mounting available. Ngara Tech Hub is opposite Qwetu Parklands." : `${service.name} at Ngara Tech Hub, Ngara, Nairobi. ${d.about} ${action}; final specifications, price and timing are confirmed before work begins.`;
     const h = pageHead(path, title, desc);
     return {
       ...h,
