@@ -92,8 +92,8 @@ describe("owner-supplied printing prices (KES)", () => {
     expect(quote.unit).toBe(rate);
     expect(quote.total).toBe(200 * rate);
   });
-  it("photo printing is 100 per photo", () => {
-    expect(startingPrice(get("Photo Printing"))).toBe(100);
+  it("photo printing starts at 50 for 4 × 6 inch glossy prints", () => {
+    expect(startingPrice(get("Photo Printing"))).toBe(50);
     expect(quoteOrder(get("Photo Printing"), { selected: {}, quantity: 3 }).total).toBe(300);
   });
   it("colour printing was renamed to photo printing", () => {
