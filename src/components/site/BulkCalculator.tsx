@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { createPrintUploadSession } from "@/lib/print-orders.functions";
 import { toast } from "sonner";
 
-const initialJob: BulkJob = { documents: [], colour: "bw", paper: "white80", binding: "none" };
+const initialJob: BulkJob = { documents: [{ pages: 1, copies: 1 }], colour: "bw", paper: "white80", binding: "none" };
 const steps = ["Your document", "Print options", "Review & estimate"];
 const money = (amount: number) => `KES ${amount.toLocaleString("en-KE", { maximumFractionDigits: 2 })}`;
 function Option({ selected, title, detail, onClick }: { selected: boolean; title: string; detail?: string; onClick: () => void }) {
