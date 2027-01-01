@@ -54,7 +54,10 @@ export const createWalkInSale = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => walkInInput.parse(input))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const [{ supabaseAdmin }, { sendWalkInPaymentReceipt }] = await Promise.all([
+      import("@/integrations/supabase/client.server"),
+      import("@/lib/payment-confirmation.server"),
+    ]);
     const phone = data.issueInvoice ? (data.phone ? normalizeKenyanPhone(data.phone) : "") : (data.paymentMethod === "mpesa" || data.paymentMethod === "split") ? normalizeKenyanPhone(data.phone!) : (data.phone ? normalizeKenyanPhone(data.phone) : "");
     let snapshot: Array<{ product_id?: string; name: string; unit_price_kes: number; quantity: number; sale_type?: string }>;
     let subtotalKes: number;
@@ -110,10 +113,10 @@ export const createWalkInSale = createServerFn({ method: "POST" })
     const { data: order, error: orderError } = await supabaseAdmin.from("orders").insert({
       customer_name: data.customerName?.trim() || "Walk-in Customer",
       customer_email: data.billingEmail?.trim().toLowerCase() || null, customer_phone: phone || null, items: snapshot, amount_kes: amountKes,
-      status: paidImmediately ? "paid" : "pending_payment",
-      paid_at: paidImmediately ? new Date().toISOString() : null,
-      payment_method: data.issueInvoice ? null : data.paymentMethod,
-      payment_reference: !data.issueInvoice && data.paymentMethod === "direct_till" ? data.tillReference!.toUpperCase() : null,
+      status: "pending_payment",
+      paid_at: null,
+      payment_method: paidImmediately || data.issueInvoice ? null : data.paymentMethod,
+      payment_reference: null,
       company_name: data.companyName?.trim() || null,
       kra_pin: data.kraPin?.trim().toUpperCase() || null,
       billing_contact_person: data.contactPerson?.trim() || null,
@@ -137,7 +140,23 @@ export const createWalkInSale = createServerFn({ method: "POST" })
     }
 
     if (paidImmediately) {
-      return { orderId: order.id, amountKes, subtotalKes, discountKes: data.discountKes, paymentMethod: data.paymentMethod, status: "paid" as const };
+      const { data: recorded, error: recordError } = await supabaseAdmin.rpc("record_walk_in_manual_payment", {
+        p_order_id: order.id,
+        p_payment_method: data.paymentMethod,
+        p_payment_reference: data.paymentMethod === "direct_till" ? data.tillReference!.trim().toUpperCase() : null,
+      });
+      if (recordError || recorded !== true) {
+        console.error("[COUNTER] Manual payment confirmation failed", { orderId: order.id, message: recordError?.message ?? "Confirmation was not applied" });
+        throw new Error("The sale was created, but payment could not be confirmed. Refresh the counter before taking another payment.");
+      }
+      let receiptEmailSent = false;
+      try {
+        const receipt = await sendWalkInPaymentReceipt(supabaseAdmin, order.id);
+        receiptEmailSent = receipt.sent;
+      } catch (receiptError) {
+        console.error("[EMAIL] Walk-in payment receipt failed", { orderId: order.id, message: receiptError instanceof Error ? receiptError.message : "Unknown error" });
+      }
+      return { orderId: order.id, amountKes, subtotalKes, discountKes: data.discountKes, paymentMethod: data.paymentMethod, status: "paid" as const, receiptEmailSent };
     }
 
     const { data: payment, error: paymentError } = await supabaseAdmin.from("mpesa_payments").insert({
@@ -312,15 +331,20 @@ export const recordWalkInInvoicePayment = createServerFn({ method: "POST" })
     }
     const isWalkIn = Array.isArray(order.items) && order.items.some((item: any) => String(item?.sale_type ?? "").startsWith("walk_in"));
     if (!isWalkIn) throw new Error("Only walk-in invoice orders can be marked paid here.");
-    const { data: updatedOrder, error } = await supabaseAdmin.from("orders").update({
-      status: "paid",
-      paid_at: new Date().toISOString(),
-      payment_method: data.paymentMethod,
-      payment_reference: data.paymentMethod === "direct_till" ? data.tillReference!.trim().toUpperCase() : null,
-    }).eq("id", data.orderId).eq("status", "pending_payment").is("payment_method", null)
-      .select("id").maybeSingle();
-    if (error || !updatedOrder) throw new Error("Could not record invoice payment. Refresh and check the order status.");
-    return { updated: true };
+    const { data: recorded, error } = await supabaseAdmin.rpc("record_walk_in_manual_payment", {
+      p_order_id: data.orderId,
+      p_payment_method: data.paymentMethod,
+      p_payment_reference: data.paymentMethod === "direct_till" ? data.tillReference!.trim().toUpperCase() : null,
+    });
+    if (error || recorded !== true) throw new Error("Could not record invoice payment. Refresh and check the order status.");
+    let receiptEmailSent = false;
+    try {
+      const receipt = await sendWalkInPaymentReceipt(supabaseAdmin, data.orderId);
+      receiptEmailSent = receipt.sent;
+    } catch (receiptError) {
+      console.error("[EMAIL] Walk-in invoice payment receipt failed", { orderId: data.orderId, message: receiptError instanceof Error ? receiptError.message : "Unknown error" });
+    }
+    return { updated: true, receiptEmailSent };
   });
 
 
