@@ -3,7 +3,6 @@ import { forwardSupabaseAuth } from "@/lib/supabase-auth-client-middleware";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
 import { z } from "zod";
-import { createShopTrackingUrl } from "@/lib/order-tracking";
 import { createHash } from "node:crypto";
 
 const walkInInput = z.object({
@@ -398,32 +397,8 @@ export const emailWalkInReceipt = createServerFn({ method: "POST" })
     if (!savedEmail || !z.string().email().safeParse(savedEmail).success) {
       throw new Error("No customer email was saved on this sale. Use the printed receipt instead.");
     }
-    const { data: payments } = await supabaseAdmin.from("mpesa_payments")
-      .select("id,status,mpesa_receipt_number,transaction_date")
-      .eq("order_id", order.id).order("created_at", { ascending: false }).limit(1);
-    const payment = payments?.[0] ?? null;
-    const receiptNumber = payment?.mpesa_receipt_number || order.payment_reference || (order.payment_method === "cash" ? "CASH" : "COUNTER");
-    const { createDocumentUrl } = await import("@/lib/documents/order-pdf.server");
-    const receiptPdfUrl = createDocumentUrl({ type: "receipt", orderId: order.id, ...(payment?.status === "success" ? { paymentId: payment.id } : {}), paper: "a4" });
-    const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
-    const result = await sendTemplateEmail("payment_receipt", savedEmail, {
-      templateData: {
-        name: order.customer_name || "Walk-in Customer",
-        orderId: order.id,
-        amountKes: Number(order.amount_kes),
-        receiptNumber,
-        paymentMethod: order.payment_method || 'cash',
-        transactionDate: payment?.transaction_date || order.paid_at,
-        phone: order.customer_phone,
-        email: savedEmail,
-        items: order.items,
-        fulfilmentMethod: "pickup",
-        discountKes: Number(order.discount_kes || 0),
-        receiptPdfUrl,
-        trackingUrl: createShopTrackingUrl(order.id),
-      },
-      idempotencyKey: `walkin-receipt-email:${order.id}:${savedEmail}`,
-    });
+    const { sendWalkInPaymentReceipt } = await import("@/lib/payment-confirmation.server");
+    const result = await sendWalkInPaymentReceipt(supabaseAdmin, order.id);
     if (!result.sent) throw new Error("The receipt email could not be sent. Please try again.");
     return { sent: true, email: savedEmail };
   });
