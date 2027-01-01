@@ -176,7 +176,23 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
           <label className="w-28 shrink-0 text-xs"><span className="mb-1 block">Copies</span><Input type="number" min={1} step={1} value={document.copies} onChange={(event)=>changeDocument(index,"copies",Math.max(1,Math.floor(Number(event.target.value)||1)))}/></label>
         </div>)}
         {!result && <p role="alert" className="text-sm text-destructive">{pageCount !== null && pageCount < rates.minimumPages ? `Please increase your order to at least ${rates.minimumPages} total ${unitLabel}.` : "Enter a positive whole number of pages and copies for each document."}</p>}
-      </div><aside className="hidden min-w-0 space-y-4 lg:sticky lg:top-24 lg:block"><div className="rounded-2xl border border-border bg-card p-5 shadow-sm"><p className="text-xs font-semibold uppercase tracking-wider text-brand">Your order at a glance</p><p className="mt-2 text-3xl font-semibold tabular-nums">{pageCount?.toLocaleString("en-KE") ?? "—"}</p><p className="text-xs text-muted-foreground">Total {unitLabel} across all documents and copies</p><div className="mt-4 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-brand transition-all duration-500" style={{width:`${Math.min(100,Math.max(0,(pageCount??0)/rates.minimumPages*100))}%`}} /></div><p className="mt-2 text-xs text-muted-foreground">{pageCount !== null && pageCount >= rates.minimumPages ? "Minimum volume reached" : `${Math.max(0,rates.minimumPages-(pageCount??0)).toLocaleString("en-KE")} more to reach the minimum`}</p></div></aside></div>}
+      </div><aside className="hidden min-w-0 space-y-4 lg:sticky lg:top-24 lg:block">
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <p className="text-xs font-semibold uppercase tracking-wider text-brand">Your order at a glance</p>
+          <p className="mt-2 text-3xl font-semibold tabular-nums">{pageCount?.toLocaleString("en-KE") ?? "—"}</p>
+          <p className="text-xs text-muted-foreground">Total {unitLabel} across all documents and copies</p>
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-brand transition-all duration-500" style={{width:`${Math.min(100,Math.max(0,(pageCount??0)/rates.minimumPages*100))}%`}} /></div>
+          <p className="mt-2 text-xs text-muted-foreground">{pageCount !== null && pageCount >= rates.minimumPages ? "Minimum volume reached" : `${Math.max(0,rates.minimumPages-(pageCount??0)).toLocaleString("en-KE")} more to reach the minimum`}</p>
+        </div>
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+          <p className="text-[10px] font-bold uppercase tracking-[.16em] text-brand">Estimate preview</p>
+          <div className="mt-3 space-y-3 text-sm">
+            <div className="flex items-center justify-between gap-3"><span className="text-muted-foreground">Single-sided</span><strong className="tabular-nums">{bulkEstimate(job, 1, service)?.bindingAllowed ? money(bulkEstimate(job, 1, service)!.total) : "—"}</strong></div>
+            <div className="flex items-center justify-between gap-3"><span className="text-muted-foreground">Double-sided</span><strong className="tabular-nums">{bulkEstimate(job, 2, service)?.bindingAllowed ? money(bulkEstimate(job, 2, service)!.total) : "—"}</strong></div>
+          </div>
+          <p className="mt-3 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">{rates.minimumPages.toLocaleString("en-KE")} {unitLabel} minimum. Choose your finish in the next step; estimates update automatically.</p>
+        </div>
+      </aside></div>}
       {step === 1 && <div className="grid gap-6 rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)] lg:items-start"><div className="sticky top-14 z-30 -mx-1 space-y-4 bg-background/95 px-1 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:col-start-2 lg:row-start-1">
           <PrintFinishPreview size="A4" paper={rates.papers[job.paper].name} finish={rates.bindings[job.binding].name} sides={job.documents.length ? "Single-sided reference; double-sided uses fewer sheets" : "Print preview"} printedSides={pageCount ?? 0} physicalSheets={pageCount ?? 0} documents={job.documents.length} type={job.colour === "bw" ? "Black & white" : "Full colour"} documentPreviewUrl={documentPreview?.url} documentPreviewType={documentPreview?.type} documentName={documentPreview?.name} />
           <div className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
