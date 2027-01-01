@@ -229,7 +229,11 @@ describe("discount and rewards verification separation", () => {
     fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
     expect(mobileSavings().getByRole("checkbox", { name: /Claim 5% off phone accessories/ })).toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
     fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0711111111" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
     expect(mobileSavings().getByRole("checkbox", { name: /Claim 5% off phone accessories/ })).toBeChecked();
     expect(screen.queryByLabelText("Email verification code")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Email me a verification code" })).toBeEnabled();
@@ -247,7 +251,11 @@ describe("discount and rewards verification separation", () => {
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Email me a verification code" })); await Promise.resolve(); });
     fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
     fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "new@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
     expect(mobileSavings().getByRole("checkbox", { name: /Claim 5% off phone accessories/ })).toBeChecked();
     expect(screen.queryByLabelText("Email verification code")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Email me a verification code" })).toBeEnabled();
