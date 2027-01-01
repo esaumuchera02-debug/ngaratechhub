@@ -75,6 +75,7 @@ export function GuidedSiteTour() {
   const steps = tour.steps;
   const [stepIndex, setStepIndex] = useState<number | null>(null);
   const [target, setTarget] = useState<HTMLElement | null>(null);
+  const [tooltipPosition, setTooltipPosition] = useState<{ top: number; left: number; width: number } | null>(null);
   const [consentReady, setConsentReady] = useState(() => Boolean(readConsent()));
   const close = useCallback((complete: boolean) => {
     if (complete) {
@@ -82,6 +83,7 @@ export function GuidedSiteTour() {
     }
     setStepIndex(null);
     setTarget(null);
+    setTooltipPosition(null);
   }, [tourKey]);
 
   useEffect(() => {
@@ -93,6 +95,7 @@ export function GuidedSiteTour() {
   useEffect(() => {
     setStepIndex(null);
     setTarget(null);
+    setTooltipPosition(null);
     if (!consentReady) return;
     try { if (window.localStorage.getItem(tourKey) === "seen") return; } catch { return; }
     const timer = window.setTimeout(() => setStepIndex(0), 1300);
@@ -104,12 +107,15 @@ export function GuidedSiteTour() {
     let attempts = 0;
     let timer = 0;
     const locate = () => {
-      const found = document.querySelector<HTMLElement>(steps[stepIndex]?.selector) ?? document.querySelector<HTMLElement>("h1");
+      const found = document.querySelector<HTMLElement>(steps[stepIndex]?.selector);
       if (found) {
         setTarget(found);
-        found.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
+        found.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center", inline: "nearest" });
       } else if (attempts++ < 8) {
         timer = window.setTimeout(locate, 250);
+      } else {
+        // A missing optional target should never leave the tour pointing at the wrong part of the page.
+        setStepIndex(current => current === null ? null : current >= steps.length - 1 ? null : current + 1);
       }
     };
     locate();
@@ -118,23 +124,54 @@ export function GuidedSiteTour() {
 
   useEffect(() => {
     if (!target || stepIndex === null) return;
-    const previous = target.style.getPropertyValue("outline");
-    const previousOffset = target.style.getPropertyValue("outline-offset");
-    const previousPosition = target.style.getPropertyValue("position");
-    const previousZIndex = target.style.getPropertyValue("z-index");
+    const properties = ["outline", "outline-offset", "position", "z-index", "box-shadow"] as const;
+    const previous = Object.fromEntries(properties.map(property => [property, target.style.getPropertyValue(property)]));
     target.style.setProperty("outline", "3px solid var(--brand)");
     target.style.setProperty("outline-offset", "5px");
     target.style.setProperty("position", target.style.position || "relative");
     target.style.setProperty("z-index", "80");
+    target.style.setProperty("box-shadow", "0 0 0 9999px rgba(0,0,0,.48)");
     return () => {
-      target.style.setProperty("outline", previous);
-      target.style.setProperty("outline-offset", previousOffset);
-      target.style.setProperty("z-index", previousZIndex);
-      target.style.setProperty("position", previousPosition);
+      properties.forEach(property => {
+        if (previous[property]) target.style.setProperty(property, previous[property]);
+        else target.style.removeProperty(property);
+      });
     };
   }, [target, stepIndex]);
 
-  const start = () => { setStepIndex(0); setTarget(null); };
+  // Keep the tour card beside the highlighted element as the page scrolls or resizes.
+  useEffect(() => {
+    if (!target || stepIndex === null) { setTooltipPosition(null); return; }
+    let frame = 0;
+    const place = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const rect = target.getBoundingClientRect();
+        const margin = 12;
+        const width = Math.min(380, window.innerWidth - margin * 2);
+        const estimatedHeight = 190;
+        const below = rect.bottom + estimatedHeight + 16 <= window.innerHeight;
+        const top = below
+          ? Math.min(window.innerHeight - estimatedHeight - margin, rect.bottom + 16)
+          : Math.max(margin, rect.top - estimatedHeight - 16);
+        const left = Math.max(margin, Math.min(window.innerWidth - width - margin, rect.left + rect.width / 2 - width / 2));
+        setTooltipPosition({ top, left, width });
+      });
+    };
+    place();
+    window.addEventListener("scroll", place, true);
+    window.addEventListener("resize", place);
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(place) : null;
+    observer?.observe(target);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", place, true);
+      window.removeEventListener("resize", place);
+      observer?.disconnect();
+    };
+  }, [target, stepIndex]);
+
+  const start = () => { setStepIndex(0); setTarget(null); setTooltipPosition(null); };
   const next = () => {
     if (stepIndex === null) return;
     if (stepIndex >= steps.length - 1) close(true);
@@ -150,8 +187,8 @@ export function GuidedSiteTour() {
       )}
       {active && (
         <div className="fixed inset-0 z-[70] pointer-events-none" aria-live="polite">
-          <div className="absolute inset-0 bg-black/35" />
-          <section role="dialog" aria-modal="false" aria-labelledby="site-tour-title" className="pointer-events-auto absolute inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] mx-auto w-auto max-w-md rounded-2xl border border-brand/30 bg-card p-4 text-card-foreground shadow-2xl md:bottom-6 md:left-6 md:right-auto md:mx-0">
+          <div className="absolute inset-0 bg-black/25" />
+          <section role="dialog" aria-modal="false" aria-labelledby="site-tour-title" style={tooltipPosition ? { top: tooltipPosition.top, left: tooltipPosition.left, width: tooltipPosition.width } : undefined} className={`pointer-events-auto absolute ${tooltipPosition ? "" : "inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] mx-auto w-auto max-w-md md:bottom-6 md:left-6 md:right-auto md:mx-0"} rounded-2xl border border-brand/30 bg-card p-4 text-card-foreground shadow-2xl`}>
             <div className="flex items-start justify-between gap-3">
               <div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-brand">Quick tour · {stepIndex! + 1} of {steps.length}</p><h2 id="site-tour-title" className="mt-1 text-base font-bold">{active.title}</h2></div>
               <button type="button" onClick={() => close(true)} aria-label="Skip tour" className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted"><X className="h-4 w-4" /></button>
