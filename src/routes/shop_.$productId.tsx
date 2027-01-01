@@ -17,6 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { ProductRating } from "@/components/site/ProductRating";
 import { MpesaTillCopy } from "@/components/site/MpesaTillCopy";
 import { parseRecentlyViewedProductIds, RECENTLY_VIEWED_PRODUCTS_KEY, rememberRecentlyViewedProduct } from "@/lib/recently-viewed";
+import { getAvailableProductColours } from "@/lib/product-variants";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -184,9 +185,7 @@ function ProductPage() {
   }, [p?.id]);
   if (!p) return null;
   const hasPerModelColours = Boolean(p.model_colours && Object.keys(p.model_colours).length > 0);
-  const availableColours = phoneModel && p.model_colours && Object.prototype.hasOwnProperty.call(p.model_colours, phoneModel)
-    ? (p.model_colours[phoneModel] ?? [])
-    : (hasPerModelColours ? [] : (p.available_colours ?? []));
+  const availableColours = getAvailableProductColours(p.available_colours, p.model_colours, phoneModel);
   const modelColourImage = phoneModel && colour ? p.variant_images?.[phoneModel]?.[colour] : undefined;
   const selectedImage = galleryImage || modelColourImage || (!p.model_colours && colour && p.colour_images?.[colour]) || p.image_url;
   const galleryImages = [...new Set([selectedImage, p.image_url, ...Object.values(p.colour_images ?? {}), ...Object.values(p.variant_images ?? {}).flatMap((images) => Object.values(images))].filter((image): image is string => Boolean(image)))];
