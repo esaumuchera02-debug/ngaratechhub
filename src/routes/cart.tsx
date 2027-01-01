@@ -72,7 +72,7 @@ function CartPage() {
             <h1 className="display text-4xl md:text-5xl">Your cart</h1>
             {ready && items.length > 0 && <span className="rounded-full border bg-card px-3 py-1 text-xs font-semibold text-muted-foreground">{items.reduce((sum, item) => sum + item.qty, 0)} items</span>}
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1"><p className="text-sm text-muted-foreground">Review your items before checkout.</p><Link to="/account" className="text-xs font-semibold text-primary underline-offset-4 hover:underline">Track orders</Link></div>
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1"><p className="text-sm text-muted-foreground">Review your items before checkout.</p><Link to="/track-order" className="text-xs font-semibold text-primary underline-offset-4 hover:underline">Track an order</Link></div>
         </div>
         {items.length > 0 && <ContinueShopping toShop={toShop} />}
       </div>
