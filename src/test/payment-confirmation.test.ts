@@ -3,15 +3,15 @@ import { confirmVerifiedMpesaPayment } from "@/lib/payment-confirmation.server";
 
 function mockSupabase(items: unknown[], splitAllocation: boolean) {
   const rpc = vi.fn().mockResolvedValue({ data: true, error: null });
-  const from = vi.fn((table: string) => ({
-    select: () => ({
-      eq: () => ({
-        maybeSingle: async () => table === "orders"
-          ? { data: { items }, error: null }
-          : { data: splitAllocation ? { id: "allocation-1" } : null, error: null },
-      }),
-    }),
-  }));
+  const from = vi.fn((table: string) => {
+    const query: { eq: () => typeof query; maybeSingle: () => Promise<{ data: unknown; error: null }> } = {
+      eq: () => query,
+      maybeSingle: async () => table === "orders"
+        ? { data: { items }, error: null }
+        : { data: splitAllocation ? { id: "allocation-1" } : null, error: null },
+    };
+    return { select: () => query };
+  });
   return { from, rpc };
 }
 
