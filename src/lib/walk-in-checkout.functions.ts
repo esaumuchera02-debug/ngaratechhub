@@ -321,7 +321,10 @@ export const recordWalkInInvoicePayment = createServerFn({ method: "POST" })
   }).parse(input))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const [{ supabaseAdmin }, { sendWalkInPaymentReceipt }] = await Promise.all([
+      import("@/integrations/supabase/client.server"),
+      import("@/lib/payment-confirmation.server"),
+    ]);
     const { data: order, error: loadError } = await supabaseAdmin.from("orders")
       .select("id,status,payment_method,items")
       .eq("id", data.orderId).maybeSingle();
