@@ -30,6 +30,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
   const [copied, setCopied] = useState<number | null>(null);
   const [copyError, setCopyError] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  const [manualPageCount, setManualPageCount] = useState("");
   const [pageCounts, setPageCounts] = useState<number[]>([]);
   const [activeDocument, setActiveDocument] = useState(0);
   const [designAssistance, setDesignAssistance] = useState(false);
@@ -116,7 +117,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         next.push(file);
       } catch (error) { setFileError(`${file.name}: ${error instanceof Error ? error.message : "This PDF could not be read. Save or export it again."}`); }
     }
-    setFiles(next); setPageCounts(counts);
+    setFiles(next); setPageCounts(counts); setManualPageCount(String(counts.reduce((sum, pages) => sum + pages, 0)));
     setJob((previous) => ({ ...previous, documents: counts.map((pages, i) => ({ pages, copies: previous.documents[i]?.copies ?? 1 })) }));
     if (next.length) setActiveDocument(next.length - 1);
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -140,7 +141,8 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
       <nav aria-label="Calculator steps" className="sticky top-0 z-40 rounded-2xl border border-border bg-card/95 p-1.5 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-card/85 sm:p-2">
         <ol className="grid grid-cols-3 gap-1.5 sm:gap-2">{steps.map((label, index) => <li key={label} className="min-w-0"><Button type="button" variant="ghost" disabled={index > reached} aria-current={step === index ? "step" : undefined} onClick={() => go(index)} className={`flex h-full min-h-[68px] w-full flex-col items-center justify-center gap-1 whitespace-normal rounded-xl px-1 py-2 text-center text-[10px] leading-tight sm:min-h-12 sm:flex-row sm:gap-2 sm:px-3 sm:text-xs ${step === index ? "bg-brand text-brand-foreground shadow-sm hover:bg-brand/90" : index < reached ? "bg-brand/10 text-brand" : "text-muted-foreground"}`}><span className="grid h-5 w-5 shrink-0 place-items-center rounded-full border border-current/30 text-[10px] font-bold sm:h-6 sm:w-6">{index + 1}</span><span className="block max-w-full break-words">{label}</span></Button></li>)}</ol>
       </nav>
-      {step === 0 && <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:items-start"><div className="min-w-0 space-y-6"><h3 className="text-lg font-semibold">Upload your PDFs to get started.</h3>
+      {step === 0 && <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:items-start"><div className="min-w-0 space-y-6"><h3 className="text-lg font-semibold">Start with a page count or upload your PDFs</h3>
+        <div className="rounded-xl border border-border bg-card p-4"><label htmlFor="bulk-manual-page-count" className="text-sm font-semibold">Quick price estimate</label><p className="mt-1 text-xs text-muted-foreground">No file needed. Enter the total number of printed pages or copies to see an estimate.</p><div className="mt-3 flex flex-wrap items-center gap-3"><Input id="bulk-manual-page-count" type="number" min={1} step={1} inputMode="numeric" placeholder="e.g. 500" value={manualPageCount} onChange={(event) => { const value = event.target.value; setManualPageCount(value); const pages = Number(value); if (Number.isSafeInteger(pages) && pages > 0) setJob(prev => ({ ...prev, documents: [{ pages, copies: 1 }] })); else if (!value) setJob(prev => ({ ...prev, documents: [] })); }} className="h-12 w-full max-w-[220px]" /><span className="text-xs text-muted-foreground">Minimum {rates.minimumPages} pages</span></div></div>
         <p className="text-sm text-muted-foreground">Minimum order: {rates.minimumPages} total {unitLabel}, including all document copies.</p>
         <div className="rounded-xl border border-border bg-muted/25 p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -152,24 +154,10 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
           <p className="mt-4 text-xs text-muted-foreground">Page counts are read from each uploaded PDF and cannot be edited. Add or remove a PDF to change the total.</p>
         </div>
         <div id="bulk-artwork-upload" className="rounded-2xl border border-dashed border-brand/40 bg-card p-5 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold">1. Upload your PDF documents</p><p className="mt-1 text-xs text-muted-foreground">PDF only · up to 5 files · 50MB each. Export Word documents to PDF before uploading.</p></div><Button type="button" variant="outline" disabled={files.length >= 5} onClick={() => fileInputRef.current?.click()}><FileUp className="h-4 w-4" />{files.length === 0 ? "Add Document 1" : `Add Document ${files.length + 1}`}</Button></div>
-          <input ref={fileInputRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(event) => void addFiles(event.target.files)} />
-          <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            {Array.from({ length: 5 }, (_, slot) => {
-              const file = files[slot];
-              return file ? <div key={file.name + file.size + file.lastModified} className={`flex min-w-0 items-center gap-2 rounded-xl border p-3 text-xs ${activeDocument === slot ? "border-brand bg-brand/5 ring-1 ring-brand/20" : "border-border bg-background"}`}>
-                <button type="button" onClick={() => setActiveDocument(slot)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-red-500/10 font-bold text-red-600">PDF</span>
-                  <span className="min-w-0"><span className="block font-semibold">Document {slot + 1}</span><span className="block truncate text-muted-foreground">{file.name}</span><span className="block text-[11px] text-muted-foreground">{(file.size / 1024 / 1024).toFixed(1)} MB · {pageCounts[slot]} pages · {activeDocument === slot ? "Previewing" : "Select to preview"}</span></span>
-                </button>
-                <Button type="button" variant="ghost" size="icon" aria-label={`Remove Document ${slot + 1}`} onClick={() => { const nextFiles=files.filter((_,i)=>i!==slot), nextPages=pageCounts.filter((_,i)=>i!==slot); setFiles(nextFiles); setPageCounts(nextPages); setJob(prev=>({...prev,documents:nextPages.map((pages,i)=>({pages,copies:prev.documents.filter((_,j)=>j!==slot)[i]?.copies??1}))})); setActiveDocument(Math.max(0,Math.min(activeDocument,nextFiles.length-1))); }}><X className="h-4 w-4" /></Button>
-              </div> : <button key={slot} type="button" disabled={slot !== files.length} onClick={() => fileInputRef.current?.click()} className={`flex min-h-[76px] items-center gap-3 rounded-xl border border-dashed px-4 py-3 text-left transition-colors ${slot === files.length ? "border-brand/60 bg-brand/5 text-brand hover:bg-brand/10" : "border-border bg-muted/20 text-muted-foreground opacity-60"}`}>
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-current/20"><FileUp className="h-4 w-4" /></span>
-                <span><span className="block text-sm font-semibold">{slot === files.length ? `Add Document ${slot + 1}` : `Document ${slot + 1}`}</span><span className="block text-[11px]">{slot === files.length ? "Choose a PDF to fill this slot" : "Add the previous document first"}</span></span>
-              </button>;
-            })}
-          </div>
-          <p className="mt-2 text-[11px] text-muted-foreground">{files.length} of 5 document slots used · Upload one PDF per slot</p>
+          <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold">1. Upload your PDF documents</p><p className="mt-1 text-xs text-muted-foreground">Select multiple PDFs at once · up to 5 files · 50MB each. Word files? Send them on WhatsApp.</p></div><Button type="button" variant="outline" disabled={files.length >= 5} onClick={() => fileInputRef.current?.click()}><FileUp className="h-4 w-4" />{files.length === 0 ? "Choose PDFs" : "Add more PDFs"}</Button></div>
+          <input ref={fileInputRef} type="file" accept="application/pdf,.pdf" multiple className="hidden" onChange={(event) => void addFiles(event.target.files)} />
+          {files.length > 0 && <ul className="mt-4 space-y-2">{files.map((file, index) => <li key={file.name + file.size + file.lastModified} className={`flex min-w-0 items-center gap-3 rounded-xl border p-3 text-xs ${activeDocument === index ? "border-brand bg-brand/5 ring-1 ring-brand/20" : "border-border bg-background"}`}><button type="button" onClick={() => setActiveDocument(index)} className="flex min-w-0 flex-1 items-center gap-3 text-left"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-red-500/10 font-bold text-red-600">PDF</span><span className="min-w-0"><span className="block truncate font-semibold">{file.name}</span><span className="block text-muted-foreground">{(file.size / 1024 / 1024).toFixed(1)} MB · {pageCounts[index]} pages · {job.documents[index]?.copies ?? 1} copies</span></span></button><Button type="button" variant="ghost" size="icon" aria-label={`Remove ${file.name}`} onClick={() => { const nextFiles=files.filter((_,i)=>i!==index), nextPages=pageCounts.filter((_,i)=>i!==index); setFiles(nextFiles); setPageCounts(nextPages); setJob(prev=>({...prev,documents:nextPages.map((pages,i)=>({pages,copies:prev.documents.filter((_,j)=>j!==index)[i]?.copies??1}))})); setManualPageCount(String(nextPages.reduce((sum,p)=>sum+p,0))); setActiveDocument(Math.max(0,Math.min(activeDocument,nextFiles.length-1))); }}><X className="h-4 w-4" /></Button></li>)}</ul>}
+          <p className="mt-2 text-[11px] text-muted-foreground">{files.length} of 5 PDFs selected. Upload is required only for online checkout.</p>
           <Button type="button" variant={designAssistance ? "default" : "outline"} className="mt-3" onClick={() => setDesignAssistance((value) => !value)}>{designAssistance ? "Design assistance selected" : "I need design assistance"}</Button>
           {designAssistance && <p className="mt-2 text-xs text-muted-foreground">Our team will confirm the design brief and any design fee before production.</p>}
           {fileError && <p role="alert" className="mt-3 text-xs text-destructive">{fileError}</p>}
@@ -201,7 +189,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         </dl></div>
         <div className="flex flex-wrap gap-x-6 gap-y-2 border-b border-border pb-4 text-sm"><span>{job.colour === "colour" ? "Colour" : "Black and white"}</span><span>{rates.papers[job.paper].name}</span><span>{rates.bindings[job.binding].name}</span></div>
         <p className="text-xs text-muted-foreground">Double-sided is charged per page (one side of the paper), not per sheet.</p>
-        <div className="grid gap-4 sm:grid-cols-2">{([1, 2] as const).map(sides => {
+        <div id="bulk-quote-options" className="grid gap-4 sm:grid-cols-2">{([1, 2] as const).map(sides => {
           const estimate = bulkEstimate(job, sides, service); if (!estimate) return null;
           const label = sides === 1 ? "Single-sided" : "Double-sided";
           const quote = bulkQuote(job, sides, service);
@@ -219,13 +207,13 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         {copyError && <p role="alert" className="text-sm text-destructive">{copyError}</p>}</div><aside className="hidden min-w-0 space-y-4 lg:sticky lg:top-24 lg:block"><div className="rounded-2xl border border-border bg-card p-5 shadow-sm"><p className="text-xs font-semibold uppercase tracking-wider text-brand">Order summary</p><dl className="mt-4 space-y-3 text-sm"><div className="flex justify-between gap-3"><dt className="text-muted-foreground">Documents</dt><dd className="font-semibold">{job.documents.length}</dd></div><div className="flex justify-between gap-3"><dt className="text-muted-foreground">Printed sides</dt><dd className="font-semibold">{pageCount?.toLocaleString("en-KE") ?? "—"}</dd></div><div className="flex justify-between gap-3"><dt className="text-muted-foreground">Colour</dt><dd className="font-semibold">{job.colour === "bw" ? "Black & white" : "Full colour"}</dd></div><div className="flex justify-between gap-3"><dt className="text-muted-foreground">Paper</dt><dd className="font-semibold">{rates.papers[job.paper].name}</dd></div><div className="flex justify-between gap-3"><dt className="text-muted-foreground">Binding</dt><dd className="font-semibold">{rates.bindings[job.binding].name}</dd></div></dl><p className="mt-4 rounded-xl bg-muted/60 p-3 text-xs leading-5 text-muted-foreground">Choose single-sided or double-sided below to add this job to your Ngara Tech Hub cart.</p></div></aside></div>}
       <div className="flex flex-wrap justify-between gap-3 border-t border-border pt-5">
         {step > 0 ? <Button variant="outline" onClick={() => go(step - 1)}><ArrowLeft className="h-4 w-4" />Back</Button> : <span />}
-        <Button variant="default" className="h-auto min-h-12 whitespace-normal" disabled={!result} onClick={() => step === 2 ? (setJob(initialJob), setFiles([]), setPageCounts([]), setActiveDocument(0), setFileError(""), setStep(0), setReached(0), setCopied(null)) : go(step + 1)}>{step === 2 ? <RotateCcw className="h-4 w-4" /> : null}{["Customize paper & finish", "See my price", "Start over"][step]}{step < 2 && <ArrowRight className="h-4 w-4" />}</Button>
+        <Button variant="default" className="h-auto min-h-12 whitespace-normal" disabled={!result} onClick={() => go(step + 1)}>{["Choose print options", "See my price"][step]}<ArrowRight className="h-4 w-4" /></Button>
       </div>
     </div>
     <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl md:hidden" role="region" aria-label="Bulk print progress and next step">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
         <div className="min-w-0"><p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{step === 0 ? "Your volume" : step === 1 ? "Print setup" : "Estimated from"}</p><p className="truncate text-base font-bold tabular-nums">{step === 0 ? `${pageCount?.toLocaleString("en-KE") ?? "—"} ${unitLabel}` : step === 1 ? `${job.colour === "bw" ? "Black & white" : "Full colour"} · ${rates.papers[job.paper].name}` : money(result?.total ?? 0)}</p><p className="truncate text-[10px] text-muted-foreground">{step === 0 ? `Minimum ${rates.minimumPages.toLocaleString("en-KE")} ${unitLabel}` : step === 1 ? rates.bindings[job.binding].name : "Select single or double-sided below"}</p></div>
-        {step < 2 ? <Button size="sm" variant="default" disabled={!result} onClick={() => go(step + 1)}>{step === 0 ? "Print options" : "See price"}<ArrowRight className="h-4 w-4" /></Button> : <Button size="sm" variant="default" onClick={() => document.getElementById("bulk-artwork-upload")?.scrollIntoView({behavior:"smooth",block:"center"})}><FileUp className="h-4 w-4" />Upload file</Button>}
+        {step < 2 ? <Button size="sm" variant="default" disabled={!result} onClick={() => go(step + 1)}>{step === 0 ? "Print options" : "See price"}<ArrowRight className="h-4 w-4" /></Button> : <Button size="sm" variant="default" onClick={() => document.getElementById("bulk-quote-options")?.scrollIntoView({behavior:"smooth",block:"center"})}>Choose print option<ArrowRight className="h-4 w-4" /></Button>}
       </div>
     </div>
   </section>;
