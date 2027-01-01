@@ -148,7 +148,7 @@ export async function sendWalkInPaymentReceipt(supabaseAdmin: any, orderId: stri
       receiptPdfUrl: createDocumentUrl({ type: "receipt", orderId: order.id, paper: "a4" }),
       trackingUrl: createShopTrackingUrl(order.id),
     },
-    idempotencyKey: `payment-receipt:walkin:${order.id}`,
+    idempotencyKey: `walkin-receipt-email:${order.id}:${order.customer_email.trim().toLowerCase()}`,
   });
   return { sent: result.sent, reason: result.sent ? undefined : "not_sent" as const };
 }
