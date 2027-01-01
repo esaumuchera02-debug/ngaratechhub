@@ -26,3 +26,10 @@ export function wrappedSeason(now = new Date()) {
   const month = new Date(now.getTime() + 3 * 60 * 60 * 1000).getUTCMonth();
   return month === 11 || month === 0 ? wrappedPeriod(now).year : null;
 }
+
+/** Return the most active month, or null when there has been no activity. */
+export function busiestMonthFromMonthly(monthly: Array<[string, number]>): string | null {
+  const active = monthly.filter(([, count]) => Number.isFinite(count) && count > 0);
+  if (active.length === 0) return null;
+  return active.sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+}
