@@ -1098,6 +1098,14 @@ export type Database = {
         }
         Returns: boolean
       }
+      lookup_guest_order: {
+        Args: {
+          p_identifier: string
+          p_kind: string
+          p_reference: string
+        }
+        Returns: string | null
+      }
       increment_checkout_email_attempt: {
         Args: { p_code_hash: string; p_email: string; p_session_hash: string }
         Returns: number
