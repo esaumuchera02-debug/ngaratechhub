@@ -972,24 +972,30 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
     // did not complete (for example, if the callback was interrupted between writes).
     // A successful payment row is only written after Daraja verification.
     if (payment.status === "success") {
-      // Reconcile the order and issue the receipt through the same post-payment
-      // handler used by the callback, including walk-in split allocations.
-      const { data: confirmed, error: reconcileError } = await confirmVerifiedMpesaPayment(supabaseAdmin, {
-        p_order_id: data.orderId,
-        p_payment_id: payment.id,
-        p_receipt: payment.mpesa_receipt_number,
-        p_transaction_date: payment.transaction_date,
-        p_result_code: 0,
-        p_result_description: "Previously verified M-PESA payment reconciled during status check",
-      });
-      if (reconcileError || confirmed !== true) {
-        console.error("[M-PESA] Could not reconcile an already-confirmed payment", {
-          orderId: data.orderId,
-          message: reconcileError?.message ?? "Confirmation handler did not complete",
+      if (order.status === "pending_payment") {
+        // Recover safely if the payment row was marked successful but the order update
+        // did not complete. The shared handler also handles walk-in split allocations.
+        const { data: confirmed, error: reconcileError } = await confirmVerifiedMpesaPayment(supabaseAdmin, {
+          p_order_id: data.orderId,
+          p_payment_id: payment.id,
+          p_receipt: payment.mpesa_receipt_number,
+          p_transaction_date: payment.transaction_date,
+          p_result_code: 0,
+          p_result_description: "Previously verified M-PESA payment reconciled during status check",
         });
-        throw new Error("Payment is confirmed, but the order update needs attention.");
+        if (reconcileError || confirmed !== true) {
+          console.error("[M-PESA] Could not reconcile an already-confirmed payment", {
+            orderId: data.orderId,
+            message: reconcileError?.message ?? "Confirmation handler did not complete",
+          });
+          throw new Error("Payment is confirmed, but the order update needs attention.");
+        }
+        await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
+      } else if (["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"].includes(order.status)) {
+        // A receipt send may have failed after the order was paid. Retry it with
+        // the same provider idempotency key without reopening or changing the order.
+        await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
       }
-      await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
     }
 
     // Only query Safaricom while the matching local payment is still pending.
