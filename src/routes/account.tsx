@@ -544,7 +544,7 @@ function CustomerAccountPage() {
 
       {!sessionEmail && !loading && (
         <div className="mx-auto mt-3 grid w-full max-w-7xl items-stretch gap-5 md:mt-8 md:grid-cols-[1.04fr_0.96fr] md:gap-7">
-          <div className="account-login-visual relative flex min-h-[190px] flex-col justify-between overflow-hidden rounded-[1.5rem] border border-black/10 bg-black p-5 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)] md:min-h-[680px] md:rounded-[2rem] md:p-8 lg:p-10">
+          <div className="account-login-visual relative hidden min-h-[190px] flex-col justify-between overflow-hidden rounded-[1.5rem] border border-black/10 bg-black p-5 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)] md:flex md:min-h-[680px] md:rounded-[2rem] md:p-8 lg:p-10">
             <img
               src="/images/ngara-welcome-photo.jpg"
               alt="Creative workspace with professional design and print materials"
@@ -592,33 +592,33 @@ function CustomerAccountPage() {
                   <label className="relative block">
                     <span className="sr-only">Full name</span>
                     <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"><Package className="h-[18px] w-[18px]" /></span>
-                    <input type="text" required autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Full name" className="h-14 w-full rounded-full border border-transparent bg-white pl-12 pr-5 text-sm text-[#20262D] shadow-[0_5px_18px_rgba(16,24,40,0.06)] outline-none transition placeholder:text-[#69727C] focus:border-[#4AB1EC] focus:bg-white focus:ring-4 focus:ring-[#4AB1EC]/20" />
+                    <input type="text" required autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Full name" className="h-14 w-full rounded-full border border-border bg-background pl-12 pr-5 text-sm text-foreground shadow-sm outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/10" />
                   </label>
                 )}
                 <label className="relative block">
                   <span className="sr-only">Email address</span>
                   <Mail className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-                  <input id="account-email" type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Email address" className="h-14 w-full rounded-full border border-transparent bg-white pl-12 pr-5 text-sm text-[#20262D] shadow-[0_5px_18px_rgba(16,24,40,0.06)] outline-none transition placeholder:text-[#69727C] focus:border-[#4AB1EC] focus:bg-white focus:ring-4 focus:ring-[#4AB1EC]/20" />
+                  <input id="account-email" type="email" required autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="Email address" className="h-14 w-full rounded-full border border-border bg-background pl-12 pr-5 text-sm text-foreground shadow-sm outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/10" />
                 </label>
                 {(authMode === "password" || authMode === "signup") && (
                   <>
                     <label className="relative block">
                       <span className="sr-only">Password</span>
                       <ShieldCheck className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-                      <input id="account-password" type={showPassword ? "text" : "password"} required minLength={8} autoComplete={authMode === "signup" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Password (at least 8 characters)" className="h-14 w-full rounded-full border border-transparent bg-white pl-12 pr-12 text-sm text-[#20262D] shadow-[0_5px_18px_rgba(16,24,40,0.06)] outline-none transition placeholder:text-[#69727C] focus:border-[#4AB1EC] focus:bg-white focus:ring-4 focus:ring-[#4AB1EC]/20" />
+                      <input id="account-password" type={showPassword ? "text" : "password"} required minLength={8} autoComplete={authMode === "signup" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Password (at least 8 characters)" className="h-14 w-full rounded-full border border-border bg-background pl-12 pr-12 text-sm text-foreground shadow-sm outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/10" />
                       <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">{showPassword ? <EyeOff size={19} /> : <Eye size={19} />}</button>
                     </label>
                     {authMode === "signup" && (
                       <label className="relative block">
                         <span className="sr-only">Confirm password</span>
                         <ShieldCheck className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-                        <input type={showPassword ? "text" : "password"} required minLength={8} autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Confirm password" className="h-12 w-full rounded-xl border border-border bg-muted/50 pl-12 pr-5 text-sm outline-none transition focus:border-primary/50 focus:bg-background focus:ring-4 focus:ring-primary/10" />
+                        <input type={showPassword ? "text" : "password"} required minLength={8} autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Confirm password" className="h-14 w-full rounded-full border border-border bg-background pl-12 pr-5 text-sm text-foreground shadow-sm outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/10" />
                       </label>
                     )}
                   </>
                 )}
                 {authMode === "otp" && otpSent && (
-                  <input id="account-otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit email code" className="h-14 w-full rounded-full border border-transparent bg-white px-5 text-center text-sm tracking-[0.3em] text-[#20262D] shadow-[0_5px_18px_rgba(16,24,40,0.06)] outline-none focus:border-[#4AB1EC] focus:ring-4 focus:ring-[#4AB1EC]/20" />
+                  <input id="account-otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit email code" className="h-14 w-full rounded-full border border-border bg-background px-5 text-center text-sm tracking-[0.3em] text-foreground shadow-sm outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/10" />
                 )}
                 {verificationPending && authMode === "password" && (
                   <div className="mx-auto mt-5 max-w-md rounded-xl border border-primary/20 bg-primary/5 p-4 text-center">
@@ -639,7 +639,7 @@ function CustomerAccountPage() {
                 {authMode === "signup" && <label className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><input type="checkbox" checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} required className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I confirm I am 18 or older, or I am the parent/guardian creating this account and consenting to the processing of the child’s information for the requested account and services. <a href="/privacy" className="font-semibold underline">Privacy Policy</a> · <a href="/terms" className="font-semibold underline">Terms</a>.</span></label>}
               </form>
               {authMode === "password" && (
-                <div className="order-1 mx-auto mt-0 w-full max-w-md">
+                <div className="order-3 mx-auto mt-5 w-full max-w-md">
                   <div className="relative my-5 flex items-center">
                     <div className="flex-1 border-t border-border" />
                     <span className="px-3 text-xs font-medium text-muted-foreground">OR CONTINUE WITH</span>
@@ -653,10 +653,10 @@ function CustomerAccountPage() {
               )}
               {authMode === "password" && (
                 <>
-                  <p className="order-3 mt-5 text-center text-sm text-muted-foreground">Don't have an account?{" "}
+                  <p className="order-4 mt-5 text-center text-sm text-muted-foreground">Don't have an account?{" "}
                     <button type="button" onClick={() => { setAuthMode("signup"); setPassword(""); setConfirmPassword(""); setVerificationPending(false); }} className="font-extrabold text-[#168AC5] hover:underline">Sign up here</button>
                   </p>
-                  <div className="order-4 mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
+                  <div className="order-5 mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
                     <button type="button" onClick={() => setAuthMode("magic")} className="font-semibold hover:text-[#168AC5]">Email sign-in link</button>
                     <button type="button" onClick={() => { setAuthMode("otp"); setOtpSent(false); setOtp(""); }} className="font-semibold hover:text-primary">One-time code</button>
                   </div>
