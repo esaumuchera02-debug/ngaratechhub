@@ -938,9 +938,10 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
     retryToken: z.string().min(40).max(200),
   }).parse(input))
   .handler(async ({ data }) => {
-    const [{ supabaseAdmin }, { queryDarajaStkPayment }] = await Promise.all([
+    const [{ supabaseAdmin }, { queryDarajaStkPayment }, { confirmVerifiedMpesaPayment, sendConfirmedPaymentReceipt }] = await Promise.all([
       import("@/integrations/supabase/client.server"),
       import("./mpesa.server"),
+      import("@/lib/payment-confirmation.server"),
     ]);
 
     // The order ID and Safaricom CheckoutRequestID are identifiers, not secrets.
@@ -961,7 +962,7 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
 
     const { data: payment, error: paymentError } = await supabaseAdmin
       .from("mpesa_payments")
-      .select("id,order_id,status,mpesa_receipt_number,result_code,result_description")
+      .select("id,order_id,status,amount_kes,mpesa_receipt_number,transaction_date,result_code,result_description")
       .eq("order_id", data.orderId)
       .eq("checkout_request_id", data.checkoutRequestId)
       .maybeSingle();
@@ -970,25 +971,25 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
     // Recover safely if the payment row was marked successful but the order update
     // did not complete (for example, if the callback was interrupted between writes).
     // A successful payment row is only written after Daraja verification.
-    if (order.status === "pending_payment" && payment.status === "success") {
-      // A payment row is marked successful only after Daraja verification. Reconcile
-      // through the same atomic confirmation RPC used by callbacks and STK queries,
-      // so loyalty, fulfilment and receipt-related order transitions are consistent.
-      const { data: confirmed, error: reconcileError } = await (supabaseAdmin as any).rpc("confirm_mpesa_order_payment", {
+    if (payment.status === "success") {
+      // Reconcile the order and issue the receipt through the same post-payment
+      // handler used by the callback, including walk-in split allocations.
+      const { data: confirmed, error: reconcileError } = await confirmVerifiedMpesaPayment(supabaseAdmin, {
         p_order_id: data.orderId,
         p_payment_id: payment.id,
         p_receipt: payment.mpesa_receipt_number,
-        p_transaction_date: null,
+        p_transaction_date: payment.transaction_date,
         p_result_code: 0,
         p_result_description: "Previously verified M-PESA payment reconciled during status check",
       });
       if (reconcileError || confirmed !== true) {
         console.error("[M-PESA] Could not reconcile an already-confirmed payment", {
           orderId: data.orderId,
-          message: reconcileError?.message ?? "Confirmation RPC did not update the order",
+          message: reconcileError?.message ?? "Confirmation handler did not complete",
         });
         throw new Error("Payment is confirmed, but the order update needs attention.");
       }
+      await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
     }
 
     // Only query Safaricom while the matching local payment is still pending.
@@ -999,17 +1000,18 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
         const matchesRequest = result.CheckoutRequestID === data.checkoutRequestId;
         const resultCode = Number(result.ResultCode);
         if (result.ResponseCode === "0" && matchesRequest && Number.isFinite(resultCode) && resultCode === 0) {
-          const { data: confirmed, error: confirmationError } = await (supabaseAdmin as any).rpc("confirm_mpesa_order_payment", {
+          const { data: confirmed, error: confirmationError } = await confirmVerifiedMpesaPayment(supabaseAdmin, {
             p_order_id: data.orderId,
             p_payment_id: payment.id,
             p_receipt: payment.mpesa_receipt_number,
-            p_transaction_date: null,
+            p_transaction_date: payment.transaction_date,
             p_result_code: 0,
             p_result_description: result.ResultDesc ?? "Safaricom STK Query confirmed payment",
           });
           if (confirmationError || confirmed !== true) {
             throw new Error("Could not complete the Safaricom-confirmed order.");
           }
+          await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
         } else if (result.ResponseCode === "0" && matchesRequest && Number.isFinite(resultCode) && [1032, 1037, 2001].includes(resultCode)) {
           const failureReason = resultCode === 1032
             ? "Cancelled by customer. The M-PESA request was cancelled on the phone."
