@@ -139,7 +139,7 @@ export const createWalkInSale = createServerFn({ method: "POST" })
     }
 
     if (paidImmediately) {
-      const { data: recorded, error: recordError } = await supabaseAdmin.rpc("record_walk_in_manual_payment", {
+      const { data: recorded, error: recordError } = await (supabaseAdmin as any).rpc("record_walk_in_manual_payment", {
         p_order_id: order.id,
         p_payment_method: data.paymentMethod,
         p_payment_reference: data.paymentMethod === "direct_till" ? data.tillReference!.trim().toUpperCase() : null,
