@@ -17,8 +17,9 @@ const initialJob: BulkJob = { documents: [], colour: "bw", paper: "white80", bin
 const steps = ["Your document", "Print options", "Review & estimate"];
 const money = (amount: number) => `KES ${amount.toLocaleString("en-KE", { maximumFractionDigits: 2 })}`;
 function Option({ selected, title, detail, onClick }: { selected: boolean; title: string; detail?: string; onClick: () => void }) {
-  return <Button type="button" variant="outline" aria-pressed={selected} onClick={onClick} className={`h-auto min-h-20 justify-between gap-2 whitespace-normal rounded-lg p-4 text-left ${selected ? "border-brand bg-brand/10 ring-1 ring-brand" : "bg-card"}`}>
-    <span>{title}{detail && <span className="mt-1 block text-xs font-normal text-muted-foreground">{detail}</span>}</span>{selected && <Check className="h-4 w-4 shrink-0 text-brand" />}
+  const swatch = title.toLowerCase().includes("cream") ? "bg-amber-100" : title.toLowerCase().includes("glossy") ? "bg-gradient-to-br from-white via-sky-50 to-slate-200" : title.toLowerCase().includes("100") ? "bg-neutral-100" : title.toLowerCase().includes("colour") ? "bg-gradient-to-br from-sky-400 via-fuchsia-400 to-amber-300" : "bg-white";
+  return <Button type="button" variant="outline" aria-pressed={selected} onClick={onClick} className={`h-auto min-h-24 justify-between gap-3 whitespace-normal rounded-2xl p-4 text-left shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${selected ? "border-brand bg-brand/5 ring-1 ring-brand" : "bg-card"}`}>
+    <span className="flex min-w-0 items-start gap-3"><span aria-hidden="true" className={`mt-0.5 h-9 w-9 shrink-0 rounded-xl border border-black/10 shadow-inner ${swatch}`} /><span className="min-w-0">{title}{detail && <span className="mt-1 block text-xs font-normal leading-relaxed text-muted-foreground">{detail}</span>}</span></span>{selected && <Check className="h-4 w-4 shrink-0 text-brand" />}
   </Button>;
 }
 export function BulkCalculator({ service = "Bulk Printing" }: { service?: string }) {
