@@ -99,3 +99,56 @@ export async function sendConfirmedPaymentReceipt(supabaseAdmin: any, payment: V
     throw error;
   }
 }
+
+
+/**
+ * Counter cash and direct-Till payments have no Safaricom payment row. Their
+ * receipt still flows through this shared post-payment layer, with an order-
+ * scoped idempotency key so retries cannot send duplicate receipts.
+ */
+export async function sendWalkInPaymentReceipt(supabaseAdmin: any, orderId: string) {
+  const { data: order, error } = await supabaseAdmin.from("orders")
+    .select("id,customer_name,customer_email,customer_phone,items,amount_kes,discount_kes,payment_method,payment_reference,paid_at,fulfilment_method,delivery_address,delivery_fee_kes")
+    .eq("id", orderId).maybeSingle();
+  if (error || !order) throw new Error("Could not load the paid counter sale for its receipt.");
+  if (!order.customer_email) return { sent: false, reason: "no_recipient" as const };
+
+  const { data: payments, error: paymentError } = await supabaseAdmin.from("mpesa_payments")
+    .select("id,order_id,amount_kes,status,mpesa_receipt_number,transaction_date")
+    .eq("order_id", orderId).eq("status", "success")
+    .order("created_at", { ascending: false }).limit(1);
+  if (paymentError) throw new Error("Could not load the confirmed counter payment.");
+  const payment = payments?.[0];
+  if (payment?.mpesa_receipt_number) {
+    await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
+    return { sent: true };
+  }
+
+  const [{ sendTemplateEmail }, { createDocumentUrl }] = await Promise.all([
+    import("@/lib/email-templates/send-email"),
+    import("@/lib/documents/order-pdf.server"),
+  ]);
+  const receiptNumber = order.payment_reference ||
+    (order.payment_method === "cash" ? "CASH" : "COUNTER");
+  const result = await sendTemplateEmail("payment_receipt", order.customer_email, {
+    templateData: {
+      name: order.customer_name || "Walk-in Customer",
+      orderId: order.id,
+      amountKes: Number(order.amount_kes),
+      receiptNumber,
+      paymentMethod: order.payment_method || "cash",
+      transactionDate: order.paid_at,
+      phone: order.customer_phone,
+      email: order.customer_email,
+      items: Array.isArray(order.items) ? order.items : [],
+      fulfilmentMethod: order.fulfilment_method || "pickup",
+      deliveryAddress: order.delivery_address,
+      discountKes: Number(order.discount_kes ?? 0),
+      deliveryFeeKes: Number(order.delivery_fee_kes ?? 0),
+      receiptPdfUrl: createDocumentUrl({ type: "receipt", orderId: order.id, paper: "a4" }),
+      trackingUrl: createShopTrackingUrl(order.id),
+    },
+    idempotencyKey: `payment-receipt:walkin:${order.id}`,
+  });
+  return { sent: result.sent, reason: result.sent ? undefined : "not_sent" as const };
+}
