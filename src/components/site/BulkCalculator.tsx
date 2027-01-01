@@ -184,7 +184,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
             <p className="mt-2 text-[10px] text-muted-foreground">No upload is needed to calculate an estimate or prepare a WhatsApp order.</p>
             {fileError&&<p role="alert" className="mt-2 text-xs text-destructive">{fileError}</p>}
           </div>
-          <Button type="button" variant="outline" className="mt-4 w-full rounded-full" onClick={()=>setJob(prev=>({...prev,documents:[...prev.documents,{pages:100,copies:1}]}))}>＋ Add another document</Button>
+          <Button type="button" variant="outline" className="mt-4 w-full rounded-full" disabled={files.length>=5} onClick={()=>fileInputRef.current?.click()}><FileUp className="mr-2 h-4 w-4"/>＋ Add document · Upload PDF</Button>
           <p className="mt-3 text-[11px] text-muted-foreground">Minimum {rates.minimumPages.toLocaleString("en-KE")} total printed sides, including all document copies.</p>
           {designAssistance&&<p className="mt-2 text-xs text-muted-foreground">Design assistance selected. Our team will confirm the brief and any fee before production.</p>}
           <Button type="button" variant={designAssistance?"default":"outline"} className="mt-3 w-full" onClick={()=>setDesignAssistance(v=>!v)}>{designAssistance?"Design assistance selected":"I need design assistance"}</Button>
