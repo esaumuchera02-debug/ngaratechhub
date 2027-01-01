@@ -990,11 +990,19 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
           });
           throw new Error("Payment is confirmed, but the order update needs attention.");
         }
-        await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
+        try {
+          await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
+        } catch (receiptError) {
+          console.warn("[M-PESA] Payment confirmed; receipt email will be retried on the next status check", receiptError instanceof Error ? receiptError.message : "Unknown error");
+        }
       } else if (["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"].includes(order.status)) {
         // A receipt send may have failed after the order was paid. Retry it with
         // the same provider idempotency key without reopening or changing the order.
-        await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
+        try {
+          await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
+        } catch (receiptError) {
+          console.warn("[M-PESA] Payment receipt retry failed", receiptError instanceof Error ? receiptError.message : "Unknown error");
+        }
       }
     }
 
@@ -1017,7 +1025,11 @@ export const getMpesaOrderStatus = createServerFn({ method: "GET" })
           if (confirmationError || confirmed !== true) {
             throw new Error("Could not complete the Safaricom-confirmed order.");
           }
-          await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
+          try {
+            await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
+          } catch (receiptError) {
+            console.warn("[M-PESA] Payment confirmed; receipt email will be retried on the next status check", receiptError instanceof Error ? receiptError.message : "Unknown error");
+          }
         } else if (result.ResponseCode === "0" && matchesRequest && Number.isFinite(resultCode) && [1032, 1037, 2001].includes(resultCode)) {
           const failureReason = resultCode === 1032
             ? "Cancelled by customer. The M-PESA request was cancelled on the phone."
