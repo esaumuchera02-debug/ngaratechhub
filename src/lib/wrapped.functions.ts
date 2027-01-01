@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
-import { wrappedPeriod, wrappedSeason, nairobiYear } from "@/lib/wrapped-year";
+import { busiestMonthFromMonthly, wrappedPeriod, wrappedSeason, nairobiYear } from "@/lib/wrapped-year";
 
 const EMPTY = z.object({});
 const PAID = ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"];
@@ -128,7 +128,7 @@ export const getNgaraWrapped = createServerFn({ method: "GET" })
     const personal = {
       ...insights,
       topThree: topThreeServices(orders, prints),
-      busiestMonth: [...monthly].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
+      busiestMonth: busiestMonthFromMonthly(monthly),
       orders: orders.length + prints.length,
       shopOrders: orders.length,
       printJobs: prints.length,
@@ -177,7 +177,7 @@ export const getNgaraWrapped = createServerFn({ method: "GET" })
         collectedKes: businessOrders.reduce((sum, row) => sum + Number(row.amount_kes ?? 0), 0) + businessPrints.reduce((sum, row) => sum + Math.max(0, Number(row.deposit_kes ?? 0)), 0),
         customers: customers.size,
         monthly: [...months.entries()],
-        busiestMonth: [...months.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null,
+        busiestMonth: busiestMonthFromMonthly([...months.entries()]),
         dataNote: businessOrders.length >= 10000 || businessPrints.length >= 5000 ? "Business totals are capped at the latest records." : null,
       },
     };
