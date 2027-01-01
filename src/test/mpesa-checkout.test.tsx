@@ -216,6 +216,51 @@ describe("first online print order incentive at M-PESA checkout", () => {
 });
 
 describe("discount and rewards verification separation", () => {
+  it("keeps selected discounts when the M-PESA phone number changes and requires fresh verification", async () => {
+    render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
+    fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Phone Change Customer" } });
+    fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "phone-change@example.com" } });
+    fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
+    const offer = mobileSavings().getByRole("checkbox", { name: /Claim 5% off phone accessories/ });
+    fireEvent.click(offer);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Email me a verification code" })); await Promise.resolve(); });
+    fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
+    expect(mobileSavings().getByRole("checkbox", { name: /Claim 5% off phone accessories/ })).toBeChecked();
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0711111111" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
+    expect(mobileSavings().getByRole("checkbox", { name: /Claim 5% off phone accessories/ })).toBeChecked();
+    expect(screen.queryByLabelText("Email verification code")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Email me a verification code" })).toBeEnabled();
+    expect(screen.queryByText("−KES 30")).not.toBeInTheDocument();
+  });
+
+  it("keeps selected discounts when the invoice email is edited but clears the old verification", async () => {
+    render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
+    fireEvent.change(screen.getByLabelText("Your name"), { target: { value: "Email Change Customer" } });
+    fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "old@example.com" } });
+    fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0712345678" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
+    fireEvent.click(mobileSavings().getByRole("checkbox", { name: /Claim 5% off phone accessories/ }));
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Email me a verification code" })); await Promise.resolve(); });
+    fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "new@example.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Continue to delivery" }));
+    fireEvent.click(screen.getByRole("button", { name: "Continue to payment" }));
+    expect(mobileSavings().getByRole("checkbox", { name: /Claim 5% off phone accessories/ })).toBeChecked();
+    expect(screen.queryByLabelText("Email verification code")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Email me a verification code" })).toBeEnabled();
+  });
+
   it("blocks guest email requests while allowing checkout without discounts", async () => {
     mocks.signedIn = false;
     render(<CartProvider><MpesaStkCheckout items={items} /></CartProvider>);
