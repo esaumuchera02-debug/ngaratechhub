@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { wrappedPeriod } from "@/lib/wrapped-year";
+import { busiestMonthFromMonthly, wrappedPeriod } from "@/lib/wrapped-year";
 
 describe("wrappedPeriod", () => {
   it("opens the new recap at midnight on 1 December, Nairobi time", () => {
@@ -15,5 +15,18 @@ describe("wrappedPeriod", () => {
     const { start, end } = wrappedPeriod(new Date("2026-12-23T06:00:00Z"));
     expect(start).toBe("2025-12-31T21:00:00.000Z");
     expect(end).toBe("2026-12-31T21:00:00.000Z");
+  });
+});
+
+describe("busiestMonthFromMonthly", () => {
+  it("returns null when every month has zero activity", () => {
+    expect(busiestMonthFromMonthly([
+      ["Jan", 0], ["Feb", 0], ["Mar", 0], ["Apr", 0], ["May", 0], ["Jun", 0],
+      ["Jul", 0], ["Aug", 0], ["Sep", 0], ["Oct", 0], ["Nov", 0], ["Dec", 0],
+    ])).toBeNull();
+  });
+
+  it("returns the busiest month when at least one month has activity", () => {
+    expect(busiestMonthFromMonthly([["Jan", 0], ["Feb", 2], ["Mar", 5], ["Apr", 1]])).toBe("Mar");
   });
 });
