@@ -131,7 +131,7 @@ export async function sendWalkInPaymentReceipt(supabaseAdmin: any, orderId: stri
   ]);
   const receiptNumber = order.payment_reference ||
     (order.payment_method === "cash" ? "CASH" : "COUNTER");
-  const result = await sendTemplateEmail("payment_receipt", order.customer_email, {
+  const result = await sendTemplateEmail("payment_receipt", savedEmail, {
     templateData: {
       name: order.customer_name || "Walk-in Customer",
       orderId: order.id,
@@ -140,7 +140,7 @@ export async function sendWalkInPaymentReceipt(supabaseAdmin: any, orderId: stri
       paymentMethod: order.payment_method || "cash",
       transactionDate: order.paid_at,
       phone: order.customer_phone,
-      email: order.customer_email,
+      email: savedEmail,
       items: Array.isArray(order.items) ? order.items : [],
       fulfilmentMethod: order.fulfilment_method || "pickup",
       deliveryAddress: order.delivery_address,
