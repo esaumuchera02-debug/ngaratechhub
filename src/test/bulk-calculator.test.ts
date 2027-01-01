@@ -3,6 +3,7 @@ import { bulkEstimate, bulkPageCount, bulkQuote, type BulkJob } from "@/lib/bulk
 const job: BulkJob = { documents: [{ pages: 200, copies: 1 }], colour: "bw", paper: "white80", binding: "none" };
 describe("Ngara bulk printing calculator", () => {
   it("uses the owner-confirmed black-and-white rates", () => { expect(bulkEstimate(job, 1)?.total).toBe(800); expect(bulkEstimate(job, 2)?.total).toBe(700); });
+  it("provides a quick estimate from a typed page count without a PDF upload", () => { const typedCountJob: BulkJob = { ...job, documents: [{ pages: 500, copies: 1 }] }; expect(bulkEstimate(typedCountJob, 1)?.total).toBe(1750); expect(bulkEstimate(typedCountJob, 2)?.total).toBe(1500); });
   it("uses the owner-confirmed colour rates", () => { expect(bulkEstimate({ ...job, colour: "colour" }, 1)?.total).toBe(2000); expect(bulkEstimate({ ...job, colour: "colour" }, 2)?.total).toBe(1800); });
   it("prices bulk photocopying at the same confirmed rates as bulk printing", () => { expect(bulkEstimate(job, 1, "Bulk Photocopying")?.total).toBe(800); expect(bulkEstimate(job, 2, "Bulk Photocopying")?.total).toBe(700); expect(bulkEstimate({ ...job, colour: "colour" }, 1, "Bulk Photocopying")?.total).toBe(2000); expect(bulkEstimate({ ...job, colour: "colour" }, 2, "Bulk Photocopying")?.total).toBe(1800); });
   it("applies the agreed quantity tiers to B&W and colour", () => {
