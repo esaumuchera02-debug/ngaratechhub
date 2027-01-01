@@ -213,7 +213,10 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
     // This repairs a missed callback without asking staff to mark an unverified payment paid.
     if (order.status === "pending_payment" && payment && ["initiated", "pending"].includes(payment.status) && payment.checkout_request_id) {
       try {
-        const { queryDarajaStkPayment } = await import("@/lib/mpesa.server");
+        const [{ queryDarajaStkPayment }, { confirmVerifiedMpesaPayment, sendConfirmedPaymentReceipt }] = await Promise.all([
+          import("@/lib/mpesa.server"),
+          import("@/lib/payment-confirmation.server"),
+        ]);
         const result = await queryDarajaStkPayment(payment.checkout_request_id);
         // Daraja uses this HTTP error while the customer is still entering their PIN.
         // It is explicitly non-terminal: keep the payment/order pending and let the counter poll.
@@ -225,19 +228,16 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
           // still be entering their PIN, and a later callback/query can confirm payment.
           // Keep the order and payment pending so the counter continues polling safely.
         } else if (result.ResponseCode === "0" && matchesRequest && Number.isFinite(resultCode) && resultCode === 0) {
-          const { data: splitAllocation, error: allocationError } = await (supabaseAdmin as any).from("walk_in_payment_allocations")
-            .select("id").eq("order_id", order.id).eq("payment_method", "mpesa").maybeSingle();
-          if (allocationError) throw new Error("Could not inspect split payment allocations.");
-          const { data: confirmed, error: confirmationError } = await (supabaseAdmin as any).rpc(
-            splitAllocation ? "confirm_walk_in_split_payment" : "confirm_mpesa_order_payment", {
-              p_order_id: order.id,
-              p_payment_id: payment.id,
-              p_receipt: payment.mpesa_receipt_number,
-              p_transaction_date: payment.transaction_date,
-              p_result_code: 0,
-              p_result_description: result.ResultDesc ?? "Safaricom STK Query confirmed payment",
-            });
+          const { data: confirmed, error: confirmationError } = await confirmVerifiedMpesaPayment(supabaseAdmin, {
+            p_order_id: order.id,
+            p_payment_id: payment.id,
+            p_receipt: payment.mpesa_receipt_number,
+            p_transaction_date: payment.transaction_date,
+            p_result_code: 0,
+            p_result_description: result.ResultDesc ?? "Safaricom STK Query confirmed payment",
+          });
           if (confirmationError || confirmed !== true) throw new Error("Could not reconcile the confirmed counter payment.");
+          await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
           const refreshed = await supabaseAdmin.from("orders")
             .select("id,customer_name,customer_email,customer_phone,items,amount_kes,discount_kes,status,created_at,paid_at,payment_method,payment_reference,company_name,kra_pin,billing_contact_person,billing_email,billing_address")
             .eq("id", order.id).maybeSingle();
