@@ -9,6 +9,7 @@ import { formatKES } from "@/lib/business";
 import { connectorLabels } from "@/lib/product-discovery";
 import { cleanProductName, needsPhoneModel, productBenefit, productBrand, productCompatibility, productCategory } from "@/lib/shop-catalogue";
 import { ProductRating } from "@/components/site/ProductRating";
+import { getAvailableProductColours } from "@/lib/product-variants";
 
 export function ProductCard({ p, onCompare, isCompared = false, compareDisabled = false }: { p: Product; onCompare?: (product: Product) => void; isCompared?: boolean; compareDisabled?: boolean }) {
   const { add, setOpen } = useCart();
@@ -17,7 +18,7 @@ export function ProductCard({ p, onCompare, isCompared = false, compareDisabled 
   const [quickModel, setQuickModel] = useState("");
   const [quickColour, setQuickColour] = useState("");
   const [quickCustomModel, setQuickCustomModel] = useState("");
-  const quickColours = quickModel && p.model_colours?.[quickModel] ? p.model_colours[quickModel] : (p.model_colours && Object.keys(p.model_colours).length ? [] : (p.available_colours ?? []));
+  const quickColours = getAvailableProductColours(p.available_colours, p.model_colours, quickModel || quickCustomModel.trim());
   const quickImage = (quickModel && quickColour && p.variant_images?.[quickModel]?.[quickColour]) || (!quickModel && quickColour && p.colour_images?.[quickColour]) || p.image_url;
   const quickViewAdd = () => {
     const selectedModel = quickModel || quickCustomModel.trim();
