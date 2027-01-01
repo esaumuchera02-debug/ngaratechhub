@@ -88,6 +88,7 @@ function BulkPrintingPage() {
             <Button asChild size="lg" variant="outline"><Link to="/services/photocopying-ngara">Bulk photocopying details <ArrowRight className="ml-1 h-4 w-4" /></Link></Button>
           </div>
         </div>
+        </div>
       </section>
 
       <section className="border-y border-border bg-surface">
