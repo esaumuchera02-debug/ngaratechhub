@@ -69,6 +69,7 @@ export function GuidedSiteTour() {
     if (!target || stepIndex === null) return;
     const previous = target.style.getPropertyValue("outline");
     const previousOffset = target.style.getPropertyValue("outline-offset");
+    const previousPosition = target.style.getPropertyValue("position");
     target.style.setProperty("outline", "3px solid var(--brand)");
     target.style.setProperty("outline-offset", "5px");
     target.style.setProperty("position", target.style.position || "relative");
@@ -77,6 +78,7 @@ export function GuidedSiteTour() {
       target.style.setProperty("outline", previous);
       target.style.setProperty("outline-offset", previousOffset);
       target.style.removeProperty("z-index");
+      target.style.setProperty("position", previousPosition);
     };
   }, [target, stepIndex]);
 
@@ -103,11 +105,11 @@ export function GuidedSiteTour() {
           <section role="dialog" aria-modal="false" aria-labelledby="site-tour-title" className="pointer-events-auto absolute inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] mx-auto w-auto max-w-md rounded-2xl border border-brand/30 bg-card p-4 text-card-foreground shadow-2xl md:bottom-6 md:left-6 md:right-auto md:mx-0">
             <div className="flex items-start justify-between gap-3">
               <div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-brand">Quick tour · {stepIndex! + 1} of {steps.length}</p><h2 id="site-tour-title" className="mt-1 text-base font-bold">{active.title}</h2></div>
-              <button type="button" onClick={() => close(false)} aria-label="Skip tour" className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted"><X className="h-4 w-4" /></button>
+              <button type="button" onClick={() => close(true)} aria-label="Skip tour" className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted"><X className="h-4 w-4" /></button>
             </div>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{active.body}</p>
             <div className="mt-4 flex items-center justify-between gap-3">
-              <button type="button" onClick={() => close(false)} className="text-xs font-semibold text-muted-foreground underline underline-offset-4">Skip tour</button>
+              <button type="button" onClick={() => close(true)} className="text-xs font-semibold text-muted-foreground underline underline-offset-4">Skip tour</button>
               <button type="button" onClick={next} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-brand px-4 text-xs font-bold text-brand-foreground shadow-sm">{stepIndex === steps.length - 1 ? "Done" : "Next"} <ArrowRight className="h-4 w-4" /></button>
             </div>
           </section>
