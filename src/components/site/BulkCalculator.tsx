@@ -194,7 +194,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
       </div>}
       {step === 1 && <div className="grid gap-6 rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)] lg:items-start"><div className="sticky top-14 z-30 -mx-1 space-y-4 bg-background/95 px-1 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:col-start-2 lg:row-start-1">
           <PrintFinishPreview size="A4" paper={rates.papers[job.paper].name} finish={rates.bindings[job.binding].name} sides={job.documents.length ? "Single-sided reference; double-sided uses fewer sheets" : "Print preview"} printedSides={pageCount ?? 0} physicalSheets={pageCount ?? 0} documents={job.documents.length} type={job.colour === "bw" ? "Black & white" : "Full colour"} documentPreviewUrl={documentPreview?.url} documentPreviewType={documentPreview?.type} documentName={documentPreview?.name} />
-          <div className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
+          <div data-tour="bulk-live-price" className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
             <p className="text-[10px] font-bold uppercase tracking-[.16em] text-brand">Live order summary</p>
             <p className="mt-1 text-base font-semibold">{pageCount?.toLocaleString("en-KE") ?? "—"} {unitLabel}</p>
             <p className="mt-1 text-xs text-muted-foreground">{job.documents.length} {job.documents.length === 1 ? "document" : "documents"} · {job.colour === "bw" ? "Black & white" : "Full colour"} · {rates.papers[job.paper].name} · {rates.bindings[job.binding].name}</p>
