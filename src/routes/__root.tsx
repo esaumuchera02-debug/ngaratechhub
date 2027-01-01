@@ -25,6 +25,7 @@ import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
 import { CookieConsent } from "@/components/site/CookieConsent";
 import { waLink } from "@/lib/business";
 import { AiCustomerSupportChat } from "@/components/site/AiCustomerSupportChat";
+import { GuidedSiteTour } from "@/components/site/GuidedSiteTour";
 
 function NotFoundComponent() {
   return (
@@ -170,6 +171,7 @@ function RootComponent() {
         <Toaster position="top-center" closeButton />
         <CookieConsent />
         <AiCustomerSupportChat />
+        <GuidedSiteTour />
       </CartProvider>
     </QueryClientProvider>
   );
