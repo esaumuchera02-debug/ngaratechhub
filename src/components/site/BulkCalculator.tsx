@@ -35,6 +35,9 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
   const [pageCounts, setPageCounts] = useState<number[]>([]);
   const [activeDocument, setActiveDocument] = useState(0);
   const [designAssistance, setDesignAssistance] = useState(false);
+  const [paperSize, setPaperSize] = useState<"A4" | "A3">("A4");
+  const [turnaround, setTurnaround] = useState<"Standard" | "Express" | "Rush">("Standard");
+  const [delivery, setDelivery] = useState<"Collection in Nairobi" | "Nairobi CBD" | "Other Nairobi areas" | "Outside Nairobi">("Collection in Nairobi");
   const [fileError, setFileError] = useState("");
   const [uploading, setUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
@@ -58,7 +61,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
   const changeDocument = (index: number, key: "pages" | "copies", value: number) => setJob(prev => ({ ...prev, documents: prev.documents.map((d, i) => i === index ? { ...d, [key]: value } : d) }));
   const addBulkToCart = async (sides: 1 | 2) => {
     const estimate = bulkEstimate(job, sides, service);
-    if (!estimate || !estimate.bindingAllowed || pageCount === null || uploading) return;
+    if (!estimate || !estimate.bindingAllowed || pageCount === null || uploading || paperSize !== "A4") return;
     if (!files.length) {
       setFileError("Please attach at least one document before online checkout. WhatsApp ordering does not require an upload.");
       setStep(0);
@@ -92,7 +95,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         id: `svc-bulk-${service.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${Date.now()}`,
         name: `${service} — ${pageCount.toLocaleString("en-KE")} pages`,
         price: estimate.total,
-        details: [`Colour: ${job.colour === "colour" ? "Colour" : "Black & white"}`, `Paper: ${rates.papers[job.paper].name}`, `Sides: ${sideLabel}`, `Binding: ${rates.bindings[job.binding].name}`, ...job.documents.map((doc, i) => `Document ${i + 1}: ${doc.pages} pages × ${doc.copies} copies`)],
+        details: [`Colour: ${job.colour === "colour" ? "Colour" : "Black & white"}`, `Paper: ${rates.papers[job.paper].name}`, `Paper size: ${paperSize}`, `Sides: ${sideLabel}`, `Binding: ${rates.bindings[job.binding].name}`, `Turnaround: ${turnaround}`, `Delivery: ${delivery}`, ...job.documents.map((doc, i) => `Document ${i + 1}: ${doc.pages} pages × ${doc.copies} copies`)],
         lines: [{ label: "Printing", amount: estimate.printing }, { label: "Binding", amount: estimate.binding }],
         printOrder: { serviceKey: service, state: { selected: { [isPhotocopy ? "Copy colour" : "Print colour"]: job.colour === "colour" ? "Colour" : "Black & white", "Print sides": sideLabel }, quantity: pageCount, documents: job.documents, binding: rates.bindings[job.binding].name, artwork: designAssistance ? "design" : "ready" }, bulkJob: { ...job, sides: sides === 1 ? "single" : "double" }, ...uploadData },
       });
@@ -126,7 +129,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
   const copy = async (sides: 1 | 2) => {
     const quote = bulkQuote(job, sides, service);
     if (!quote) return;
-    try { await navigator.clipboard.writeText(quote); setCopied(sides); setCopyError(""); }
+    try { await navigator.clipboard.writeText(`${quote}\nPaper size: ${paperSize}\nTurnaround: ${turnaround}\nDelivery: ${delivery}`); setCopied(sides); setCopyError(""); }
     catch { setCopyError("Could not copy the quote. You can send it on WhatsApp instead."); }
   };
   return <section id="pl-calculator" aria-label={`${service.toLowerCase()} price calculator`} className="bulk-print-experience scroll-mt-24 border-y border-border bg-background py-8 text-foreground md:py-12">
@@ -171,10 +174,12 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         </div>
         
         <BulkVolumeTiers quantity={pageCount ?? 0} />
-        {job.documents.map((document, index) => <div key={files[index]?.name ?? index} className="flex items-center justify-between gap-4 rounded-xl border border-border bg-card p-4">
-          <div className="min-w-0"><p className="truncate text-sm font-semibold">{files[index]?.name ?? `Document ${index+1}`}</p><p className="text-xs text-muted-foreground">{document.pages.toLocaleString("en-KE")} detected pages · locked</p></div>
-          <label className="w-28 shrink-0 text-xs"><span className="mb-1 block">Copies</span><Input type="number" min={1} step={1} value={document.copies} onChange={(event)=>changeDocument(index,"copies",Math.max(1,Math.floor(Number(event.target.value)||1)))}/></label>
+        {job.documents.map((document, index) => <div key={files[index] ? `${files[index].name}-${index}` : index} className="grid grid-cols-[minmax(0,1fr)_minmax(88px,112px)_auto] items-end gap-2 rounded-xl border border-border bg-card p-3 sm:gap-3 sm:p-4">
+          <div className="min-w-0"><p className="truncate text-sm font-semibold">{files[index]?.name ?? `Document ${index + 1}`}</p><label className="mt-2 block text-xs"><span className="mb-1 block text-muted-foreground">Pages per copy</span><Input type="number" min={1} max={100000} step={1} disabled={Boolean(files[index])} value={document.pages} onChange={(event)=>changeDocument(index,"pages",Math.max(1,Math.min(100000,Math.floor(Number(event.target.value)||1))))} /></label>{files[index] && <p className="mt-1 text-[10px] text-muted-foreground">Detected from PDF · locked</p>}</div>
+          <label className="text-xs"><span className="mb-1 block text-muted-foreground">Copies</span><Input type="number" min={1} max={100000} step={1} value={document.copies} onChange={(event)=>changeDocument(index,"copies",Math.max(1,Math.min(100000,Math.floor(Number(event.target.value)||1))))}/></label>
+          <div className="flex items-center gap-1"><span className="hidden text-right text-xs text-muted-foreground sm:block">{(document.pages * document.copies).toLocaleString("en-KE")} sides</span>{job.documents.length > 1 && <Button type="button" variant="ghost" size="icon" aria-label={`Remove document ${index + 1}`} onClick={()=>{setFiles(prev=>prev.filter((_,i)=>i!==index));setPageCounts(prev=>prev.filter((_,i)=>i!==index));setJob(prev=>({...prev,documents:prev.documents.filter((_,i)=>i!==index)}));setActiveDocument(0);}}><X className="h-4 w-4"/></Button>}</div>
         </div>)}
+        {!files.length && <Button type="button" variant="outline" className="w-full border-dashed" onClick={()=>setJob(prev=>({...prev,documents:[...prev.documents,{pages:100,copies:1}]}))}>+ Add another document</Button>}
         {!result && <p role="alert" className="text-sm text-destructive">{pageCount !== null && pageCount < rates.minimumPages ? `Please increase your order to at least ${rates.minimumPages} total ${unitLabel}.` : "Enter a positive whole number of pages and copies for each document."}</p>}
       </div><aside className="hidden min-w-0 space-y-4 lg:sticky lg:top-24 lg:block">
         <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
@@ -215,7 +220,9 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
           {(Object.keys(rates.papers) as (keyof typeof rates.papers)[]).map(key => <Option key={key} title={rates.papers[key].name} detail={key === "white80" ? "Included" : key === "glossy150" ? "+KES 15 single-sided · +KES 8 double-sided / page" : `+${money(rates.papers[key].extra[0])} / page`} selected={job.paper === key} onClick={() => setJob(prev => ({ ...prev, paper: key }))} />)}
         </div></fieldset>
         <fieldset><legend className="mb-3 text-sm font-semibold">Binding</legend><div className="grid gap-3 sm:grid-cols-2">{(Object.keys(rates.bindings) as (keyof typeof rates.bindings)[]).map(key => <Option key={key} title={rates.bindings[key].name} detail={key === "none" ? "Loose printed sheets" : `${money(rates.bindings[key].fee)} per document copy`} selected={job.binding === key} onClick={() => setJob(prev => ({ ...prev, binding: key }))} />)}</div>
-          {job.binding === "tape" && <p className="mt-2 text-xs text-muted-foreground">Tape holds up to 200 sheets per document: 200 pages single-sided or 400 double-sided.</p>}</fieldset></div>
+          {job.binding === "tape" && <p className="mt-2 text-xs text-muted-foreground">Tape holds up to 200 physical sheets per document. The calculator will flag any document that exceeds this limit.</p>}</fieldset>
+        <fieldset><legend className="mb-3 text-sm font-semibold">Turnaround</legend><div className="grid gap-3 sm:grid-cols-3"><Option title="Standard" detail="Usually within 3 days · No extra charge" selected={turnaround === "Standard"} onClick={() => setTurnaround("Standard")} /><Option title="Express" detail="Usually within 2 days · +KES 500" selected={turnaround === "Express"} onClick={() => setTurnaround("Express")} /><Option title="Rush" detail="Within 24 hours · +KES 1,500 · Nairobi only" selected={turnaround === "Rush"} onClick={() => {setTurnaround("Rush"); if(delivery === "Outside Nairobi") setDelivery("Collection in Nairobi");}} /></div></fieldset>
+        <fieldset><legend className="mb-3 text-sm font-semibold">Delivery / collection</legend><div className="grid gap-2 sm:grid-cols-2">{(["Collection in Nairobi","Nairobi CBD","Other Nairobi areas","Outside Nairobi"] as const).map(option=><Option key={option} title={option} detail={option === "Collection in Nairobi" ? "Free" : option === "Outside Nairobi" ? "Fee confirmed on WhatsApp" : "Fee confirmed before production"} selected={delivery === option} onClick={()=>setDelivery(option)} />)}</div>{turnaround === "Rush" && <p className="mt-2 text-xs text-muted-foreground">Rush service is available in Nairobi only. Outside Nairobi orders use Standard or Express turnaround.</p>}</fieldset></div>
         </div>}
       
       {step === 2 && <div className="grid gap-6 rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:items-start"><div className="min-w-0 space-y-5"><div className="sticky top-14 z-30 -mx-1 bg-background/95 px-1 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:hidden"><PrintFinishPreview compact size="A4" paper={rates.papers[job.paper].name} finish={rates.bindings[job.binding].name} sides="Single-sided reference; double-sided uses fewer sheets" printedSides={pageCount ?? 0} physicalSheets={pageCount ?? 0} documents={job.documents.length} type={job.colour === "bw" ? "Black & white" : "Full colour"} documentPreviewUrl={documentPreview?.url} documentPreviewType={documentPreview?.type} documentName={documentPreview?.name} /></div><h3 className="text-lg font-semibold">Review your print order</h3><p className="text-sm text-muted-foreground">Your live preview and estimate update with every change. Choose the side that works best for your job.</p>
