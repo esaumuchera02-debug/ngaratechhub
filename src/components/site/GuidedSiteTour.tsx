@@ -16,12 +16,63 @@ const BULK_STEPS: TourStep[] = [
   { selector: '[data-tour="bulk-live-price"]', title: "Check your live price", body: "Your estimate updates as you change pages, copies and print options." },
   { selector: "#bulk-quote-options", title: "Place your order", body: "Choose single- or double-sided printing, then add the job to your cart for online payment or continue on WhatsApp." },
 ];
+const SECTION_TOURS: Array<{ match: (path: string) => boolean; key: string; steps: TourStep[] }> = [
+  { match: p => p === "/services" || p === "/services/", key: "services", steps: [
+    { selector: "h1", title: "Explore printing services", body: "Browse our printing and photocopying services, or use the search to find the job you need." },
+    { selector: "#printing", title: "Compare print options", body: "Explore service cards, prices and details before opening a calculator or requesting a quote." },
+    { selector: 'a[href="/services/bulk-printing-ngara"]', title: "Need a large print run?", body: "Open Bulk Printing to upload PDFs, configure your job and get a live estimate." },
+  ] },
+  { match: p => p.includes("photocopying"), key: "photocopy", steps: [
+    { selector: "h1", title: "Photocopying in Nairobi", body: "See the types of documents and photocopying jobs we handle." },
+    { selector: "#bulk-artwork-upload", title: "Set up a bulk job", body: "Enter document pages and copies, or upload PDFs where available to calculate your job." },
+    { selector: 'a[href="/services"]', title: "Explore other print services", body: "Return to the full services directory to find another printing solution." },
+  ] },
+  { match: p => p.includes("/services/") || p.includes("/construction-printing"), key: "print-service", steps: [
+    { selector: "h1", title: "Your printing service", body: "Start here for service details, suitable uses and available options." },
+    { selector: 'a[href*="bulk-printing-ngara"]', title: "Configure larger jobs", body: "For multi-document or high-volume work, use the Bulk Printing calculator." },
+    { selector: 'a[href="/services"]', title: "Find another service", body: "Browse the complete printing services directory whenever you need something else." },
+  ] },
+  { match: p => p === "/shop" || p.startsWith("/shop/"), key: "shop", steps: [
+    { selector: "h1", title: "Browse phone accessories", body: "Explore available accessories and open a product to see its details." },
+    { selector: 'a[href^="/shop/"]', title: "Choose a product", body: "Check product information and available options before adding it to your cart." },
+    { selector: 'a[href="/cart"]', title: "Review your cart", body: "When you're ready, review your items and continue to secure checkout." },
+  ] },
+  { match: p => p === "/cart", key: "cart", steps: [
+    { selector: "h1", title: "Review your items", body: "Check quantities and details for your printing jobs and phone accessories." },
+    { selector: '[data-tour="cart-checkout"], form', title: "Complete checkout", body: "Review delivery or collection details and follow the checkout steps to pay securely." },
+    { selector: 'a[href="/track-order"]', title: "Track your order", body: "Use your order reference and checkout contact details to look up an order." },
+  ] },
+  { match: p => p === "/account" || p === "/auth", key: "account", steps: [
+    { selector: "h1", title: "Your Ngara Tech Hub account", body: "Sign in or create an account to access your customer services." },
+    { selector: 'a[href="/track-order"]', title: "Track an order", body: "You can also look up a guest order using its reference and checkout contact details." },
+    { selector: 'a[href="/shop"]', title: "Keep shopping", body: "Browse accessories or return to printing services whenever you're ready." },
+  ] },
+  { match: p => p.startsWith("/track"), key: "tracking", steps: [
+    { selector: "form", title: "Find your order", body: "Choose whether it was a shop or print order, then enter the order reference." },
+    { selector: 'input[autocomplete="email"]', title: "Verify your details", body: "Enter the email or phone number used at checkout. Both details must match the order." },
+    { selector: 'a[href="/account"]', title: "View your account", body: "Sign in to your account to see your order history and available customer information." },
+  ] },
+  { match: p => p === "/contact" || p === "/about", key: "help-about", steps: [
+    { selector: "h1", title: "Get to know Ngara Tech Hub", body: "Find information about our services and how we support customers." },
+    { selector: 'a[href^="https://wa.me/254769705399"]', title: "Talk to our team", body: "Use WhatsApp for enquiries and help with a specific job." },
+    { selector: 'a[href="/services"]', title: "Explore our services", body: "See printing, photocopying and other services available from Ngara Tech Hub." },
+  ] },
+];
+const DEFAULT_STEPS: TourStep[] = [
+  { selector: "h1", title: "Welcome to this page", body: "Start with the page heading and the information provided here." },
+  { selector: 'a[href="/services"]', title: "Explore printing", body: "Browse our printing and photocopying services." },
+  { selector: 'a[href="/shop"]', title: "Shop accessories", body: "Visit the shop to browse phone accessories." },
+];
 
 export function GuidedSiteTour() {
   const pathname = useRouterState({ select: state => state.location.pathname });
-  const isBulk = pathname.includes("/bulk-printing");
-  const steps = useMemo(() => isBulk ? BULK_STEPS : HOME_STEPS, [isBulk]);
-  const tourKey = isBulk ? "nth-tour-bulk-v1" : "nth-tour-home-v1";
+  const tour = useMemo(() => {
+    if (pathname.includes("/bulk-printing")) return { key: "bulk", steps: BULK_STEPS };
+    const section = SECTION_TOURS.find(item => item.match(pathname));
+    return section ? { key: section.key, steps: section.steps } : { key: "general", steps: DEFAULT_STEPS };
+  }, [pathname]);
+  const tourKey = `nth-tour-${tour.key}-v2`;
+  const steps = tour.steps;
   const [stepIndex, setStepIndex] = useState<number | null>(null);
   const [target, setTarget] = useState<HTMLElement | null>(null);
   const [consentReady, setConsentReady] = useState(() => Boolean(readConsent()));
@@ -53,7 +104,7 @@ export function GuidedSiteTour() {
     let attempts = 0;
     let timer = 0;
     const locate = () => {
-      const found = document.querySelector<HTMLElement>(steps[stepIndex]?.selector);
+      const found = document.querySelector<HTMLElement>(steps[stepIndex]?.selector) ?? document.querySelector<HTMLElement>("h1");
       if (found) {
         setTarget(found);
         found.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" });
@@ -70,6 +121,7 @@ export function GuidedSiteTour() {
     const previous = target.style.getPropertyValue("outline");
     const previousOffset = target.style.getPropertyValue("outline-offset");
     const previousPosition = target.style.getPropertyValue("position");
+    const previousZIndex = target.style.getPropertyValue("z-index");
     target.style.setProperty("outline", "3px solid var(--brand)");
     target.style.setProperty("outline-offset", "5px");
     target.style.setProperty("position", target.style.position || "relative");
@@ -77,15 +129,12 @@ export function GuidedSiteTour() {
     return () => {
       target.style.setProperty("outline", previous);
       target.style.setProperty("outline-offset", previousOffset);
-      target.style.removeProperty("z-index");
+      target.style.setProperty("z-index", previousZIndex);
       target.style.setProperty("position", previousPosition);
     };
   }, [target, stepIndex]);
 
-  const start = () => {
-    setStepIndex(0);
-    setTarget(null);
-  };
+  const start = () => { setStepIndex(0); setTarget(null); };
   const next = () => {
     if (stepIndex === null) return;
     if (stepIndex >= steps.length - 1) close(true);
