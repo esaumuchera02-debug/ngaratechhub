@@ -136,42 +136,14 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
   return <section id="pl-calculator" aria-label={`${service.toLowerCase()} price calculator`} className="bulk-print-experience scroll-mt-24 border-y border-border bg-background py-8 text-foreground md:py-12">
 
     <style>{`
-      .bulk-print-experience{--bulk-bg:#080a09;--bulk-panel:#111412;--bulk-panel-2:#171b18;--bulk-line:#29322d;--bulk-muted:#a1aaa4;--bulk-accent:var(--brand);background:var(--bulk-bg)!important;color:#f4f7f4!important;color-scheme:dark}
-      .bulk-print-experience .container-site{max-width:860px!important;gap:0}
-      .bulk-print-experience header{background:#0d100e!important;border-color:var(--bulk-line)!important;border-radius:18px!important;box-shadow:none!important;padding:22px 18px!important}
-      .bulk-print-experience header .display{font-size:clamp(1.55rem,5vw,2.15rem)!important;line-height:1.12!important;font-weight:650!important;letter-spacing:-.045em}
-      .bulk-print-experience .eyebrow{color:var(--bulk-accent)!important;letter-spacing:.2em!important;font-size:9px!important}
-      .bulk-print-experience :is(p,span,dt,dd,legend,label){text-wrap:pretty}
-      .bulk-print-experience :is(.text-muted-foreground){color:var(--bulk-muted)!important}
-      .bulk-print-experience :is(.bg-card,.bg-card\/95,.bg-card\/90){background:var(--bulk-panel)!important}
-      .bulk-print-experience :is(.border-border,.border-dashed){border-color:var(--bulk-line)!important}
-      .bulk-print-experience nav{background:#0d100e!important;border-color:var(--bulk-line)!important;border-radius:14px!important;box-shadow:none!important;padding:5px!important}
-      .bulk-print-experience nav ol{gap:3px!important}
-      .bulk-print-experience nav li button{font-size:10px!important;min-height:49px!important;border-radius:10px!important}
-      .bulk-print-experience nav li button[aria-current=step]{background:color-mix(in oklab,var(--brand) 12%,var(--bulk-panel))!important;color:var(--bulk-accent)!important;border-color:var(--bulk-accent)!important}
-      .bulk-print-experience :is(.rounded-3xl,.rounded-2xl,.rounded-xl){box-shadow:none!important}
-      .bulk-print-experience .grid.gap-6.rounded-3xl{display:block!important;background:transparent!important;border:0!important;padding:0!important}
-      .bulk-print-experience .grid.gap-6.rounded-3xl>div{margin-bottom:14px}
-      .bulk-print-experience :is(.rounded-2xl.border,.rounded-xl.border){background:var(--bulk-panel)!important;border-color:var(--bulk-line)!important}
-      .bulk-print-experience :is(input:not([type=range]),select,textarea){background:#171a18!important;color:#f5f7f5!important;border-color:#38423c!important}
-      .bulk-print-experience input[type=range]{accent-color:var(--bulk-accent)!important}
-      .bulk-print-experience :is(button,[role=button]){transition:background .18s ease,border-color .18s ease}
-      .bulk-print-experience button[class*=bg-brand]{background:var(--bulk-accent)!important;color:var(--brand-foreground)!important}
-      .bulk-print-experience button[class*=border-brand]{border-color:var(--bulk-accent)!important}
-      .bulk-print-experience .bg-brand\/5{background:color-mix(in oklab,var(--brand) 12%,var(--bulk-panel))!important}
-      .bulk-print-experience .bg-brand\/10{background:color-mix(in oklab,var(--brand) 18%,var(--bulk-panel))!important}
-      .bulk-print-experience .text-brand{color:var(--bulk-accent)!important}
-      .bulk-print-experience .border-brand\/40{border-color:color-mix(in oklab,var(--brand) 45%,var(--bulk-line))!important}
-      .bulk-print-experience #bulk-artwork-upload{background:#101411!important;border-style:solid!important}
-      .bulk-print-experience #bulk-artwork-upload input[type=file]+*{color:#fff}
-      .bulk-print-experience #bulk-artwork-upload button{border-radius:999px!important}
-      .bulk-print-experience #bulk-quote-options article{background:#111512!important;border-color:var(--bulk-line)!important}
-      .bulk-print-experience .fixed.inset-x-0.bottom-0{background:rgba(12,15,13,.97)!important;border-color:var(--bulk-line)!important;backdrop-filter:blur(18px)}
-      .bulk-print-experience .fixed.inset-x-0.bottom-0 button{border-radius:999px!important;min-height:42px!important}
-      .bulk-print-experience :is(.bg-muted,.bg-muted\/25,.bg-muted\/60){background:#171c19!important}
-      .bulk-print-experience :is(.bg-emerald-500\/10){background:color-mix(in oklab,var(--brand) 10%,var(--bulk-panel))!important}
-      @media(min-width:768px){.bulk-print-experience .container-site{max-width:900px!important}.bulk-print-experience header{padding:30px!important}.bulk-print-experience .grid.gap-6.rounded-3xl{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(280px,.78fr)!important;gap:18px!important}.bulk-print-experience .grid.gap-6.rounded-3xl>div{margin-bottom:0}}
-      @media(max-width:767px){.bulk-print-experience{padding-top:16px!important;padding-bottom:0!important}.bulk-print-experience .container-site{padding-left:12px;padding-right:12px}.bulk-print-experience header{margin-bottom:12px}.bulk-print-experience nav{margin-bottom:14px}.bulk-print-experience .grid.gap-6.rounded-3xl>div{padding:15px!important}.bulk-print-experience .fixed.inset-x-0.bottom-0{padding-left:14px;padding-right:14px}}
+      .bulk-print-experience{background:var(--background)!important;color:var(--foreground)!important;color-scheme:normal}
+      .bulk-print-experience .container-site{max-width:760px!important}
+      .bulk-print-experience header{background:var(--card)!important;border-color:var(--border)!important}
+      .bulk-print-experience .bulk-document-step>section{background:var(--card)!important;border-color:var(--border)!important}
+      .bulk-print-experience #bulk-artwork-upload{background:var(--muted)!important;background:color-mix(in oklab,var(--muted) 35%,var(--card))!important}
+      .bulk-print-experience input[type=range]{accent-color:var(--brand)!important}
+      .bulk-print-experience .fixed.inset-x-0.bottom-0{background:color-mix(in oklab,var(--background) 94%,transparent)!important;border-color:var(--border)!important;backdrop-filter:blur(16px)}
+      @media(max-width:767px){.bulk-print-experience{padding-top:14px!important;padding-bottom:0!important}.bulk-print-experience .container-site{padding-left:12px;padding-right:12px}.bulk-print-experience .bulk-document-step>section{padding:15px!important}}
     `}</style>
 
     <div className="container-site mx-auto max-w-screen-2xl space-y-7 pb-24 md:space-y-9 md:pb-0">
@@ -186,59 +158,45 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
       <nav aria-label="Calculator steps" className="rounded-2xl border border-border bg-card/95 p-2 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-card/90">
         <ol className="grid grid-cols-3 gap-2">{steps.map((label, index) => <li key={label} className="min-w-0"><Button type="button" variant="ghost" disabled={index > reached} aria-current={step === index ? "step" : undefined} onClick={() => go(index)} className={`h-full min-h-14 w-full justify-start gap-2 whitespace-normal rounded-xl border-b-2 px-2 py-3 text-left text-[11px] leading-tight transition-colors sm:min-h-12 sm:px-4 sm:text-sm ${step === index ? "border-brand bg-brand/5 text-brand" : index < reached ? "border-brand/40 text-foreground" : "border-transparent text-muted-foreground"}`}><span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border text-[10px] font-bold ${step === index ? "border-brand bg-brand text-brand-foreground" : "border-current/30"}`}>{index < reached ? <Check className="h-3.5 w-3.5" /> : index + 1}</span><span className="block min-w-0 break-words">{label}</span></Button></li>)}</ol>
       </nav>
-      {step === 0 && <div className="grid gap-6 rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:items-start"><div className="min-w-0 space-y-6"><h3 className="text-lg font-semibold">Start with a page count or upload your PDFs</h3>
-        <div className="rounded-xl border border-border bg-card p-4"><label htmlFor="bulk-manual-page-count" className="text-sm font-semibold">Quick price estimate</label><p className="mt-1 text-xs text-muted-foreground">No file needed. Set the first document's page count, then add more documents and copies below.</p><div className="mt-3 flex flex-wrap items-center gap-3"><Input id="bulk-manual-page-count" type="number" min={1} step={1} inputMode="numeric" placeholder="e.g. 500" value={manualPageCount} onChange={(event) => { const value = event.target.value; setManualPageCount(value); if (files.length) { setFiles([]); setPageCounts([]); setActiveDocument(0); } const pages = Number(value); if (Number.isSafeInteger(pages) && pages > 0) setJob(prev => ({ ...prev, documents: prev.documents.length ? [{ pages, copies: prev.documents[0].copies }, ...prev.documents.slice(1)] : [{ pages, copies: 1 }] })); else if (!value) setJob(prev => ({ ...prev, documents: [] })); }} className="h-12 w-full max-w-[220px]" /><span className="text-xs text-muted-foreground">Minimum {rates.minimumPages} pages</span></div></div>
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
-          <div className="flex items-center justify-between gap-3"><div><p className="text-sm font-semibold">Quick volume adjustment</p><p className="mt-1 text-xs text-muted-foreground">Adjust the first document to preview your bulk price.</p></div><span className="rounded-full bg-brand/10 px-3 py-1 text-xs font-bold tabular-nums text-brand">{pageCount?.toLocaleString("en-KE") ?? "—"} {unitLabel}</span></div>
-          <input aria-label="Adjust first document page count" type="range" min={1} max={2000} step={1} value={Math.max(1, Math.min(2000, job.documents[0]?.pages ?? (Number(manualPageCount) || 1)))} disabled={files.length > 0} onChange={(event) => { const pages = Number(event.target.value); setManualPageCount(String(pages)); setJob((previous) => ({ ...previous, documents: previous.documents.length ? [{ ...previous.documents[0], pages }, ...previous.documents.slice(1)] : [{ pages, copies: 1 }] })); }} className="mt-4 w-full accent-[var(--brand)] disabled:cursor-not-allowed disabled:opacity-40" />
-          <div className="mt-1 flex justify-between text-[10px] text-muted-foreground"><span>1 page</span><span>2,000 pages</span></div>
-          {files.length > 0 && <p className="mt-2 text-[11px] text-muted-foreground">PDF page counts are locked to uploaded documents. Remove the PDFs to use the manual volume slider.</p>}
-        </div>
-        <p className="text-sm text-muted-foreground">Minimum order: {rates.minimumPages} total {unitLabel}, including all document copies.</p>
-        <div className="rounded-xl border border-border bg-muted/25 p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-sm font-semibold">Bulk volume progress</span>
-            <span className={pageCount !== null && pageCount >= rates.minimumPages ? "rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-400" : "rounded-full bg-muted px-2.5 py-1 text-xs font-bold text-muted-foreground"}>{pageCount !== null && pageCount >= rates.minimumPages ? "Bulk rate unlocked" : "Minimum not reached"}</span>
+      {step === 0 && <div className="bulk-document-step space-y-4">
+        <section className="rounded-2xl border border-border bg-card p-4 sm:p-5">
+          <h3 className="text-lg font-semibold">1. Your document</h3>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Enter the page count and number of copies manually, or upload a PDF to detect the pages automatically. You can calculate a price without uploading anything.</p>
+          <div className="mt-4 rounded-2xl border border-border bg-muted/30 p-4">
+            <div className="flex items-center justify-between gap-3"><div><p className="text-sm font-semibold">Quick volume adjustment · first document</p><p className="mt-1 text-[11px] text-muted-foreground">Adjust pages per copy</p></div><strong className="text-sm tabular-nums text-brand">{(job.documents[0]?.pages ?? Number(manualPageCount) || 1).toLocaleString("en-KE")} pages</strong></div>
+            <input aria-label="Adjust first document page count" type="range" min={1} max={2000} step={1} value={Math.max(1,Math.min(2000,job.documents[0]?.pages ?? (Number(manualPageCount)||1)))} disabled={files.length>0} onChange={(event)=>{const pages=Number(event.target.value);setManualPageCount(String(pages));setJob(prev=>({...prev,documents:prev.documents.length?[{...prev.documents[0],pages},...prev.documents.slice(1)]:[{pages,copies:1}]}));}} className="mt-4 w-full accent-[var(--brand)] disabled:opacity-40"/>
+            <div className="mt-1 flex justify-between text-[10px] text-muted-foreground"><span>1 page</span><span>2,000 pages</span></div>
+            <p className="mt-2 text-[10px] text-muted-foreground">Each slider adjustment updates your total printed sides.</p>
           </div>
-          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-emerald-500 transition-all duration-300" style={{ width: `${Math.min(100, Math.max(0, (pageCount ?? 0) / rates.minimumPages * 100))}%` }} /></div>
-          <div className="mt-2 flex items-center justify-between gap-3 text-xs text-muted-foreground"><span>{pageCount !== null && pageCount >= rates.minimumPages ? `${pageCount.toLocaleString("en-KE")} pages counted` : `Add ${(rates.minimumPages - (pageCount ?? 0)).toLocaleString("en-KE")} more pages`}</span><span>{rates.minimumPages.toLocaleString("en-KE")} page minimum</span></div>
-          <p className="mt-4 text-xs text-muted-foreground">Page counts are read from each uploaded PDF and cannot be edited. Add or remove a PDF to change the total.</p>
-        </div>
-        <div id="bulk-artwork-upload" className="rounded-2xl border border-dashed border-brand/40 bg-card p-5 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold">1. Upload your PDF documents</p><p className="mt-1 text-xs text-muted-foreground">Select multiple PDFs at once · up to 5 files · 50MB each. Word files? Send them on WhatsApp.</p></div><Button type="button" variant="outline" disabled={files.length >= 5} onClick={() => fileInputRef.current?.click()}><FileUp className="h-4 w-4" />{files.length === 0 ? "Choose PDFs" : "Add more PDFs"}</Button></div>
-          <input ref={fileInputRef} type="file" accept="application/pdf,.pdf" multiple className="hidden" onChange={(event) => void addFiles(event.target.files)} />
-          {files.length > 0 && <ul className="mt-4 space-y-2">{files.map((file, index) => <li key={file.name + file.size + file.lastModified} className={`flex min-w-0 items-center gap-3 rounded-xl border p-3 text-xs ${activeDocument === index ? "border-brand bg-brand/5 ring-1 ring-brand/20" : "border-border bg-background"}`}><button type="button" onClick={() => setActiveDocument(index)} className="flex min-w-0 flex-1 items-center gap-3 text-left"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-red-500/10 font-bold text-red-600">PDF</span><span className="min-w-0"><span className="block truncate font-semibold">{file.name}</span><span className="block text-muted-foreground">{(file.size / 1024 / 1024).toFixed(1)} MB · {pageCounts[index]} pages · {job.documents[index]?.copies ?? 1} copies</span></span></button><Button type="button" variant="ghost" size="icon" aria-label={`Remove ${file.name}`} onClick={() => { const nextFiles=files.filter((_,i)=>i!==index), nextPages=pageCounts.filter((_,i)=>i!==index); setFiles(nextFiles); setPageCounts(nextPages); setJob(prev=>({...prev,documents:nextPages.map((pages,i)=>({pages,copies:prev.documents.filter((_,j)=>j!==index)[i]?.copies??1}))})); setManualPageCount(String(nextPages.reduce((sum,p)=>sum+p,0))); setActiveDocument(Math.max(0,Math.min(activeDocument,nextFiles.length-1))); }}><X className="h-4 w-4" /></Button></li>)}</ul>}
-          <p className="mt-2 text-[11px] text-muted-foreground">{files.length} of 5 PDFs selected. Upload is required only for online checkout.</p>
-          <Button type="button" variant={designAssistance ? "default" : "outline"} className="mt-3" onClick={() => setDesignAssistance((value) => !value)}>{designAssistance ? "Design assistance selected" : "I need design assistance"}</Button>
-          {designAssistance && <p className="mt-2 text-xs text-muted-foreground">Our team will confirm the design brief and any design fee before production.</p>}
-          {fileError && <p role="alert" className="mt-3 text-xs text-destructive">{fileError}</p>}
-        </div>
-        
-        <BulkVolumeTiers quantity={pageCount ?? 0} />
-        {job.documents.map((document, index) => <div key={files[index] ? `${files[index].name}-${index}` : index} className="grid grid-cols-[minmax(0,1fr)_minmax(88px,112px)_auto] items-end gap-2 rounded-xl border border-border bg-card p-3 sm:gap-3 sm:p-4">
-          <div className="min-w-0"><p className="truncate text-sm font-semibold">{files[index]?.name ?? `Document ${index + 1}`}</p><label className="mt-2 block text-xs"><span className="mb-1 block text-muted-foreground">Pages per copy</span><Input type="number" min={1} max={100000} step={1} disabled={Boolean(files[index])} value={document.pages} onChange={(event)=>changeDocument(index,"pages",Math.max(1,Math.min(100000,Math.floor(Number(event.target.value)||1))))} /></label>{files[index] && <p className="mt-1 text-[10px] text-muted-foreground">Detected from PDF · locked</p>}</div>
-          <label className="text-xs"><span className="mb-1 block text-muted-foreground">Copies</span><Input type="number" min={1} max={100000} step={1} value={document.copies} onChange={(event)=>changeDocument(index,"copies",Math.max(1,Math.min(100000,Math.floor(Number(event.target.value)||1))))}/></label>
-          <div className="flex items-center gap-1"><span className="hidden text-right text-xs text-muted-foreground sm:block">{(document.pages * document.copies).toLocaleString("en-KE")} sides</span>{job.documents.length > 1 && <Button type="button" variant="ghost" size="icon" aria-label={`Remove document ${index + 1}`} onClick={()=>{setFiles(prev=>prev.filter((_,i)=>i!==index));setPageCounts(prev=>prev.filter((_,i)=>i!==index));setJob(prev=>({...prev,documents:prev.documents.filter((_,i)=>i!==index)}));setActiveDocument(0);}}><X className="h-4 w-4"/></Button>}</div>
-        </div>)}
-        {!files.length && <Button type="button" variant="outline" className="w-full border-dashed" onClick={()=>setJob(prev=>({...prev,documents:[...prev.documents,{pages:100,copies:1}]}))}>+ Add another document</Button>}
-        {!result && <p role="alert" className="text-sm text-destructive">{pageCount !== null && pageCount < rates.minimumPages ? `Please increase your order to at least ${rates.minimumPages} total ${unitLabel}.` : "Enter a positive whole number of pages and copies for each document."}</p>}
-      </div><aside className="hidden min-w-0 space-y-4 lg:sticky lg:top-24 lg:block">
-        <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-          <p className="text-xs font-semibold uppercase tracking-wider text-brand">Your order at a glance</p>
-          <p className="mt-2 text-3xl font-semibold tabular-nums">{pageCount?.toLocaleString("en-KE") ?? "—"}</p>
-          <p className="text-xs text-muted-foreground">Total {unitLabel} across all documents and copies</p>
-          <div className="mt-4 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-brand transition-all duration-500" style={{width:`${Math.min(100,Math.max(0,(pageCount??0)/rates.minimumPages*100))}%`}} /></div>
-          <p className="mt-2 text-xs text-muted-foreground">{pageCount !== null && pageCount >= rates.minimumPages ? "Minimum volume reached" : `${Math.max(0,rates.minimumPages-(pageCount??0)).toLocaleString("en-KE")} more to reach the minimum`}</p>
-        </div>
-        <div className="rounded-2xl border border-border bg-card p-5 shadow-sm">
-          <p className="text-[10px] font-bold uppercase tracking-[.16em] text-brand">Estimate preview</p>
-          <div className="mt-3 space-y-3 text-sm">
-            <div className="flex items-center justify-between gap-3"><span className="text-muted-foreground">Single-sided</span><strong className="tabular-nums">{bulkEstimate(job, 1, service)?.bindingAllowed ? money(bulkEstimate(job, 1, service)!.total) : "—"}</strong></div>
-            <div className="flex items-center justify-between gap-3"><span className="text-muted-foreground">Double-sided</span><strong className="tabular-nums">{bulkEstimate(job, 2, service)?.bindingAllowed ? money(bulkEstimate(job, 2, service)!.total) : "—"}</strong></div>
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-brand/30 bg-brand/5 px-3 py-2 text-xs">
+            <span className="font-semibold text-brand">{pageCount!==null&&pageCount>=rates.minimumPages?"✓ Bulk rate unlocked":"Bulk rate progress"}</span>
+            <span className="font-semibold tabular-nums">{pageCount!==null&&pageCount>=rates.minimumPages?money(bulkRate(pageCount,job.colour,1))+" / side":`${Math.max(0,rates.minimumPages-(pageCount??0)).toLocaleString("en-KE")} pages to minimum`}</span>
           </div>
-          <p className="mt-3 border-t border-border pt-3 text-xs leading-relaxed text-muted-foreground">{rates.minimumPages.toLocaleString("en-KE")} {unitLabel} minimum. Choose your finish in the next step; estimates update automatically.</p>
-        </div>
-      </aside></div>}
+          <div className="mt-4 space-y-3">
+            {job.documents.map((document,index)=><div key={files[index]?files[index].name+"-"+index:index} className="rounded-2xl border border-border bg-background p-3 sm:p-4">
+              <div className="mb-3 flex items-center justify-between gap-2"><p className="text-sm font-semibold">{files[index]?.name??`Document ${index+1}`}</p>{job.documents.length>1&&<Button type="button" size="icon" variant="ghost" aria-label={`Remove document ${index+1}`} onClick={()=>{setFiles(prev=>prev.filter((_,i)=>i!==index));setPageCounts(prev=>prev.filter((_,i)=>i!==index));setJob(prev=>({...prev,documents:prev.documents.filter((_,i)=>i!==index)}));setActiveDocument(0);}}><X className="h-4 w-4"/></Button>}</div>
+              <label className="block text-xs"><span className="mb-1.5 block text-muted-foreground">Pages per copy</span><div className="flex items-center gap-2"><Button type="button" size="icon" variant="outline" disabled={Boolean(files[index])||document.pages<=1} onClick={()=>changeDocument(index,"pages",Math.max(1,document.pages-1))}>−</Button><Input type="number" min={1} max={100000} disabled={Boolean(files[index])} value={document.pages} onChange={event=>changeDocument(index,"pages",Math.max(1,Math.min(100000,Math.floor(Number(event.target.value)||1))))} className="text-center tabular-nums"/><Button type="button" size="icon" variant="outline" disabled={Boolean(files[index])} onClick={()=>changeDocument(index,"pages",Math.min(100000,document.pages+1))}>+</Button></div></label>
+              <label className="mt-3 block text-xs"><span className="mb-1.5 block text-muted-foreground">Number of copies</span><div className="flex items-center gap-2"><Button type="button" size="icon" variant="outline" disabled={document.copies<=1} onClick={()=>changeDocument(index,"copies",Math.max(1,document.copies-1))}>−</Button><Input type="number" min={1} max={100000} value={document.copies} onChange={event=>changeDocument(index,"copies",Math.max(1,Math.min(100000,Math.floor(Number(event.target.value)||1))))} className="text-center tabular-nums"/><Button type="button" size="icon" variant="outline" onClick={()=>changeDocument(index,"copies",Math.min(100000,document.copies+1))}>+</Button></div></label>
+              <p className="mt-2 text-right text-[11px] text-muted-foreground">{(document.pages*document.copies).toLocaleString("en-KE")} printed sides</p>
+              {files[index]&&<p className="mt-1 text-[10px] text-muted-foreground">PDF page count detected automatically.</p>}
+            </div>)}
+          </div>
+          <div id="bulk-artwork-upload" className="mt-4 rounded-2xl border border-dashed border-brand/40 bg-muted/20 p-4">
+            <div className="flex items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand"><FileUp className="h-5 w-5"/></span><div className="min-w-0"><p className="text-sm font-semibold">Upload your document <span className="font-normal text-muted-foreground">Optional for estimates · required for online checkout</span></p><p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">For accurate automatic page counting, upload a PDF. You can still enter pages manually to estimate a job without uploading.</p></div></div>
+            <input ref={fileInputRef} type="file" accept="application/pdf,.pdf" multiple className="hidden" onChange={event=>void addFiles(event.target.files)}/>
+            <button type="button" disabled={files.length>=5} onClick={()=>fileInputRef.current?.click()} className="mt-4 flex min-h-32 w-full flex-col items-center justify-center rounded-xl border border-dashed border-brand/40 bg-background px-4 py-5 text-center hover:border-brand"><FileUp className="mb-2 h-6 w-6 text-brand"/><span className="text-xs font-semibold">Upload PDF to detect pages</span><span className="mt-1 text-[10px] text-muted-foreground">PDF only · Max 50MB each · Up to 5 files</span><span className="mt-3 rounded-full bg-brand px-4 py-1.5 text-[11px] font-semibold text-brand-foreground">{files.length?"Add another PDF":"Choose file"}</span></button>
+            {files.length>0&&<ul className="mt-3 space-y-2">{files.map((file,index)=><li key={file.name+file.size+file.lastModified} className="flex items-center justify-between gap-2 rounded-lg border border-border bg-background p-2 text-xs"><span className="min-w-0 truncate">{file.name} · {pageCounts[index]} pages</span><Button type="button" size="icon" variant="ghost" aria-label={`Remove ${file.name}`} onClick={()=>{const nf=files.filter((_,i)=>i!==index),np=pageCounts.filter((_,i)=>i!==index);setFiles(nf);setPageCounts(np);setJob(prev=>({...prev,documents:np.map((pages,i)=>({pages,copies:prev.documents.filter((_,j)=>j!==index)[i]?.copies??1}))}));setManualPageCount(String(np.reduce((a,b)=>a+b,0)));setActiveDocument(Math.max(0,Math.min(activeDocument,nf.length-1)));}}><X className="h-4 w-4"/></Button></li>)}</ul>}
+            <p className="mt-2 text-[10px] text-muted-foreground">No upload is needed to calculate an estimate or prepare a WhatsApp order.</p>
+            {fileError&&<p role="alert" className="mt-2 text-xs text-destructive">{fileError}</p>}
+          </div>
+          <Button type="button" variant="outline" className="mt-4 w-full rounded-full" onClick={()=>setJob(prev=>({...prev,documents:[...prev.documents,{pages:100,copies:1}]}))}>＋ Add another document</Button>
+          <p className="mt-3 text-[11px] text-muted-foreground">Minimum {rates.minimumPages.toLocaleString("en-KE")} total printed sides, including all document copies.</p>
+          {designAssistance&&<p className="mt-2 text-xs text-muted-foreground">Design assistance selected. Our team will confirm the brief and any fee before production.</p>}
+          <Button type="button" variant={designAssistance?"default":"outline"} className="mt-3 w-full" onClick={()=>setDesignAssistance(v=>!v)}>{designAssistance?"Design assistance selected":"I need design assistance"}</Button>
+          <BulkVolumeTiers quantity={pageCount??0}/>
+          {!result&&<p role="alert" className="mt-3 text-sm text-destructive">{pageCount!==null&&pageCount<rates.minimumPages?`Please increase your order to at least ${rates.minimumPages} total ${unitLabel}.`:"Enter a positive whole number of pages and copies for each document."}</p>}
+        </section>
+      </div>}
       {step === 1 && <div className="grid gap-6 rounded-3xl border border-border bg-card p-4 shadow-sm sm:p-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)] lg:items-start"><div className="sticky top-14 z-30 -mx-1 space-y-4 bg-background/95 px-1 py-2 backdrop-blur supports-[backdrop-filter]:bg-background/85 lg:col-start-2 lg:row-start-1">
           <PrintFinishPreview size="A4" paper={rates.papers[job.paper].name} finish={rates.bindings[job.binding].name} sides={job.documents.length ? "Single-sided reference; double-sided uses fewer sheets" : "Print preview"} printedSides={pageCount ?? 0} physicalSheets={pageCount ?? 0} documents={job.documents.length} type={job.colour === "bw" ? "Black & white" : "Full colour"} documentPreviewUrl={documentPreview?.url} documentPreviewType={documentPreview?.type} documentName={documentPreview?.name} />
           <div className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5">
