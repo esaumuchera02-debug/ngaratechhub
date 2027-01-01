@@ -69,7 +69,7 @@ export async function sendConfirmedPaymentReceipt(supabaseAdmin: any, payment: V
       import("@/lib/email-templates/send-email"),
       import("@/lib/documents/order-pdf.server"),
     ]);
-    const result = await sendTemplateEmail("payment_receipt", order.customer_email, {
+    const result = await sendTemplateEmail("payment_receipt", savedEmail, {
       templateData: {
         name: order.customer_name,
         orderId: order.id,
@@ -81,7 +81,7 @@ export async function sendConfirmedPaymentReceipt(supabaseAdmin: any, payment: V
         trackingUrl: createShopTrackingUrl(order.id),
         transactionDate: payment.transaction_date,
         phone: order.customer_phone,
-        email: order.customer_email,
+        email: savedEmail,
         items: Array.isArray(order.items) ? order.items : [],
         fulfilmentMethod: order.fulfilment_method,
         deliveryAddress: order.delivery_address,
@@ -111,7 +111,8 @@ export async function sendWalkInPaymentReceipt(supabaseAdmin: any, orderId: stri
     .select("id,customer_name,customer_email,customer_phone,items,amount_kes,discount_kes,payment_method,payment_reference,paid_at,fulfilment_method,delivery_address,delivery_fee_kes")
     .eq("id", orderId).maybeSingle();
   if (error || !order) throw new Error("Could not load the paid counter sale for its receipt.");
-  if (!order.customer_email) return { sent: false, reason: "no_recipient" as const };
+  const savedEmail = order.customer_email?.trim().toLowerCase();
+  if (!savedEmail) return { sent: false, reason: "no_recipient" as const };
 
   const { data: payments, error: paymentError } = await supabaseAdmin.from("mpesa_payments")
     .select("id,order_id,amount_kes,status,mpesa_receipt_number,transaction_date")
@@ -148,7 +149,7 @@ export async function sendWalkInPaymentReceipt(supabaseAdmin: any, orderId: stri
       receiptPdfUrl: createDocumentUrl({ type: "receipt", orderId: order.id, paper: "a4" }),
       trackingUrl: createShopTrackingUrl(order.id),
     },
-    idempotencyKey: `walkin-receipt-email:${order.id}:${order.customer_email.trim().toLowerCase()}`,
+    idempotencyKey: `walkin-receipt-email:${order.id}:${savedEmail}`,
   });
   return { sent: result.sent, reason: result.sent ? undefined : "not_sent" as const };
 }
