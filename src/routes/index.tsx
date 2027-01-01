@@ -80,7 +80,7 @@ function Index() {
             </p>
             <div className="mt-7 grid gap-3 sm:flex sm:flex-wrap">
               <Button asChild size="lg" className="h-12 w-full sm:h-11 sm:w-auto">
-                <Link to="/services">Explore Printing Services <ArrowRight className="ml-1 h-4 w-4" /></Link>
+                <Link to="/services" data-tour="home-services">Explore Printing Services <ArrowRight className="ml-1 h-4 w-4" /></Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="h-12 w-full bg-background/80 sm:h-11 sm:w-auto">
                 <Link to="/shop">Shop Phone Accessories</Link>
