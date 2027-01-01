@@ -64,7 +64,7 @@ function CartPage() {
   }, [items.length]);
 
   return (
-    <section className="container-site min-h-[min(720px,75vh)] pb-28 pt-10 md:pb-16 md:pt-16">
+    <section className="container-site min-h-[min(720px,75vh)] pb-32 pt-7 md:pb-16 md:pt-16">
       <div className="flex flex-col gap-5 border-b pb-6 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="eyebrow">Your order</p>
@@ -90,7 +90,7 @@ function CartPage() {
           </div>
         </div>
       ) : (
-        <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] xl:gap-10 lg:items-start">
+        <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] xl:gap-8 lg:items-start">
           <div className="min-w-0">
             <div className="mb-4 flex items-center justify-between gap-4">
               <div>
@@ -107,7 +107,7 @@ function CartPage() {
             <button type="button" onClick={clearCartWithUndo} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-md py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive motion-reduce:transition-none lg:hidden">Clear cart</button>
           </div>
 
-          <aside className="rounded-2xl border bg-card p-4 shadow-sm sm:p-5 lg:sticky lg:top-24 lg:self-start" aria-label="Order summary">
+          <aside className="rounded-2xl border bg-card p-5 shadow-[0_8px_30px_rgba(0,0,0,0.05)] sm:p-6 lg:sticky lg:top-24 lg:self-start" aria-label="Order summary">
             <h2 className="text-lg font-bold tracking-tight">Order summary</h2>
             <dl className="mt-4 space-y-3 text-sm">
               <div className="flex justify-between gap-3">
@@ -119,10 +119,10 @@ function CartPage() {
                 <dd className="font-medium">Confirmed at checkout</dd>
               </div>
             </dl>
-            <div className="mt-4 rounded-lg bg-surface px-4 py-3">
+            <div className="mt-4 rounded-xl bg-surface px-4 py-4">
               <div className="flex items-center justify-between gap-3">
                 <p className="font-semibold">{pending ? "Estimated total" : "Total before delivery"}</p>
-                <p key={total} className="cart-total-flash whitespace-nowrap text-2xl font-extrabold tracking-tight tabular-nums">{formatKES(total)}</p>
+                <p key={total} className="cart-total-flash whitespace-nowrap text-2xl font-black tracking-tight tabular-nums">{formatKES(total)}</p>
               </div>
               {pending && <p className="mt-1 text-xs text-muted-foreground">Items awaiting price confirmation are excluded. Final total confirmed by our team.</p>}
             </div>
@@ -134,7 +134,7 @@ function CartPage() {
               <MpesaStkCheckout items={items} />
               <div className="mt-4 border-t pt-4"><TrustBadges compact /></div>
             </div></div>
-          {!checkoutVisible && <div className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-lg backdrop-blur sm:hidden">
+          {!checkoutVisible && <div className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl sm:hidden">
             <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
               <div className="min-w-0">
                 <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Items subtotal</p>
