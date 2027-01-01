@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { supabaseAdmin as supabase } from "@/integrations/supabase/client.server";
+import { productSlug } from "@/lib/product-slug";
 
 const SITE_URL = "https://www.ngaratech.co.ke";
 
@@ -13,7 +14,7 @@ export const Route = createFileRoute("/product-sitemap.xml")({
       GET: async () => {
         const { data, error } = await supabase
           .from("products")
-          .select("id,updated_at")
+          .select("id,name,updated_at")
           .eq("active", true)
           .order("updated_at", { ascending: false });
 
@@ -26,10 +27,12 @@ export const Route = createFileRoute("/product-sitemap.xml")({
         }
 
         const entries = (data ?? []).map((product) => {
-          const lastmod = Number.isNaN(Date.parse(product.updated_at))
+          const timestamp = product.updated_at ? Date.parse(product.updated_at) : Number.NaN;
+          const lastmod = Number.isNaN(timestamp)
             ? ""
-            : `<lastmod>${new Date(product.updated_at).toISOString()}</lastmod>`;
-          return `<url><loc>${xmlEscape(`${SITE_URL}/shop/${product.id}`)}</loc>${lastmod}<changefreq>weekly</changefreq></url>`;
+            : `<lastmod>${new Date(timestamp).toISOString()}</lastmod>`;
+          const canonicalPath = `/shop/${productSlug({ id: product.id, name: product.name })}`;
+          return `<url><loc>${xmlEscape(`${SITE_URL}${canonicalPath}`)}</loc>${lastmod}<changefreq>weekly</changefreq></url>`;
         }).join("");
 
         const xml = `<?xml version="1.0" encoding="UTF-8"?>

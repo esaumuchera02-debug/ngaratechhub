@@ -102,7 +102,7 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
     let emailError: string | null = null;
     if (order.customer_email && update) {
       try {
-        await sendTemplateEmail("order_status_update", order.customer_email, {
+        const emailResult = await sendTemplateEmail("order_status_update", order.customer_email, {
           templateData: {
             name: order.customer_name,
             orderId: order.id,
@@ -121,13 +121,25 @@ export const updateShopOrderStatus = createServerFn({ method: "POST" })
           },
           idempotencyKey: `order-status:${order.id}:${data.status}`,
         });
-        emailSent = true;
+        emailSent = emailResult.sent;
+        if (!emailResult.sent) {
+          emailError = emailResult.reason === "recipient_suppressed"
+            ? "Recipient email is suppressed by the mail provider; no email was sent."
+            : "Email is scheduled for later delivery; it has not been sent yet.";
+        }
       } catch (error) {
         emailError = error instanceof Error ? error.message : "Email delivery failed";
         console.error("[EMAIL] Order status update failed", { orderId: order.id, status: data.status, message: emailError });
       }
     }
-    return { updated: true, emailSent, emailError };
+    return {
+      updated: true,
+      emailSent,
+      emailStatus: order.customer_email
+        ? (emailSent ? "sent" : emailError ? "not_sent" : "not_attempted")
+        : "no_recipient",
+      emailError,
+    };
   });
 
 
