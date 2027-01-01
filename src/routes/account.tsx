@@ -543,8 +543,8 @@ function CustomerAccountPage() {
       )}
 
       {!sessionEmail && !loading && (
-        <div className="mx-auto mt-3 grid w-full max-w-7xl items-stretch gap-5 md:mt-8 md:grid-cols-[1.04fr_0.96fr] md:gap-7">
-          <div className="account-login-visual relative flex min-h-[190px] flex-col justify-between overflow-hidden rounded-[1.5rem] border border-black/10 bg-black p-5 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)] md:min-h-[680px] md:rounded-[2rem] md:p-8 lg:p-10">
+        <div className="mx-auto mt-2 grid w-full max-w-7xl items-stretch gap-3 md:mt-8 md:grid-cols-[1.04fr_0.96fr] md:gap-7">
+          <div className="account-login-visual relative hidden min-h-[680px] flex-col justify-between overflow-hidden rounded-[2rem] border border-black/10 bg-black p-8 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)] md:flex lg:p-10">
             <img
               src="/images/ngara-welcome-photo.jpg"
               alt="Creative workspace with professional design and print materials"
@@ -567,14 +567,13 @@ function CustomerAccountPage() {
               </div>
             </div>
           </div>
-          <div className="account-login-card min-w-0 overflow-hidden rounded-[2rem] border border-black/5 bg-[#F7F9FB] text-[#101820] shadow-[0_24px_80px_-32px_rgba(15,23,42,0.18)] dark:bg-card dark:text-foreground">
-            <div className="flex flex-col px-5 pb-6 pt-6 sm:px-10 sm:pb-8 sm:pt-8">
-              <div className="mb-5 flex items-center justify-between">
+          <div className="account-login-card min-w-0 overflow-hidden rounded-2xl border border-border/70 bg-card text-foreground shadow-sm md:rounded-[2rem] md:shadow-[0_24px_80px_-32px_rgba(15,23,42,0.18)]">
+            <div className="flex flex-col px-5 pb-6 pt-5 sm:px-10 sm:pb-8 sm:pt-8">
+              <div className="mb-4 flex items-center">
                 <Link to="/" aria-label="Ngara Tech Hub home" className="inline-flex items-center gap-3">
-                  <img src="/icon-512.png" alt="" className="h-11 w-11 rounded-xl object-cover" />
+                  <img src="/icon-512.png" alt="" className="h-9 w-9 rounded-xl object-cover" />
                   <span className="text-sm font-extrabold tracking-tight">NGARA TECH HUB</span>
                 </Link>
-                <span className="rounded-full bg-primary/10 px-3 py-1.5 text-[11px] font-bold text-primary">ACCOUNT PORTAL</span>
               </div>
               <div className="mx-auto mb-5 max-w-md text-center">
                 <div className="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-xl bg-primary/10 text-primary">
@@ -612,13 +611,13 @@ function CustomerAccountPage() {
                       <label className="relative block">
                         <span className="sr-only">Confirm password</span>
                         <ShieldCheck className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-                        <input type={showPassword ? "text" : "password"} required minLength={8} autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Confirm password" className="h-12 w-full rounded-xl border border-border bg-muted/50 pl-12 pr-5 text-sm outline-none transition focus:border-primary/50 focus:bg-background focus:ring-4 focus:ring-primary/10" />
+                        <input type={showPassword ? "text" : "password"} required minLength={8} autoComplete="new-password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} placeholder="Confirm password" className="h-13 w-full rounded-xl border border-input bg-background pl-12 pr-12 text-sm text-foreground shadow-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/10" />
                       </label>
                     )}
                   </>
                 )}
                 {authMode === "otp" && otpSent && (
-                  <input id="account-otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit email code" className="h-14 w-full rounded-full border border-transparent bg-white px-5 text-center text-sm tracking-[0.3em] text-[#20262D] shadow-[0_5px_18px_rgba(16,24,40,0.06)] outline-none focus:border-[#4AB1EC] focus:ring-4 focus:ring-[#4AB1EC]/20" />
+                  <input id="account-otp" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))} placeholder="6-digit email code" className="h-13 w-full rounded-xl border border-input bg-background px-5 text-center text-sm tracking-[0.3em] text-foreground shadow-sm outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/10" />
                 )}
                 {verificationPending && authMode === "password" && (
                   <div className="mx-auto mt-5 max-w-md rounded-xl border border-primary/20 bg-primary/5 p-4 text-center">
@@ -640,15 +639,15 @@ function CustomerAccountPage() {
               </form>
               {authMode === "password" && (
                 <div className="order-1 mx-auto mt-0 w-full max-w-md">
-                  <div className="relative my-5 flex items-center">
-                    <div className="flex-1 border-t border-border" />
-                    <span className="px-3 text-xs font-medium text-muted-foreground">OR CONTINUE WITH</span>
-                    <div className="flex-1 border-t border-border" />
-                  </div>
-                  <button type="button" onClick={() => void handleGoogleSignIn()} disabled={sending} className="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-xl px-3 text-sm font-medium shadow-sm transition hover:opacity-90 disabled:opacity-60" style={{ backgroundColor: "#F2F2F2", color: "#1F1F1F" }}>
+                  <button type="button" onClick={() => void handleGoogleSignIn()} disabled={sending} className="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-input bg-background px-3 text-sm font-semibold text-foreground shadow-sm transition hover:bg-muted disabled:opacity-60">
                     <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="h-[18px] w-[18px]"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
                     Continue with Google
                   </button>
+                  <div className="relative mt-5 flex items-center">
+                    <div className="flex-1 border-t border-border" />
+                    <span className="px-3 text-[11px] font-semibold tracking-wide text-muted-foreground">OR USE EMAIL</span>
+                    <div className="flex-1 border-t border-border" />
+                  </div>
                 </div>
               )}
               {authMode === "password" && (
