@@ -33,12 +33,12 @@ export function CartRecommendations() {
   });
   if (!data.length) return null;
   return <section className="mt-6 rounded-xl border bg-card p-4" aria-labelledby={headingId}>
-    <h2 id={headingId} className="font-bold">Complete your order</h2>
+    <h2 id={headingId} className="font-bold">Complete the look</h2>
     <p className="mt-1 text-xs text-muted-foreground">{remainingForFreeDelivery > 0 ? `Add relevant accessories to your order — you're ${formatKES(remainingForFreeDelivery)} away from free Nairobi delivery.` : "Your order qualifies for free Nairobi delivery. These accessories may complete your setup."}</p>
-    <div className="mt-3 grid grid-cols-2 gap-3">
+    <div className="mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2">
       {data.map((item) => {
         const needsOptions = Boolean(item.compatible_models?.length || item.available_colours?.length);
-        return <article key={item.id} className="min-w-0 rounded-lg border p-2">
+        return <article key={item.id} className="w-[min(42vw,10rem)] shrink-0 snap-start rounded-xl border bg-background p-2 sm:w-40">
           <Link to="/shop/$productId" params={{ productId: productSlug({ id: item.id, name: item.name }) }}>
             <div className="aspect-square overflow-hidden rounded-md bg-surface">{item.image_url ? <img src={item.image_url} alt={item.name} loading="lazy" className="h-full w-full object-contain" /> : null}</div>
             <p className="mt-2 line-clamp-2 text-xs font-semibold">{item.name}</p>
