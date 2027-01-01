@@ -3,7 +3,6 @@ import { forwardSupabaseAuth } from "@/lib/supabase-auth-client-middleware";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { normalizeKenyanPhone } from "@/lib/mpesa";
 import { z } from "zod";
-import { createShopTrackingUrl } from "@/lib/order-tracking";
 import { createHash } from "node:crypto";
 
 const walkInInput = z.object({
@@ -54,7 +53,10 @@ export const createWalkInSale = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => walkInInput.parse(input))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const [{ supabaseAdmin }, { sendWalkInPaymentReceipt }] = await Promise.all([
+      import("@/integrations/supabase/client.server"),
+      import("@/lib/payment-confirmation.server"),
+    ]);
     const phone = data.issueInvoice ? (data.phone ? normalizeKenyanPhone(data.phone) : "") : (data.paymentMethod === "mpesa" || data.paymentMethod === "split") ? normalizeKenyanPhone(data.phone!) : (data.phone ? normalizeKenyanPhone(data.phone) : "");
     let snapshot: Array<{ product_id?: string; name: string; unit_price_kes: number; quantity: number; sale_type?: string }>;
     let subtotalKes: number;
@@ -110,10 +112,10 @@ export const createWalkInSale = createServerFn({ method: "POST" })
     const { data: order, error: orderError } = await supabaseAdmin.from("orders").insert({
       customer_name: data.customerName?.trim() || "Walk-in Customer",
       customer_email: data.billingEmail?.trim().toLowerCase() || null, customer_phone: phone || null, items: snapshot, amount_kes: amountKes,
-      status: paidImmediately ? "paid" : "pending_payment",
-      paid_at: paidImmediately ? new Date().toISOString() : null,
-      payment_method: data.issueInvoice ? null : data.paymentMethod,
-      payment_reference: !data.issueInvoice && data.paymentMethod === "direct_till" ? data.tillReference!.toUpperCase() : null,
+      status: "pending_payment",
+      paid_at: null,
+      payment_method: paidImmediately || data.issueInvoice ? null : data.paymentMethod,
+      payment_reference: null,
       company_name: data.companyName?.trim() || null,
       kra_pin: data.kraPin?.trim().toUpperCase() || null,
       billing_contact_person: data.contactPerson?.trim() || null,
@@ -137,7 +139,23 @@ export const createWalkInSale = createServerFn({ method: "POST" })
     }
 
     if (paidImmediately) {
-      return { orderId: order.id, amountKes, subtotalKes, discountKes: data.discountKes, paymentMethod: data.paymentMethod, status: "paid" as const };
+      const { data: recorded, error: recordError } = await (supabaseAdmin as any).rpc("record_walk_in_manual_payment", {
+        p_order_id: order.id,
+        p_payment_method: data.paymentMethod,
+        p_payment_reference: data.paymentMethod === "direct_till" ? data.tillReference!.trim().toUpperCase() : null,
+      });
+      if (recordError || recorded !== true) {
+        console.error("[COUNTER] Manual payment confirmation failed", { orderId: order.id, message: recordError?.message ?? "Confirmation was not applied" });
+        throw new Error("The sale was created, but payment could not be confirmed. Refresh the counter before taking another payment.");
+      }
+      let receiptEmailSent = false;
+      try {
+        const receipt = await sendWalkInPaymentReceipt(supabaseAdmin, order.id);
+        receiptEmailSent = receipt.sent;
+      } catch (receiptError) {
+        console.error("[EMAIL] Walk-in payment receipt failed", { orderId: order.id, message: receiptError instanceof Error ? receiptError.message : "Unknown error" });
+      }
+      return { orderId: order.id, amountKes, subtotalKes, discountKes: data.discountKes, paymentMethod: data.paymentMethod, status: "paid" as const, receiptEmailSent };
     }
 
     const { data: payment, error: paymentError } = await supabaseAdmin.from("mpesa_payments").insert({
@@ -209,11 +227,39 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
     let payment = payments?.[0] ?? null;
     let orderForResponse = order;
 
+    // A callback may have saved the verified payment row but failed before the order
+    // transition. Re-run the shared idempotent handler on the next counter refresh.
+    if (order.status === "pending_payment" && payment?.status === "success") {
+      try {
+        const { confirmVerifiedMpesaPayment, sendConfirmedPaymentReceipt } = await import("@/lib/payment-confirmation.server");
+        const { data: confirmed, error: confirmationError } = await confirmVerifiedMpesaPayment(supabaseAdmin, {
+          p_order_id: order.id,
+          p_payment_id: payment.id,
+          p_receipt: payment.mpesa_receipt_number,
+          p_transaction_date: payment.transaction_date,
+          p_result_code: 0,
+          p_result_description: "Previously verified counter payment reconciled during status check",
+        });
+        if (confirmationError || confirmed !== true) throw new Error("Could not reconcile the verified counter payment.");
+        await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
+        const refreshed = await supabaseAdmin.from("orders")
+          .select("id,customer_name,customer_email,customer_phone,items,amount_kes,discount_kes,status,created_at,paid_at,payment_method,payment_reference,company_name,kra_pin,billing_contact_person,billing_email,billing_address")
+          .eq("id", order.id).maybeSingle();
+        if (refreshed.error || !refreshed.data) throw new Error("Could not reload the reconciled counter sale.");
+        orderForResponse = refreshed.data;
+      } catch (reconcileError) {
+        console.warn("[ADMIN] Could not reconcile verified counter payment", reconcileError instanceof Error ? reconcileError.message : "Unknown error");
+      }
+    }
+
     // Counter STK sales use the same provider-verified recovery path as online checkout.
     // This repairs a missed callback without asking staff to mark an unverified payment paid.
     if (order.status === "pending_payment" && payment && ["initiated", "pending"].includes(payment.status) && payment.checkout_request_id) {
       try {
-        const { queryDarajaStkPayment } = await import("@/lib/mpesa.server");
+        const [{ queryDarajaStkPayment }, { confirmVerifiedMpesaPayment, sendConfirmedPaymentReceipt }] = await Promise.all([
+          import("@/lib/mpesa.server"),
+          import("@/lib/payment-confirmation.server"),
+        ]);
         const result = await queryDarajaStkPayment(payment.checkout_request_id);
         // Daraja uses this HTTP error while the customer is still entering their PIN.
         // It is explicitly non-terminal: keep the payment/order pending and let the counter poll.
@@ -225,19 +271,16 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
           // still be entering their PIN, and a later callback/query can confirm payment.
           // Keep the order and payment pending so the counter continues polling safely.
         } else if (result.ResponseCode === "0" && matchesRequest && Number.isFinite(resultCode) && resultCode === 0) {
-          const { data: splitAllocation, error: allocationError } = await (supabaseAdmin as any).from("walk_in_payment_allocations")
-            .select("id").eq("order_id", order.id).eq("payment_method", "mpesa").maybeSingle();
-          if (allocationError) throw new Error("Could not inspect split payment allocations.");
-          const { data: confirmed, error: confirmationError } = await (supabaseAdmin as any).rpc(
-            splitAllocation ? "confirm_walk_in_split_payment" : "confirm_mpesa_order_payment", {
-              p_order_id: order.id,
-              p_payment_id: payment.id,
-              p_receipt: payment.mpesa_receipt_number,
-              p_transaction_date: payment.transaction_date,
-              p_result_code: 0,
-              p_result_description: result.ResultDesc ?? "Safaricom STK Query confirmed payment",
-            });
+          const { data: confirmed, error: confirmationError } = await confirmVerifiedMpesaPayment(supabaseAdmin, {
+            p_order_id: order.id,
+            p_payment_id: payment.id,
+            p_receipt: payment.mpesa_receipt_number,
+            p_transaction_date: payment.transaction_date,
+            p_result_code: 0,
+            p_result_description: result.ResultDesc ?? "Safaricom STK Query confirmed payment",
+          });
           if (confirmationError || confirmed !== true) throw new Error("Could not reconcile the confirmed counter payment.");
+          await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
           const refreshed = await supabaseAdmin.from("orders")
             .select("id,customer_name,customer_email,customer_phone,items,amount_kes,discount_kes,status,created_at,paid_at,payment_method,payment_reference,company_name,kra_pin,billing_contact_person,billing_email,billing_address")
             .eq("id", order.id).maybeSingle();
@@ -279,6 +322,14 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
         console.warn("[ADMIN] Walk-in STK status query did not confirm payment", error instanceof Error ? error.message : "Unknown error");
       }
     }
+    if (payment?.status === "success" && ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"].includes(orderForResponse.status)) {
+      try {
+        const { sendConfirmedPaymentReceipt } = await import("@/lib/payment-confirmation.server");
+        await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
+      } catch (receiptError) {
+        console.warn("[ADMIN] Counter payment receipt retry failed", receiptError instanceof Error ? receiptError.message : "Unknown error");
+      }
+    }
     const paid = orderForResponse.status === "paid" || ["processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"].includes(orderForResponse.status);
     const { createDocumentUrl } = await import("@/lib/documents/order-pdf.server");
     const receiptClaims = { type: "receipt" as const, orderId: orderForResponse.id, ...(payment?.status === "success" ? { paymentId: payment.id } : {}) };
@@ -302,7 +353,10 @@ export const recordWalkInInvoicePayment = createServerFn({ method: "POST" })
   }).parse(input))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const [{ supabaseAdmin }, { sendWalkInPaymentReceipt }] = await Promise.all([
+      import("@/integrations/supabase/client.server"),
+      import("@/lib/payment-confirmation.server"),
+    ]);
     const { data: order, error: loadError } = await supabaseAdmin.from("orders")
       .select("id,status,payment_method,items")
       .eq("id", data.orderId).maybeSingle();
@@ -312,15 +366,20 @@ export const recordWalkInInvoicePayment = createServerFn({ method: "POST" })
     }
     const isWalkIn = Array.isArray(order.items) && order.items.some((item: any) => String(item?.sale_type ?? "").startsWith("walk_in"));
     if (!isWalkIn) throw new Error("Only walk-in invoice orders can be marked paid here.");
-    const { data: updatedOrder, error } = await supabaseAdmin.from("orders").update({
-      status: "paid",
-      paid_at: new Date().toISOString(),
-      payment_method: data.paymentMethod,
-      payment_reference: data.paymentMethod === "direct_till" ? data.tillReference!.trim().toUpperCase() : null,
-    }).eq("id", data.orderId).eq("status", "pending_payment").is("payment_method", null)
-      .select("id").maybeSingle();
-    if (error || !updatedOrder) throw new Error("Could not record invoice payment. Refresh and check the order status.");
-    return { updated: true };
+    const { data: recorded, error } = await supabaseAdmin.rpc("record_walk_in_manual_payment", {
+      p_order_id: data.orderId,
+      p_payment_method: data.paymentMethod,
+      p_payment_reference: data.paymentMethod === "direct_till" ? data.tillReference!.trim().toUpperCase() : null,
+    });
+    if (error || recorded !== true) throw new Error("Could not record invoice payment. Refresh and check the order status.");
+    let receiptEmailSent = false;
+    try {
+      const receipt = await sendWalkInPaymentReceipt(supabaseAdmin, data.orderId);
+      receiptEmailSent = receipt.sent;
+    } catch (receiptError) {
+      console.error("[EMAIL] Walk-in invoice payment receipt failed", { orderId: data.orderId, message: receiptError instanceof Error ? receiptError.message : "Unknown error" });
+    }
+    return { updated: true, receiptEmailSent };
   });
 
 
@@ -346,32 +405,8 @@ export const emailWalkInReceipt = createServerFn({ method: "POST" })
     if (!savedEmail || !z.string().email().safeParse(savedEmail).success) {
       throw new Error("No customer email was saved on this sale. Use the printed receipt instead.");
     }
-    const { data: payments } = await supabaseAdmin.from("mpesa_payments")
-      .select("id,status,mpesa_receipt_number,transaction_date")
-      .eq("order_id", order.id).order("created_at", { ascending: false }).limit(1);
-    const payment = payments?.[0] ?? null;
-    const receiptNumber = payment?.mpesa_receipt_number || order.payment_reference || (order.payment_method === "cash" ? "CASH" : "COUNTER");
-    const { createDocumentUrl } = await import("@/lib/documents/order-pdf.server");
-    const receiptPdfUrl = createDocumentUrl({ type: "receipt", orderId: order.id, ...(payment?.status === "success" ? { paymentId: payment.id } : {}), paper: "a4" });
-    const { sendTemplateEmail } = await import("@/lib/email-templates/send-email");
-    const result = await sendTemplateEmail("payment_receipt", savedEmail, {
-      templateData: {
-        name: order.customer_name || "Walk-in Customer",
-        orderId: order.id,
-        amountKes: Number(order.amount_kes),
-        receiptNumber,
-        paymentMethod: order.payment_method || 'cash',
-        transactionDate: payment?.transaction_date || order.paid_at,
-        phone: order.customer_phone,
-        email: savedEmail,
-        items: order.items,
-        fulfilmentMethod: "pickup",
-        discountKes: Number(order.discount_kes || 0),
-        receiptPdfUrl,
-        trackingUrl: createShopTrackingUrl(order.id),
-      },
-      idempotencyKey: `walkin-receipt-email:${order.id}:${savedEmail}`,
-    });
+    const { sendWalkInPaymentReceipt } = await import("@/lib/payment-confirmation.server");
+    const result = await sendWalkInPaymentReceipt(supabaseAdmin, order.id);
     if (!result.sent) throw new Error("The receipt email could not be sent. Please try again.");
     return { sent: true, email: savedEmail };
   });
