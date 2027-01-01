@@ -8,6 +8,7 @@ import { SERVICE_DETAILS, quoteOrder, type OrderState } from "@/lib/service-deta
 import { bulkEstimate, type BulkJob } from "@/lib/bulk-calculator";
 import { calculateDeliveryFee, getDeliveryArea, qualifiesForFreeNairobiDelivery, MATATU_PARCEL_DELIVERY_FEE_KES } from "@/lib/delivery-rates";
 import { createShopTrackingUrl } from "@/lib/order-tracking";
+import { getAvailableProductColours } from "@/lib/product-variants";
 
 const bulkJobSchema = z.object({ documents: z.array(z.object({ pages: z.number().int().min(1).max(100000), copies: z.number().int().min(1).max(10000) })).min(1).max(100), colour: z.enum(["bw", "colour"]), paper: z.enum(["white80", "cream80", "white100", "glossy150"]), binding: z.enum(["none", "tape", "thread", "spiral"]), sides: z.enum(["single", "double"]) });
 const printOrderSchema = z.object({ serviceKey: z.string().trim().min(1).max(80), bulkJob: bulkJobSchema.optional(), attachments: z.array(z.object({ path: z.string().min(1).max(500), name: z.string().trim().min(1).max(180), size: z.number().int().positive().max(50 * 1024 * 1024), type: z.string().max(120) })).max(5).optional(), uploadFolder: z.string().uuid().optional(), uploadToken: z.string().min(40).max(200).optional(), state: z.object({ selected: z.record(z.string(), z.string().max(120)).default({}), quantity: z.number().int().min(1).max(100000), turnaround: z.enum(["rush", "express", "standard"]).optional(), zone: z.string().max(40).optional(), date: z.string().max(10).optional(), deliveryTown: z.string().max(100).optional(), deliveryCourier: z.string().max(120).optional(), deliveryMethod: z.enum(["doorstep_rider", "matatu_parcel"]).optional(), parcelDestination: z.string().max(100).optional(), parcelService: z.string().max(120).optional(), artwork: z.enum(["ready", "later", "design"]).optional(), fileName: z.string().max(255).optional(), binding: z.string().max(100).optional(), boundCopies: z.number().int().min(1).max(10000).optional(), notes: z.string().max(500).optional(), size: z.string().max(80).optional(), laminate: z.boolean().optional(), laminatedSheets: z.number().int().min(1).max(100000).optional(), documents: z.array(z.object({ pages: z.number().int().min(1).max(100000), copies: z.number().int().min(1).max(10000) })).max(100).optional() }) });
@@ -414,9 +415,9 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
     const printItems = data.items.filter((item) => !!item.printOrder);
     const productItems = data.items.filter((item) => !item.printOrder);
     const ids = [...new Set(productItems.map((item) => item.id))];
-    let products: Array<{ id: string; name: string; category: string | null; price: number | null; in_stock: boolean; active: boolean; compatible_models: unknown; available_colours: unknown }> = [];
+    let products: Array<{ id: string; name: string; category: string | null; price: number | null; in_stock: boolean; active: boolean; compatible_models: unknown; available_colours: unknown; model_colours: unknown }> = [];
     if (ids.length) {
-      const { data: verifiedProducts, error: productsError } = await supabaseAdmin.from("products").select("id,name,category,price,in_stock,active,compatible_models,available_colours").in("id", ids);
+      const { data: verifiedProducts, error: productsError } = await supabaseAdmin.from("products").select("id,name,category,price,in_stock,active,compatible_models,available_colours,model_colours").in("id", ids);
       if (productsError) throw new Error("We couldn't verify the cart. Please try again.");
       if (!verifiedProducts || verifiedProducts.length !== ids.length || verifiedProducts.some((product) => !product.active || !product.in_stock || product.price == null || Number(product.price) <= 0)) throw new Error("One or more products are unavailable or need a confirmed price. Please refresh your cart.");
       products = verifiedProducts;
@@ -506,7 +507,7 @@ export const initiateMpesaCheckout = createServerFn({ method: "POST" })
       const product = byId.get(item.id);
       if (!product) throw new Error("A cart item could not be verified.");
       const compatibleModels = Array.isArray(product.compatible_models) ? product.compatible_models : [];
-      const availableColours = Array.isArray(product.available_colours) ? product.available_colours : [];
+      const availableColours = getAvailableProductColours(product.available_colours, product.model_colours, item.phoneModel);
       const requiresModel = /case|cover|screen protector|screen glass|tempered glass|screen guard/i.test(`${product.name} ${product.category}`);
       if ((compatibleModels.length > 0 || requiresModel) && !item.phoneModel) throw new Error(`Select a phone model for ${product.name}.`);
       if (compatibleModels.length > 0 && !compatibleModels.includes(item.phoneModel)) throw new Error(`The selected phone model is not available for ${product.name}. Please refresh the shop and try again.`);
