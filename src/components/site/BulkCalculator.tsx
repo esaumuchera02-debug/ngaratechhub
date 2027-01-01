@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Check, Copy, FileUp, LoaderCircle, MessageCircle, RotateCcw, ShoppingCart, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy, FileUp, LoaderCircle, MessageCircle, ShoppingCart, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { bulkEstimate, bulkPageCount, bulkQuote, type BulkJob } from "@/lib/bulk-calculator";
@@ -60,7 +60,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
     if (!estimate || !estimate.bindingAllowed || pageCount === null || uploading) return;
     if (!files.length) {
       setFileError("Please attach at least one document before online checkout. WhatsApp ordering does not require an upload.");
-      document.getElementById("bulk-artwork-upload")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      setStep(0);
       return;
     }
     const sideLabel = sides === 1 ? "Single-sided" : "Double-sided";
@@ -207,7 +207,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         {copyError && <p role="alert" className="text-sm text-destructive">{copyError}</p>}</div><aside className="hidden min-w-0 space-y-4 lg:sticky lg:top-24 lg:block"><div className="rounded-2xl border border-border bg-card p-5 shadow-sm"><p className="text-xs font-semibold uppercase tracking-wider text-brand">Order summary</p><dl className="mt-4 space-y-3 text-sm"><div className="flex justify-between gap-3"><dt className="text-muted-foreground">Documents</dt><dd className="font-semibold">{job.documents.length}</dd></div><div className="flex justify-between gap-3"><dt className="text-muted-foreground">Printed sides</dt><dd className="font-semibold">{pageCount?.toLocaleString("en-KE") ?? "—"}</dd></div><div className="flex justify-between gap-3"><dt className="text-muted-foreground">Colour</dt><dd className="font-semibold">{job.colour === "bw" ? "Black & white" : "Full colour"}</dd></div><div className="flex justify-between gap-3"><dt className="text-muted-foreground">Paper</dt><dd className="font-semibold">{rates.papers[job.paper].name}</dd></div><div className="flex justify-between gap-3"><dt className="text-muted-foreground">Binding</dt><dd className="font-semibold">{rates.bindings[job.binding].name}</dd></div></dl><p className="mt-4 rounded-xl bg-muted/60 p-3 text-xs leading-5 text-muted-foreground">Choose single-sided or double-sided below to add this job to your Ngara Tech Hub cart.</p></div></aside></div>}
       <div className="flex flex-wrap justify-between gap-3 border-t border-border pt-5">
         {step > 0 ? <Button variant="outline" onClick={() => go(step - 1)}><ArrowLeft className="h-4 w-4" />Back</Button> : <span />}
-        <Button variant="default" className="h-auto min-h-12 whitespace-normal" disabled={!result} onClick={() => go(step + 1)}>{["Choose print options", "See my price"][step]}<ArrowRight className="h-4 w-4" /></Button>
+        <div className="flex items-center gap-3">{step === 2 && <button type="button" className="text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" onClick={() => { setJob(initialJob); setFiles([]); setPageCounts([]); setManualPageCount(""); setActiveDocument(0); setFileError(""); setStep(0); setReached(0); setCopied(null); }}>Start over</button>}<Button variant="default" className="h-auto min-h-12 whitespace-normal" disabled={!result || step === 2} onClick={() => go(step + 1)}>{["Choose print options", "See my price"][step]}<ArrowRight className="h-4 w-4" /></Button></div>
       </div>
     </div>
     <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card/95 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl md:hidden" role="region" aria-label="Bulk print progress and next step">
