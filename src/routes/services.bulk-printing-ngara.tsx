@@ -74,13 +74,14 @@ function BulkPrintingPage() {
           <h2 className="display mt-3 max-w-3xl text-3xl md:text-4xl">Clear starting rates for larger print jobs.</h2>
           <p className="mt-4 max-w-3xl text-muted-foreground">For bulk jobs of 200 pages or more, choose black &amp; white for everyday notes and office documents, or full colour for charts, presentations and materials where colour matters. Bulk photocopying is available at the same per-page rates.</p>
           <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-            <div className="grid grid-cols-3 gap-2 border-b bg-muted/60 px-4 py-4 text-xs font-bold uppercase tracking-wide sm:px-6 sm:text-sm"><span>Printed sides</span><span>B&amp;W single</span><span>B&amp;W double</span></div>
-            {[[ "200–499", "KSh 4", "KSh 3.50" ],[ "500–999", "KSh 3.50", "KSh 3" ],[ "1,000–2,499", "KSh 3", "KSh 2.50" ],[ "2,500+", "KSh 2.50", "KSh 2.50" ]].map(([qty, single, double]) => <div key={qty} className="grid grid-cols-3 gap-2 border-b border-border/70 px-4 py-4 text-sm transition-colors last:border-0 hover:bg-surface sm:px-6"><span className="font-medium">{qty}</span><span>{single}</span><span>{double}</span></div>)}
-          </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-lg border bg-card p-4"><p className="font-semibold">Colour single-sided</p><p className="mt-1 text-xl font-extrabold">From KSh 6</p><p className="text-xs text-muted-foreground">KSh 10 (200–499), KSh 8 (500–999), KSh 6 (1,000+)</p></div>
-            <div className="rounded-lg border bg-card p-4"><p className="font-semibold">Colour double-sided</p><p className="mt-1 text-xl font-extrabold">From KSh 5.50</p><p className="text-xs text-muted-foreground">KSh 9 (200–499), KSh 7 (500–999), KSh 5.50 (1,000+)</p></div>
-          </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[640px] text-left text-sm">
+                <thead className="bg-muted/60 text-[11px] font-bold uppercase tracking-wide"><tr><th className="px-4 py-3">Printed sides</th><th className="px-4 py-3">B&amp;W single</th><th className="px-4 py-3">B&amp;W double</th><th className="px-4 py-3">Colour single</th><th className="px-4 py-3">Colour double</th></tr></thead>
+                <tbody>
+                  {[[ "200–499", "KSh 4", "KSh 3.50", "KSh 10", "KSh 9" ],[ "500–999", "KSh 3.50", "KSh 3", "KSh 8", "KSh 7" ],[ "1,000–2,499", "KSh 3", "KSh 2.50", "KSh 6", "KSh 5.50" ],[ "2,500+", "KSh 2.50", "KSh 2", "KSh 6", "KSh 5.50" ]].map(([qty, bwSingle, bwDouble, colourSingle, colourDouble]) => <tr key={qty} className="border-t border-border/70 transition-colors hover:bg-surface"><th scope="row" className="px-4 py-3 font-medium">{qty}</th><td className="px-4 py-3">{bwSingle}</td><td className="px-4 py-3">{bwDouble}</td><td className="px-4 py-3">{colourSingle}</td><td className="px-4 py-3">{colourDouble}</td></tr>)}
+                </tbody>
+              </table>
+            </div>
           <p className="mt-4 text-xs text-muted-foreground">Minimum bulk order: 200 printed sides. Rates are per printed side on standard A4 white 80gsm paper. A3, upgraded paper, heavy-coverage colour, binding, lamination and delivery are quoted separately. Double-sided means two printed sides per sheet.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <Button asChild size="lg"><a href={waLink("Hello, I'd like a quote for bulk printing. My job is 200 pages or more. Please confirm the price and turnaround.")} target="_blank" rel="noreferrer"><WhatsAppIcon className="h-4 w-4" /> Get a bulk quote</a></Button>
