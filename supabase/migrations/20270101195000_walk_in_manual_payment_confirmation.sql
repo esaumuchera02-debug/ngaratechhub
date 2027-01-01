@@ -37,7 +37,7 @@ begin
     select 1
     from jsonb_array_elements(
       case when jsonb_typeof(v_order.items) = 'array' then v_order.items else '[]'::jsonb end
-    ) as item
+    ) as entries(item)
     where coalesce(item->>'sale_type', '') like 'walk_in%'
   ) then
     return false;
