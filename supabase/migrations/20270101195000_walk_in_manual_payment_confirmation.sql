@@ -44,7 +44,7 @@ begin
   end if;
 
   -- Repeated requests with the same payment details are safe and idempotent.
-  if v_order.status in ('paid', 'processing', 'ready_for_collection', 'completed') then
+  if v_order.status in ('paid', 'processing', 'ready_for_collection', 'ready_for_dispatch', 'shipped', 'delivered', 'completed') then
     return v_order.payment_method = p_payment_method
       and v_order.payment_reference is not distinct from v_reference;
   end if;
