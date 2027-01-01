@@ -228,6 +228,31 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
     let payment = payments?.[0] ?? null;
     let orderForResponse = order;
 
+    // A callback may have saved the verified payment row but failed before the order
+    // transition. Re-run the shared idempotent handler on the next counter refresh.
+    if (order.status === "pending_payment" && payment?.status === "success") {
+      try {
+        const { confirmVerifiedMpesaPayment, sendConfirmedPaymentReceipt } = await import("@/lib/payment-confirmation.server");
+        const { data: confirmed, error: confirmationError } = await confirmVerifiedMpesaPayment(supabaseAdmin, {
+          p_order_id: order.id,
+          p_payment_id: payment.id,
+          p_receipt: payment.mpesa_receipt_number,
+          p_transaction_date: payment.transaction_date,
+          p_result_code: 0,
+          p_result_description: "Previously verified counter payment reconciled during status check",
+        });
+        if (confirmationError || confirmed !== true) throw new Error("Could not reconcile the verified counter payment.");
+        await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
+        const refreshed = await supabaseAdmin.from("orders")
+          .select("id,customer_name,customer_email,customer_phone,items,amount_kes,discount_kes,status,created_at,paid_at,payment_method,payment_reference,company_name,kra_pin,billing_contact_person,billing_email,billing_address")
+          .eq("id", order.id).maybeSingle();
+        if (refreshed.error || !refreshed.data) throw new Error("Could not reload the reconciled counter sale.");
+        orderForResponse = refreshed.data;
+      } catch (reconcileError) {
+        console.warn("[ADMIN] Could not reconcile verified counter payment", reconcileError instanceof Error ? reconcileError.message : "Unknown error");
+      }
+    }
+
     // Counter STK sales use the same provider-verified recovery path as online checkout.
     // This repairs a missed callback without asking staff to mark an unverified payment paid.
     if (order.status === "pending_payment" && payment && ["initiated", "pending"].includes(payment.status) && payment.checkout_request_id) {
