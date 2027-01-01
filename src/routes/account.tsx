@@ -591,7 +591,7 @@ function CustomerAccountPage() {
                   <label className="relative block">
                     <span className="sr-only">Full name</span>
                     <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground"><Package className="h-[18px] w-[18px]" /></span>
-                    <input type="text" required autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Full name" className="h-14 w-full rounded-full border border-transparent bg-white pl-12 pr-5 text-sm text-[#20262D] shadow-[0_5px_18px_rgba(16,24,40,0.06)] outline-none transition placeholder:text-[#69727C] focus:border-[#4AB1EC] focus:bg-white focus:ring-4 focus:ring-[#4AB1EC]/20" />
+                    <input type="text" required autoComplete="name" value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Full name" className="h-13 w-full rounded-xl border border-input bg-background pl-12 pr-5 text-sm text-foreground shadow-sm outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/10" />
                   </label>
                 )}
                 <label className="relative block">
@@ -604,7 +604,7 @@ function CustomerAccountPage() {
                     <label className="relative block">
                       <span className="sr-only">Password</span>
                       <ShieldCheck className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
-                      <input id="account-password" type={showPassword ? "text" : "password"} required minLength={8} autoComplete={authMode === "signup" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Password (at least 8 characters)" className="h-14 w-full rounded-full border border-transparent bg-white pl-12 pr-12 text-sm text-[#20262D] shadow-[0_5px_18px_rgba(16,24,40,0.06)] outline-none transition placeholder:text-[#69727C] focus:border-[#4AB1EC] focus:bg-white focus:ring-4 focus:ring-[#4AB1EC]/20" />
+                      <input id="account-password" type={showPassword ? "text" : "password"} required minLength={8} autoComplete={authMode === "signup" ? "new-password" : "current-password"} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Password (at least 8 characters)" className="h-13 w-full rounded-xl border border-input bg-background pl-12 pr-12 text-sm text-foreground shadow-sm outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/10" />
                       <button type="button" aria-label={showPassword ? "Hide password" : "Show password"} onClick={() => setShowPassword(!showPassword)} className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">{showPassword ? <EyeOff size={19} /> : <Eye size={19} />}</button>
                     </label>
                     {authMode === "signup" && (
@@ -631,7 +631,7 @@ function CustomerAccountPage() {
                     <button type="button" onClick={() => setAuthMode("forgot")} className="text-xs font-bold text-[#168AC5] hover:underline">Forgot password?</button>
                   </div>
                 )}
-                <button type="submit" disabled={sending} className="inline-flex h-14 w-full items-center justify-center gap-2 rounded-full bg-[#4AB1EC] px-6 text-sm font-extrabold text-black shadow-[0_10px_22px_rgba(74,177,236,0.24)] transition hover:-translate-y-0.5 hover:bg-[#35A5E4] hover:shadow-md disabled:translate-y-0 disabled:opacity-60">
+                <button type="submit" disabled={sending} className="inline-flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 text-sm font-extrabold text-primary-foreground shadow-sm transition hover:opacity-90 disabled:opacity-60">
                   {sending ? "Please wait…" : authMode === "signup" ? "Create Account" : authMode === "forgot" ? "Send Reset Link" : authMode === "otp" ? (otpSent ? "Verify Code & Sign In" : "Send One-Time Code") : authMode === "magic" ? "Email Me a Sign-in Link" : "Login"}
                   {!sending && <ShieldCheck size={17} />}
                 </button>
