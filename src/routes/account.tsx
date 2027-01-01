@@ -638,7 +638,7 @@ function CustomerAccountPage() {
                 {authMode === "signup" && <label className="flex items-start gap-2 text-xs leading-relaxed text-muted-foreground"><input type="checkbox" checked={ageGuardianConfirmed} onChange={(event) => setAgeGuardianConfirmed(event.target.checked)} required className="mt-0.5 h-4 w-4 shrink-0 accent-primary" /><span>I confirm I am 18 or older, or I am the parent/guardian creating this account and consenting to the processing of the child’s information for the requested account and services. <a href="/privacy" className="font-semibold underline">Privacy Policy</a> · <a href="/terms" className="font-semibold underline">Terms</a>.</span></label>}
               </form>
               {authMode === "password" && (
-                <div className="order-1 mx-auto mt-0 w-full max-w-md">
+                <div className="order-3 mx-auto mt-5 w-full max-w-md">
                   <button type="button" onClick={() => void handleGoogleSignIn()} disabled={sending} className="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-xl border border-input bg-background px-3 text-sm font-semibold text-foreground shadow-sm transition hover:bg-muted disabled:opacity-60">
                     <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" className="h-[18px] w-[18px]"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
                     Continue with Google
@@ -652,10 +652,10 @@ function CustomerAccountPage() {
               )}
               {authMode === "password" && (
                 <>
-                  <p className="order-3 mt-5 text-center text-sm text-muted-foreground">Don't have an account?{" "}
+                  <p className="order-4 mt-5 text-center text-sm text-muted-foreground">Don't have an account?{" "}
                     <button type="button" onClick={() => { setAuthMode("signup"); setPassword(""); setConfirmPassword(""); setVerificationPending(false); }} className="font-extrabold text-[#168AC5] hover:underline">Sign up here</button>
                   </p>
-                  <div className="order-4 mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
+                  <div className="order-5 mt-4 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
                     <button type="button" onClick={() => setAuthMode("magic")} className="font-semibold hover:text-[#168AC5]">Email sign-in link</button>
                     <button type="button" onClick={() => { setAuthMode("otp"); setOtpSent(false); setOtp(""); }} className="font-semibold hover:text-primary">One-time code</button>
                   </div>
