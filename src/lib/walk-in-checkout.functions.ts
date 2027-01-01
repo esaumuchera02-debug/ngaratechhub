@@ -322,6 +322,14 @@ export const getWalkInCounterStatus = createServerFn({ method: "GET" })
         console.warn("[ADMIN] Walk-in STK status query did not confirm payment", error instanceof Error ? error.message : "Unknown error");
       }
     }
+    if (payment?.status === "success" && ["paid", "processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"].includes(orderForResponse.status)) {
+      try {
+        const { sendConfirmedPaymentReceipt } = await import("@/lib/payment-confirmation.server");
+        await sendConfirmedPaymentReceipt(supabaseAdmin, payment);
+      } catch (receiptError) {
+        console.warn("[ADMIN] Counter payment receipt retry failed", receiptError instanceof Error ? receiptError.message : "Unknown error");
+      }
+    }
     const paid = orderForResponse.status === "paid" || ["processing", "ready_for_collection", "ready_for_dispatch", "shipped", "delivered", "completed"].includes(orderForResponse.status);
     const { createDocumentUrl } = await import("@/lib/documents/order-pdf.server");
     const receiptClaims = { type: "receipt" as const, orderId: orderForResponse.id, ...(payment?.status === "success" ? { paymentId: payment.id } : {}) };
