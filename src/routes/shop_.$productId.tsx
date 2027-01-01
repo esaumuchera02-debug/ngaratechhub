@@ -201,7 +201,7 @@ function ProductPage() {
     setJustAdded(true);
     window.setTimeout(() => setJustAdded(false), 1200);
     toast.success(`${name} added to your cart`);
-    setOpen(true);
+    setOpen(false);
   };
 
   return (
