@@ -136,7 +136,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
   return <section id="pl-calculator" aria-label={`${service.toLowerCase()} price calculator`} className="bulk-print-experience scroll-mt-24 border-y border-border bg-background py-8 text-foreground md:py-12">
 
     <style>{`
-      .bulk-print-experience{--bulk-bg:#080a09;--bulk-panel:#111412;--bulk-panel-2:#171b18;--bulk-line:#29322d;--bulk-muted:#a1aaa4;--bulk-accent:#63d6a1;background:var(--bulk-bg)!important;color:#f4f7f4!important;color-scheme:dark}
+      .bulk-print-experience{--bulk-bg:#080a09;--bulk-panel:#111412;--bulk-panel-2:#171b18;--bulk-line:#29322d;--bulk-muted:#a1aaa4;--bulk-accent:var(--brand);background:var(--bulk-bg)!important;color:#f4f7f4!important;color-scheme:dark}
       .bulk-print-experience .container-site{max-width:860px!important;gap:0}
       .bulk-print-experience header{background:#0d100e!important;border-color:var(--bulk-line)!important;border-radius:18px!important;box-shadow:none!important;padding:22px 18px!important}
       .bulk-print-experience header .display{font-size:clamp(1.55rem,5vw,2.15rem)!important;line-height:1.12!important;font-weight:650!important;letter-spacing:-.045em}
@@ -148,7 +148,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
       .bulk-print-experience nav{background:#0d100e!important;border-color:var(--bulk-line)!important;border-radius:14px!important;box-shadow:none!important;padding:5px!important}
       .bulk-print-experience nav ol{gap:3px!important}
       .bulk-print-experience nav li button{font-size:10px!important;min-height:49px!important;border-radius:10px!important}
-      .bulk-print-experience nav li button[aria-current=step]{background:#102219!important;color:var(--bulk-accent)!important;border-color:var(--bulk-accent)!important}
+      .bulk-print-experience nav li button[aria-current=step]{background:color-mix(in oklab,var(--brand) 12%,var(--bulk-panel))!important;color:var(--bulk-accent)!important;border-color:var(--bulk-accent)!important}
       .bulk-print-experience :is(.rounded-3xl,.rounded-2xl,.rounded-xl){box-shadow:none!important}
       .bulk-print-experience .grid.gap-6.rounded-3xl{display:block!important;background:transparent!important;border:0!important;padding:0!important}
       .bulk-print-experience .grid.gap-6.rounded-3xl>div{margin-bottom:14px}
@@ -156,12 +156,12 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
       .bulk-print-experience :is(input:not([type=range]),select,textarea){background:#171a18!important;color:#f5f7f5!important;border-color:#38423c!important}
       .bulk-print-experience input[type=range]{accent-color:var(--bulk-accent)!important}
       .bulk-print-experience :is(button,[role=button]){transition:background .18s ease,border-color .18s ease}
-      .bulk-print-experience button[class*=bg-brand]{background:var(--bulk-accent)!important;color:#07130c!important}
+      .bulk-print-experience button[class*=bg-brand]{background:var(--bulk-accent)!important;color:var(--brand-foreground)!important}
       .bulk-print-experience button[class*=border-brand]{border-color:var(--bulk-accent)!important}
-      .bulk-print-experience .bg-brand\/5{background:#102219!important}
-      .bulk-print-experience .bg-brand\/10{background:#153123!important}
+      .bulk-print-experience .bg-brand\/5{background:color-mix(in oklab,var(--brand) 12%,var(--bulk-panel))!important}
+      .bulk-print-experience .bg-brand\/10{background:color-mix(in oklab,var(--brand) 18%,var(--bulk-panel))!important}
       .bulk-print-experience .text-brand{color:var(--bulk-accent)!important}
-      .bulk-print-experience .border-brand\/40{border-color:#315b45!important}
+      .bulk-print-experience .border-brand\/40{border-color:color-mix(in oklab,var(--brand) 45%,var(--bulk-line))!important}
       .bulk-print-experience #bulk-artwork-upload{background:#101411!important;border-style:solid!important}
       .bulk-print-experience #bulk-artwork-upload input[type=file]+*{color:#fff}
       .bulk-print-experience #bulk-artwork-upload button{border-radius:999px!important}
@@ -169,7 +169,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
       .bulk-print-experience .fixed.inset-x-0.bottom-0{background:rgba(12,15,13,.97)!important;border-color:var(--bulk-line)!important;backdrop-filter:blur(18px)}
       .bulk-print-experience .fixed.inset-x-0.bottom-0 button{border-radius:999px!important;min-height:42px!important}
       .bulk-print-experience :is(.bg-muted,.bg-muted\/25,.bg-muted\/60){background:#171c19!important}
-      .bulk-print-experience :is(.bg-emerald-500\/10){background:#10271b!important}
+      .bulk-print-experience :is(.bg-emerald-500\/10){background:color-mix(in oklab,var(--brand) 10%,var(--bulk-panel))!important}
       @media(min-width:768px){.bulk-print-experience .container-site{max-width:900px!important}.bulk-print-experience header{padding:30px!important}.bulk-print-experience .grid.gap-6.rounded-3xl{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(280px,.78fr)!important;gap:18px!important}.bulk-print-experience .grid.gap-6.rounded-3xl>div{margin-bottom:0}}
       @media(max-width:767px){.bulk-print-experience{padding-top:16px!important;padding-bottom:0!important}.bulk-print-experience .container-site{padding-left:12px;padding-right:12px}.bulk-print-experience header{margin-bottom:12px}.bulk-print-experience nav{margin-bottom:14px}.bulk-print-experience .grid.gap-6.rounded-3xl>div{padding:15px!important}.bulk-print-experience .fixed.inset-x-0.bottom-0{padding-left:14px;padding-right:14px}}
     `}</style>
