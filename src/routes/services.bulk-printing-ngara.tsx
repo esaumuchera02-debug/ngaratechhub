@@ -10,7 +10,7 @@ import { AudienceGrid } from "@/components/site/AudienceGrid";
 import { BulkCalculator } from "@/components/site/BulkCalculator";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/site/WhatsAppIcon";
-import { waLink } from "@/lib/business";
+import { BUSINESS, waLink } from "@/lib/business";
 import { pageHead, SITE_URL, pexelsShare } from "@/lib/seo";
 
 const PATH = "/services/bulk-printing-ngara";
