@@ -120,7 +120,9 @@ export function MpesaStkCheckout({ items, initialDeliveryZone = "" }: { items: C
         if (typeof saved["parcelService"] === "string") setParcelService(saved["parcelService"].slice(0, 120));
         if (typeof saved["deliveryTown"] === "string") setDeliveryTown(saved["deliveryTown"].slice(0, 100));
         if (typeof saved["deliveryCourier"] === "string") setDeliveryCourier(saved["deliveryCourier"].slice(0, 120));
-        if (saved["checkoutStep"] === 1 || saved["checkoutStep"] === 2 || saved["checkoutStep"] === 3) setCheckoutStep(saved["checkoutStep"]);
+        // Restore customer and delivery fields, but always restart at Contact.
+        // This prevents a stale tab session from bypassing required checkout steps.
+        setCheckoutStep(1);
       }
     } catch {
       // Ignore malformed or unavailable tab storage.
@@ -247,6 +249,16 @@ export function MpesaStkCheckout({ items, initialDeliveryZone = "" }: { items: C
 
   const startPayment = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (contactMissingReason) {
+      setCheckoutStep(1);
+      setMessage(contactMissingReason);
+      return;
+    }
+    if (!deliveryComplete) {
+      setCheckoutStep(2);
+      setMessage(deliveryMissingReason || "Complete your delivery details before payment.");
+      return;
+    }
     if (hasRequestedFirstOrderOffer && (!emailVerified || !verificationToken)) { setMessage("Verify your email to claim the selected discount."); return; }
     if (!deliveryComplete) {
       setMessage(isMatatuParcel ? "Enter the destination town / stage and preferred SACCO or matatu service." : isUpcountryDelivery ? "Enter your destination town and preferred courier or parcel office." : "Choose a delivery area and enter a complete delivery address.");
@@ -525,7 +537,7 @@ export function MpesaStkCheckout({ items, initialDeliveryZone = "" }: { items: C
               <button type="button" onClick={() => setCheckoutStep(2)} className="text-xs font-semibold text-primary">Change</button>
             </div>
             {fulfilment === "delivery" && <p className="rounded-lg border bg-muted/30 p-3 text-xs text-muted-foreground">{isMatatuParcel ? `Matatu parcel: ${parcelDestination.trim()} · Preferred service: ${parcelService.trim()}` : isUpcountryDelivery ? `Destination: ${deliveryTown.trim()} · Parcel office: ${deliveryCourier.trim()}` : `Delivery location: ${deliveryAddress}`}</p>}
-          <details className="rounded-lg border bg-card p-3 sm:hidden" open={hasRequestedFirstOrderOffer || redeemLoyalty}>
+          <details className="rounded-lg border bg-card p-3 sm:hidden">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold [&::-webkit-details-marker]:hidden"><span>Your first-order savings &amp; rewards</span><span className="text-xs font-normal text-muted-foreground">Tap to view</span></summary>
             <div className="mt-3 space-y-3">
               <p className="text-xs text-muted-foreground">Choose your eligible savings. One email verification checks first-order discount eligibility for both offers.</p>
