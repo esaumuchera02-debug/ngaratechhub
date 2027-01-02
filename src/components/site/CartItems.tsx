@@ -103,7 +103,7 @@ export function CartItemList({ items, highlightId, roomy = false }: { items: Car
 
             <div className={`mt-4 flex items-center justify-between gap-3 ${roomy ? "border-t pt-4" : ""}`}>
               <div className="flex items-center rounded-lg border bg-background">
-                <button className="inline-flex h-11 w-11 items-center justify-center rounded-l-lg transition-colors duration-200 hover:bg-secondary active:scale-95 motion-reduce:transition-none" onClick={() => setQty(i.id, i.qty - 1)} aria-label={`Decrease quantity of ${i.name}`}><Minus className="h-3.5 w-3.5" /></button>
+                <button className="inline-flex h-11 w-11 items-center justify-center rounded-l-lg disabled:opacity-30 transition-colors duration-200 hover:bg-secondary active:scale-95 motion-reduce:transition-none" disabled={i.qty <= 1} onClick={() => setQty(i.id, i.qty - 1)} aria-label={`Decrease quantity of ${i.name}`}><Minus className="h-3.5 w-3.5" /></button>
                 <span className="w-8 text-center text-sm font-semibold" aria-label={`Quantity of ${i.name}`}>{i.qty}</span>
                 <button className="inline-flex h-11 w-11 items-center justify-center rounded-r-lg transition-colors duration-200 hover:bg-secondary active:scale-95 motion-reduce:transition-none" onClick={() => setQty(i.id, i.qty + 1)} aria-label={`Increase quantity of ${i.name}`}><Plus className="h-3.5 w-3.5" /></button>
               </div>
