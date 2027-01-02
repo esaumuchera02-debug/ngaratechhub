@@ -145,13 +145,13 @@ function ShopPage() {
       <section aria-labelledby="shop-hero-title" className="relative isolate mb-8 min-h-[520px] overflow-hidden rounded-3xl border bg-slate-950 shadow-sm sm:min-h-[520px]">
         <img
           src={PHOTOS.audioLifestyle}
-          alt="Smiling Black man wearing a black coat and over-ear headphones"
-          className="absolute inset-0 h-full w-full rounded-3xl object-cover object-[72%_center] sm:object-[68%_center] lg:object-[62%_20%] xl:object-[64%_18%] lg:left-auto lg:w-[55%] lg:[mask-image:linear-gradient(to_right,transparent,black_40%)]"
+          alt="Smiling young man wearing headphones"
+          className="relative h-96 w-full object-cover object-[center_30%] sm:absolute sm:inset-0 sm:h-full sm:rounded-3xl sm:object-[center_25%] lg:object-[center_22%] lg:left-auto lg:w-[42%] lg:[mask-image:linear-gradient(to_right,transparent,black_35%)]"
           fetchPriority="high"
         />
-        <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-gradient-to-r from-black/65 via-black/35 to-transparent sm:from-black/60 sm:via-black/25 sm:to-transparent lg:hidden" />
-        <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-gradient-to-t from-black/15 via-transparent to-transparent" />
-        <div className="relative z-10 flex min-h-[520px] max-w-3xl flex-col justify-center px-5 py-7 sm:min-h-[520px] sm:px-9 sm:py-12 lg:px-12">
+        <div aria-hidden="true" className="absolute inset-0 rounded-3xl max-sm:hidden bg-gradient-to-r from-black/65 via-black/35 to-transparent sm:from-black/60 sm:via-black/25 sm:to-transparent lg:hidden" />
+        <div aria-hidden="true" className="absolute inset-0 rounded-3xl max-sm:hidden bg-gradient-to-t from-black/15 via-transparent to-transparent" />
+        <div className="relative z-10 flex max-w-3xl flex-col justify-center px-5 py-7 sm:min-h-[520px] sm:px-9 sm:py-12 lg:px-12">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/75">NGARA TECH HUB · SHOP ONLINE</p>
           <h1 id="shop-hero-title" className="display mt-2 max-w-[18rem] text-[1.75rem] leading-[1.12] text-white sm:mt-3 sm:max-w-2xl sm:text-4xl sm:leading-tight lg:text-[2.75rem]">Sound, Power &amp; Protection for Your Everyday Devices.</h1>
           <p className="mt-3 max-w-[19rem] text-[13px] leading-5 text-white/90 sm:mt-4 sm:max-w-xl sm:text-base sm:leading-6">Discover phone accessories, chargers, cables, headphones and everyday tech essentials. Visit us at Highlands Plaza, Ngara or order for Nairobi delivery.</p>
