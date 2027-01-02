@@ -21,7 +21,7 @@ const activeClass = "bg-primary/10 text-primary";
 /** Persistent self-service destinations for customer-facing mobile routes. */
 export function MobileActionBar() {
   const path = useRouterState({ select: (s) => s.location.pathname });
-  const { count, total, lastAddedId } = useCart();
+  const { count, total, lastAddedId, setOpen } = useCart();
 
   if (path.startsWith("/admin") || path === "/auth" || path === "/cart" || isOrderPage(path) || isCheckoutRoute(path)) return null;
 
@@ -56,14 +56,14 @@ export function MobileActionBar() {
             className={actionClass + " " + (accountActive ? activeClass : "text-muted-foreground hover:text-primary")}>
             <UserRound className="h-5 w-5" /><span>My Orders</span>
           </Link>
-          <Link to="/cart" aria-label={count > 0 ? `Cart: ${count} items, ${total} Kenyan shillings` : "Cart"}
+          <button type="button" onClick={() => setOpen(true)} aria-label={count > 0 ? `Open cart: ${count} items, ${total} Kenyan shillings` : "Open cart"}
             className={actionClass + " " + (count > 0 ? activeClass : "text-muted-foreground hover:text-primary")}>
             <span className="relative">
               <ShoppingCart key={lastAddedId ?? "cart"} className={`h-5 w-5 ${lastAddedId ? "cart-bump" : ""}`} />
               {count > 0 && <span className="absolute -right-2 -top-2 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[9px] font-extrabold text-primary-foreground">{count > 99 ? "99+" : count}</span>}
             </span>
             <span>Cart</span>
-          </Link>
+          </button>
         </nav>
       </div>
 
