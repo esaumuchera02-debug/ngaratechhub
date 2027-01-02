@@ -136,7 +136,7 @@ function HolidayNotice() {
     <div className="holiday-announcement" role="status">
       <span className="holiday-sparkles" aria-hidden="true">✦ 🎄 ✦</span>
       <span><strong>Merry Christmas &amp; Happy Holidays from Ngara Tech Hub!</strong>{" "}
-      We’re taking a short holiday break and will reopen on January 4, 2027.
+      We’re open today! Visit us at Highlands Plaza, Ngara, from 9:00 AM to 7:00 PM, or order online anytime.
       Thank you for your continued support.</span>
       <span className="holiday-sparkles" aria-hidden="true">✦</span>
     </div>
