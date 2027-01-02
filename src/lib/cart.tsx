@@ -97,6 +97,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const add: CartCtx["add"] = (item, qty = 1) => {
     triggerHaptic("success");
     setLastAddedId(item.id);
+    setOpen(true);
     setItems((prev) => {
       const ex = prev.find((p) => p.id === item.id);
       if (ex) return prev.map((p) => (p.id === item.id ? { ...p, qty: p.qty + qty } : p));
