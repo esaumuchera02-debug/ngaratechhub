@@ -406,12 +406,15 @@ export function MpesaStkCheckout({ items, initialDeliveryZone = "" }: { items: C
             {([{n:1,label:"Contact"},{n:2,label:"Delivery"},{n:3,label:"Pay"}] as const).map((step) => {
               const complete = checkoutStep > step.n || paymentState === "paid";
               const active = checkoutStep === step.n;
-              return <li key={step.n} aria-current={active ? "step" : undefined} className="min-w-0">
-                <div className={`mb-2 h-[3px] rounded-full ${complete || active ? "bg-foreground" : "bg-border"}`} />
-                <div className="flex items-center gap-1.5 text-xs">
-                  <span className={`font-semibold tabular-nums ${active || complete ? "text-foreground" : "text-muted-foreground"}`}>{step.n}</span>
-                  <span className={`truncate ${active ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{step.label}</span>
-                </div>
+              const canOpen = step.n === 1 || (step.n === 2 && !contactMissingReason) || (step.n === 3 && !contactMissingReason && deliveryComplete);
+              return <li key={step.n} className="min-w-0">
+                <button type="button" aria-current={active ? "step" : undefined} aria-disabled={!canOpen} disabled={!canOpen || busy || paymentState === "paid"} onClick={() => { setCheckoutStep(step.n); setMessage(""); }} className="w-full min-w-0 text-left disabled:cursor-not-allowed">
+                  <div className={`mb-2 h-[3px] rounded-full ${complete || active ? "bg-foreground" : "bg-border"}`} />
+                  <div className="flex items-center gap-1.5 text-xs">
+                    <span className={`font-semibold tabular-nums ${active || complete ? "text-foreground" : "text-muted-foreground"}`}>{step.n}</span>
+                    <span className={`truncate ${active ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{step.label}</span>
+                  </div>
+                </button>
               </li>;
             })}
           </ol>
@@ -527,6 +530,11 @@ export function MpesaStkCheckout({ items, initialDeliveryZone = "" }: { items: C
             </div>
           </div>}
           {checkoutStep === 3 && <div className="space-y-4">
+            <div className="flex items-center justify-between rounded-lg border bg-card p-3 text-sm">
+              <span className="text-muted-foreground">Contact</span>
+              <span className="min-w-0 truncate px-2 text-right text-xs font-semibold">{name} · {phone}</span>
+              <button type="button" onClick={() => { setCheckoutStep(1); setMessage(""); }} className="shrink-0 text-xs font-semibold text-primary">Change</button>
+            </div>
             <div className="flex items-center justify-between rounded-lg border bg-card p-3 text-sm">
               <span className="text-muted-foreground">Fulfilment</span>
               <span className="font-semibold">{fulfilment === "pickup" ? "Shop pickup" : isUpcountryDelivery ? "Outside Nairobi · courier / bus parcel" : "Rider delivery"}</span>
