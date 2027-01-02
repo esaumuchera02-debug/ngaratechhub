@@ -611,8 +611,7 @@ export function MpesaStkCheckout({ items, initialDeliveryZone = "" }: { items: C
           <p className="text-center text-xs leading-relaxed text-muted-foreground">By completing your payment, you agree to our <a href="/terms" className="font-semibold underline underline-offset-2">Terms of Service</a> and <a href="/privacy" className="font-semibold underline underline-offset-2">Privacy Policy</a>, and confirm you are 18 or older.</p>
           <p className="text-xs text-muted-foreground">The server independently rechecks product prices, stock and delivery fees before requesting payment. Doorstep rider delivery is KES 150 for the first 3 km, then KES 35 per additional kilometre; Matatu Stage Parcel is KES 200 flat; upcountry courier delivery remains KES 400 flat. Your order is marked paid only after Safaricom verifies the transaction.</p>
           
-            <Button type="button" variant="outline" onClick={() => setCheckoutStep(2)} className="h-12 w-full">Back to delivery</Button>
-          </div>}
+            </div>}
         </form>
       )}
     </section>
