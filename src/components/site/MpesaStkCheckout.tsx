@@ -408,7 +408,7 @@ export function MpesaStkCheckout({ items, initialDeliveryZone = "" }: { items: C
               const active = checkoutStep === step.n;
               const canOpen = step.n === 1 || (step.n === 2 && !contactMissingReason) || (step.n === 3 && !contactMissingReason && deliveryComplete);
               return <li key={step.n} className="min-w-0">
-                <button type="button" aria-current={active ? "step" : undefined} aria-disabled={!canOpen} disabled={!canOpen || busy || paymentState === "paid"} onClick={() => { setCheckoutStep(step.n); setMessage(""); }} className="w-full min-w-0 text-left disabled:cursor-not-allowed">
+                <button type="button" aria-label={`Step ${step.n}: ${step.label}`} aria-current={active ? "step" : undefined} aria-disabled={!canOpen} disabled={!canOpen || busy || paymentState === "paid"} onClick={() => { setCheckoutStep(step.n); setMessage(""); }} className="w-full min-w-0 text-left disabled:cursor-not-allowed">
                   <div className={`mb-2 h-[3px] rounded-full ${complete || active ? "bg-foreground" : "bg-border"}`} />
                   <div className="flex items-center gap-1.5 text-xs">
                     <span className={`font-semibold tabular-nums ${active || complete ? "text-foreground" : "text-muted-foreground"}`}>{step.n}</span>
