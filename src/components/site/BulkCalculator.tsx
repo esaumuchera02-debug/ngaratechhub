@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, Copy, FileUp, LoaderCircle, MessageCircle, ShoppingCart, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,7 +23,6 @@ function Option({ selected, title, detail, onClick }: { selected: boolean; title
 }
 export function BulkCalculator({ service = "Bulk Printing" }: { service?: string }) {
   const cart = useCart();
-  const navigate = useNavigate();
   const [job, setJobState] = useState<BulkJob>(initialJob);
   const [step, setStep] = useState(0);
   const [reached, setReached] = useState(0);
@@ -99,7 +97,7 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
         lines: [{ label: "Printing", amount: estimate.printing }, { label: "Binding", amount: estimate.binding }, ...(turnaroundFee ? [{ label: `${turnaround} turnaround`, amount: turnaroundFee }] : [])],
         printOrder: { serviceKey: service, state: { selected: { [isPhotocopy ? "Copy colour" : "Print colour"]: job.colour === "colour" ? "Colour" : "Black & white", "Print sides": sideLabel, "Paper size": paperSize, "Turnaround": turnaround, "Delivery": delivery }, quantity: pageCount, documents: job.documents, binding: rates.bindings[job.binding].name, artwork: designAssistance ? "design" : "ready" }, bulkJob: { ...job, sides: sides === 1 ? "single" : "double" }, ...uploadData },
       });
-      void navigate({ to: "/cart" });
+      cart.setOpen(true);
     } catch (cause) {
       if (uploadedPaths.length) await supabase.storage.from("print-order-files").remove(uploadedPaths);
       toast.error(cause instanceof Error ? cause.message : "Could not upload your print files. Please try again.");
