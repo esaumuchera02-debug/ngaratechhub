@@ -27,7 +27,7 @@ export function CartRecommendations() {
         if (seen.has(item.id)) return false;
         seen.add(item.id);
         return true;
-      }).slice(0, 3) as SuggestedProduct[];
+      }).slice(0, 2) as SuggestedProduct[];
     },
     staleTime: 5 * 60 * 1000,
   });
@@ -45,8 +45,8 @@ export function CartRecommendations() {
             <p className="mt-1 text-xs text-muted-foreground">{formatKES(item.price)}</p>
           </Link>
           {item.price != null && (needsOptions
-            ? <Link to="/shop/$productId" params={{ productId: productSlug({ id: item.id, name: item.name }) }} className="mt-2 block w-full rounded-md border px-2 py-2 text-center text-xs font-semibold">Choose options</Link>
-            : <button type="button" onClick={() => { add({ id: item.id, productId: item.id, name: item.name, price: item.price, details: [] }); toast.success(`${item.name} added to your cart`); }} className="mt-2 w-full rounded-md border px-2 py-2 text-xs font-semibold">Add to cart</button>)}
+            ? <Link to="/shop/$productId" params={{ productId: productSlug({ id: item.id, name: item.name }) }} className="mt-2 inline-flex min-h-8 items-center text-xs font-semibold text-primary underline-offset-4 hover:underline">Choose options</Link>
+            : <button type="button" onClick={() => { add({ id: item.id, productId: item.id, name: item.name, price: item.price, details: [] }); toast.success(`${item.name} added to your cart`); }} className="mt-2 inline-flex min-h-8 items-center text-xs font-semibold text-primary underline-offset-4 hover:underline">Add to cart</button>)}
         </article>;
       })}
     </div>
