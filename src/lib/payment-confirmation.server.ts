@@ -51,7 +51,8 @@ export async function sendConfirmedPaymentReceipt(supabaseAdmin: any, payment: V
       .select("id,customer_name,customer_email,customer_phone,amount_kes,items,fulfilment_method,delivery_address,delivery_fee_kes,discount_kes")
       .eq("id", payment.order_id).maybeSingle();
     if (error) throw new Error("Could not load order details for receipt.");
-    if (!order?.customer_email || !payment.mpesa_receipt_number) return;
+    const savedEmail = order?.customer_email?.trim().toLowerCase();
+    if (!savedEmail || !payment.mpesa_receipt_number) return;
 
     const isWalkIn = Array.isArray(order.items) &&
       order.items.some((item: any) => String(item?.sale_type ?? "").startsWith("walk_in"));
