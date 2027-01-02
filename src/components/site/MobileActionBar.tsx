@@ -56,7 +56,7 @@ export function MobileActionBar() {
             className={actionClass + " " + (accountActive ? activeClass : "text-muted-foreground hover:text-primary")}>
             <UserRound className="h-5 w-5" /><span>My Orders</span>
           </Link>
-          <button type="button" onClick={() => setOpen(true)} aria-label={count > 0 ? `Open cart: ${count} items, ${total} Kenyan shillings` : "Open cart"}
+          <button type="button" onClick={() => setOpen(true)} aria-label={count > 0 ? `Open cart: ${count} items, ${total} Kenyan shillings` : "Open cart"} data-tour="cart-trigger"
             className={actionClass + " " + (count > 0 ? activeClass : "text-muted-foreground hover:text-primary")}>
             <span className="relative">
               <ShoppingCart key={lastAddedId ?? "cart"} className={`h-5 w-5 ${lastAddedId ? "cart-bump" : ""}`} />
