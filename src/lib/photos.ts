@@ -38,7 +38,7 @@ import lamination from "@/assets/stock/svc-lamination.jpg.asset.json";
 import bulkScanning from "@/assets/stock/svc-bulk-scanning.jpg.asset.json";
 
 // Pexels commercial-use stock portrait for the Shop lifestyle hero.
-const audioLifestyle = "https://images.pexels.com/photos/7533328/pexels-photo-7533328.jpeg?auto=compress&cs=tinysrgb&w=1400";
+const audioLifestyle = "https://images.pexels.com/photos/36081251/pexels-photo-36081251.jpeg?auto=compress&cs=tinysrgb&w=1400";
 
 export const PHOTOS = {
   heroDesktop: heroDesktop.url,
@@ -112,5 +112,5 @@ export const PHOTO_CREDITS: Record<keyof typeof PHOTOS, { pexelsId: number; by?:
   a3Printing: { pexelsId: 9574509 },
   lamination: { pexelsId: 8761297 },
   bulkScanning: { pexelsId: 9301891, by: "Mikhail Nilov" },
-  audioLifestyle: { pexelsId: 7533328 },
+  audioLifestyle: { pexelsId: 36081251 },
 };
