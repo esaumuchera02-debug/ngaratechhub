@@ -70,7 +70,7 @@ function CartPage() {
           <p className="eyebrow">Your order</p>
           <div className="mt-2 flex flex-wrap items-center gap-3">
             <h1 className="display text-4xl md:text-5xl">Your cart</h1>
-            {ready && items.length > 0 && <span className="rounded-full border bg-card px-3 py-1 text-xs font-semibold text-muted-foreground">{items.reduce((sum, item) => sum + item.qty, 0)} items</span>}
+            {ready && items.length > 0 && <span className="rounded-full border bg-card px-3 py-1 text-xs font-semibold text-muted-foreground">{items.reduce((sum, item) => sum + item.qty, 0)} {items.reduce((sum, item) => sum + item.qty, 0) === 1 ? "item" : "items"}</span>}
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1"><p className="text-sm text-muted-foreground">Review your items before checkout.</p><Link to="/track-order" className="text-xs font-semibold text-primary underline-offset-4 hover:underline">Track an order</Link></div>
         </div>
@@ -86,7 +86,7 @@ function CartPage() {
           <p className="mt-1 text-sm text-muted-foreground">Pick a printing service or a phone accessory to get started.</p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <ContinueShopping />
-            <Link to="/shop" className="btn-lift inline-flex items-center justify-center rounded-md bg-[#29AEEF] px-4 py-3 text-sm font-extrabold text-[#050505] hover:bg-[#1D9BD8]">Browse accessories</Link>
+            <Link to="/shop" className="btn-lift inline-flex items-center justify-center rounded-md bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90">Browse accessories</Link>
           </div>
         </div>
       ) : (
@@ -102,14 +102,13 @@ function CartPage() {
             </div>
             <CartItemList items={items} highlightId={lastAddedId} roomy />
             <CartRecommendations />
-            <button type="button" onClick={clearCartWithUndo} className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-md py-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive motion-reduce:transition-none lg:hidden">Clear cart</button>
           </div>
 
           <aside className="rounded-2xl border bg-card p-5 shadow-[0_8px_30px_rgba(0,0,0,0.05)] sm:p-6 lg:sticky lg:top-24 lg:self-start" aria-label="Order summary">
             <h2 className="text-lg font-bold tracking-tight">Order summary</h2>
             <dl className="mt-4 space-y-3 text-sm">
               <div className="flex justify-between gap-3">
-                <dt className="text-muted-foreground">{pending ? "Priced items subtotal" : "Subtotal"}</dt>
+                <dt className="text-muted-foreground">Items subtotal</dt>
                 <dd className="font-semibold tabular-nums">{formatKES(total)}</dd>
               </div>
               <div className="flex justify-between gap-3">
@@ -119,7 +118,7 @@ function CartPage() {
             </dl>
             <div className="mt-4 rounded-xl bg-surface px-4 py-4">
               <div className="flex items-center justify-between gap-3">
-                <p className="font-semibold">{pending ? "Estimated total" : "Total before delivery"}</p>
+                <p className="font-semibold">{pending ? "Estimated total" : "Total"}</p>
                 <p key={total} className="cart-total-flash whitespace-nowrap text-2xl font-black tracking-tight tabular-nums">{formatKES(total)}</p>
               </div>
               {pending && <p className="mt-1 text-xs text-muted-foreground">Items awaiting price confirmation are excluded. Final total confirmed by our team.</p>}
@@ -127,6 +126,7 @@ function CartPage() {
             {!hasPrinting && <p className="mt-3 text-xs text-muted-foreground">First eligible shop order? Verify your email at checkout to claim 5% off.</p>}
             {printingDiscount > 0 && <p className="mt-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">Your first eligible online print order could save {formatKES(printingDiscount)} after email verification.</p>}
             {eligibleOrderSubtotal > 0 && <p className="mt-2 text-xs font-medium text-muted-foreground">You'll earn <span className="font-bold text-foreground">{rewardPointsOnPayment} Ngara Rewards points</span> on payment.</p>}
+            <a href="#online-checkout" className="btn-lift mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"><ArrowRight className="h-4 w-4" /> Proceed to checkout</a>
           </aside>
           <div className="lg:col-span-2"><div id="online-checkout" ref={checkoutRef} className="mt-6 scroll-mt-24 rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
               <MpesaStkCheckout items={items} />
@@ -139,7 +139,7 @@ function CartPage() {
                 <p key={total} className="cart-total-flash truncate text-lg font-extrabold tabular-nums">{formatKES(total)}</p>
                 <p className="text-[10px] text-muted-foreground">{pending ? "Priced items only · TBC items excluded" : "Delivery added if selected"}</p>
               </div>
-              <a href="#online-checkout" className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-[#29AEEF] px-4 text-sm font-extrabold text-[#050505] shadow-sm hover:bg-[#1D9BD8]"><ArrowRight className="h-4 w-4" /> Proceed to Checkout</a>
+              <a href="#online-checkout" className="btn-lift inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"><ArrowRight className="h-4 w-4" /> Proceed to Checkout</a>
             </div>
           </div>}
         </div>
