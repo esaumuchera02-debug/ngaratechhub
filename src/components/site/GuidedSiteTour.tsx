@@ -6,15 +6,15 @@ import { readConsent, CONSENT_EVENT } from "@/lib/consent";
 type TourStep = { selector: string; title: string; body: string };
 const BULK_STEPS: TourStep[] = [
   { selector: "#bulk-artwork-upload", title: "Upload your PDFs", body: "Add up to five PDFs. We detect each document’s page count automatically; pages per copy lock to that count while copies stay editable." },
-  { selector: '[data-tour="bulk-print-options"]', title: "Choose print options", body: "Choose paper size, colour, paper, binding and turnaround to match your job." },
+  { selector: '[data-tour="bulk-print-options"]', title: "Choose print options", body: "Set the paper size, colour, paper stock, binding and turnaround together. Scroll within this step to review every option." },
   { selector: '[data-tour="bulk-live-price"]', title: "Check your live price", body: "Your estimate updates as you change pages, copies and print options." },
-  { selector: "#bulk-quote-options", title: "Place your order", body: "Choose single- or double-sided printing, then add the job to your cart for online payment or continue on WhatsApp." },
+  { selector: '[data-tour="bulk-order-action"]', title: "Place your order", body: "For A4, choose single- or double-sided printing and add the job to your cart or order on WhatsApp. For A3, request a custom quote from this same area." },
 ];
 const SECTION_TOURS: Array<{ match: (path: string) => boolean; key: string; steps: TourStep[] }> = [
   { match: p => p === "/services" || p === "/services/", key: "services", steps: [
     { selector: "h1", title: "Explore printing services", body: "Browse our printing and photocopying services, or use the search to find the job you need." },
-    { selector: "#printing", title: "Compare print options", body: "Explore service cards, prices and details before opening a calculator or requesting a quote." },
-    { selector: 'a[href="/services/bulk-printing-ngara"]', title: "Need a large print run?", body: "Open Bulk Printing to upload PDFs, configure your job and get a live estimate." },
+    { selector: '[data-tour="services-search"]', title: "Find the right service", body: "Search by job type, such as documents, stickers, cards or flyers, to narrow the service list." },
+    { selector: '[data-tour="services-bulk-entry"]', title: "Need a large print run?", body: "Open the Bulk Printing calculator from this main-page shortcut to upload PDFs and get an estimate." },
   ] },
   { match: p => p.includes("photocopying"), key: "photocopy", steps: [
     { selector: "h1", title: "Photocopying in Nairobi", body: "See the types of documents and photocopying jobs we handle." },
@@ -23,8 +23,8 @@ const SECTION_TOURS: Array<{ match: (path: string) => boolean; key: string; step
   ] },
   { match: p => p.includes("/services/") || p.includes("/construction-printing"), key: "print-service", steps: [
     { selector: "h1", title: "Your printing service", body: "Start here for service details, suitable uses and available options." },
-    { selector: 'a[href*="bulk-printing-ngara"]', title: "Configure larger jobs", body: "For multi-document or high-volume work, use the Bulk Printing calculator." },
-    { selector: 'a[href="/services"]', title: "Find another service", body: "Browse the complete printing services directory whenever you need something else." },
+    { selector: '[data-tour="service-bulk-entry"]', title: "Configure larger jobs", body: "For multi-document or high-volume work, use the Bulk Printing calculator." },
+    { selector: 'main a[href="/services"]', title: "Find another service", body: "Browse the complete printing services directory whenever you need something else." },
   ] },
   { match: p => p === "/shop" || p.startsWith("/shop/"), key: "shop", steps: [
     { selector: "h1", title: "Browse phone accessories", body: "Explore available accessories and open a product to see its details." },
@@ -65,7 +65,7 @@ export function GuidedSiteTour() {
     const section = SECTION_TOURS.find(item => item.match(pathname));
     return section ? { key: section.key, steps: section.steps } : { key: "general", steps: DEFAULT_STEPS };
   }, [pathname]);
-  const tourKey = `nth-tour-${tour.key}-v2`;
+  const tourKey = "nth-site-tour-v3";
   const steps = tour.steps;
   const [stepIndex, setStepIndex] = useState<number | null>(null);
   const [target, setTarget] = useState<HTMLElement | null>(null);
@@ -90,7 +90,8 @@ export function GuidedSiteTour() {
     setStepIndex(null);
     setTarget(null);
     setTooltipPosition(null);
-    if (!consentReady) return;
+    const excluded = pathname === "/wrapped" || pathname.startsWith("/staff") || pathname.startsWith("/admin") || pathname.startsWith("/track") || pathname.startsWith("/checkout");
+    if (!consentReady || excluded) return;
     try { if (window.localStorage.getItem(tourKey) === "seen") return; } catch { return; }
     const timer = window.setTimeout(() => setStepIndex(0), 1300);
     return () => window.clearTimeout(timer);
@@ -101,7 +102,8 @@ export function GuidedSiteTour() {
     let attempts = 0;
     let timer = 0;
     const locate = () => {
-      const found = document.querySelector<HTMLElement>(steps[stepIndex]?.selector);
+      const selector = steps[stepIndex]?.selector;
+      const found = selector ? document.querySelector<HTMLElement>(selector) : null;
       if (found) {
         setTarget(found);
         found.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center", inline: "nearest" });
@@ -118,13 +120,14 @@ export function GuidedSiteTour() {
 
   useEffect(() => {
     if (!target || stepIndex === null) return;
-    const properties = ["outline", "outline-offset", "position", "z-index", "box-shadow"] as const;
+    const properties = ["outline", "outline-offset", "position", "z-index", "pointer-events", "box-shadow"] as const;
     const previous = Object.fromEntries(properties.map(property => [property, target.style.getPropertyValue(property)]));
     target.style.setProperty("outline", "3px solid var(--brand)");
     target.style.setProperty("outline-offset", "5px");
     target.style.setProperty("position", target.style.position || "relative");
-    target.style.setProperty("z-index", "80");
-    target.style.setProperty("box-shadow", "0 0 0 9999px rgba(0,0,0,.48)");
+    target.style.setProperty("z-index", "95");
+    target.style.setProperty("pointer-events", "none");
+    target.style.setProperty("box-shadow", "0 0 0 3px var(--brand)");
     return () => {
       properties.forEach(property => {
         if (previous[property]) target.style.setProperty(property, previous[property]);
@@ -165,6 +168,13 @@ export function GuidedSiteTour() {
     };
   }, [target, stepIndex]);
 
+  useEffect(() => {
+    if (stepIndex === null) return;
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") close(true); };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [stepIndex, close]);
+
   const start = () => { setStepIndex(0); setTarget(null); setTooltipPosition(null); };
   const next = () => {
     if (stepIndex === null) return;
@@ -180,9 +190,10 @@ export function GuidedSiteTour() {
         </button>
       )}
       {active && (
-        <div className="fixed inset-0 z-[70] pointer-events-none" aria-live="polite">
-          <div className="absolute inset-0 bg-black/25" />
-          <section role="dialog" aria-modal="false" aria-labelledby="site-tour-title" style={tooltipPosition ? { top: tooltipPosition.top, left: tooltipPosition.left, width: tooltipPosition.width } : undefined} className={`pointer-events-auto absolute ${tooltipPosition ? "" : "inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] mx-auto w-auto max-w-md md:bottom-6 md:left-6 md:right-auto md:mx-0"} rounded-2xl border border-brand/30 bg-card p-4 text-card-foreground shadow-2xl`}>
+        <div className="fixed inset-0 z-[90]" aria-live="polite">
+          <button type="button" aria-label="Close tour" onClick={() => close(true)} className="absolute inset-0 h-full w-full cursor-default bg-black/45" />
+        </div>
+        <section role="dialog" aria-modal="true" aria-labelledby="site-tour-title" style={tooltipPosition ? { top: tooltipPosition.top, left: tooltipPosition.left, width: tooltipPosition.width, maxHeight: "min(42vh, 260px)", overflowY: "auto" } : undefined} className={`fixed z-[110] ${tooltipPosition ? "" : "inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] mx-auto w-auto max-w-md md:bottom-6 md:left-6 md:right-auto md:mx-0"} rounded-2xl border border-brand/30 bg-card p-4 text-card-foreground shadow-2xl`}>
             <div className="flex items-start justify-between gap-3">
               <div><p className="text-[10px] font-bold uppercase tracking-[.16em] text-brand">Quick tour · {stepIndex! + 1} of {steps.length}</p><h2 id="site-tour-title" className="mt-1 text-base font-bold">{active.title}</h2></div>
               <button type="button" onClick={() => close(true)} aria-label="Skip tour" className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted"><X className="h-4 w-4" /></button>
