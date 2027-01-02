@@ -191,6 +191,7 @@ export function GuidedSiteTour() {
         </button>
       )}
       {active && (
+        <>
         <div className="fixed inset-0 z-[90]" aria-live="polite">
           <button type="button" aria-label="Close tour" onClick={() => close(true)} className="absolute inset-0 h-full w-full cursor-default bg-black/45" />
         </div>
@@ -205,7 +206,7 @@ export function GuidedSiteTour() {
               <button type="button" onClick={next} className="inline-flex min-h-10 items-center gap-2 rounded-full bg-brand px-4 text-xs font-bold text-brand-foreground shadow-sm">{stepIndex === steps.length - 1 ? "Done" : "Next"} <ArrowRight className="h-4 w-4" /></button>
             </div>
           </section>
-        </div>
+        </>
       )}
     </>
   );
