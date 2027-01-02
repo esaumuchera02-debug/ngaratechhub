@@ -139,7 +139,7 @@ export const createWalkInSale = createServerFn({ method: "POST" })
     }
 
     if (paidImmediately) {
-      const { data: recorded, error: recordError } = await (supabaseAdmin as any).rpc("record_walk_in_manual_payment", {
+      const { data: recorded, error: recordError } = await supabaseAdmin.rpc("record_walk_in_manual_payment", {
         p_order_id: order.id,
         p_payment_method: data.paymentMethod,
         p_payment_reference: data.paymentMethod === "direct_till" ? data.tillReference!.trim().toUpperCase() : null,
@@ -166,7 +166,7 @@ export const createWalkInSale = createServerFn({ method: "POST" })
       throw new Error("Could not prepare the M-PESA payment. Please try again.");
     }
     if (data.paymentMethod === "split") {
-      const { error: allocationError } = await (supabaseAdmin as any).from("walk_in_payment_allocations").insert([
+      const { error: allocationError } = await supabaseAdmin.from("walk_in_payment_allocations").insert([
         { order_id: order.id, payment_method: "cash", amount_kes: cashAmountKes, status: "paid" },
         { order_id: order.id, payment_method: "mpesa", amount_kes: mpesaAmountKes, status: "pending", mpesa_payment_id: payment.id },
       ]);
