@@ -101,7 +101,6 @@ function CartPage() {
               <button type="button" onClick={clearCartWithUndo} className="min-h-11 px-1 py-2 text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-destructive hover:underline motion-reduce:transition-none">Clear cart</button>
             </div>
             <CartItemList items={items} highlightId={lastAddedId} roomy />
-            <CartRecommendations />
           </div>
 
           <aside className="rounded-2xl border bg-card p-5 shadow-[0_8px_30px_rgba(0,0,0,0.05)] sm:p-6 lg:sticky lg:top-24 lg:self-start" aria-label="Order summary">
@@ -132,6 +131,7 @@ function CartPage() {
               <MpesaStkCheckout items={items} />
               <div className="mt-4 border-t pt-4"><TrustBadges compact /></div>
             </div></div>
+          <div className="min-w-0 lg:col-span-2"><CartRecommendations /></div>
           {!checkoutVisible && <div className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl sm:hidden">
             <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
               <div className="min-w-0">
