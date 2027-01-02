@@ -1,3 +1,4 @@
+import shopfront from "@/assets/shopfront.jpg.asset.json";
 import { privatePageHead } from "@/lib/seo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -546,7 +547,7 @@ function CustomerAccountPage() {
         <div className="mx-auto mt-2 grid w-full max-w-7xl items-stretch gap-3 md:mt-8 md:grid-cols-[1.04fr_0.96fr] md:gap-7">
           <div className="account-login-visual relative hidden min-h-[680px] flex-col justify-between overflow-hidden rounded-[2rem] border border-black/10 bg-black p-8 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)] md:flex lg:p-10">
             <img
-              src="/images/ngara-welcome-photo.jpg"
+              src={shopfront.url}
               alt="Creative workspace with professional design and print materials"
               className="absolute inset-0 h-full w-full object-cover opacity-65" loading="eager" fetchPriority="high" decoding="async"
             />

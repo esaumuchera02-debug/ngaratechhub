@@ -1,3 +1,4 @@
+import shopfront from "@/assets/shopfront.jpg.asset.json";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -67,7 +68,7 @@ function AuthPage() {
     <section className="relative isolate min-h-[calc(100svh-5rem)] overflow-hidden bg-background px-4 py-4 sm:py-8">
       <div className="mx-auto grid min-h-0 w-full max-w-6xl items-stretch gap-4 md:min-h-[min(720px,calc(100svh-9rem))] md:grid-cols-[1fr_1fr] md:gap-7">
         <div className="relative hidden min-h-[620px] flex-col justify-between overflow-hidden rounded-[2rem] bg-black p-8 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.24)] md:flex lg:p-10">
-          <img src="/images/ngara-welcome-photo.jpg" alt="Ngara Tech Hub" className="absolute inset-0 h-full w-full object-cover opacity-70" loading="eager" fetchPriority="high" decoding="async" />
+          <img src={shopfront.url} alt="Ngara Tech Hub" className="absolute inset-0 h-full w-full object-cover opacity-70" loading="eager" fetchPriority="high" decoding="async" />
           <div className="absolute inset-0 bg-gradient-to-b from-black/65 via-black/20 to-black/85" />
           <div className="relative z-10 flex items-center justify-between text-white">
             <Logo />

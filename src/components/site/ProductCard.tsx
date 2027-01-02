@@ -46,7 +46,7 @@ export function ProductCard({ p, onCompare, isCompared = false, compareDisabled 
     <article className="paper-stock-card group flex min-w-0 flex-col p-2.5 sm:p-3">
       <Link to="/shop/$productId" params={{ productId: productSlug(p) }} className="flex h-full flex-col rounded-lg focus-visible:outline-2 focus-visible:outline-ring">
         <div className="relative aspect-square overflow-hidden rounded-lg border border-foreground/5 bg-surface shadow-sm">
-          {p.image_url ? <img src={p.image_url} alt={`${name} — ${productCategory(p)} at Ngara Tech Hub`} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" /> : <div className="flex h-full items-center justify-center text-muted-foreground"><ImageOff className="h-8 w-8" /></div>}
+          {p.image_url ? <img src={p.image_url} alt={`${name} — ${productCategory(p)} at Ngara Tech Hub`} loading="lazy" decoding="async" className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-[1.05]" /> : <div className="flex h-full items-center justify-center text-muted-foreground"><ImageOff className="h-8 w-8" /></div>}
           {!p.in_stock && <span className="absolute left-2 top-2 rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">Out of stock</span>}
         </div>
         <div className="mt-3 flex items-center justify-between gap-2">

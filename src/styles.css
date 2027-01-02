@@ -146,7 +146,7 @@ html.theme-transition *::after {
 @utility container-site {
   margin-inline: auto;
   width: 100%;
-  max-width: 80rem;
+  max-width: 100rem;
   padding-inline: 1.25rem;
   @media (min-width: 768px) {
     padding-inline: 2rem;
