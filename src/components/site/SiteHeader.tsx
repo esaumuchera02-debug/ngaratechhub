@@ -101,7 +101,7 @@ export function SiteHeader() {
             {signedIn && <span aria-label="Signed in" className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-background" />}
           </Link>
           <button type="button" onClick={() => setCartOpen(true)} className="relative inline-flex h-10 w-10 items-center justify-center rounded-md transition-colors duration-200 hover:bg-secondary active:scale-95"
-            aria-label={`Open cart (${count} items)`}>
+            aria-label={`Open cart (${count} items)`} data-tour="cart-trigger">
             <ShoppingBag className="h-5 w-5" />
             {count > 0 && <span key={count} aria-hidden="true" className="cart-count-bump absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[0.65rem] font-bold text-brand-foreground shadow-sm">{count}</span>}
             <span className="sr-only" aria-live="polite" aria-atomic="true">{count === 0 ? "Your cart is empty" : `${count} ${count === 1 ? "item" : "items"} in your cart`}</span>
