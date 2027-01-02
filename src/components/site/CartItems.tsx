@@ -79,6 +79,11 @@ export function CartItemList({ items, highlightId, roomy = false }: { items: Car
               </div>
             )}
 
+            {roomy && !i.printOrder && i.lines && i.lines.length > 0 && (
+              <dl className="mt-3 space-y-1.5 rounded-lg bg-surface px-3.5 py-3 text-sm">
+                {i.lines.map((l) => <div key={l.label} className="flex justify-between gap-3"><dt className="text-muted-foreground">{l.label}</dt><dd className={l.amount === undefined ? "text-right text-xs text-muted-foreground" : "font-medium"}>{l.amount === undefined ? "Confirmed on WhatsApp" : formatKES(l.amount)}</dd></div>)}
+              </dl>
+            )}
             {roomy && i.printOrder && ((i.details?.length ?? 0) > 0 || (i.lines?.length ?? 0) > 0) && (
               <div className="mt-3">
                 <button type="button" aria-expanded={expandedBreakdowns.includes(i.id)} onClick={() => setExpandedBreakdowns((current) => current.includes(i.id) ? current.filter((id) => id !== i.id) : [...current, i.id])} className="inline-flex min-h-10 items-center gap-2 rounded-md px-2 text-xs font-semibold text-primary transition-colors hover:bg-secondary">
