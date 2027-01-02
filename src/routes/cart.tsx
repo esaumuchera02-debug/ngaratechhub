@@ -22,7 +22,7 @@ export const Route = createFileRoute("/cart")({
 
 /** Back to where the customer was shopping: the shop for accessories, otherwise printing services. */
 function ContinueShopping({ toShop = false }: { toShop?: boolean }) {
-  const cls = "btn-lift inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md border-border bg-secondary px-3 py-3 text-sm font-semibold text-secondary-foreground hover:bg-secondary/80";
+  const cls = "inline-flex items-center gap-1.5 py-2 text-sm font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline";
   const body = <><ArrowLeft className="h-4 w-4" /> Continue Shopping</>;
   return toShop ? <Link to="/shop" className={cls}>{body}</Link> : <Link to="/services" hash="printing" className={cls}>{body}</Link>;
 }
@@ -72,7 +72,7 @@ function CartPage() {
             <h1 className="display text-4xl md:text-5xl">Your cart</h1>
             {ready && items.length > 0 && <span className="rounded-full border bg-card px-3 py-1 text-xs font-semibold text-muted-foreground">{items.reduce((sum, item) => sum + item.qty, 0)} {items.reduce((sum, item) => sum + item.qty, 0) === 1 ? "item" : "items"}</span>}
           </div>
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1"><p className="text-sm text-muted-foreground">Review your items before checkout.</p><Link to="/track-order" className="text-xs font-semibold text-primary underline-offset-4 hover:underline">Track an order</Link></div>
+          <p className="mt-3 text-sm text-muted-foreground">Review your items before checkout.</p>
         </div>
         {items.length > 0 && <ContinueShopping toShop={toShop} />}
       </div>
@@ -98,7 +98,7 @@ function CartPage() {
                 <h2 className="text-lg font-bold tracking-tight">Items in your cart</h2>
                 <p className="mt-0.5 text-sm text-muted-foreground">Make any changes before checkout.</p>
               </div>
-              <button type="button" onClick={clearCartWithUndo} className="inline-flex min-h-11 items-center rounded-md px-3 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-secondary hover:text-destructive motion-reduce:transition-none lg:inline-flex">Clear cart</button>
+              <button type="button" onClick={clearCartWithUndo} className="min-h-11 px-1 py-2 text-xs font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-destructive hover:underline motion-reduce:transition-none">Clear cart</button>
             </div>
             <CartItemList items={items} highlightId={lastAddedId} roomy />
             <CartRecommendations />
@@ -126,7 +126,7 @@ function CartPage() {
             {!hasPrinting && <p className="mt-3 text-xs text-muted-foreground">First eligible shop order? Verify your email at checkout to claim 5% off.</p>}
             {printingDiscount > 0 && <p className="mt-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">Your first eligible online print order could save {formatKES(printingDiscount)} after email verification.</p>}
             {eligibleOrderSubtotal > 0 && <p className="mt-2 text-xs font-medium text-muted-foreground">You'll earn <span className="font-bold text-foreground">{rewardPointsOnPayment} Ngara Rewards points</span> on payment.</p>}
-            <a href="#online-checkout" className="btn-lift mt-5 hidden min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 sm:inline-flex"><ArrowRight className="h-4 w-4" /> Proceed to checkout</a>
+            <p className="mt-4 text-xs text-muted-foreground">Your secure checkout is directly below.</p>
           </aside>
           <div className="lg:col-span-2"><div id="online-checkout" ref={checkoutRef} className="mt-6 scroll-mt-24 rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
               <MpesaStkCheckout items={items} />
