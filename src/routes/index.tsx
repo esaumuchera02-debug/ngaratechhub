@@ -68,10 +68,10 @@ function Index() {
         <div className="container-site flex min-h-[660px] w-full items-center py-9 sm:py-12 md:min-h-[580px] md:py-14">
           <div className="fade-up w-full max-w-2xl">
             <div className="mb-4 inline-flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1 rounded-full border bg-background/85 px-3 py-2 text-xs font-semibold shadow-sm">
-              {holidayClosed ? <span className="holiday-badge text-destructive">We are back</span> : <OpenStatus />}
+              {holidayClosed ? <span className="holiday-badge text-emerald-700 dark:text-emerald-400">We are back</span> : <OpenStatus />}
               <span className="text-muted-foreground">· Highlands Plaza, Ngara (Opposite Qwetu)</span>
             </div>
-            <p className="eyebrow">Ngara Tech Hub · Ngara, Nairobi</p>
+            <p className={`eyebrow ${holidayClosed ? "text-muted-foreground" : ""}`}>Ngara Tech Hub · Ngara, Nairobi</p>
             <h1 className="display mt-3 max-w-2xl text-[2.5rem] leading-[1.05] sm:mt-4 sm:text-5xl md:text-6xl lg:text-7xl">
               Fast Printing. Fair Bulk Rates. Everyday Tech<span className="text-brand">.</span>
             </h1>
