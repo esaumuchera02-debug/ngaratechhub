@@ -4,12 +4,6 @@ import { ArrowRight, Compass, X } from "lucide-react";
 import { readConsent, CONSENT_EVENT } from "@/lib/consent";
 
 type TourStep = { selector: string; title: string; body: string };
-const HOME_STEPS: TourStep[] = [
-  { selector: '[data-tour="home-services"]', title: "Printing made simple", body: "Explore printing and photocopying services, compare options and start an order online." },
-  { selector: 'a[href="/shop"]', title: "Shop everyday tech", body: "Browse phone accessories and add what you need to your cart." },
-  { selector: 'a[href="/cart"]', title: "Cart, account & tracking", body: "Review your cart, sign in to your account or track an order from the site navigation." },
-  { selector: 'a[href^="https://wa.me/254769705399"]', title: "Need a hand?", body: "Chat with Ngara Tech Hub on WhatsApp, or use Lulu for quick help." },
-];
 const BULK_STEPS: TourStep[] = [
   { selector: "#bulk-artwork-upload", title: "Upload your PDFs", body: "Add up to five PDFs. We detect each document’s page count automatically; pages per copy lock to that count while copies stay editable." },
   { selector: '[data-tour="bulk-print-options"]', title: "Choose print options", body: "Choose paper size, colour, paper, binding and turnaround to match your job." },
