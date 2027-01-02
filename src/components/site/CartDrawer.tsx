@@ -9,7 +9,7 @@ import { FreeDeliveryProgress } from "./FreeDeliveryProgress";
 import { CartRecommendations } from "./CartRecommendations";
 import { onlinePrintingDiscountForCart } from "@/lib/online-printing-offer";
 
-/** Slide-out cart (the main cart lives on the /cart page). */
+/** Primary cart-review interface; checkout continues on the dedicated /cart checkout route. */
 export function CartDrawer() {
   const { items, open, setOpen, total, lastAddedId } = useCart();
   const itemCount = items.reduce((sum, item) => sum + item.qty, 0);
