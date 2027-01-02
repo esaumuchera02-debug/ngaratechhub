@@ -146,10 +146,10 @@ function ShopPage() {
         <img
           src={PHOTOS.audioLifestyle}
           alt="Smiling Black man wearing a black coat and over-ear headphones"
-          className="absolute inset-0 h-full w-full rounded-3xl object-cover object-[72%_center] sm:object-[68%_center] lg:object-[62%_20%] xl:object-[64%_18%]"
+          className="absolute inset-0 h-full w-full rounded-3xl object-cover object-[72%_center] sm:object-[68%_center] lg:object-[62%_20%] xl:object-[64%_18%] lg:left-auto lg:w-[55%] lg:[mask-image:linear-gradient(to_right,transparent,black_40%)]"
           fetchPriority="high"
         />
-        <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-gradient-to-r from-black/65 via-black/35 to-transparent sm:from-black/60 sm:via-black/25 sm:to-transparent" />
+        <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-gradient-to-r from-black/65 via-black/35 to-transparent sm:from-black/60 sm:via-black/25 sm:to-transparent lg:hidden" />
         <div aria-hidden="true" className="absolute inset-0 rounded-3xl bg-gradient-to-t from-black/15 via-transparent to-transparent" />
         <div className="relative z-10 flex min-h-[520px] max-w-3xl flex-col justify-center px-5 py-7 sm:min-h-[520px] sm:px-9 sm:py-12 lg:px-12">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/75">NGARA TECH HUB · SHOP ONLINE</p>
