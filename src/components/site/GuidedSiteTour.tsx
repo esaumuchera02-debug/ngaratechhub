@@ -29,12 +29,12 @@ const SECTION_TOURS: Array<{ match: (path: string) => boolean; key: string; step
   { match: p => p === "/shop" || p.startsWith("/shop/"), key: "shop", steps: [
     { selector: "h1", title: "Browse phone accessories", body: "Explore available accessories and open a product to see its details." },
     { selector: 'a[href^="/shop/"]', title: "Choose a product", body: "Check product information and available options before adding it to your cart." },
-    { selector: 'a[href="/cart"]', title: "Review your cart", body: "When you're ready, review your items and continue to secure checkout." },
+    { selector: '[data-tour="cart-trigger"]', title: "Open your cart", body: "Your cart opens in a slide-out drawer, where you can review items and continue to secure checkout." },
   ] },
   { match: p => p === "/cart", key: "cart", steps: [
-    { selector: "h1", title: "Review your items", body: "Check quantities and details for your printing jobs and phone accessories." },
-    { selector: '[data-tour="cart-checkout"], form', title: "Complete checkout", body: "Review delivery or collection details and follow the checkout steps to pay securely." },
-    { selector: 'a[href="/track-order"]', title: "Track your order", body: "Use your order reference and checkout contact details to look up an order." },
+    { selector: "h1", title: "Checkout", body: "Your cart is reviewed in the slide-out drawer. This screen is where you confirm contact details, delivery or collection, and payment." },
+    { selector: '[data-tour="checkout-summary"]', title: "Check your order summary", body: "See the item count, subtotal, delivery note and estimated Ngara Rewards points before continuing." },
+    { selector: '[data-tour="cart-checkout"]', title: "Complete checkout", body: "Follow Contact, Delivery and Pay. You can return to earlier steps whenever you need to make a change." },
   ] },
   { match: p => p === "/account" || p === "/auth", key: "account", steps: [
     { selector: "h1", title: "Your Ngara Tech Hub account", body: "Sign in or create an account to access your customer services." },
