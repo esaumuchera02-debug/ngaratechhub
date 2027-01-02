@@ -264,7 +264,7 @@ function DetailBody({ service, d, onClose, page = false }: { service: ShowcaseSe
       });
       onClose();
       toast.success("Printing order added to cart", { action: { label: "Continue browsing", onClick: () => { void navigate({ to: "/services" }); } } });
-      void navigate({ to: "/cart" });
+      cart.setOpen(true);
     } catch (cause) {
       if (uploadedPaths.length) await supabase.storage.from("print-order-files").remove(uploadedPaths);
       toast.error(cause instanceof Error ? cause.message : "Could not upload your print files. Please try again.");
