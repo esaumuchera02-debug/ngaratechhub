@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ShoppingBag } from "lucide-react";
+import { ChevronDown, MapPin, Plus, ShoppingBag } from "lucide-react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useCart } from "@/lib/cart";
 import { formatKES } from "@/lib/business";
@@ -19,7 +19,7 @@ export function CartDrawer() {
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetContent side="bottom" className="flex h-[92dvh] max-h-[92dvh] w-full flex-col rounded-t-[1.75rem] border-border/80 px-0 shadow-2xl sm:inset-y-0 sm:bottom-auto sm:left-auto sm:right-0 sm:h-full sm:max-h-full sm:w-full sm:max-w-lg sm:rounded-l-2xl sm:rounded-tr-none sm:border-l sm:border-t-0 sm:data-[state=open]:slide-in-from-right sm:data-[state=closed]:slide-out-to-right">
         <SheetHeader>
-          <SheetTitle>Your cart{itemCount > 0 ? ` (${itemCount} ${itemCount === 1 ? "item" : "items"})` : ""}</SheetTitle>
+          <SheetTitle className="text-left">Cart <span className="ml-1 text-sm font-normal text-muted-foreground">({itemCount} {itemCount === 1 ? "item" : "items"})</span></SheetTitle>
         </SheetHeader>
         <div className="px-4 pt-3"><FreeDeliveryProgress items={items} compact showBoosters={false} /></div>
         {items.length === 0 ? (
@@ -34,6 +34,31 @@ export function CartDrawer() {
           <>
             <div className="flex-1 overflow-y-auto px-5 pb-4">
               <CartItemList items={items} highlightId={lastAddedId} />
+              <div className="mt-4 rounded-xl border border-border bg-muted/40 p-3">
+                <div className="flex items-start gap-2">
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                  <div className="min-w-0 space-y-1 text-xs">
+                    <p className="font-semibold text-foreground">Free pickup at Highlands Plaza, Ngara</p>
+                    <p className="text-muted-foreground">Delivery fee confirmed at checkout · free Nairobi delivery within 10 km on orders of KES 3,000 or more.</p>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <details className="group min-w-0 rounded-xl border border-border bg-card p-3">
+                  <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-1 text-xs font-semibold [&::-webkit-details-marker]:hidden">
+                    <span>Add a note</span><Plus className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-45" />
+                  </summary>
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Order notes are not currently saved with checkout. Please share special delivery instructions with our team before placing the order.</p>
+                  <Link to="/contact" onClick={() => setOpen(false)} className="mt-2 inline-flex text-xs font-semibold text-primary underline underline-offset-2">Contact the shop</Link>
+                </details>
+                <details className="group min-w-0 rounded-xl border border-border bg-card p-3">
+                  <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-1 text-xs font-semibold [&::-webkit-details-marker]:hidden">
+                    <span>Discounts / Rewards</span><Plus className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-45" />
+                  </summary>
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Eligible first online shop orders can claim 5% off. Eligible first online print orders can claim 10% off, up to KES 500. Ngara Rewards can be selected at checkout.</p>
+                  <p className="mt-2 text-xs text-muted-foreground">Offers are checked at checkout; no discount is applied here.</p>
+                </details>
+              </div>
               <CartRecommendations />
             </div>
             <div className="space-y-3 border-t border-border bg-background px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.04)]">
