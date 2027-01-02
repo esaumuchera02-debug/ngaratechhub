@@ -260,10 +260,6 @@ export function MpesaStkCheckout({ items, initialDeliveryZone = "" }: { items: C
       return;
     }
     if (hasRequestedFirstOrderOffer && (!emailVerified || !verificationToken)) { setMessage("Verify your email to claim the selected discount."); return; }
-    if (!deliveryComplete) {
-      setMessage(isMatatuParcel ? "Enter the destination town / stage and preferred SACCO or matatu service." : isUpcountryDelivery ? "Enter your destination town and preferred courier or parcel office." : "Choose a delivery area and enter a complete delivery address.");
-      return;
-    }
     if (etimsRequested && (!etimsCompanyName.trim() || !/^[A-Z]\d{9}[A-Z]$/.test(etimsKraPin.trim().toUpperCase()))) {
       setMessage("Enter the company name and a valid KRA PIN to request an eTIMS invoice.");
       return;
