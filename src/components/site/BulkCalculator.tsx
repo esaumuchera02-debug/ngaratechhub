@@ -82,7 +82,6 @@ export function BulkCalculator({ service = "Bulk Printing" }: { service?: string
           setActiveUploadName(file.name);
           const safeName = file.name.normalize("NFKD").replace(/[^a-zA-Z0-9._-]/g, "-").slice(-100) || "artwork";
           const path = `incoming/${session.uploadFolder}/${crypto.randomUUID()}-${safeName}`;
-          const mimeTypes: Record<string, string> = { pdf: "application/pdf" };
           const type = "application/pdf";
           const { error } = await supabase.storage.from("print-order-files").upload(path, file, { contentType: type, upsert: false });
           if (error) throw new Error(`Could not upload ${file.name}: ${error.message}`);
