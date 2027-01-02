@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, RotateCcw, ShoppingBag } from "lucide-react";
-import { toast } from "sonner";
 import { readOrderHistory, reorderItems, useCart, type PastOrder } from "@/lib/cart";
 import { pageHead } from "@/lib/seo";
 import { TrustBadges } from "@/components/site/TrustBadges";
