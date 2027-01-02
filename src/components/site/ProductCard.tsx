@@ -28,14 +28,14 @@ export function ProductCard({ p, onCompare, isCompared = false, compareDisabled 
     add({ id: details.length ? `${p.id}-${selectedModel.toLowerCase()}-${quickColour.toLowerCase()}` : p.id, productId: p.id, name, price: p.price, details });
     setQuickViewOpen(false);
     setJustAdded(true);
-    setOpen(false);
+    setOpen(true);
     window.setTimeout(() => setJustAdded(false), 1400);
   };
   const name = cleanProductName(p.name);
   const quickAdd = () => {
     add({ id: p.id, productId: p.id, name, price: p.price });
     setJustAdded(true);
-    setOpen(false);
+    setOpen(true);
     window.setTimeout(() => setJustAdded(false), 1400);
   };
   const hasOptions = Boolean(p.compatible_models?.length || p.available_colours?.length);
