@@ -39,12 +39,18 @@ export function CartRecommendations() {
       {data.map((item) => {
         const needsOptions = Boolean(item.compatible_models?.length || item.available_colours?.length);
         return <article key={item.id} className="w-[min(31vw,8.5rem)] shrink-0 snap-start rounded-xl border bg-background p-2 sm:w-36">
-          <Link to="/shop/$productId" params={{ productId: productSlug({ id: item.id, name: item.name }) }}>
-            <div className="relative aspect-square overflow-hidden rounded-md bg-surface">{item.image_url ? <img src={item.image_url} alt={item.name} loading="lazy" className="h-full w-full object-contain" /> : null}{item.price != null && (needsOptions ? <Link to="/shop/$productId" params={{ productId: productSlug({ id: item.id, name: item.name }) }} aria-label={`Choose options for ${item.name}`} className="absolute bottom-1.5 right-1.5 grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground shadow-md"><span aria-hidden="true" className="text-lg leading-none">+</span></Link> : <button type="button" onClick={() => { add({ id: item.id, productId: item.id, name: item.name, price: item.price, details: [] }); toast.success(`${item.name} added to your cart`); }} aria-label={`Add ${item.name} to cart`} className="absolute bottom-1.5 right-1.5 grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground shadow-md"><span aria-hidden="true" className="text-lg leading-none">+</span></button>)}</div>
+          <div className="relative aspect-square overflow-hidden rounded-md bg-surface">
+            <Link to="/shop/$productId" params={{ productId: productSlug({ id: item.id, name: item.name }) }} aria-label={`View ${item.name}`} className="block h-full w-full">
+              {item.image_url ? <img src={item.image_url} alt={item.name} loading="lazy" className="h-full w-full object-contain" /> : null}
+            </Link>
+            {item.price != null && (needsOptions
+              ? <Link to="/shop/$productId" params={{ productId: productSlug({ id: item.id, name: item.name }) }} aria-label={`Choose options for ${item.name}`} className="absolute bottom-1.5 right-1.5 grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground shadow-md"><span aria-hidden="true" className="text-lg leading-none">+</span></Link>
+              : <button type="button" onClick={() => { add({ id: item.id, productId: item.id, name: item.name, price: item.price, details: [] }); toast.success(`${item.name} added to your cart`); }} aria-label={`Add ${item.name} to cart`} className="absolute bottom-1.5 right-1.5 grid h-8 w-8 place-items-center rounded-full bg-primary text-primary-foreground shadow-md"><span aria-hidden="true" className="text-lg leading-none">+</span></button>)}
+          </div>
+          <Link to="/shop/$productId" params={{ productId: productSlug({ id: item.id, name: item.name }) }} className="block">
             <p className="mt-2 line-clamp-2 text-xs font-semibold">{item.name}</p>
             <p className="mt-1 text-xs text-muted-foreground">{formatKES(item.price)}</p>
           </Link>
-
         </article>;
       })}
     </div>
