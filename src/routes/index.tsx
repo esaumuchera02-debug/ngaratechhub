@@ -52,7 +52,7 @@ function HomeError() {
 function Index() {
   const { data: products = [], isLoading: productsLoading } = useQuery(productsQuery);
   const date = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Nairobi", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-  const holidayClosed = date >= "2026-12-20" && date < "2027-01-04";
+  const holidayClosed = date >= "2026-12-20" && date <= "2027-01-04";
   const flowRef = useFlowReveal<HTMLDivElement>();
   return (
     <div ref={flowRef}>
@@ -68,7 +68,7 @@ function Index() {
         <div className="container-site flex min-h-[660px] w-full items-center py-9 sm:py-12 md:min-h-[580px] md:py-14">
           <div className="fade-up w-full max-w-2xl">
             <div className="mb-4 inline-flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1 rounded-full border bg-background/85 px-3 py-2 text-xs font-semibold shadow-sm">
-              {holidayClosed ? <span className="holiday-badge text-destructive">Holiday closure · Reopening January 4, 2027</span> : <OpenStatus />}
+              {holidayClosed ? <span className="holiday-badge text-destructive">We are back</span> : <OpenStatus />}
               <span className="text-muted-foreground">· Highlands Plaza, Ngara (Opposite Qwetu)</span>
             </div>
             <p className="eyebrow">Ngara Tech Hub · Ngara, Nairobi</p>
@@ -76,7 +76,7 @@ function Index() {
               Fast Printing. Fair Bulk Rates. Everyday Tech<span className="text-brand">.</span>
             </h1>
             <p className="mt-5 min-h-[6rem] max-w-xl text-base text-muted-foreground sm:mt-6 sm:min-h-[4.5rem] sm:text-lg">
-              {holidayClosed ? "We’re taking a short holiday break and will reopen on January 4, 2027. Explore our printing services and phone accessories online, and we’ll be ready to serve you when we return." : "Printing, photocopying and phone accessories in Ngara, Nairobi. Visit us at Highlands Plaza or explore our services and shop online."}
+              {holidayClosed ? "We are back! Visit us at Highlands Plaza, Ngara, from 9:00 AM to 7:00 PM, or order online anytime." : "Printing, photocopying and phone accessories in Ngara, Nairobi. Visit us at Highlands Plaza or explore our services and shop online."}
             </p>
             <div className="mt-7 grid gap-3 sm:flex sm:flex-wrap">
               <Button asChild size="lg" className="h-12 w-full sm:h-11 sm:w-auto">
