@@ -1,5 +1,4 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Calculator, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatKES, waLink } from "@/lib/business";
@@ -13,7 +12,6 @@ type PrintSides = "Single-sided" | "Double-sided";
 
 export function HomepagePriceEstimator() {
   const cart = useCart();
-  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [jobType, setJobType] = useState<JobType>("document");
   const [colour, setColour] = useState<PrintColour>("Black & white");
@@ -140,7 +138,7 @@ export function HomepagePriceEstimator() {
                     <p className="mt-1 text-2xl font-extrabold tabular-nums text-brand"><span key={total} className="price-ticker">{formatKES(total)}</span></p>
                     <p className="text-xs text-muted-foreground">{formatKES(price)} per page · {sides.toLowerCase()}</p>
                   </div>
-                  <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto"><Button className="w-full" onClick={() => { const selected = { "Print colour": colour, "Print sides": sides }; const bulkJob = jobType === "bulk" ? { documents: [{ pages, copies: 1 }], colour: colour === "Colour" ? "colour" as const : "bw" as const, paper: "white80" as const, binding: "none" as const, sides: sides === "Single-sided" ? "single" as const : "double" as const } : undefined; cart.add({ id: `svc-home-${jobType}-${Date.now()}`, name: `${service} — ${pages.toLocaleString("en-KE")} pages`, price: total, details: [`Colour: ${colour}`, `Print sides: ${sides}`, `Quantity: ${pages.toLocaleString("en-KE")} pages`], lines: [{ label: `${pages.toLocaleString("en-KE")} pages × ${formatKES(price)} per page`, amount: total }], printOrder: { serviceKey: service, state: { selected, quantity: pages, ...(bulkJob ? { documents: bulkJob.documents } : {}) }, ...(bulkJob ? { bulkJob } : {}) } }); void navigate({ to: "/cart" }); }}>Add to cart · Pay online</Button><Button asChild variant="outline" className="w-full"><a href={waLink(message)} target="_blank" rel="noreferrer">Order on WhatsApp <ArrowRight className="ml-1 h-4 w-4" /></a></Button></div>
+                  <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto"><Button className="w-full" onClick={() => { const selected = { "Print colour": colour, "Print sides": sides }; const bulkJob = jobType === "bulk" ? { documents: [{ pages, copies: 1 }], colour: colour === "Colour" ? "colour" as const : "bw" as const, paper: "white80" as const, binding: "none" as const, sides: sides === "Single-sided" ? "single" as const : "double" as const } : undefined; cart.add({ id: `svc-home-${jobType}-${Date.now()}`, name: `${service} — ${pages.toLocaleString("en-KE")} pages`, price: total, details: [`Colour: ${colour}`, `Print sides: ${sides}`, `Quantity: ${pages.toLocaleString("en-KE")} pages`], lines: [{ label: `${pages.toLocaleString("en-KE")} pages × ${formatKES(price)} per page`, amount: total }], printOrder: { serviceKey: service, state: { selected, quantity: pages, ...(bulkJob ? { documents: bulkJob.documents } : {}) }, ...(bulkJob ? { bulkJob } : {}) } }); cart.setOpen(true); }}>Add to cart · Pay online</Button><Button asChild variant="outline" className="w-full"><a href={waLink(message)} target="_blank" rel="noreferrer">Order on WhatsApp <ArrowRight className="ml-1 h-4 w-4" /></a></Button></div>
                 </div>
               </div>
             </div>
