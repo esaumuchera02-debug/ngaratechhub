@@ -1,9 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { ArrowLeft, RotateCcw, ShoppingBag } from "lucide-react";
-import { readOrderHistory, reorderItems, useCart, type PastOrder } from "@/lib/cart";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ShoppingBag } from "lucide-react";
+import { useCart } from "@/lib/cart";
+import { formatKES } from "@/lib/business";
 import { pageHead } from "@/lib/seo";
-import { TrustBadges } from "@/components/site/TrustBadges";
 import { MpesaStkCheckout } from "@/components/site/MpesaStkCheckout";
 
 export const Route = createFileRoute("/cart")({
@@ -14,75 +13,72 @@ export const Route = createFileRoute("/cart")({
   component: CheckoutPage,
 });
 
-/** The cart is reviewed and edited in the global drawer; this route is the dedicated checkout flow. */
+/** The global slide-out drawer is the only cart-review interface; /cart is checkout only. */
 function CheckoutPage() {
-  const { items, ready, setOpen } = useCart();
+  const { items, ready, setOpen, total, count } = useCart();
+  const estimatedRewards = Math.floor(total / 100);
 
   return (
     <section className="container-site min-h-[min(720px,75vh)] pb-16 pt-7 md:pt-12">
       <div className="mx-auto max-w-3xl">
-        <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground">
-          <ArrowLeft className="h-4 w-4" /> Edit cart
-        </button>
-        <div className="mt-5 border-b pb-5">
-          <p className="eyebrow">Ngara Tech Hub · Secure order</p>
-          <h1 className="display mt-2 text-4xl md:text-5xl">Checkout</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">Confirm your contact details, choose delivery or collection, then pay securely with M-PESA.</p>
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <p className="eyebrow">Ngara Tech Hub · Secure order</p>
+            <h1 className="display mt-2 text-4xl md:text-5xl">Checkout</h1>
+          </div>
+          {ready && items.length > 0 && (
+            <button type="button" onClick={() => setOpen(true)} className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted">
+              <ShoppingBag className="h-4 w-4" /> Edit cart
+            </button>
+          )}
         </div>
+        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">Confirm your contact details, choose delivery or collection, then pay securely with M-PESA.</p>
 
         {!ready ? (
           <div className="mt-8 space-y-4" aria-label="Loading checkout" aria-busy="true">
-            <div className="h-28 animate-pulse rounded-xl bg-surface" />
+            <div className="h-24 animate-pulse rounded-xl bg-surface" />
             <div className="h-64 animate-pulse rounded-xl bg-surface" />
           </div>
         ) : items.length === 0 ? (
-          <div className="mt-8 rounded-2xl border bg-card px-6 py-12 text-center">
+          <div className="mt-8 rounded-2xl border border-border bg-card px-6 py-12 text-center">
             <ShoppingBag className="mx-auto h-10 w-10 text-muted-foreground" />
-            <h2 className="mt-4 font-semibold">Your cart is empty</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Add a printing service or phone accessory to begin checkout.</p>
-            <button type="button" onClick={() => setOpen(true)} className="mt-5 inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 text-sm font-bold text-primary-foreground hover:bg-primary/90">Open cart</button>
-            <OrderAgain />
+            <h2 className="mt-4 text-lg font-semibold">Your cart is empty</h2>
+            <p className="mt-2 text-sm text-muted-foreground">Choose a phone accessory or printing service to get started.</p>
+            <div className="mx-auto mt-6 grid max-w-sm gap-2 sm:grid-cols-2">
+              <Link to="/shop" className="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90">Shop accessories</Link>
+              <Link to="/services" hash="printing" className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-background px-4 text-sm font-semibold text-foreground hover:bg-muted">Order printing</Link>
+            </div>
           </div>
         ) : (
-          <div className="mt-7 rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
-            <MpesaStkCheckout items={items} />
-            <div className="mt-5 border-t pt-5"><TrustBadges compact /></div>
-          </div>
+          <>
+            <section data-tour="checkout-summary" aria-label="Order summary" className="mt-7 rounded-xl border border-border bg-card p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-sm font-semibold">Order summary</h2>
+                <span className="text-xs font-medium text-muted-foreground">{count} {count === 1 ? "item" : "items"}</span>
+              </div>
+              <dl className="mt-3 grid gap-3 sm:grid-cols-3">
+                <div className="rounded-lg bg-muted/50 p-3">
+                  <dt className="text-xs text-muted-foreground">Items subtotal</dt>
+                  <dd className="mt-1 text-base font-bold tabular-nums">{formatKES(total)}</dd>
+                </div>
+                <div className="rounded-lg bg-muted/50 p-3">
+                  <dt className="text-xs text-muted-foreground">Delivery</dt>
+                  <dd className="mt-1 text-sm font-semibold">Confirmed at checkout</dd>
+                  <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">Free eligible Nairobi delivery within 10 km on orders of KES 3,000 or more.</p>
+                </div>
+                <div className="rounded-lg bg-muted/50 p-3">
+                  <dt className="text-xs text-muted-foreground">Estimated rewards</dt>
+                  <dd className="mt-1 text-base font-bold tabular-nums">{estimatedRewards.toLocaleString("en-KE")} points</dd>
+                  <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">Estimate based on subtotal; points are confirmed after payment.</p>
+                </div>
+              </dl>
+            </section>
+            <section data-tour="cart-checkout" className="mt-6 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
+              <MpesaStkCheckout items={items} />
+            </section>
+          </>
         )}
       </div>
-    </section>
-  );
-}
-
-/** Keep browser-local reorder access available when the cart is empty. */
-function OrderAgain() {
-  const { add } = useCart();
-  const [history, setHistory] = useState<PastOrder[]>([]);
-  const [added, setAdded] = useState<number | null>(null);
-  useEffect(() => setHistory(readOrderHistory()), []);
-  if (!history.length) return null;
-
-  return (
-    <section className="mx-auto mt-10 max-w-2xl text-left" aria-labelledby="order-again">
-      <h3 id="order-again" className="text-lg font-bold">Order again</h3>
-      <p className="mt-1 text-sm text-muted-foreground">Orders sent from this browser before. Final prices are confirmed by our team.</p>
-      <ul className="mt-4 space-y-3">
-        {history.map((o) => (
-          <li key={o.at} className="flex items-start justify-between gap-4 rounded-xl border bg-background p-4">
-            <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">{new Date(o.at).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}</p>
-              <ul className="mt-1 space-y-0.5 text-sm">
-                {o.items.slice(0, 3).map((i) => <li key={i.id} className="truncate font-medium">{i.name}{i.qty > 1 ? ` × ${i.qty}` : ""}</li>)}
-                {o.items.length > 3 && <li className="text-xs text-muted-foreground">+{o.items.length - 3} more</li>}
-              </ul>
-            </div>
-            <button type="button" onClick={() => { reorderItems(o).forEach(({ qty, ...i }) => add(i, qty)); setAdded(o.at); }}
-              className="inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-md border border-foreground/20 px-3 py-2 text-sm font-semibold hover:border-foreground/40">
-              <RotateCcw className="h-4 w-4" /> {added === o.at ? "Added" : "Add again"}
-            </button>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
