@@ -92,7 +92,7 @@ function CartPage() {
       ) : (
         <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] xl:gap-8 lg:items-start">
           <div className="min-w-0 space-y-5">
-            <div className="rounded-2xl border bg-card p-3 shadow-sm sm:p-4"><FreeDeliveryProgress items={items} /></div>
+            <div className="rounded-2xl border bg-card p-3 shadow-sm sm:p-4"><FreeDeliveryProgress items={items} showBoosters={false} /></div>
             <div className="flex items-center justify-between gap-4">
               <div>
                 <h2 className="text-lg font-bold tracking-tight">Items in your cart</h2>
@@ -103,29 +103,25 @@ function CartPage() {
             <CartItemList items={items} highlightId={lastAddedId} roomy />
           </div>
 
-          <aside className="rounded-2xl border bg-card p-5 shadow-[0_8px_30px_rgba(0,0,0,0.05)] sm:p-6 lg:sticky lg:top-24 lg:self-start" aria-label="Order summary">
-            <h2 className="text-lg font-bold tracking-tight">Order summary</h2>
-            <dl className="mt-4 space-y-3 text-sm">
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted-foreground">Items subtotal</dt>
-                <dd className="font-semibold tabular-nums">{formatKES(total)}</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-muted-foreground">Delivery</dt>
-                <dd className="font-medium">Confirmed at checkout</dd>
-              </div>
-            </dl>
-            <div className="mt-4 rounded-xl bg-surface px-4 py-4">
-              <div className="flex items-center justify-between gap-3">
-                <p className="font-semibold">{pending ? "Estimated total" : "Total"}</p>
-                <p key={total} className="cart-total-flash whitespace-nowrap text-2xl font-black tracking-tight tabular-nums">{formatKES(total)}</p>
-              </div>
-              {pending && <p className="mt-1 text-xs text-muted-foreground">Items awaiting price confirmation are excluded. Final total confirmed by our team.</p>}
+          <aside className="rounded-2xl border bg-card p-4 shadow-[0_8px_30px_rgba(0,0,0,0.05)] sm:p-5 lg:sticky lg:top-24 lg:self-start" aria-label="Cart summary">
+            <h2 className="text-base font-bold tracking-tight">Cart summary</h2>
+            <div className="mt-3 flex items-center justify-between gap-3 border-b pb-3 text-sm">
+              <span className="text-muted-foreground">{pending ? "Estimated subtotal" : "Subtotal"}</span>
+              <span key={total} className="cart-total-flash whitespace-nowrap text-xl font-black tabular-nums">{formatKES(total)}</span>
             </div>
-            {!hasPrinting && <p className="mt-3 text-xs text-muted-foreground">First eligible shop order? Verify your email at checkout to claim 5% off.</p>}
-            {printingDiscount > 0 && <p className="mt-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">Your first eligible online print order could save {formatKES(printingDiscount)} after email verification.</p>}
-            {eligibleOrderSubtotal > 0 && <p className="mt-2 text-xs font-medium text-muted-foreground">You'll earn <span className="font-bold text-foreground">{rewardPointsOnPayment} Ngara Rewards points</span> on payment.</p>}
-            <p className="mt-4 text-xs text-muted-foreground">Your secure checkout is directly below.</p>
+            {pending && <p className="mt-2 text-xs text-muted-foreground">Items awaiting price confirmation are excluded; final pricing is confirmed by our team.</p>}
+            <details className="mt-3 rounded-lg border px-3 py-2.5">
+              <summary className="cursor-pointer text-xs font-semibold">Delivery &amp; collection information</summary>
+              <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Free collection at Highlands Plaza, Ngara. Free Nairobi doorstep delivery applies to eligible destinations within 10 km when your combined fixed-price order reaches KES 3,000. Other delivery fees are shown before payment.</p>
+            </details>
+            {!hasPrinting && <p className="mt-3 text-xs text-muted-foreground">First eligible shop order? You can request the 5% offer at checkout.</p>}
+            {printingDiscount > 0 && <p className="mt-2 text-xs text-muted-foreground">Eligible first online print orders can claim 10% off (up to KES 500) at checkout.</p>}
+            {eligibleOrderSubtotal > 0 && <p className="mt-2 text-xs text-muted-foreground">Earn {rewardPointsOnPayment} Ngara Rewards points on payment.</p>}
+            <div className="mt-4 flex items-center gap-3">
+              <ContinueShopping toShop={toShop} />
+              <a href="#online-checkout" className="btn-lift inline-flex min-h-11 flex-1 items-center justify-center rounded-lg bg-primary px-4 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90">Checkout <ArrowRight className="ml-2 h-4 w-4" /></a>
+            </div>
+            <p className="mt-2 text-center text-[11px] text-muted-foreground">Secure M-PESA STK checkout</p>
           </aside>
           <div className="lg:col-span-2"><div id="online-checkout" ref={checkoutRef} className="mt-6 scroll-mt-24 rounded-2xl border bg-card p-4 shadow-sm sm:p-6">
               <MpesaStkCheckout items={items} />
@@ -135,11 +131,10 @@ function CartPage() {
           {!checkoutVisible && <div className="fixed inset-x-0 bottom-0 z-50 border-t bg-background/95 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] backdrop-blur-xl sm:hidden">
             <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Items subtotal</p>
+                <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Subtotal</p>
                 <p key={total} className="cart-total-flash truncate text-lg font-extrabold tabular-nums">{formatKES(total)}</p>
-                <p className="text-[10px] text-muted-foreground">{pending ? "Priced items only · TBC items excluded" : "Delivery added if selected"}</p>
               </div>
-              <a href="#online-checkout" className="btn-lift inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"><ArrowRight className="h-4 w-4" /> Proceed to Checkout</a>
+              <a href="#online-checkout" className="btn-lift inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"><ArrowRight className="h-4 w-4" /> Checkout</a>
             </div>
           </div>}
         </div>
