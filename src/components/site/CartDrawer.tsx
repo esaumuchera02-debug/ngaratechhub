@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ShoppingBag } from "lucide-react";
-import { TrustBadges } from "./TrustBadges";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useCart } from "@/lib/cart";
 import { formatKES } from "@/lib/business";
@@ -12,7 +11,7 @@ import { onlinePrintingDiscountForCart } from "@/lib/online-printing-offer";
 
 /** Slide-out cart (the main cart lives on the /cart page). */
 export function CartDrawer() {
-  const { items, open, setOpen, total, clear, lastAddedId } = useCart();
+  const { items, open, setOpen, total, lastAddedId } = useCart();
   const itemCount = items.reduce((sum, item) => sum + item.qty, 0);
   const toShop = !!lastAddedId && !lastAddedId.startsWith("svc-");
   const printingDiscount = onlinePrintingDiscountForCart(items);
