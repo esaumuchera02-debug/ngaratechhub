@@ -134,7 +134,10 @@ function CartPage() {
                 <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Subtotal</p>
                 <p key={total} className="cart-total-flash truncate text-lg font-extrabold tabular-nums">{formatKES(total)}</p>
               </div>
-              <a href="#online-checkout" className="btn-lift inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"><ArrowRight className="h-4 w-4" /> Checkout</a>
+              <div className="flex shrink-0 items-center gap-2">
+                <span className="hidden min-[390px]:inline-flex"><ContinueShopping toShop={toShop} /></span>
+                <a href="#online-checkout" className="btn-lift inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"><ArrowRight className="h-4 w-4" /> Checkout</a>
+              </div>
             </div>
           </div>}
         </div>
