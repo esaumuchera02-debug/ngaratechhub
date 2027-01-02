@@ -107,16 +107,17 @@ export function GuidedSiteTour() {
       if (found) {
         setTarget(found);
         found.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center", inline: "nearest" });
-      } else if (attempts++ < 8) {
-        timer = window.setTimeout(locate, 250);
+      } else if (attempts++ < 2) {
+        timer = window.setTimeout(locate, 180);
       } else {
-        // A missing optional target should never leave the tour pointing at the wrong part of the page.
-        setStepIndex(current => current === null ? null : current >= steps.length - 1 ? null : current + 1);
+        // Skip unavailable optional targets quickly; completing the final missing step still records the tour as seen.
+        if (stepIndex >= steps.length - 1) close(true);
+        else setStepIndex(current => current === null ? null : current + 1);
       }
     };
     locate();
     return () => window.clearTimeout(timer);
-  }, [stepIndex, steps]);
+  }, [stepIndex, steps, close]);
 
   useEffect(() => {
     if (!target || stepIndex === null) return;
