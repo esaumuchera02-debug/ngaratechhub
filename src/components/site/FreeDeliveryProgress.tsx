@@ -15,7 +15,7 @@ export function getFreeDeliveryEligibleSubtotal(items: CartItem[]) {
     .reduce((sum, item) => sum + (item.price ?? 0) * item.qty, 0);
 }
 
-export function FreeDeliveryProgress({ items, compact = false }: { items: CartItem[]; compact?: boolean }) {
+export function FreeDeliveryProgress({ items, compact = false, showBoosters = true }: { items: CartItem[]; compact?: boolean; showBoosters?: boolean }) {
   const { add } = useCart();
   const subtotal = getFreeDeliveryEligibleSubtotal(items);
   const remaining = Math.max(0, FREE_NAIROBI_DELIVERY_THRESHOLD_KES - subtotal);
@@ -46,7 +46,7 @@ export function FreeDeliveryProgress({ items, compact = false }: { items: CartIt
       <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted" role="progressbar" aria-label="Free delivery progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress)}>
         <div className={`h-full rounded-full transition-[width] duration-500 ease-out motion-reduce:transition-none ${remaining === 0 ? "bg-emerald-500" : "bg-primary"}`} style={{ width: `${progress}%` }} />
       </div>
-      {!compact && (remaining === 0 ? (
+      {!compact && showBoosters && (remaining === 0 ? (
         <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400"><CheckCircle2 className="h-4 w-4" /> Your cart meets the free-delivery threshold.</p>
       ) : (
         <div className="mt-3">
