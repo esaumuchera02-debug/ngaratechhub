@@ -1134,6 +1134,14 @@ export type Database = {
         }
         Returns: boolean
       }
+      record_walk_in_manual_payment: {
+        Args: {
+          p_order_id: string
+          p_payment_method: string
+          p_payment_reference?: string | null
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       app_role: "admin" | "user"
