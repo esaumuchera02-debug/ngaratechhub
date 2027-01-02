@@ -229,6 +229,7 @@ describe("discount and rewards verification separation", () => {
     fireEvent.change(screen.getByLabelText("Email verification code"), { target: { value: "123456" } });
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Verify" })); await Promise.resolve(); });
     expect(mobileSavings().getByRole("checkbox", { name: /Claim 5% off phone accessories/ })).toBeChecked();
+    expect(screen.getByRole("button", { name: "Change delivery details" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Change contact details" }));
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     fireEvent.change(screen.getByLabelText("M-PESA phone number"), { target: { value: "0711111111" } });
