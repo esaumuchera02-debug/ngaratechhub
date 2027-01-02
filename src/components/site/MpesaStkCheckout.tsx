@@ -533,12 +533,12 @@ export function MpesaStkCheckout({ items, initialDeliveryZone = "" }: { items: C
             <div className="flex items-center justify-between rounded-lg border bg-card p-3 text-sm">
               <span className="text-muted-foreground">Contact</span>
               <span className="min-w-0 truncate px-2 text-right text-xs font-semibold">{name} · {phone}</span>
-              <button type="button" onClick={() => { setCheckoutStep(1); setMessage(""); }} className="shrink-0 text-xs font-semibold text-primary">Change</button>
+              <button type="button" onClick={() => { setCheckoutStep(1); setMessage(""); }} aria-label="Change contact details" className="shrink-0 text-xs font-semibold text-primary">Change</button>
             </div>
             <div className="flex items-center justify-between rounded-lg border bg-card p-3 text-sm">
               <span className="text-muted-foreground">Fulfilment</span>
               <span className="font-semibold">{fulfilment === "pickup" ? "Shop pickup" : isUpcountryDelivery ? "Outside Nairobi · courier / bus parcel" : "Rider delivery"}</span>
-              <button type="button" onClick={() => setCheckoutStep(2)} className="text-xs font-semibold text-primary">Change</button>
+              <button type="button" onClick={() => setCheckoutStep(2)} aria-label="Change delivery details" className="text-xs font-semibold text-primary">Change</button>
             </div>
             {fulfilment === "delivery" && <p className="rounded-lg border bg-muted/30 p-3 text-xs text-muted-foreground">{isMatatuParcel ? `Matatu parcel: ${parcelDestination.trim()} · Preferred service: ${parcelService.trim()}` : isUpcountryDelivery ? `Destination: ${deliveryTown.trim()} · Parcel office: ${deliveryCourier.trim()}` : `Delivery location: ${deliveryAddress}`}</p>}
           <details className="rounded-lg border bg-card p-3 sm:hidden">
