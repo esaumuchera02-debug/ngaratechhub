@@ -193,7 +193,7 @@ export function GuidedSiteTour() {
       {active && (
         <>
         <div className="fixed inset-0 z-[90]" aria-live="polite">
-          <button type="button" aria-label="Close tour" onClick={() => close(true)} className="absolute inset-0 h-full w-full cursor-default bg-black/45" />
+          <button type="button" aria-label="Close tour" onClick={() => close(true)} className="absolute inset-0 h-full w-full cursor-default bg-foreground/45" />
         </div>
         <section role="dialog" aria-modal="true" aria-labelledby="site-tour-title" style={tooltipPosition ? { top: tooltipPosition.top, left: tooltipPosition.left, width: tooltipPosition.width, maxHeight: "min(42vh, 260px)", overflowY: "auto" } : undefined} className={`fixed z-[110] ${tooltipPosition ? "" : "inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] mx-auto w-auto max-w-md md:bottom-6 md:left-6 md:right-auto md:mx-0"} rounded-2xl border border-brand/30 bg-card p-4 text-card-foreground shadow-2xl`}>
             <div className="flex items-start justify-between gap-3">
