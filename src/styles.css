@@ -1337,7 +1337,6 @@ html.dark .account-portal a.bg-primary,
   text-align: center; font-size: 0.82rem; line-height: 1.5;
 }
 .holiday-announcement strong { font-weight: 800; }
-.holiday-theme .eyebrow { color: #a3263b; }
 .holiday-theme .display .text-brand { color: #17633f; }
 .holiday-theme .holiday-announcement { box-shadow: 0 2px 12px rgb(20 50 30 / 12%); }
 @media (max-width: 640px) {
