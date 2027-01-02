@@ -76,13 +76,6 @@ function Layout({ preview, eyebrow, title, children }: {
   </Html>
 }
 
-function Detail({ title, children }: { title: string; children: React.ReactNode }) {
-  return <Column style={{ width: '50%', verticalAlign: 'top', padding: '12px', border: `1px solid ${BORDER}` }}>
-    <Text style={label}>{title}</Text>
-    {children}
-  </Column>
-}
-
 function AddressBlock({ name, phone, email, address, title }: {
   name: string; phone?: string | null | undefined; email?: string | null | undefined; address?: string | null | undefined; title: string
 }) {
